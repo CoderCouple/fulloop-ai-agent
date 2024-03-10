@@ -1,7 +1,34 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
+import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-react";
+import TopBar from "@src/Components/Navigation/TopBar";
+import Feedback from "@src/Components/Feedback/Feedback";
+import SignedOutRoutes from "@src/Components/SignedOutRoutes/SignedOutRoutes";
+import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
+
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+if (!PUBLISHABLE_KEY) {
+  throw new Error("Missing Publishable Key");
+}
 
 function App() {
-  return <>Landing</>;
+  return (
+    <BrowserRouter>
+      <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
+        <SignedIn>
+          <TopBar />
+          <Routes>
+            <Route path="/" element={<InterviewScreen />} />
+            <Route path="feedback" element={<Feedback />} />
+          </Routes>
+        </SignedIn>
+        <SignedOut>
+          <SignedOutRoutes />
+        </SignedOut>
+      </ClerkProvider>
+    </BrowserRouter>
+  );
 }
 
 export default App;
