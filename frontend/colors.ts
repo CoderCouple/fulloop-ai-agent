@@ -8,6 +8,9 @@ export const colors = {
   "box-stock": {
     900: "#EAEAEA",
   },
+  "box-font-color": {
+    900: "#3B3B3B",
+  },
   primary: {
     "50": "#fff1f3",
     "100": "#ffdfe3",
