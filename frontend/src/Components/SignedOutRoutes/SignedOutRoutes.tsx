@@ -7,8 +7,22 @@ const SignedOutRoutes = () => {
     <>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="sign-in" element={<SignIn signUpUrl="/sign-up" />} />
-        <Route path="sign-up" element={<SignUp signInUrl="/sign-in" />} />
+        <Route
+          path="sign-in"
+          element={
+            <div className="flex justify-center mt-8">
+              <SignIn signUpUrl="/sign-up" />
+            </div>
+          }
+        />
+        <Route
+          path="sign-up"
+          element={
+            <div className="flex justify-center mt-8">
+              <SignUp signInUrl="/sign-in" />
+            </div>
+          }
+        />
       </Routes>
     </>
   );
