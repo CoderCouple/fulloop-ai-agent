@@ -11,14 +11,11 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code = 'console.log("Hello World"
   const codeRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
-    // Highlighting the whole block instead of individual lines
     const highlight = async () => {
         await Prism.highlightAll(); 
       };
-      //highlight();
     if (codeRef.current) {
         highlight();
-      //Prism.highlightElement(codeRef.current, false);
     }
   }, [code]);
 
