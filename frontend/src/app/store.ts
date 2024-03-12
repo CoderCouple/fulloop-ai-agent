@@ -1,8 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
-import sessionReducer from './slices/sessionSlice';
-import feedbackReducer from './slices/feedbackSlice';
-import questionReducer from './slices/questionSlice';
-import userReducer from './slices/userSlice';
+import sessionReducer from './features/sessionSlice';
+import feedbackReducer from './features/feedbackSlice';
+import questionReducer from './features/questionSlice'
+import userReducer from './features/userSlice';
 
 // Import other reducers...
 
@@ -12,8 +12,10 @@ const store = configureStore({
     feedback: feedbackReducer,
     question: questionReducer,
     user: userReducer
+ 
     // Add other reducers here...
   },
 });
 
 export default store;
+export type IRootState = ReturnType<typeof store.getState>

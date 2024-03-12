@@ -18,25 +18,20 @@ interface User {
   stats: UserStats;
 }
 
-interface UserState {
-  user: User;
-}
 
-const initialState: UserState = {
-  user: {
-    name: '',
-    email: '',
-    phoneNo: '',
-    profilePic: '',
-    targetCompany: '',
-    targetLevel: '',
-    role: '',
-    yoe: 0,
-    stats: {
-      sweInterviewCount: 0,
-      systemDesignCount: 0,
-      readyForTier: '',
-    },
+const initialState: User = {
+  name: '',
+  email: '',
+  phoneNo: '',
+  profilePic: '',
+  targetCompany: '',
+  targetLevel: '',
+  role: '',
+  yoe: 0,
+  stats: {
+    sweInterviewCount: 0,
+    systemDesignCount: 0,
+    readyForTier: '',
   },
 };
 
@@ -45,7 +40,7 @@ export const userSlice = createSlice({
   initialState,
   reducers: {
     updateUser: (state, action: PayloadAction<User>) => {
-      state.user = action.payload;
+      state = action.payload;
     },
     // Additional reducers for updating specific user attributes can be added here
   },

@@ -12,6 +12,7 @@ interface Message {
     value: string;
     type: string; // "Code" or "Text" or any other type you might have
     role: string; // "User", "Interviewer", "AI"
+    time: string;
 }
 
 // Define a type for the session slice state
@@ -45,7 +46,82 @@ const initialState: SessionState = {
     userComplexity: '',
     aiComplexity: '',
   },
-  conversations: [],
+  conversations:  [{
+    value: "Hi Peter",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi",
+    type: "text",
+    role: "User",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi Peter Parker, is your task done?",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value:
+      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
+    type: "text",
+    role: "User",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi Peter",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi",
+    type: "text",
+    role: "User",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi Peter Parker, is your task done?",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value:
+      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
+    type: "text",
+    role: "User",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi Peter",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi",
+    type: "text",
+    role: "User",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value: "Hi Peter Parker, is your task done?",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+  {
+    value:
+      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
+    type: "text",
+    role: "AI",
+    time: (new Date()).toLocaleTimeString('en-US')
+  },
+],
 }
 
 export const sessionSlice = createSlice({
@@ -93,6 +169,7 @@ export const sessionSlice = createSlice({
     
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
+        console.log(action.payload)
         state.conversations.push(action.payload);
     },
   },
