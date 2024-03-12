@@ -11,6 +11,7 @@ interface ChatMessageProps {
   text: string;
   isAIAgent: boolean;
   time: string;
+  type: string
 }
 
 const ChatWindow = () => {
@@ -36,7 +37,7 @@ const ChatWindow = () => {
     setInputMessage("")
   };
 
-  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
+  const ChatMessage = ({ text, isAIAgent, time, type }: ChatMessageProps) => {
     return (
       <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
         <div className="h-full flex-col-reverse flex text-xs text-slate-500">
@@ -79,6 +80,7 @@ const ChatWindow = () => {
                   text={message.value}
                   isAIAgent={true}
                   time={message.time}
+                  type={message.type}
                 />
               </div>
             ) : (
@@ -87,6 +89,7 @@ const ChatWindow = () => {
                   text={message.value}
                   isAIAgent={false}
                   time={message.time}
+                  type={message.type}
                 />
               </div>
             )}
