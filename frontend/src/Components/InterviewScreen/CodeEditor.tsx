@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import { addMessage, updateCode } from "@src/app/features/sessionSlice";
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { IRootState } from "@src/app/store";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,16 +11,27 @@ import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 >>>>>>> 925b7df (Redux in code editor, timer and chat window)
+=======
+import { IRootState } from "@src/app/store";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+>>>>>>> aabd2dd (additional_changes)
 
 const CodeEditor = () => {
   const clerk = useClerk();
   const [currentCode, setCurrentCode] = useState("");
+<<<<<<< HEAD
 <<<<<<< HEAD
   const code = useSelector(
     (state: IRootState) => state.session.code
   );
 =======
 >>>>>>> 925b7df (Redux in code editor, timer and chat window)
+=======
+  const code = useSelector(
+    (state: IRootState) => state.session.code
+  );
+>>>>>>> aabd2dd (additional_changes)
   const dispatch = useDispatch();
 
   const dispatchCode = (value: string | undefined) => {
@@ -56,9 +68,13 @@ const CodeEditor = () => {
             keepCurrentModel={true}
             onChange={dispatchCode}
 <<<<<<< HEAD
+<<<<<<< HEAD
             defaultValue={code.content}
 =======
 >>>>>>> 925b7df (Redux in code editor, timer and chat window)
+=======
+            defaultValue={code.content}
+>>>>>>> aabd2dd (additional_changes)
           />
           <div className="flex items-center justify-between">
             <div className="font-medium text-2xl mb-4 mt-5">Output Window</div>

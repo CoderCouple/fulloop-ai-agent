@@ -17,7 +17,11 @@ interface ChatMessageProps {
   text: string;
   isAIAgent: boolean;
   time: string;
+<<<<<<< HEAD
   type: string;
+=======
+  type: string
+>>>>>>> aabd2dd (additional_changes)
 }
 
 const ChatWindow = () => {
@@ -43,6 +47,7 @@ const ChatWindow = () => {
     setInputMessage("");
   };
 
+<<<<<<< HEAD
   const { isListening, startListening, stopListening, trancript } =
     useSpeechToText();
 
@@ -71,6 +76,8 @@ const ChatWindow = () => {
   //   clearBlobUrl();
   // };
 
+=======
+>>>>>>> aabd2dd (additional_changes)
   const ChatMessage = ({ text, isAIAgent, time, type }: ChatMessageProps) => {
     return (
       <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
