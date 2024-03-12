@@ -1,73 +1,11 @@
+import { useSelector, useDispatch } from "react-redux";
 import { UserCircleIcon } from "@heroicons/react/20/solid";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
-
-const messages = [
-  {
-    message: "Hi Peter",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message: "Hi",
-    time: "05:09",
-    isAIAgent: false,
-  },
-  {
-    message: "Hi Peter Parker, is your task done?",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
-    time: "05:09",
-    isAIAgent: false,
-  },
-  {
-    message: "Hi Peter",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message: "Hi",
-    time: "05:09",
-    isAIAgent: false,
-  },
-  {
-    message: "Hi Peter Parker, is your task done?",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
-    time: "05:09",
-    isAIAgent: false,
-  },
-  {
-    message: "Hi Peter",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message: "Hi",
-    time: "05:09",
-    isAIAgent: false,
-  },
-  {
-    message: "Hi Peter Parker, is your task done?",
-    time: "05:09",
-    isAIAgent: true,
-  },
-  {
-    message:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
-    time: "05:09",
-    isAIAgent: false,
-  },
-];
+import { IRootState } from "@src/app/store";
+import { addMessage } from "@src/app/features/sessionSlice";
+import { useState } from "react";
 
 interface ChatMessageProps {
   text: string;
@@ -76,6 +14,27 @@ interface ChatMessageProps {
 }
 
 const ChatWindow = () => {
+  const messages = useSelector(
+    (state: IRootState) => state.session.conversations
+  );
+  const userName = useSelector((state: IRootState) => state.user.name);
+  const dispatch = useDispatch();
+  const [inputMessage, setInputMessage] = useState("");
+
+  const sendMessage = (inputValue?: string) => {
+    const date = new Date();
+    const timeNow = date.getHours() + ":" + date.getMinutes();
+    console.log(inputValue ? inputValue : inputMessage);
+    dispatch(
+      addMessage({
+        value: inputValue ? inputValue : inputMessage,
+        type: "text",
+        role: "User",
+        time: timeNow,
+      })
+    );
+  };
+
   const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
     return (
       <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
@@ -90,7 +49,7 @@ const ChatWindow = () => {
           >
             <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
             <div className="text-sm font-medium">
-              {isAIAgent ? "Preptor" : "Shreyas"}
+              {isAIAgent ? "Preptor" : userName}
             </div>
           </div>
           <div
@@ -113,19 +72,19 @@ const ChatWindow = () => {
       <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
         {messages.map((message, idx) => (
           <div key={idx}>
-            {message.isAIAgent ? (
+            {message.role === "AI" ? (
               <div className="flex">
                 <ChatMessage
-                  text={message.message}
-                  isAIAgent={message.isAIAgent}
+                  text={message.value}
+                  isAIAgent={true}
                   time={message.time}
                 />
               </div>
             ) : (
               <div className="flex flex-row-reverse">
                 <ChatMessage
-                  text={message.message}
-                  isAIAgent={message.isAIAgent}
+                  text={message.value}
+                  isAIAgent={false}
                   time={message.time}
                 />
               </div>
@@ -135,17 +94,42 @@ const ChatWindow = () => {
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
-          <Button title="Give An Example" />
-          <Button title="Give A Hint" />
+          <Button
+            title="Give Me A New Question"
+            onClick={() => {
+              sendMessage("Give Me A New Question");
+            }}
+          />
+          <Button
+            title="Give An Example"
+            onClick={() => {
+              sendMessage("Give me an Example");
+            }}
+          />
+          <Button
+            title="Give A Hint"
+            onClick={() => {
+              sendMessage("Give me a Hint");
+            }}
+          />
         </div>
         <div className="pt-2 flex bg-white px-4 pb-4 rounded-b-3xl">
           <input
             className="block w-full rounded-md border-0 py-1.5 px-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-main-color-800 sm:text-sm sm:leading-6"
             placeholder="Type your message here"
+            name="inputText"
+            onChange={(e) => setInputMessage(e.target.value)}
+            value={inputMessage}
+            onKeyUp={(event) => {
+              if (event.key === "Enter") {
+                sendMessage();
+              }
+            }}
           />
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
+            onClick={() => sendMessage()}
           />
         </div>
       </div>
