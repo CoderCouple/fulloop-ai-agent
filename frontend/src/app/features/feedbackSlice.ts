@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface Feedback {
   rating: number;
@@ -19,28 +19,27 @@ interface FeedbackState {
 const initialState: FeedbackState = {
   feedback: {
     rating: 0,
-    hiringStatus: '',
-    description: '',
-    title: '',
-    summary: '',
+    hiringStatus: "",
+    description: "",
+    title: "",
+    summary: "",
     positive: [],
     negative: [],
-    details: '',
+    details: "",
     suggestions: [],
   },
 };
 
 export const feedbackSlice = createSlice({
-  name: 'feedback',
+  name: "feedback",
   initialState,
   reducers: {
-    updateFeedback: (state,
-        action: PayloadAction<Feedback>) => {
-            state.feedback = action.payload;
-        },
-            // Other reducers can be added here if needed
-        },
-    });
+    updateFeedback: (state, action: PayloadAction<Feedback>) => {
+      state.feedback = action.payload;
+    },
+    // Other reducers can be added here if needed
+  },
+});
 
 export const { updateFeedback } = feedbackSlice.actions;
 export default feedbackSlice.reducer;

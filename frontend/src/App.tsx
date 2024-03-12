@@ -6,7 +6,8 @@ import Feedback from "@src/Components/Feedback/Feedback";
 import SignedOutRoutes from "@src/Components/SignedOutRoutes/SignedOutRoutes";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+//const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const PUBLISHABLE_KEY = "***REMOVED***";
 
 if (!PUBLISHABLE_KEY) {
   throw new Error("Missing Publishable Key");
