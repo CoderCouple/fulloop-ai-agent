@@ -2,16 +2,24 @@ import { useClerk } from "@clerk/clerk-react";
 import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import { addMessage, updateCode } from "@src/app/features/sessionSlice";
+<<<<<<< HEAD
 import { IRootState } from "@src/app/store";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+=======
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+>>>>>>> 925b7df (Redux in code editor, timer and chat window)
 
 const CodeEditor = () => {
   const clerk = useClerk();
   const [currentCode, setCurrentCode] = useState("");
+<<<<<<< HEAD
   const code = useSelector(
     (state: IRootState) => state.session.code
   );
+=======
+>>>>>>> 925b7df (Redux in code editor, timer and chat window)
   const dispatch = useDispatch();
 
   const dispatchCode = (value: string | undefined) => {
@@ -47,7 +55,10 @@ const CodeEditor = () => {
             className="border border-solid"
             keepCurrentModel={true}
             onChange={dispatchCode}
+<<<<<<< HEAD
             defaultValue={code.content}
+=======
+>>>>>>> 925b7df (Redux in code editor, timer and chat window)
           />
           <div className="flex items-center justify-between">
             <div className="font-medium text-2xl mb-4 mt-5">Output Window</div>

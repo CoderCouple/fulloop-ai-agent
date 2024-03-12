@@ -22,7 +22,10 @@ const Timer = ({ callback }: TimerProps) => {
       if (!pause) {
         setSeconds((seconds) => seconds + 1);
         callback && callback(seconds + 1);
+<<<<<<< HEAD
         //console.log(`Update time in timer: ${seconds}`)
+=======
+>>>>>>> 925b7df (Redux in code editor, timer and chat window)
         dispatch(updateTime(seconds));
       }
     }, 1000);
