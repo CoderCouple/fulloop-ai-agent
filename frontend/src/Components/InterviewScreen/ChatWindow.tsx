@@ -33,6 +33,7 @@ const ChatWindow = () => {
         time: timeNow,
       })
     );
+    setInputMessage("")
   };
 
   const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
