@@ -1,7 +1,7 @@
 import { LinkIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
-import { UserButton } from "@clerk/clerk-react";
+//import { UserButton } from "@clerk/clerk-react";
 
 const endButtons = [
   {
@@ -52,7 +52,6 @@ const TopBar = () => {
               </button>
             </>
           ))}
-          <UserButton afterSignOutUrl="/" />
         </div>
       </nav>
     </header>
