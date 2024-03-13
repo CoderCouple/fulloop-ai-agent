@@ -1,7 +1,8 @@
 import { LinkIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
-//import { UserButton } from "@clerk/clerk-react";
+import { UserButton } from "@clerk/clerk-react";
+import { useNavigate } from "react-router-dom";
 
 const endButtons = [
   {
@@ -15,6 +16,7 @@ const endButtons = [
 ];
 
 const TopBar = () => {
+  const navigate = useNavigate();
   return (
     <header className="bg-white-50">
       <nav
@@ -46,12 +48,14 @@ const TopBar = () => {
                 type="button"
                 className="bg-main-color-900 inline-flex items-center gap-3 rounded-md px-3  py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                 key={endButton.name}
+                onClick={() => navigate("/feedback")}
               >
                 <endButton.icon className="-ml-0.5 h-5 w-5 text-white-50" />
                 <div className="text-white-50">{endButton.name}</div>
               </button>
             </>
           ))}
+          <UserButton afterSignOutUrl="/"/>
         </div>
       </nav>
     </header>

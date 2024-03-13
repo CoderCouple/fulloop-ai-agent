@@ -145,6 +145,7 @@ export const sessionSlice = createSlice({
     },
     updateTime: (state, action: PayloadAction<number>) => {
       state.time = action.payload;
+      //console.log("Update time in session slice:" + state.time)
     },
     updateProblemSolvingTime: (state, action: PayloadAction<number>) => {
       state.problemSolvingTime = action.payload;
@@ -169,7 +170,7 @@ export const sessionSlice = createSlice({
     
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
-        console.log(action.payload)
+        //console.log(action.payload)
         state.conversations.push(action.payload);
     },
   },
