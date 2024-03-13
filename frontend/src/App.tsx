@@ -1,13 +1,12 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter } from "react-router-dom";
 import "./App.css";
 import { ClerkProvider, SignedIn, SignedOut } from "@clerk/clerk-react";
-import TopBar from "@src/Components/Navigation/TopBar";
-import Feedback from "@src/Components/Feedback/Feedback";
-import SignedOutRoutes from "@src/Components/SignedOutRoutes/SignedOutRoutes";
-import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
+import SignedOutRoutes from "@src/Components/Routes/SignedOutRoutes";
+import SignedInRoutes from "./Components/Routes/SignedInRoutes";
 
 //const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const PUBLISHABLE_KEY = "***REMOVED***";
+const PUBLISHABLE_KEY =
+  "***REMOVED***";
 
 if (!PUBLISHABLE_KEY) {
   throw new Error("Missing Publishable Key");
@@ -18,11 +17,7 @@ function App() {
     <BrowserRouter>
       <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
         <SignedIn>
-          <TopBar />
-          <Routes>
-            <Route path="/" element={<InterviewScreen />} />
-            <Route path="feedback" element={<Feedback />} />
-          </Routes>
+         <SignedInRoutes/>
         </SignedIn>
         <SignedOut>
           <SignedOutRoutes />

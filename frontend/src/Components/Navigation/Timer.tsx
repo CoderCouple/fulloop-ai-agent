@@ -1,12 +1,15 @@
 import { PauseCircleIcon, PlayCircleIcon } from "@heroicons/react/16/solid";
 import { ClockIcon } from "@heroicons/react/24/outline";
+import { updateTime } from "@src/app/features/sessionSlice";
 import { useCallback, useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 
 interface TimerProps {
   callback?: (arg0: number) => void;
 }
 
 const Timer = ({ callback }: TimerProps) => {
+  const dispatch = useDispatch();
   const [pause, setPause] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const HOURS = Math.floor(seconds / 3600);
@@ -19,6 +22,8 @@ const Timer = ({ callback }: TimerProps) => {
       if (!pause) {
         setSeconds((seconds) => seconds + 1);
         callback && callback(seconds + 1);
+        //console.log(`Update time in timer: ${seconds}`)
+        dispatch(updateTime(seconds));
       }
     }, 1000);
     return () => clearInterval(interval);
