@@ -2,16 +2,9 @@ import Button from "@src/Shared/Button/Button";
 
 const WelcomeToPrepto = () => {
   return (
-    <div className="flex justify-center relative">
-      <img
-        src="/src/assets/LandingPage/landing_background_1.svg"
-        width={0}
-        height={0}
-        className="w-full absolute z-0"
-        alt=""
-      />
-      <div className="flex w-[85%] h-[52vw] items-center z-10 justify-between">
-        <div className="flex-row w-4/6">
+    <div className="flex justify-center relative bg-main-color-50">
+      <div className="flex max-sm:flex-col sm:w-[85%] items-center z-10 justify-between mb-16 max-sm:px-4">
+        <div className="flex-row sm:w-4/6">
           <div className="text-lg font-semibold text-main-color-900">
             Welcome to Prepto
           </div>
@@ -35,11 +28,19 @@ const WelcomeToPrepto = () => {
             interviews, and provides comprehensive feedback to enhance your
             skills.
           </div>
-          <a href="/home">
-            <Button title="Let's Start" className="rounded-full z-5 mt-6" />
-          </a>
+          <div className="flex gap-4">
+            <a href="/sign-in">
+              <Button title="Let's Start" className="rounded-full z-5 mt-6" />
+            </a>
+            <a href="#preptor-intro">
+              <Button
+                title="Meet Upcoming Preptors"
+                className="rounded-full z-5 mt-6"
+              />
+            </a>
+          </div>
         </div>
-        <div className="px-10">
+        <div className="max-sm:mt-16 sm:ps-10">
           <div className="flex flex-col items-center">
             <img
               width={300}
