@@ -1,17 +1,22 @@
 import { useSelector, useDispatch } from "react-redux";
-import { UserCircleIcon } from "@heroicons/react/20/solid";
+import {
+  MicrophoneIcon,
+  TrashIcon,
+  UserCircleIcon,
+} from "@heroicons/react/20/solid";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
+import { useReactMediaRecorder } from "react-media-recorder";
 
 interface ChatMessageProps {
   text: string;
   isAIAgent: boolean;
   time: string;
-  type: string
+  type: string;
 }
 
 const ChatWindow = () => {
@@ -34,7 +39,24 @@ const ChatWindow = () => {
         time: timeNow,
       })
     );
-    setInputMessage("")
+    setInputMessage("");
+  };
+  const [microphoneActive, setMicrophoneActive] = useState(false);
+  const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
+    useReactMediaRecorder({
+      audio: true,
+      blobPropertyBag: {
+        type: "audio/mpeg",
+      },
+    });
+
+  const onRecordClick = () => {
+    microphoneActive ? stopRecording() : startRecording();
+    setMicrophoneActive(!microphoneActive);
+  };
+
+  const onDeleteAudio = () => {
+    clearBlobUrl();
   };
 
   const ChatMessage = ({ text, isAIAgent, time, type }: ChatMessageProps) => {
@@ -117,19 +139,46 @@ const ChatWindow = () => {
             }}
           />
         </div>
-        <div className="pt-2 flex bg-white px-4 pb-4 rounded-b-3xl">
-          <input
-            className="block w-full rounded-md border-0 py-1.5 px-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-main-color-800 sm:text-sm sm:leading-6"
-            placeholder="Type your message here"
-            name="inputText"
-            onChange={(e) => setInputMessage(e.target.value)}
-            value={inputMessage}
-            onKeyUp={(event) => {
-              if (event.key === "Enter") {
-                sendMessage();
-              }
-            }}
+        <div className="pt-2 flex bg-white px-4 pb-4 rounded-b-3xl items-center">
+          <MicrophoneIcon
+            className={clsx(
+              "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
+              microphoneActive
+                ? "text-white-50 bg-main-color-900"
+                : "border-main-color-900 text-main-color-900 border-2"
+            )}
+            onClick={onRecordClick}
           />
+          {microphoneActive ? (
+            <div className="flex w-full">Recording</div>
+          ) : mediaBlobUrl ? (
+            <div className="flex items-center w-full my-1 me-4 ms-2">
+              <audio
+                src={mediaBlobUrl}
+                controls
+                // autoPlay
+                loop
+                className="flex w-full text-blue-400 h-6"
+              />
+              <TrashIcon
+                className="ml-0.5 h-5 w-5 cursor-pointer"
+                onClick={onDeleteAudio}
+              />
+            </div>
+          ) : (
+            <input
+              className="block w-full rounded-md border-0 py-1.5 px-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-main-color-800 sm:text-sm sm:leading-6"
+              placeholder="Type your message here"
+              name="inputText"
+              onChange={(e) => setInputMessage(e.target.value)}
+              value={inputMessage}
+              onKeyUp={(event) => {
+                if (event.key === "Enter") {
+                  sendMessage();
+                }
+              }}
+            />
+          )}
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
