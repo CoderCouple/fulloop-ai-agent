@@ -11,6 +11,7 @@ import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
 import { useReactMediaRecorder } from "react-media-recorder";
+import useSpeechToText from "./speech";
 
 interface ChatMessageProps {
   text: string;
@@ -41,23 +42,34 @@ const ChatWindow = () => {
     );
     setInputMessage("");
   };
+
+  const { isListening, startListening, stopListening, trancript } =
+    useSpeechToText();
+
   const [microphoneActive, setMicrophoneActive] = useState(false);
-  const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
-    useReactMediaRecorder({
-      audio: true,
-      blobPropertyBag: {
-        type: "audio/mpeg",
-      },
-    });
+  // const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
+  //   useReactMediaRecorder({
+  //     audio: true,
+  //     blobPropertyBag: {
+  //       type: "audio/mpeg",
+  //     },
+  //   });
+
+  const stopVoiceRecognition = () => {
+    setInputMessage(trancript);
+    console.log({ trancript });
+    stopListening();
+  };
 
   const onRecordClick = () => {
-    microphoneActive ? stopRecording() : startRecording();
+    // microphoneActive ? stopRecording() : startRecording();
+    isListening ? stopVoiceRecognition() : startListening();
     setMicrophoneActive(!microphoneActive);
   };
 
-  const onDeleteAudio = () => {
-    clearBlobUrl();
-  };
+  // const onDeleteAudio = () => {
+  //   clearBlobUrl();
+  // };
 
   const ChatMessage = ({ text, isAIAgent, time, type }: ChatMessageProps) => {
     return (
@@ -149,7 +161,7 @@ const ChatWindow = () => {
             )}
             onClick={onRecordClick}
           />
-          {microphoneActive ? (
+          {/* {microphoneActive ? (
             <div className="flex w-full">Recording</div>
           ) : mediaBlobUrl ? (
             <div className="flex items-center w-full my-1 me-4 ms-2">
@@ -178,7 +190,21 @@ const ChatWindow = () => {
                 }
               }}
             />
-          )}
+          )} */}
+          <textarea
+            rows={3}
+            name="comment"
+            id="comment"
+            className="flex my-1 w-full resize-none border-0 bg-transparent py-1.5 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6"
+            placeholder="Add your comment..."
+            onChange={(e) => setInputMessage(e.target.value)}
+            value={trancript ? inputMessage + trancript : inputMessage}
+            onKeyUp={(event) => {
+              if (event.key === "Enter") {
+                sendMessage();
+              }
+            }}
+          />
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
