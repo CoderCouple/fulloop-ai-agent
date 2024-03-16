@@ -2,7 +2,7 @@ import { useClerk } from "@clerk/clerk-react";
 import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import {
-  addMessage,
+//  addMessage,
   updateCode,
   setToken,
   updateOutput,
@@ -13,7 +13,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { encode } from "../../api/API";
 import {
   SubmissionPostRequest,
-  SubmissionPostResponse,
   getSubmission,
   postSubmission,
 } from "@src/api/API";
@@ -24,14 +23,12 @@ const CodeEditor = () => {
   const code = useSelector((state: IRootState) => state.session.code);
 
   const [currentCode, setCurrentCode] = useState("");
-  const [currentToken, setCurrentToken] = useState("");
   const language = useSelector((state: IRootState) => state.session.language);
 
   const dispatch = useDispatch();
 
   const dispatchToken = (value: string | undefined) => {
     if (typeof value === "string") {
-      setCurrentToken(value);
       dispatch(setToken(value));
     }
   };
@@ -39,22 +36,23 @@ const CodeEditor = () => {
   const dispatchCode = (value: string | undefined) => {
     if (typeof value === "string") {
       setCurrentCode(value);
+      console.log(currentCode)
       dispatch(updateCode(value));
     }
   };
 
-  const sendCode = () => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    dispatch(
-      addMessage({
-        value: currentCode,
-        type: "code",
-        role: "User",
-        time: timeNow,
-      })
-    );
-  };
+  // const sendCode = () => {
+  //   const date = new Date();
+  //   const timeNow = date.getHours() + ":" + date.getMinutes();
+  //   dispatch(
+  //     addMessage({
+  //       value: currentCode,
+  //       type: "code",
+  //       role: "User",
+  //       time: timeNow,
+  //     })
+  //   );
+  // };
 
   const submissionPostRequest: SubmissionPostRequest = {
     languageId: language.id,

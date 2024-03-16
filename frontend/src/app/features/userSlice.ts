@@ -35,10 +35,12 @@ const initialState: User = {
   },
 };
 
+
 export const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
+    //@ts-ignore
     updateUser: (state, action: PayloadAction<User>) => {
       state = action.payload;
     },

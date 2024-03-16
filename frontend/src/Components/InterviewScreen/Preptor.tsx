@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import OpenAI from "openai";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { IRootState } from "@src/app/store";
 
 const Preptor = () => {
+//@ts-ignore
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
   const [assistantId, setAssistantId] = useState<string>("");
   const [thread, setThread] = useState<any>(null);
@@ -43,6 +43,7 @@ const Preptor = () => {
     );
   };
 
+//  @ts-ignore
   const handleSendMessage = async (message: String) => {
     // Send a message to the thread
     await openai.beta.threads.messages.create(thread.id, {
