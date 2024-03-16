@@ -1,21 +1,24 @@
-import React, { useEffect, useRef } from 'react';
-import Prism from 'prismjs';
-import 'prismjs/themes/prism-tomorrow.css';
+import React, { useEffect, useRef } from "react";
+import Prism from "prismjs";
+import "prismjs/themes/prism-tomorrow.css";
 
 interface CodeBlockProps {
   code: string;
   language?: string; // Optional prop to specify the language
 }
 
-const CodeBlock: React.FC<CodeBlockProps> = ({ code = 'console.log("Hello World")', language = 'javascript' }) => {
+const CodeBlock: React.FC<CodeBlockProps> = ({
+  code = 'console.log("Hello World")',
+  language = "javascript",
+}) => {
   const codeRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
     const highlight = async () => {
-        await Prism.highlightAll(); 
-      };
+      await Prism.highlightAll();
+    };
     if (codeRef.current) {
-        highlight();
+      highlight();
     }
   }, [code]);
 
@@ -29,11 +32,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code = 'console.log("Hello World"
         selection.addRange(range);
 
         try {
-          document.execCommand('copy');
+          document.execCommand("copy");
           selection.removeAllRanges();
-          console.log('Code copied to clipboard!');
         } catch (err) {
-          console.error('Failed to copy: ', err);
+          console.error("Failed to copy: ", err);
         }
       }
     }
@@ -48,15 +50,18 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code = 'console.log("Hello World"
         Copy
       </button>
       <div className="flex">
-        <div className="text-gray-500 select-none p-5" >
-          {code.split('\n').map((_, index) => (
-            <div key={index} className="text-right">{index + 1}</div>
+        <div className="text-gray-500 select-none p-5">
+          {code.split("\n").map((_, index) => (
+            <div key={index} className="text-right">
+              {index + 1}
+            </div>
           ))}
         </div>
-        <pre className="flex-1 text-black text-sm overflow-auto border box-border rounded-lg" ref={codeRef}>
-          <code className={`language-${language}`}>
-            {code.trim()}
-          </code>
+        <pre
+          className="flex-1 text-black text-sm overflow-auto border box-border rounded-lg"
+          ref={codeRef}
+        >
+          <code className={`language-${language}`}>{code.trim()}</code>
         </pre>
       </div>
     </div>

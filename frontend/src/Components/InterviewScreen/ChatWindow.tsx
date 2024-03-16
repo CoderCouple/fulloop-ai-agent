@@ -62,12 +62,9 @@ const ChatWindow = () => {
   };
 
   const sendMessage = (inputValue?: string, role: string = "user") => {
-    console.log(inputMessage);
-    console.log(inputValue);
     const date = new Date();
     const timeNow = date.getHours() + ":" + date.getMinutes();
     const message = inputValue ? inputValue : inputMessage;
-    console.log(message);
     dispatch(
       addMessage({
         value: message,
@@ -99,7 +96,6 @@ const ChatWindow = () => {
 
     // Wait for the response to be ready
     while (response.status === "in_progress" || response.status === "queued") {
-      console.log("waiting...");
       setIsWaiting(true);
       await new Promise((resolve) => setTimeout(resolve, 5000));
       response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
@@ -120,7 +116,6 @@ const ChatWindow = () => {
 
     // Print the last message coming from the assistant
     if (lastMessage) {
-      console.log(lastMessage.content[0]["text"].value);
       sendMessage(lastMessage.content[0]["text"].value, "AI");
     }
   };
@@ -141,7 +136,6 @@ const ChatWindow = () => {
 
   const stopVoiceRecognition = () => {
     setInputMessage(trancript);
-    console.log({ trancript });
     stopListening();
   };
 

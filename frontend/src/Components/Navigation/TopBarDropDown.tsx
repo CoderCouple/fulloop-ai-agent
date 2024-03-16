@@ -6,23 +6,21 @@ import { IRootState } from "@src/app/store";
 import { useDispatch, useSelector } from "react-redux";
 
 const languages = [
-  { name: "Python", id:92, version: "Python (3.11.2)",href: "#" },
-  { name: "C++", id:54, version: "GCC (9.2.0)", href: "#" },
-  { name: "Java", id:91, version: "JDK (17.0.6)", href: "#" },
-  { name: "Javascript", id:93, version: "Node (18.15.0)", href: "#" },
+  { name: "Python", id: 92, version: "Python (3.11.2)", href: "#" },
+  { name: "C++", id: 54, version: "GCC (9.2.0)", href: "#" },
+  { name: "Java", id: 91, version: "JDK (17.0.6)", href: "#" },
+  { name: "Javascript", id: 93, version: "Node (18.15.0)", href: "#" },
 ];
 
 const TopBarDropDown: React.FC = () => {
-
-  const language =  useSelector(
+  const language = useSelector(
     (state: IRootState) => state.session.language // Default to Javascript
   );
   const dispatch = useDispatch();
 
   const dispatchLanguage = (value: Language) => {
-    console.log(value);
-    dispatch(setLanguage(value)) 
-  }
+    dispatch(setLanguage(value));
+  };
 
   // Type the event handler function
   const handleItemClick = (item: Language) => {

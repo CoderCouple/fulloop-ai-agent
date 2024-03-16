@@ -8,10 +8,8 @@ const useSpeechToText = () => {
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window)) {
-      console.log(" not supported");
       return;
     }
-    console.log("supported");
 
     // global = new window.webkitSpeechRecognition();
     recogRef.current = new window.webkitSpeechRecognition();
@@ -51,7 +49,6 @@ const useSpeechToText = () => {
   };
 
   const stopListening = () => {
-    console.log({ global, isListening, k: recogRef.current });
     if (recogRef && recogRef.current !== null && isListening) {
       recogRef.current.stop();
       console.log("stopping");

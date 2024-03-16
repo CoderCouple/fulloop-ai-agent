@@ -33,7 +33,6 @@ const Preptor = () => {
   const sendMessage = (inputValue: string) => {
     const date = new Date();
     const timeNow = date.getHours() + ":" + date.getMinutes();
-    console.log(inputValue ? inputValue : "");
     dispatch(
       addMessage({
         value: inputValue,
@@ -61,7 +60,6 @@ const Preptor = () => {
 
     // Wait for the response to be ready
     while (response.status === "in_progress" || response.status === "queued") {
-      console.log("waiting...");
       setIsWaiting(true);
       await new Promise((resolve) => setTimeout(resolve, 5000));
       response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
@@ -82,7 +80,6 @@ const Preptor = () => {
 
     // Print the last message coming from the assistant
     if (lastMessage) {
-      console.log(lastMessage.content[0]["text"].value);
       sendMessage(lastMessage);
     }
   };
