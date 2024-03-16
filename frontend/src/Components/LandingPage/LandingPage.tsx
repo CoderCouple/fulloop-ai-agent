@@ -4,13 +4,6 @@ import QuickStart from "./QuickStart";
 import PreptorIntros from "./PreptorIntros";
 import Footer from "./Footer";
 
-const navigation = [
-  {
-    name: "Home",
-    href: "#",
-  },
-];
-
 const LandingPage = () => {
   return (
     <div>
@@ -29,17 +22,6 @@ const LandingPage = () => {
                 height={24}
               />
             </a>
-          </div>
-          <div className="flex gap-x-12">
-            {navigation.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className="text-base font-semibold leading-6 text-gray-900"
-              >
-                {item.name}
-              </a>
-            ))}
           </div>
           <div className="flex flex-1 justify-end">
             <a href="/sign-in">
