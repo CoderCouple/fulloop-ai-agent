@@ -6,7 +6,7 @@ const Footer = () => {
       <div className="flex justify-center bg-primary-50">
         <div className="w-[85%] flex justify-between md:gap-8 pt-10">
           <img
-            src="/src/assets/LandingPage/GirlSendingMail.png"
+            src="/assets/LandingPage/GirlSendingMail.png"
             width="45%"
             height={20}
             className="max-md:hidden max-w-[400px] pt-6"
@@ -33,7 +33,7 @@ const Footer = () => {
       <div className="flex justify-center bg-main-color-900">
         <div className="w-[85%] flex justify-between my-10 max-md:flex-col gap-4">
           <img
-            src="/src/assets/logo.svg"
+            src="/assets/logo.svg"
             alt="Prepto Logo"
             width={150}
             height={24}
@@ -47,10 +47,10 @@ const Footer = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <img src="/src/assets/LandingPage/LinkedinIcon.png" width={45} />
-              <img src="/src/assets/LandingPage/InstagramIcon.png" width={45} />
-              <img src="/src/assets/LandingPage/XIcon.png" width={45} />
-              <img src="/src/assets/LandingPage/YouTubeIcon.png" width={45} />
+              <img src="/assets/LandingPage/LinkedinIcon.png" width={45} />
+              <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
+              <img src="/assets/LandingPage/XIcon.png" width={45} />
+              <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
             </div>
           </div>
         </div>

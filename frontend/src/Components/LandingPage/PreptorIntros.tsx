@@ -8,7 +8,7 @@ const PreptorInfo = [
     from: "Amazon, Ebay, Yahoo",
     description:
       "Sunils is a full stack engineer with extensive experience in all aspects of software engineering - backend, frontend and even mobile. He imparts his senior engineer knowledge to his preptor who takes you to the depths of system design.",
-    imageUrl: "/src/assets/LandingPage/SunilAIFace.png",
+    imageUrl: "/assets/LandingPage/SunilAIFace.png",
   },
   {
     id: 2,
@@ -17,7 +17,7 @@ const PreptorInfo = [
     from: "Meta",
     description:
       "Payal's Preptor exhibits a deep knowledge of how data engineering interviews are conducted at Meta and other small and big companies. She is an expert SQL programmer and conducts interviews very interactively.",
-    imageUrl: "/src/assets/LandingPage/PayalAIFace.png",
+    imageUrl: "/assets/LandingPage/PayalAIFace.png",
   },
   {
     id: 3,
@@ -26,7 +26,7 @@ const PreptorInfo = [
     from: "Amazon",
     description:
       "This upcoming Preptor is a modeled after a very talented staff ML scientist with a 6+ year tenure at Amazon. He has conducted several ML depth and breadth interviews.",
-    imageUrl: "/src/assets/LandingPage/DarshanAIFace.png",
+    imageUrl: "/assets/LandingPage/DarshanAIFace.png",
   },
   {
     id: 4,
@@ -35,7 +35,7 @@ const PreptorInfo = [
     from: "Google",
     description:
       "This preptor takes after Rakesh who has extensive software engineering experience with specialization in Mobile Development. Rakesh has worked at and interviewed several candidates at Meta, Twitter, Snap, and Google.",
-    imageUrl: "/src/assets/LandingPage/RakeshAIFace.png",
+    imageUrl: "/assets/LandingPage/RakeshAIFace.png",
   },
 ];
 
