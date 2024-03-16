@@ -9,7 +9,7 @@ interface Code {
 
 // Define a type for individual messages in the conversation
 interface Message {
-    value: string;
+    value: any;
     type: string; // "Code" or "Text" or any other type you might have
     role: string; // "User", "Interviewer", "AI"
     time: string;
@@ -32,6 +32,7 @@ interface SessionState {
 
 // Define the initial state using that type
 const initialState: SessionState = {
+  userName: "",
   recording: false,
   mode: '',
   language: '',
@@ -46,77 +47,10 @@ const initialState: SessionState = {
     userComplexity: '',
     aiComplexity: '',
   },
-  conversations:  [{
-    value: "Hi Peter",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi",
-    type: "text",
-    role: "User",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi Peter Parker, is your task done?",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
+  conversations:  [
   {
     value:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
-    type: "text",
-    role: "User",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi Peter",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi",
-    type: "text",
-    role: "User",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi Peter Parker, is your task done?",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
-    type: "text",
-    role: "User",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi Peter",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi",
-    type: "text",
-    role: "User",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value: "Hi Peter Parker, is your task done?",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-  {
-    value:
-      "Hi, nice to be here, I am currentlyy doing my task, I will try to complete soon.",
+      "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
     type: "text",
     role: "AI",
     time: (new Date()).toLocaleTimeString('en-US')
@@ -170,7 +104,7 @@ export const sessionSlice = createSlice({
     
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
-        //console.log(action.payload)
+        console.log(action.payload)
         state.conversations.push(action.payload);
     },
   },
