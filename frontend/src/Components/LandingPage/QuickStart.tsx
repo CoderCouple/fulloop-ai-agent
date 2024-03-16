@@ -1,7 +1,7 @@
 const QuickStartElements = [
   {
     id: 1,
-    preview: "/src/assets/LandingPage/SignupPage.png",
+    preview: "/assets/LandingPage/SignupPage.png",
     icon: "src/assets/LandingPage/SignupIcon.png",
     title: "1. Signup/Login",
     description:
@@ -9,7 +9,7 @@ const QuickStartElements = [
   },
   {
     id: 2,
-    preview: "/src/assets/LandingPage/InterviewScreenPage.png",
+    preview: "/assets/LandingPage/InterviewScreenPage.png",
     icon: "src/assets/LandingPage/InterviewIcon.png",
     title: "2. Interview",
     description:
@@ -17,7 +17,7 @@ const QuickStartElements = [
   },
   {
     id: 3,
-    preview: "/src/assets/LandingPage/FeedbackPage.png",
+    preview: "/assets/LandingPage/FeedbackPage.png",
     icon: "src/assets/LandingPage/FeedbackIcon.png",
     title: "3. Feedback",
     description:

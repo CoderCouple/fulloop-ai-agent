@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: "@src", replacement: "/src" },
-      { find: "@assets", replacement: path.resolve(__dirname, "src/assets") }, // Corrected this line
+      { find: "@assets", replacement: path.resolve(__dirname, "public/assets") }, // Corrected this line
     ],
   },
 });

@@ -45,7 +45,7 @@ const WelcomeToPrepto = () => {
             <img
               width={300}
               height={0}
-              src="/src/assets/LandingPage/PayalImage.png"
+              src="/assets/LandingPage/PayalImage.png"
               alt=""
             />
             <div className="bg-white-50 px-4 py-2 rounded-xl">
