@@ -1,10 +1,13 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Define a type for the code part of the session
-interface Code {
-    content: string;
-    userComplexity: string;
-    aiComplexity: string;
+export interface Code {
+  content: string;
+  userComplexity: string;
+  aiComplexity: string;
+  input: string | null;
+  output:  string | null;
+  error:  string | null;
 }
 
 // Define a type for individual messages in the conversation
@@ -13,13 +16,24 @@ interface Message {
     type: string; // "Code" or "Text" or any other type you might have
     role: string; // "User", "Interviewer", "AI"
     time: string;
+
+}
+
+// Define an interface for the language items
+export interface Language {
+  name: string;
+  id: number;
+  version: string;
+  href: string;
 }
 
 // Define a type for the session slice state
 interface SessionState {
+  userName: String,
   recording: boolean;
   mode: string; // "Practice" or "Proctor"
-  language: string;
+  language: Language;
+  token: String;
   totalTime: number;
   stage: string; // "Problem solving", "Coding", or "Debugging"
   time: number; // number of seconds since interview started
@@ -34,18 +48,27 @@ interface SessionState {
 const initialState: SessionState = {
   userName: "",
   recording: false,
-  mode: '',
-  language: '',
+  mode: "",
+  language: {
+    name: "Javascript",
+    id: 93,
+    version: "Node (18.15.0)",
+    href: "#",
+  },
+  token: "",
   totalTime: 0,
-  stage: '',
+  stage: "",
   time: 0,
   problemSolvingTime: 0,
   codingTime: 0,
   debuggingTime: 0,
   code: {
-    content: '',
-    userComplexity: '',
-    aiComplexity: '',
+    content: "",
+    userComplexity: "",
+    aiComplexity: "",
+    input: "",
+    output: "",
+    error: "",
   },
   conversations:  [
   {
@@ -59,7 +82,7 @@ const initialState: SessionState = {
 }
 
 export const sessionSlice = createSlice({
-  name: 'session',
+  name: "session",
   initialState,
   reducers: {
     setRecording: (state, action: PayloadAction<boolean>) => {
@@ -68,8 +91,11 @@ export const sessionSlice = createSlice({
     setMode: (state, action: PayloadAction<string>) => {
       state.mode = action.payload;
     },
-    setLanguage: (state, action: PayloadAction<string>) => {
+    setLanguage: (state, action: PayloadAction<Language>) => {
       state.language = action.payload;
+    },
+    setToken: (state, action: PayloadAction<string>) => {
+      state.token = action.payload;
     },
     setTotalTime: (state, action: PayloadAction<number>) => {
       state.totalTime = action.payload;
@@ -90,38 +116,50 @@ export const sessionSlice = createSlice({
     updateDebuggingTime: (state, action: PayloadAction<number>) => {
       state.debuggingTime = action.payload;
     },
-    
+
     // Reducers for the "Code" part of the session
     updateCode: (state, action: PayloadAction<string>) => {
-        state.code.content = action.payload;
+      state.code.content = action.payload;
     },
     updateUserComplexity: (state, action: PayloadAction<string>) => {
-        state.code.userComplexity = action.payload;
+      state.code.userComplexity = action.payload;
     },
     updateAIComplexity: (state, action: PayloadAction<string>) => {
-        state.code.aiComplexity = action.payload;
+      state.code.aiComplexity = action.payload;
     },
-    
+    updateInput: (state, action: PayloadAction<string | null>) => {
+      state.code.input = action.payload;
+    },
+    updateOutput: (state, action: PayloadAction<string | null>) => {
+      state.code.output = action.payload;
+    },
+    updateError: (state, action: PayloadAction<string | null>) => {
+      state.code.error = action.payload;
+    },
+
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
         console.log(action.payload)
         state.conversations.push(action.payload);
-    },
-  },
-});
+  }
+}});
 
 // Export the action creators
-export const { 
-  setRecording, 
-  setMode, 
-  setLanguage, 
-  setTotalTime, 
-  setStage, 
+export const {
+  setRecording,
+  setMode,
+  setLanguage,
+  setToken,
+  setTotalTime,
+  setStage,
   updateTime,
   updateProblemSolvingTime,
   updateCodingTime,
   updateDebuggingTime,
   updateCode,
+  updateInput,
+  updateOutput,
+  updateError,
   updateUserComplexity,
   updateAIComplexity,
   addMessage,
