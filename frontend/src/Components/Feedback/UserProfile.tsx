@@ -15,7 +15,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ profileImageUrl="https://grav
           <img
             className="w-4/5 h-4/5 rounded-full"
             src={profileImageUrl}
-            alt="Profile Image"
+            alt={"Profile Image " + percentage + status}
           />
           <div className="bg-white-50 relative top-[20%] h-14 w-4/5 flex items-center justify-center rounded-lg">
             <p className="font-mono font-bold text-2xl">{name}</p>

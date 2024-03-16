@@ -4,7 +4,7 @@ const useSpeechToText = () => {
   const [isListening, setIsListening] = useState(false);
   const [trancript, setTranscript] = useState("");
   const recogRef = useRef<SpeechRecognition>(null);
-  let global: SpeechRecognition;
+  // let global: SpeechRecognition;
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window)) {
@@ -12,8 +12,9 @@ const useSpeechToText = () => {
     }
 
     // global = new window.webkitSpeechRecognition();
-    recogRef.current = new window.webkitSpeechRecognition();
-    const recognition = recogRef.current;
+    // recogRef.current = new window.webkitSpeechRecognition();
+    // const recognition = recogRef.current;
+    const recognition = new window.webkitSpeechRecognition();;
     recognition.interimResults = true;
     recognition.lang = "en-US";
     recognition.continuous = true;

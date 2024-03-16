@@ -12,7 +12,7 @@ export interface CardSegments {
   segmentValue: string;
 }
 
-const ParameterCard: React.FC<CardProps> = (prop) => {
+const PerformanceCard: React.FC<CardProps> = (prop) => {
   return (
     <div className="flex flex-col items-start justify-start box-border min-w-[20rem] max-w-[20rem] mx-5 my-5">
       <div className="self-stretch rounded-xl hover:bg-stone-100 bg-neutral-white shadow-[0px_0px_4px_rgba(0,_0,_0,_0.5)] flex flex-row items-start justify-start py-[1rem] px-[1rem] gap-[1rem_1rem]">
@@ -33,7 +33,7 @@ const ParameterCard: React.FC<CardProps> = (prop) => {
             </div>
           </div>
         </div>
-        {prop.segments.map((item, index) => (
+        {prop.segments.map((item) => (
           <div className="flex flex-row items-centre justify-centre">
             <div className="flex flex-col items-centre justify-centre gap-[1.5rem_1rem]">
               <div className="flex justify-center items-center text-sm text-slate-500">
@@ -52,4 +52,4 @@ const ParameterCard: React.FC<CardProps> = (prop) => {
   );
 };
 
-export default ParameterCard;
+export default PerformanceCard;

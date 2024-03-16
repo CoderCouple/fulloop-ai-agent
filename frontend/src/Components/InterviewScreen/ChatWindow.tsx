@@ -1,7 +1,6 @@
 import { useSelector, useDispatch } from "react-redux";
 import {
   MicrophoneIcon,
-  TrashIcon,
   UserCircleIcon,
 } from "@heroicons/react/20/solid";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
@@ -10,7 +9,6 @@ import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useState } from "react";
-import { useReactMediaRecorder } from "react-media-recorder";
 import useSpeechToText from "./speech";
 import OpenAI from "openai";
 
@@ -54,12 +52,12 @@ const ChatWindow = () => {
     setThread(thread);
   };
 
-  const handleSendAction = () => {
-    if (isListening) {
-      onRecordClick();
-    }
-    sendMessage();
-  };
+  // const handleSendAction = () => {
+  //   if (isListening) {
+  //     onRecordClick();
+  //   }
+  //   sendMessage();
+  // };
 
   const sendMessage = (inputValue?: string, role: string = "user") => {
     const date = new Date();
@@ -149,7 +147,7 @@ const ChatWindow = () => {
   //   clearBlobUrl();
   // };
 
-  const ChatMessage = ({ text, isAIAgent, time, type }: ChatMessageProps) => {
+  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
     return (
       <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
         <div className="h-full flex-col-reverse flex text-xs text-slate-500">
