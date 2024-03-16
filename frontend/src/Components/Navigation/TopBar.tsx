@@ -55,7 +55,7 @@ const TopBar = () => {
               </button>
             </>
           ))}
-          <UserButton afterSignOutUrl="/"/>
+          <UserButton afterSignOutUrl="/" />
         </div>
       </nav>
     </header>

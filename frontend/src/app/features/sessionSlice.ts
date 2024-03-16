@@ -6,17 +6,16 @@ export interface Code {
   userComplexity: string;
   aiComplexity: string;
   input: string | null;
-  output:  string | null;
-  error:  string | null;
+  output: string | null;
+  error: string | null;
 }
 
 // Define a type for individual messages in the conversation
 interface Message {
-    value: any;
-    type: string; // "Code" or "Text" or any other type you might have
-    role: string; // "User", "Interviewer", "AI"
-    time: string;
-
+  value: any;
+  type: string; // "Code" or "Text" or any other type you might have
+  role: string; // "User", "Interviewer", "AI"
+  time: string;
 }
 
 // Define an interface for the language items
@@ -29,7 +28,7 @@ export interface Language {
 
 // Define a type for the session slice state
 interface SessionState {
-  userName: String,
+  userName: String;
   recording: boolean;
   mode: string; // "Practice" or "Proctor"
   language: Language;
@@ -70,16 +69,16 @@ const initialState: SessionState = {
     output: "",
     error: "",
   },
-  conversations:  [
-  {
-    value:
-      "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-],
-}
+  conversations: [
+    {
+      value:
+        "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
+      type: "text",
+      role: "AI",
+      time: new Date().toLocaleTimeString("en-US"),
+    },
+  ],
+};
 
 export const sessionSlice = createSlice({
   name: "session",
@@ -105,7 +104,6 @@ export const sessionSlice = createSlice({
     },
     updateTime: (state, action: PayloadAction<number>) => {
       state.time = action.payload;
-      //console.log("Update time in session slice:" + state.time)
     },
     updateProblemSolvingTime: (state, action: PayloadAction<number>) => {
       state.problemSolvingTime = action.payload;
@@ -139,10 +137,10 @@ export const sessionSlice = createSlice({
 
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
-        console.log(action.payload)
-        state.conversations.push(action.payload);
-  }
-}});
+      state.conversations.push(action.payload);
+    },
+  },
+});
 
 // Export the action creators
 export const {
