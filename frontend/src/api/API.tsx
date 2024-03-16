@@ -1,16 +1,15 @@
 import axios from "axios";
 
 export const API_BASE_URL = "https://judge0-ce.p.rapidapi.com";
-export const RAPIDAPI_KEY ="***REMOVED***";
+export const RAPIDAPI_KEY =
+  "***REMOVED***";
 export const RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com";
 export const CONTENT_TYPE = "application/json";
-
 
 //https://jojozhuang.github.io/tutorial/online-judge-building-web-app-with-mean-stack
 //https://jojozhuang.github.io/tutorial/online-judge-building-web-app-with-mean-stack/
 //https://simplecoding.dev/articles/nilmadhab/let-s-deploy-our-online-code-executor-in-google-cloud-3o32
 //https://rapidapi.com/judge0-official/api/judge0-ce/
-
 
 /* =========================== [POST] Submission API ======================================= */
 export interface SubmissionPostRequest {
@@ -45,7 +44,6 @@ export const postSubmission = async (
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error(error);
@@ -81,7 +79,6 @@ export const getSubmission = async (
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return transformToSubmissionResult(response.data);
   } catch (error) {
     console.error(error);
@@ -157,9 +154,9 @@ function transformToSubmissionResult(data: any): SubmissionGetResponse {
     stackLimit: data.stack_limit,
     maxProcessesOrThreads: data.max_processes_and_or_threads,
     isPerProcessThreadTimeLimitEnabled:
-    data.enable_per_process_and_thread_time_limit,
+      data.enable_per_process_and_thread_time_limit,
     isPerProcessThreadMemoryLimitEnabled:
-    data.enable_per_process_and_thread_memory_limit,
+      data.enable_per_process_and_thread_memory_limit,
     maxFileSize: data.max_file_size,
     compileOutput: data.compile_output ? atob(data.compile_output) : null,
     exitCode: data.exit_code,
@@ -190,7 +187,7 @@ export const getLanguage = async (languageId: String) => {
     method: "GET",
     timeout: 5000,
     url: `${API_BASE_URL}/languages/${languageId}`,
-    params: { base64_encoded: "true", fields: "*"},
+    params: { base64_encoded: "true", fields: "*" },
     headers: {
       "content-type": CONTENT_TYPE,
       "X-RapidAPI-Key": RAPIDAPI_KEY,
@@ -200,7 +197,6 @@ export const getLanguage = async (languageId: String) => {
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error(error);
@@ -227,7 +223,6 @@ export const getLanguages = async () => {
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error(error);
@@ -254,7 +249,6 @@ export const getStatuses = async () => {
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error(error);
@@ -281,7 +275,6 @@ export const getConfig = async () => {
 
   try {
     const response = await axios.request(options);
-    console.log(response.data);
     return response.data;
   } catch (error) {
     console.error(error);
@@ -291,18 +284,17 @@ export const getConfig = async () => {
 
 //getConfig()
 
-
 export const encode = (str: string): string => {
   return btoa(unescape(encodeURIComponent(str || "")));
-}
+};
 
 export const decode = (bytes: string | null | undefined): string => {
   // Ensure 'bytes' is a string to prevent runtime errors in 'atob'
   const safeBytes = bytes || "";
   const escaped = escape(atob(safeBytes));
   try {
-      return decodeURIComponent(escaped);
+    return decodeURIComponent(escaped);
   } catch {
-      return unescape(escaped);
+    return unescape(escaped);
   }
-}
+};
