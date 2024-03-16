@@ -1,18 +1,18 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Define a type for the code part of the session
 interface Code {
-    content: string;
-    userComplexity: string;
-    aiComplexity: string;
+  content: string;
+  userComplexity: string;
+  aiComplexity: string;
 }
 
 // Define a type for individual messages in the conversation
 interface Message {
-    value: any;
-    type: string; // "Code" or "Text" or any other type you might have
-    role: string; // "User", "Interviewer", "AI"
-    time: string;
+  value: any;
+  type: string; // "Code" or "Text" or any other type you might have
+  role: string; // "User", "Interviewer", "AI"
+  time: string;
 }
 
 // Define a type for the session slice state
@@ -32,34 +32,33 @@ interface SessionState {
 
 // Define the initial state using that type
 const initialState: SessionState = {
-  userName: "",
   recording: false,
-  mode: '',
-  language: '',
+  mode: "",
+  language: "",
   totalTime: 0,
-  stage: '',
+  stage: "",
   time: 0,
   problemSolvingTime: 0,
   codingTime: 0,
   debuggingTime: 0,
   code: {
-    content: '',
-    userComplexity: '',
-    aiComplexity: '',
+    content: "",
+    userComplexity: "",
+    aiComplexity: "",
   },
-  conversations:  [
-  {
-    value:
-      "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
-    type: "text",
-    role: "AI",
-    time: (new Date()).toLocaleTimeString('en-US')
-  },
-],
-}
+  conversations: [
+    {
+      value:
+        "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
+      type: "text",
+      role: "AI",
+      time: new Date().toLocaleTimeString("en-US"),
+    },
+  ],
+};
 
 export const sessionSlice = createSlice({
-  name: 'session',
+  name: "session",
   initialState,
   reducers: {
     setRecording: (state, action: PayloadAction<boolean>) => {
@@ -90,33 +89,44 @@ export const sessionSlice = createSlice({
     updateDebuggingTime: (state, action: PayloadAction<number>) => {
       state.debuggingTime = action.payload;
     },
-    
+
     // Reducers for the "Code" part of the session
     updateCode: (state, action: PayloadAction<string>) => {
-        state.code.content = action.payload;
+      state.code.content = action.payload;
     },
     updateUserComplexity: (state, action: PayloadAction<string>) => {
-        state.code.userComplexity = action.payload;
+      state.code.userComplexity = action.payload;
     },
     updateAIComplexity: (state, action: PayloadAction<string>) => {
-        state.code.aiComplexity = action.payload;
+      state.code.aiComplexity = action.payload;
     },
-    
+
     // Reducer to handle conversation messages
     addMessage: (state, action: PayloadAction<Message>) => {
-        console.log(action.payload)
-        state.conversations.push(action.payload);
+      console.log(action.payload);
+      state.conversations.push(action.payload);
+    },
+    sendMessageReducer: (state, action: PayloadAction<string>) => {
+      const date = new Date();
+      const timeNow = date.getHours() + ":" + date.getMinutes();
+      // console.log(inputValue ? inputValue : "");
+      addMessage({
+        value: action.payload,
+        type: "text",
+        role: "User",
+        time: timeNow,
+      });
     },
   },
 });
 
 // Export the action creators
-export const { 
-  setRecording, 
-  setMode, 
-  setLanguage, 
-  setTotalTime, 
-  setStage, 
+export const {
+  setRecording,
+  setMode,
+  setLanguage,
+  setTotalTime,
+  setStage,
   updateTime,
   updateProblemSolvingTime,
   updateCodingTime,
@@ -125,6 +135,7 @@ export const {
   updateUserComplexity,
   updateAIComplexity,
   addMessage,
+  sendMessageReducer
   // More action creators here
 } = sessionSlice.actions;
 

@@ -8,10 +8,10 @@ import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
-import { addMessage } from "@src/app/features/sessionSlice";
+import { addMessage, sendMessageReducer } from "@src/app/features/sessionSlice";
 import { useEffect, useState } from "react";
 import { useReactMediaRecorder } from "react-media-recorder";
-import useSpeechToText from "./speech";
+import useSpeechToText from "./Speech";
 import OpenAI from "openai";
 
 interface ChatMessageProps {
@@ -62,8 +62,8 @@ const ChatWindow = () => {
   };
 
   const sendMessage = (inputValue?: string, role: string = "user") => {
-    console.log(inputMessage);
-    console.log(inputValue);
+    console.log("inputmessage " + inputMessage);
+    console.log("inputvalue " + inputValue);
     const date = new Date();
     const timeNow = date.getHours() + ":" + date.getMinutes();
     const message = inputValue ? inputValue : inputMessage;
@@ -306,7 +306,15 @@ const ChatWindow = () => {
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
-            onClick={() => sendMessage()}
+            onClick={() => {
+              if (isListening) {
+                //onRecordClick();
+                sendMessage(trancript);
+                stopVoiceRecognition();
+              } else {
+                dispatch(sendMessageReducer(inputMessage));
+              }
+            }}
           />
         </div>
       </div>

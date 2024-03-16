@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { IRootState } from "@src/app/store";
 
-const Preptor = () => {
+const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
   const [assistantId, setAssistantId] = useState<string>("");
   const [thread, setThread] = useState<any>(null);
@@ -43,8 +43,8 @@ const Preptor = () => {
       })
     );
   };
-
-  const handleSendMessage = async (message: String) => {
+  
+ const getPreptorMessage = async (message: any) => {
     // Send a message to the thread
     await openai.beta.threads.messages.create(thread.id, {
       role: "user",
@@ -83,9 +83,9 @@ const Preptor = () => {
     // Print the last message coming from the assistant
     if (lastMessage) {
       console.log(lastMessage.content[0]["text"].value);
-      sendMessage(lastMessage);
+      sendMessage(lastMessage.content[0]["text"].value, "AI");
     }
-  };
+  }
 };
 
-export default Preptor;
+export default usePreptor;
