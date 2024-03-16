@@ -9,9 +9,10 @@ import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useReactMediaRecorder } from "react-media-recorder";
 import useSpeechToText from "./speech";
+import OpenAI from "openai";
 
 interface ChatMessageProps {
   text: string;
@@ -28,20 +29,103 @@ const ChatWindow = () => {
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
 
-  const sendMessage = (inputValue?: string) => {
+  //Preptor code
+  const [isWaiting, setIsWaiting] = useState<boolean>(false);
+  const [assistantId, setAssistantId] = useState<string>("");
+  const [thread, setThread] = useState<any>(null);
+  const [openai, setOpenai] = useState<any>(null);
+
+  useEffect(() => {
+    initChatBot();
+  }, []);
+
+  const initChatBot = async () => {
+    const openai = new OpenAI({
+      // This is just for testing, we have to remove it from here before deployment
+      apiKey: "***REMOVED***",
+      dangerouslyAllowBrowser: true,
+    });
+
+    // Create a thread
+    const thread = await openai.beta.threads.create();
+
+    setOpenai(openai);
+    setAssistantId("asst_YM9H10swd0wuqKJTCyMDF9GG");
+    setThread(thread);
+  };
+
+  const handleSendAction = () => {
+    if (isListening) {
+      onRecordClick();
+    }
+    sendMessage();
+  };
+
+  const sendMessage = (inputValue?: string, role: string = "user") => {
+    console.log(inputMessage);
+    console.log(inputValue);
     const date = new Date();
     const timeNow = date.getHours() + ":" + date.getMinutes();
-    console.log(inputValue ? inputValue : inputMessage);
+    const message = inputValue ? inputValue : inputMessage;
+    console.log(message);
     dispatch(
       addMessage({
-        value: inputValue ? inputValue : inputMessage,
+        value: message,
         type: "text",
-        role: "User",
+        role: role,
         time: timeNow,
       })
     );
     setInputMessage("");
+    if (role === "user") {
+      getPreptorMessage(message);
+    }
   };
+
+  const getPreptorMessage = async (message: any) => {
+    // Send a message to the thread
+    await openai.beta.threads.messages.create(thread.id, {
+      role: "user",
+      content: message,
+    });
+
+    // Run the assistant
+    const run = await openai.beta.threads.runs.create(thread.id, {
+      assistant_id: assistantId,
+    });
+
+    // Create a response
+    let response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
+
+    // Wait for the response to be ready
+    while (response.status === "in_progress" || response.status === "queued") {
+      console.log("waiting...");
+      setIsWaiting(true);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
+    }
+
+    setIsWaiting(false);
+
+    // Get the messages for the thread
+    const messageList = await openai.beta.threads.messages.list(thread.id);
+
+    // Find the last message for the current run
+    const lastMessage = messageList.data
+      .filter(
+        (message: any) =>
+          message.run_id === run.id && message.role === "assistant"
+      )
+      .pop();
+
+    // Print the last message coming from the assistant
+    if (lastMessage) {
+      console.log(lastMessage.content[0]["text"].value);
+      sendMessage(lastMessage.content[0]["text"].value, "AI");
+    }
+  };
+
+  //Preptor code ends
 
   const { isListening, startListening, stopListening, trancript } =
     useSpeechToText();
@@ -90,7 +174,7 @@ const ChatWindow = () => {
           </div>
           <div
             className={clsx(
-              "max-w-60  rounded-b-xl p-1.5 text-xs",
+              "max-w-80 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
               isAIAgent
                 ? "rounded-tr-xl bg-white-50"
                 : "rounded-tl-xl bg-main-color-900 text-white-50"
@@ -129,6 +213,20 @@ const ChatWindow = () => {
             )}
           </div>
         ))}
+      </div>
+      <div>
+        {isWaiting ? (
+          <div className="flex">
+            <ChatMessage
+              text={"typing..."}
+              isAIAgent={true}
+              time={"..."}
+              type={"text"}
+            />
+          </div>
+        ) : (
+          <div />
+        )}
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
