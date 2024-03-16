@@ -2,7 +2,7 @@ const QuickStartElements = [
   {
     id: 1,
     preview: "/assets/LandingPage/SignupPage.png",
-    icon: "src/assets/LandingPage/SignupIcon.png",
+    icon: "/assets/LandingPage/SignupIcon.png",
     title: "1. Signup/Login",
     description:
       "Begin your journey with Preptor by logging in. Once inside, you'll gain access to your personalized dashboard, showcasing your Streaks, Interview score, history and performance",
@@ -10,7 +10,7 @@ const QuickStartElements = [
   {
     id: 2,
     preview: "/assets/LandingPage/InterviewScreenPage.png",
-    icon: "src/assets/LandingPage/InterviewIcon.png",
+    icon: "/assets/LandingPage/InterviewIcon.png",
     title: "2. Interview",
     description:
       "In the interview phase with AI Preptor, candidates are presented with coding question of the FAANG standard. The process is interactive and thorough. It takes you through a question with examples, problem solving session and pushes you to optimize your algorithmic complexity. It also provides a live coding environment with capabilities to run and debug the test cases.",
@@ -18,7 +18,7 @@ const QuickStartElements = [
   {
     id: 3,
     preview: "/assets/LandingPage/FeedbackPage.png",
-    icon: "src/assets/LandingPage/FeedbackIcon.png",
+    icon: "/assets/LandingPage/FeedbackIcon.png",
     title: "3. Feedback",
     description:
       "The feedback is comprehensive, designed by the real frameworks used in TierA tech companies. Candidates get a hire rating depending on time taken at each stage, algorithmic complexity and code quality. We evaluate candidates on Problem Solving, Coding, Debugging, Optimization and Communication with a 5 point rating system. We also provide 2 -3 ideal solutions and discuss pros and cons of each and suggest improvements in candidates final solutions",
