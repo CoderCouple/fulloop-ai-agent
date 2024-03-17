@@ -117,8 +117,12 @@ const ChatWindow = () => {
 
   //Preptor code ends
 
-  const { isListening, startListening, stopListening, trancript } =
-    useSpeechToText();
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    trancript: transcript,
+  } = useSpeechToText();
 
   const [microphoneActive, setMicrophoneActive] = useState(false);
   // const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
@@ -130,7 +134,7 @@ const ChatWindow = () => {
   //   });
 
   const stopVoiceRecognition = () => {
-    setInputMessage(trancript);
+    setInputMessage(transcript);
     stopListening();
   };
 
@@ -202,20 +206,20 @@ const ChatWindow = () => {
             )}
           </div>
         ))}
-      </div>
-      <div>
-        {isWaiting ? (
-          <div className="flex">
-            <ChatMessage
-              text={"typing..."}
-              isAIAgent={true}
-              time={"..."}
-              type={"text"}
-            />
-          </div>
-        ) : (
-          <div />
-        )}
+        <div>
+          {isWaiting ? (
+            <div className="flex">
+              <ChatMessage
+                text={"typing..."}
+                isAIAgent={true}
+                time={""}
+                type={"text"}
+              />
+            </div>
+          ) : (
+            <div />
+          )}
+        </div>
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
@@ -285,17 +289,33 @@ const ChatWindow = () => {
             className="flex my-1 w-full resize-none border-0 bg-transparent py-1.5 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6"
             placeholder="Add your comment..."
             onChange={(e) => setInputMessage(e.target.value)}
-            value={trancript ? inputMessage + trancript : inputMessage}
+            value={transcript ? inputMessage + transcript : inputMessage}
             onKeyUp={(event) => {
               if (event.key === "Enter") {
-                sendMessage();
+                if (isListening) {
+                  // This is a work around, it needs a proper fix later
+                  stopVoiceRecognition();
+                  setMicrophoneActive(!microphoneActive);
+                  sendMessage(transcript);
+                } else {
+                  sendMessage();
+                }
               }
             }}
           />
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
-            onClick={() => sendMessage()}
+            onClick={() => {
+              // This is a work around, it needs a proper fix later
+              if (isListening) {
+                stopVoiceRecognition();
+                setMicrophoneActive(!microphoneActive);
+                sendMessage(transcript);
+              } else {
+                sendMessage();
+              }
+            }}
           />
         </div>
       </div>
