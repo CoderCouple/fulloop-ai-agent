@@ -3,18 +3,15 @@ import { useEffect, useRef, useState } from "react";
 const useSpeechToText = () => {
   const [isListening, setIsListening] = useState(false);
   const [trancript, setTranscript] = useState("");
-  const recogRef = useRef<SpeechRecognition>(null);
-  // let global: SpeechRecognition;
+  const recogRef = useRef<SpeechRecognition | null>(null);
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window)) {
       return;
     }
 
-    // global = new window.webkitSpeechRecognition();
-    // recogRef.current = new window.webkitSpeechRecognition();
-    // const recognition = recogRef.current;
-    const recognition = new window.webkitSpeechRecognition();;
+    recogRef.current = new window.webkitSpeechRecognition();
+    const recognition = recogRef.current;
     recognition.interimResults = true;
     recognition.lang = "en-US";
     recognition.continuous = true;
