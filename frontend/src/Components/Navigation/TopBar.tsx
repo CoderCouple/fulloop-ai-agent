@@ -24,7 +24,7 @@ const TopBar = () => {
         aria-label="Global"
       >
         <div className="flex">
-          <a href="#">
+          <a href="/">
             <span className="sr-only">Your Company</span>
             <img
               src="/assets/logo.svg"
