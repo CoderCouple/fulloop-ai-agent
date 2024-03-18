@@ -117,6 +117,10 @@ const CodeEditor = () => {
   const languageName = language.name.toLowerCase();
   const languageHighlight =
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
+  const options = {
+    minimap: { enabled: false }, // This disables the minimap
+    readOnly: false
+  };
 
   return (
     <div className="w-[55%] flex flex-col">
@@ -131,6 +135,7 @@ const CodeEditor = () => {
             keepCurrentModel={true}
             onChange={dispatchCode}
             defaultValue={code.content}
+            options={options}
           />
           <div className="flex items-center justify-between">
             <div className="flex items-center mb-4 mt-5 gap-3">
