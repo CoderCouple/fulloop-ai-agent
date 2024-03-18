@@ -93,7 +93,7 @@ const ChatWindow = () => {
           </div>
           <div
             className={clsx(
-              "max-w-80 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
+              "max-w-96 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
               isAIAgent
                 ? "rounded-tr-xl bg-white-50"
                 : "rounded-tl-xl bg-main-color-900 text-white-50"
@@ -107,7 +107,7 @@ const ChatWindow = () => {
   };
 
   return (
-    <div className="w-1/3 ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex">
+    <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex">
       <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
         {messages.map((message, idx) => (
           <div key={idx}>

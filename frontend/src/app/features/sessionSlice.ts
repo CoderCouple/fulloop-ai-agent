@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { Judge0Status } from "@src/Shared/const";
 
 // Define a type for the code part of the session
 export interface Code {
@@ -7,7 +8,9 @@ export interface Code {
   aiComplexity: string;
   input: string | null;
   output: string | null;
-  error: string | null;
+  standardError: string | null;
+  errorMessage?: string;
+  statusId?: Judge0Status;
 }
 
 // Define a type for individual messages in the conversation
@@ -67,7 +70,8 @@ const initialState: SessionState = {
     aiComplexity: "",
     input: "",
     output: "",
-    error: "",
+    standardError: "",
+    errorMessage: "",
   },
   conversations: [
     {
@@ -128,11 +132,24 @@ export const sessionSlice = createSlice({
     updateInput: (state, action: PayloadAction<string | null>) => {
       state.code.input = action.payload;
     },
-    updateOutput: (state, action: PayloadAction<string | null>) => {
-      state.code.output = action.payload;
+    updateOutput: (
+      state,
+      action: PayloadAction<{ output: string | null; statusId: Judge0Status }>
+    ) => {
+      state.code.output = action.payload.output;
+      state.code.statusId = action.payload.statusId;
     },
-    updateError: (state, action: PayloadAction<string | null>) => {
-      state.code.error = action.payload;
+    updateError: (
+      state,
+      action: PayloadAction<{
+        errorMessage: string;
+        standardError: string;
+        statusId: Judge0Status;
+      }>
+    ) => {
+      state.code.standardError = action.payload.standardError;
+      state.code.errorMessage = action.payload.errorMessage;
+      state.code.statusId = action.payload.statusId;
     },
 
     // Reducer to handle conversation messages

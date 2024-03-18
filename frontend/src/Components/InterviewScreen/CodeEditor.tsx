@@ -2,10 +2,11 @@ import { useClerk } from "@clerk/clerk-react";
 import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import {
-//  addMessage,
+  addMessage,
   updateCode,
   setToken,
   updateOutput,
+  updateError,
 } from "@src/app/features/sessionSlice";
 import { IRootState } from "@src/app/store";
 import { useState } from "react";
@@ -13,22 +14,30 @@ import { useDispatch, useSelector } from "react-redux";
 import { encode } from "../../api/API";
 import {
   SubmissionPostRequest,
+  SubmissionPostResponse,
   getSubmission,
   postSubmission,
 } from "@src/api/API";
+import OutputWindow from "./OutputWindow";
+import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import { Judge0Status } from "@src/Shared/const";
 
 const CodeEditor = () => {
   const clerk = useClerk();
 
   const code = useSelector((state: IRootState) => state.session.code);
+  const [showOutputWindow, setShowOutputWindow] = useState(false);
 
   const [currentCode, setCurrentCode] = useState("");
+  const [currentToken, setCurrentToken] = useState("");
+  const [isCodeExecuting, setIsCodeExecuting] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
 
   const dispatch = useDispatch();
 
   const dispatchToken = (value: string | undefined) => {
     if (typeof value === "string") {
+      setCurrentToken(value);
       dispatch(setToken(value));
     }
   };
@@ -36,23 +45,22 @@ const CodeEditor = () => {
   const dispatchCode = (value: string | undefined) => {
     if (typeof value === "string") {
       setCurrentCode(value);
-      console.log(currentCode)
       dispatch(updateCode(value));
     }
   };
 
-  // const sendCode = () => {
-  //   const date = new Date();
-  //   const timeNow = date.getHours() + ":" + date.getMinutes();
-  //   dispatch(
-  //     addMessage({
-  //       value: currentCode,
-  //       type: "code",
-  //       role: "User",
-  //       time: timeNow,
-  //     })
-  //   );
-  // };
+  const sendCode = () => {
+    const date = new Date();
+    const timeNow = date.getHours() + ":" + date.getMinutes();
+    dispatch(
+      addMessage({
+        value: currentCode,
+        type: "code",
+        role: "User",
+        time: timeNow,
+      })
+    );
+  };
 
   const submissionPostRequest: SubmissionPostRequest = {
     languageId: language.id,
@@ -64,7 +72,9 @@ const CodeEditor = () => {
     new Promise((resolve) => setTimeout(resolve, ms));
 
   const handleButtonClick = async () => {
+    setShowOutputWindow(true);
     try {
+      setIsCodeExecuting(true);
       const response = await postSubmission(submissionPostRequest);
       const newToken = response.token;
       dispatchToken(newToken);
@@ -76,9 +86,21 @@ const CodeEditor = () => {
       while (!isCompleted) {
         await delay(1000);
         const output = await getSubmission(newToken);
-        if (output.status.id == 3 && time <= 5) {
+        if (output.status.id == Judge0Status.ACCEPTED && time <= 5) {
           isCompleted = true;
-          dispatch(updateOutput(output.output));
+          dispatch(
+            updateOutput({ output: output.output, statusId: output.status.id })
+          );
+        }
+        if (output.status.id >= Judge0Status.TIME_LIMIT_EXCEEDED) {
+          isCompleted = true;
+          dispatch(
+            updateError({
+              errorMessage: output.message || "",
+              standardError: output.standardError || "",
+              statusId: output.status.id,
+            })
+          );
         } else if (time > 5) {
           console.error("Taking too much time");
           isCompleted = true;
@@ -88,6 +110,8 @@ const CodeEditor = () => {
     } catch (error) {
       console.error("Error posting submission:", error);
     }
+    setIsCodeExecuting(false);
+    setShowOutputWindow(true);
   };
 
   const languageName = language.name.toLowerCase();
@@ -95,12 +119,12 @@ const CodeEditor = () => {
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
 
   return (
-    <div className="w-2/3 flex flex-col">
+    <div className="w-[55%] flex flex-col">
       <div className="font-medium text-2xl mb-4">Program Window</div>
       {clerk.loaded ? (
         <div className="overflow-scroll">
           <Editor
-            height="65vh"
+            height={showOutputWindow ? "30vh" : "60vh"}
             language={languageHighlight}
             width="100%"
             className="border border-solid"
@@ -109,11 +133,24 @@ const CodeEditor = () => {
             defaultValue={code.content}
           />
           <div className="flex items-center justify-between">
-            <div className="font-medium text-2xl mb-4 mt-5">
-              Output Window <br />
-              {code.output}
+            <div className="flex items-center mb-4 mt-5 gap-3">
+              <div className="font-medium text-2xl">Output Window</div>
+              {showOutputWindow ? (
+                <div onClick={() => setShowOutputWindow(false)}>
+                  <ChevronUpIcon className="-ml-0.5 h-6 w-6 stroke-2 cursor-pointer" />
+                </div>
+              ) : (
+                <div onClick={() => setShowOutputWindow(true)}>
+                  <ChevronDownIcon className="-ml-0.5 h-6 w-6 stroke-2 cursor-pointer" />
+                </div>
+              )}
             </div>
-            <Button title="Run Code" onClick={handleButtonClick} />
+
+            <Button
+              title="Run Code"
+              onClick={handleButtonClick}
+              disabled={isCodeExecuting}
+            />
           </div>
         </div>
       ) : (
@@ -121,6 +158,10 @@ const CodeEditor = () => {
           Loading...
         </div>
       )}
+      <OutputWindow
+        showOutputWindow={showOutputWindow}
+        isCodeRunning={isCodeExecuting}
+      />
     </div>
   );
 };
