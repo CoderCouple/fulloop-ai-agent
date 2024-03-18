@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import OpenAI from "openai";
 import { useDispatch } from "react-redux";
-import { addMessage, setMode } from "@src/app/features/sessionSlice";
+import { addMessage } from "@src/app/features/sessionSlice";
 
 const usePreptor = () => {
   //@ts-ignore

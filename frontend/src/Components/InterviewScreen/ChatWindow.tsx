@@ -5,9 +5,8 @@ import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useSpeechToText from "./speech";
-import OpenAI from "openai";
 import usePreptor from "./Preptor";
 
 interface ChatMessageProps {
