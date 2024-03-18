@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import OpenAI from "openai";
 import { useDispatch } from "react-redux";
 import { addMessage } from "@src/app/features/sessionSlice";
+import { getVoices, speak } from "./Speaker";
 
 const usePreptor = () => {
   //@ts-ignore
@@ -10,6 +11,10 @@ const usePreptor = () => {
   const [thread, setThread] = useState<any>(null);
   const [openai, setOpenai] = useState<any>(null);
   const dispatch = useDispatch();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    setVoices(getVoices());
+  }, []);
 
   useEffect(() => {
     initChatBot();
@@ -28,6 +33,16 @@ const usePreptor = () => {
     setOpenai(openai);
     setAssistantId("asst_YM9H10swd0wuqKJTCyMDF9GG");
     setThread(thread);
+  };
+
+  const handleSpeak = (message:string) => {
+    if (voices.length > 0) {
+      const voice = voices[0]; // Using the first voice for simplicity
+      const rate = 1;
+      const pitch = 1;
+      const volume = 1;
+      speak(message, voice, rate, pitch, volume); // Use the default text
+    }
   };
 
   //  @ts-ignore
@@ -79,6 +94,7 @@ const usePreptor = () => {
           time: timeNow,
         })
       );
+      handleSpeak("Text-to-speech allows you to listen to stories on Medium, voiced by a computer-generated voice. You must have a Medium account with an active membership subscription in order to listen to stories. Learn more about becoming a Medium member. To listen to a story, click the Listen button below the story title")
     }
 
     return preptorMessage;

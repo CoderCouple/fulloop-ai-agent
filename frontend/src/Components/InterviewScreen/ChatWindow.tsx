@@ -8,15 +8,9 @@ import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
+import usePreptor from "./Preptor";
+import { pause } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
-import usePreptor from "../Preptor/Preptor";
-
-interface ChatMessageProps {
-  text: string;
-  isAIAgent: boolean;
-  time: string;
-  type: string;
-}
 
 const ChatWindow = () => {
   const messages = useSelector(
@@ -75,36 +69,6 @@ const ChatWindow = () => {
       getPreptorMessage(message);
     }
   };
-
-  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
-    return (
-      <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
-        <div className="h-full flex-col-reverse flex text-xs text-slate-500">
-          {time}
-        </div>
-        <div>
-          <div
-            className={clsx("mb-1 flex gap-2 items-center", {
-              "flex-row-reverse": !isAIAgent,
-            })}
-          >
-            <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
-            <div className="text-sm font-medium">
-              {isAIAgent ? "Preptor" : userName}
-            </div>
-          </div>
-          <div
-            className={clsx(
-              "max-w-80 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
-              isAIAgent
-                ? "rounded-tr-xl bg-white-50"
-                : "rounded-tl-xl bg-main-color-900 text-white-50"
-            )}
-          >
-            {text}
-          </div>
-        </div>
-      </div>
 
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
@@ -179,7 +143,10 @@ const ChatWindow = () => {
                 ? "text-white-50 bg-main-color-900"
                 : "border-main-color-900 text-main-color-900 border-2"
             )}
-            onClick={onRecordClick}
+            onClick={() => {
+              pause();
+              onRecordClick();
+            }}
           />
           {/* {microphoneActive ? (
             <div className="flex w-full">Recording</div>
