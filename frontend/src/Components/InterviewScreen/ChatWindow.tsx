@@ -6,18 +6,11 @@ import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
-import { useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
+import { pause } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "../Preptor/Preptor";
-
-interface ChatMessageProps {
-  text: string;
-  isAIAgent: boolean;
-  time: string;
-  type: string;
-}
 
 const ChatWindow = () => {
   const messages = useSelector(
@@ -47,37 +40,8 @@ const ChatWindow = () => {
   const stopVoiceRecognition = () => {
     setInputMessage(transcript);
     stopListening();
-  const { isWaiting, getPreptorMessage } = usePreptor();
-
-  const {
-    isListening,
-    startListening,
-    stopListening,
-    trancript: transcript,
-  } = useSpeechToText();
-
-  const [microphoneActive, setMicrophoneActive] = useState(false);
-  // const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
-  //   useReactMediaRecorder({
-  //     audio: true,
-  //     blobPropertyBag: {
-  //       type: "audio/mpeg",
-  //     },
-  //   });
-
-  const stopVoiceRecognition = () => {
-    setInputMessage(transcript);
-    stopListening();
   };
 
-  const onRecordClick = () => {
-    // microphoneActive ? stopRecording() : startRecording();
-    isListening ? stopVoiceRecognition() : startListening();
-    setMicrophoneActive(!microphoneActive);
-  };
-
-  // const onDeleteAudio = () => {
-  //   clearBlobUrl();
   const onRecordClick = () => {
     // microphoneActive ? stopRecording() : startRecording();
     isListening ? stopVoiceRecognition() : startListening();
@@ -105,36 +69,6 @@ const ChatWindow = () => {
       getPreptorMessage(message);
     }
   };
-
-  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
-    return (
-      <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
-        <div className="h-full flex-col-reverse flex text-xs text-slate-500">
-          {time}
-        </div>
-        <div>
-          <div
-            className={clsx("mb-1 flex gap-2 items-center", {
-              "flex-row-reverse": !isAIAgent,
-            })}
-          >
-            <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
-            <div className="text-sm font-medium">
-              {isAIAgent ? "Preptor" : userName}
-            </div>
-          </div>
-          <div
-            className={clsx(
-              "max-w-80 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
-              isAIAgent
-                ? "rounded-tr-xl bg-white-50"
-                : "rounded-tl-xl bg-main-color-900 text-white-50"
-            )}
-          >
-            {text}
-          </div>
-        </div>
-      </div>
 
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
@@ -179,20 +113,6 @@ const ChatWindow = () => {
             <div />
           )}
         </div>
-        <div>
-          {isWaiting ? (
-            <div className="flex">
-              <ChatMessage
-                text={"typing...                       "}
-                isAIAgent={true}
-                time={""}
-                type={"text"}
-              />
-            </div>
-          ) : (
-            <div />
-          )}
-        </div>
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
@@ -223,7 +143,10 @@ const ChatWindow = () => {
                 ? "text-white-50 bg-main-color-900"
                 : "border-main-color-900 text-main-color-900 border-2"
             )}
-            onClick={onRecordClick}
+            onClick={() => {
+              pause();
+              onRecordClick();
+            }}
           />
           {/* {microphoneActive ? (
             <div className="flex w-full">Recording</div>
@@ -263,17 +186,8 @@ const ChatWindow = () => {
             placeholder="Add your comment..."
             onChange={(e) => setInputMessage(e.target.value)}
             value={transcript ? inputMessage + transcript : inputMessage}
-            value={transcript ? inputMessage + transcript : inputMessage}
             onKeyUp={(event) => {
               if (event.key === "Enter") {
-                if (isListening) {
-                  // This is a work around, it needs a proper fix later
-                  stopVoiceRecognition();
-                  setMicrophoneActive(!microphoneActive);
-                  sendMessage(transcript);
-                } else {
-                  sendMessage();
-                }
                 if (isListening) {
                   // This is a work around, it needs a proper fix later
                   stopVoiceRecognition();
@@ -288,16 +202,6 @@ const ChatWindow = () => {
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
-            onClick={() => {
-              // This is a work around, it needs a proper fix later
-              if (isListening) {
-                stopVoiceRecognition();
-                setMicrophoneActive(!microphoneActive);
-                sendMessage(transcript);
-              } else {
-                sendMessage();
-              }
-            }}
             onClick={() => {
               // This is a work around, it needs a proper fix later
               if (isListening) {

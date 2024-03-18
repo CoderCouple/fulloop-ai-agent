@@ -14,7 +14,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { encode } from "../../api/API";
 import {
   SubmissionPostRequest,
-  SubmissionPostResponse,
   getSubmission,
   postSubmission,
 } from "@src/api/API";
@@ -29,6 +28,7 @@ const CodeEditor = () => {
   const [showOutputWindow, setShowOutputWindow] = useState(false);
 
   const [currentCode, setCurrentCode] = useState("");
+  //@ts-ignore
   const [currentToken, setCurrentToken] = useState("");
   const [isCodeExecuting, setIsCodeExecuting] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
@@ -49,6 +49,7 @@ const CodeEditor = () => {
     }
   };
 
+  //@ts-ignore
   const sendCode = () => {
     const date = new Date();
     const timeNow = date.getHours() + ":" + date.getMinutes();
