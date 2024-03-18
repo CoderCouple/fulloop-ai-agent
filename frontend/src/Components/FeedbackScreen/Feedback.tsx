@@ -1,4 +1,3 @@
-import { HomeIcon } from "@heroicons/react/20/solid";
 import { Tabs, Tab } from "@src/Shared/Tab/Tab";
 import PerformanceCard from "./PerformanceCard";
 import UserProfile from "./UserProfile";
