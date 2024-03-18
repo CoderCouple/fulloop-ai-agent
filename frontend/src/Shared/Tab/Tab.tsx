@@ -2,6 +2,12 @@ import Transcript from "@src/Components/FeedbackScreen/Transcript";
 import clsx from "clsx";
 import React, { ReactNode, useState, HTMLAttributes } from "react";
 
+enum TABS {
+  TRANSCRIPT = "Transcript",
+  FEEDBACK = "Feedback",
+  SOLUTION = "Solution",
+}
+
 type TabProps = {
   title: string;
   icon: string;
@@ -52,7 +58,7 @@ export const Tabs: React.FC<TabsProps> = ({ children }) => {
           )}
         </ul>
       </div>
-      <div>{activeTab === "Transcript" && <Transcript />}</div>
+      <div>{activeTab === TABS.TRANSCRIPT && <Transcript />}</div>
     </div>
   );
 };
