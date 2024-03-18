@@ -27,7 +27,7 @@ const PerformanceCard: React.FC<CardProps> = (prop) => {
               />
             </div>
             <div className="self-stretch flex flex-row items-center justify-center">
-              <div className="flex-1 relative leading-[150%]  font-medium ">
+              <div className="flex-1 relative leading-[150%] text-center  font-medium ">
                 {prop.cardType}
               </div>
             </div>

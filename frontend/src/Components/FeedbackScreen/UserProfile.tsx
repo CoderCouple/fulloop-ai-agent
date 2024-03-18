@@ -1,4 +1,3 @@
-
 interface UserProfileProps {
   profileImageUrl: string;
   name: string;
