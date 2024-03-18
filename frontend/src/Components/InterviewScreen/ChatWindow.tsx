@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
-import { MicrophoneIcon, UserCircleIcon } from "@heroicons/react/20/solid";
+import { MicrophoneIcon } from "@heroicons/react/20/solid";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
@@ -7,20 +7,15 @@ import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
 import useSpeechToText from "./speech";
+import { useUser } from "@clerk/clerk-react";
+import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "./Preptor";
-
-interface ChatMessageProps {
-  text: string;
-  isAIAgent: boolean;
-  time: string;
-  type: string;
-}
 
 const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
-  const userName = useSelector((state: IRootState) => state.user.name);
+  const clerkUser = useUser();
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
   const { isWaiting, getPreptorMessage } = usePreptor();
@@ -74,40 +69,8 @@ const ChatWindow = () => {
     }
   };
 
-  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
-    return (
-      <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
-        <div className="h-full flex-col-reverse flex text-xs text-slate-500">
-          {time}
-        </div>
-        <div>
-          <div
-            className={clsx("mb-1 flex gap-2 items-center", {
-              "flex-row-reverse": !isAIAgent,
-            })}
-          >
-            <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
-            <div className="text-sm font-medium">
-              {isAIAgent ? "Preptor" : userName}
-            </div>
-          </div>
-          <div
-            className={clsx(
-              "max-w-96 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
-              isAIAgent
-                ? "rounded-tr-xl bg-white-50"
-                : "rounded-tl-xl bg-main-color-900 text-white-50"
-            )}
-          >
-            {text}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   return (
-    <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex">
+    <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
       <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
         {messages.map((message, idx) => (
           <div key={idx}>
@@ -127,6 +90,9 @@ const ChatWindow = () => {
                   isAIAgent={false}
                   time={message.time}
                   type={message.type}
+                  userName={
+                    clerkUser.user?.firstName || clerkUser.user?.username
+                  }
                 />
               </div>
             )}
@@ -168,7 +134,7 @@ const ChatWindow = () => {
             }}
           />
         </div>
-        <div className="pt-2 flex bg-white px-4 pb-4 rounded-b-3xl items-center">
+        <div className="pt-2 flex bg-white-50 px-4 pb-4 rounded-b-3xl items-center">
           <MicrophoneIcon
             className={clsx(
               "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
