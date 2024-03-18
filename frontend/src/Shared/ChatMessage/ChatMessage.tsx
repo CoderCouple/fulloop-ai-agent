@@ -1,0 +1,46 @@
+import { UserCircleIcon } from "@heroicons/react/20/solid";
+import clsx from "clsx";
+
+interface ChatMessageProps {
+  text: string;
+  isAIAgent: boolean;
+  time: string;
+  type: string;
+  userName?: string | null;
+}
+
+const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
+  return (
+    <div
+      className={clsx("flex gap-1.5 my-2", { "flex-row-reverse": isAIAgent })}
+    >
+      <div className="h-full flex-col-reverse flex text-xs text-slate-500">
+        {time}
+      </div>
+      <div>
+        <div
+          className={clsx("mb-1 flex gap-2 items-center", {
+            "flex-row-reverse": !isAIAgent,
+          })}
+        >
+          <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
+          <div className="text-sm font-medium">
+            {isAIAgent ? "Preptor" : userName}
+          </div>
+        </div>
+        <div
+          className={clsx(
+            "max-w-96 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
+            isAIAgent
+              ? "rounded-tr-xl bg-white-50"
+              : "rounded-tl-xl bg-main-color-900 text-white-50"
+          )}
+        >
+          {text}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ChatMessage;
