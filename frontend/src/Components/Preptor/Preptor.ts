@@ -4,7 +4,6 @@ import { useDispatch } from "react-redux";
 import { addMessage } from "@src/app/features/sessionSlice";
 
 const usePreptor = () => {
-  //@ts-ignore
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
   const [assistantId, setAssistantId] = useState<string>("");
   const [thread, setThread] = useState<any>(null);
@@ -30,7 +29,6 @@ const usePreptor = () => {
     setThread(thread);
   };
 
-  //  @ts-ignore
   const getPreptorMessage = async (message: String) => {
     // Send a message to the thread
     await openai.beta.threads.messages.create(thread.id, {
@@ -71,16 +69,19 @@ const usePreptor = () => {
     if (preptorMessage) {
       const date = new Date();
       const timeNow = date.getHours() + ":" + date.getMinutes();
+
+      const JSONOutput = JSON.parse(preptorMessage)
+      console.log(JSONOutput.mode)
+      const outputMessage = JSONOutput.output
       dispatch(
         addMessage({
-          value: preptorMessage,
+          value: outputMessage,
           type: "text",
           role: "AI",
           time: timeNow,
         })
       );
     }
-
     return preptorMessage;
   };
 

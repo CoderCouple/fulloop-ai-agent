@@ -7,7 +7,7 @@ import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
 import useSpeechToText from "./speech";
-import usePreptor from "./Preptor";
+import usePreptor from "../Preptor/Preptor";
 
 interface ChatMessageProps {
   text: string;
