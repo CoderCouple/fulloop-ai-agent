@@ -8,6 +8,7 @@ import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useState } from "react";
 import useSpeechToText from "./speech";
 import OpenAI from "openai";
+import usePreptor from "./Preptor";
 
 interface ChatMessageProps {
   text: string;
@@ -23,99 +24,7 @@ const ChatWindow = () => {
   const userName = useSelector((state: IRootState) => state.user.name);
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
-
-  //Preptor code
-  const [isWaiting, setIsWaiting] = useState<boolean>(false);
-  const [assistantId, setAssistantId] = useState<string>("");
-  const [thread, setThread] = useState<any>(null);
-  const [openai, setOpenai] = useState<any>(null);
-
-  useEffect(() => {
-    initChatBot();
-  }, []);
-
-  const initChatBot = async () => {
-    const openai = new OpenAI({
-      // This is just for testing, we have to remove it from here before deployment
-      apiKey: "***REMOVED***",
-      dangerouslyAllowBrowser: true,
-    });
-
-    // Create a thread
-    const thread = await openai.beta.threads.create();
-
-    setOpenai(openai);
-    setAssistantId("asst_YM9H10swd0wuqKJTCyMDF9GG");
-    setThread(thread);
-  };
-
-  // const handleSendAction = () => {
-  //   if (isListening) {
-  //     onRecordClick();
-  //   }
-  //   sendMessage();
-  // };
-
-  const sendMessage = (inputValue?: string, role: string = "user") => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    const message = inputValue ? inputValue : inputMessage;
-    dispatch(
-      addMessage({
-        value: message,
-        type: "text",
-        role: role,
-        time: timeNow,
-      })
-    );
-    setInputMessage("");
-    if (role === "user") {
-      getPreptorMessage(message);
-    }
-  };
-
-  const getPreptorMessage = async (message: any) => {
-    // Send a message to the thread
-    await openai.beta.threads.messages.create(thread.id, {
-      role: "user",
-      content: message,
-    });
-
-    // Run the assistant
-    const run = await openai.beta.threads.runs.create(thread.id, {
-      assistant_id: assistantId,
-    });
-
-    // Create a response
-    let response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-
-    // Wait for the response to be ready
-    while (response.status === "in_progress" || response.status === "queued") {
-      setIsWaiting(true);
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-    }
-
-    setIsWaiting(false);
-
-    // Get the messages for the thread
-    const messageList = await openai.beta.threads.messages.list(thread.id);
-
-    // Find the last message for the current run
-    const lastMessage = messageList.data
-      .filter(
-        (message: any) =>
-          message.run_id === run.id && message.role === "assistant"
-      )
-      .pop();
-
-    // Print the last message coming from the assistant
-    if (lastMessage) {
-      sendMessage(lastMessage.content[0]["text"].value, "AI");
-    }
-  };
-
-  //Preptor code ends
+  const { isWaiting, getPreptorMessage } = usePreptor();
 
   const {
     isListening,
@@ -147,6 +56,24 @@ const ChatWindow = () => {
   // const onDeleteAudio = () => {
   //   clearBlobUrl();
   // };
+
+  const sendMessage = (inputValue?: string, role: string = "user") => {
+    const date = new Date();
+    const timeNow = date.getHours() + ":" + date.getMinutes();
+    const message = inputValue ? inputValue : inputMessage;
+    dispatch(
+      addMessage({
+        value: message,
+        type: "text",
+        role: role,
+        time: timeNow,
+      })
+    );
+    setInputMessage("");
+    if (role === "user") {
+      getPreptorMessage(message);
+    }
+  };
 
   const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
     return (
@@ -210,7 +137,7 @@ const ChatWindow = () => {
           {isWaiting ? (
             <div className="flex">
               <ChatMessage
-                text={"typing..."}
+                text={"typing...                       "}
                 isAIAgent={true}
                 time={""}
                 type={"text"}
