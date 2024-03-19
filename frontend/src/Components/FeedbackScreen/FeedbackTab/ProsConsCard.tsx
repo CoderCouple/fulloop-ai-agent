@@ -3,11 +3,15 @@ import { MinusCircleIcon, PlusCircleIcon } from "@heroicons/react/20/solid";
 interface ProsConsCardProps {
   isPositive?: Boolean;
   bulletPoints: string[];
+  key: number;
 }
 
-const ProsConsCard = ({ isPositive, bulletPoints }: ProsConsCardProps) => {
+const ProsConsCard = ({ isPositive, bulletPoints, key }: ProsConsCardProps) => {
   return (
-    <div className="w-[50%] border border-solid p-4 rounded-xl flex flex-col">
+    <div
+      className="w-[50%] border border-solid p-4 rounded-xl flex flex-col"
+      key={key}
+    >
       <div className="font-semibold mb-2 border border-l-0 border-r-0 border-t-0 pb-1">
         {isPositive ? "Positives" : "Negaties"}
       </div>

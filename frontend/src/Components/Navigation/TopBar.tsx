@@ -2,7 +2,8 @@ import { LinkIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton } from "@clerk/clerk-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 const endButtons = [
   {
@@ -17,6 +18,8 @@ const endButtons = [
 
 const TopBar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
   return (
     <header className="bg-white-50">
       <nav
@@ -34,12 +37,16 @@ const TopBar = () => {
             />
           </a>
         </div>
-        <div className="flex gap-x-12">
-          <TopBarDropDown />
-        </div>
-        <div className="flex ">
-          <Timer />
-        </div>
+        {PATHS.HOME === location.pathname && (
+          <div className="flex gap-x-12">
+            <TopBarDropDown />
+          </div>
+        )}
+        {PATHS.HOME === location.pathname && (
+          <div className="flex ">
+            <Timer />
+          </div>
+        )}
         {/* change start to exit and exit to start button */}
         <div className="flex justify-end gap-3">
           {endButtons.map((endButton) => (

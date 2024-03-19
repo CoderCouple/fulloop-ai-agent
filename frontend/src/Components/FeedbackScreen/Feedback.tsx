@@ -139,7 +139,7 @@ export default function Feedback() {
             ))}
           </div>
         </div>
-        <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50  border ">
+        <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50 border mt-4">
           <Tabs>
             {tabs.map((tab) => (
               <Tab title={tab.title} icon={tab.iconUrl}></Tab>
