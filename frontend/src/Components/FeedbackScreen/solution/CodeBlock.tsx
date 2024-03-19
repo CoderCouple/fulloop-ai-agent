@@ -9,10 +9,7 @@ interface CodeBlockProps {
   language?: string; // Optional prop to specify the language
 }
 
-const CodeBlock: React.FC<CodeBlockProps> = ({
-  code,
-  language,
-}) => {
+const CodeBlock: React.FC<CodeBlockProps> = ({ code, language }) => {
   const codeRef = useRef<HTMLPreElement | null>(null);
   useEffect(() => {
     if (codeRef.current) {
@@ -56,10 +53,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
           ))}
         </div>
         <pre
-         className={`language-${language} flex-1 text-black text-sm overflow-auto border box-border rounded-lg`}
-         ref={codeRef}
+          className={`language-${language} flex-1 text-black text-sm overflow-auto border box-border rounded-lg`}
+          ref={codeRef}
         >
-          <code className={`language-${'language'}`}>{code}</code>
+          <code className={`language-${language}`}>{code}</code>
         </pre>
       </div>
     </div>
