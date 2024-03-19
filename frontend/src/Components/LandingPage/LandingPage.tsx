@@ -16,10 +16,10 @@ const LandingPage = () => {
             <a href="#">
               <span className="sr-only">Your Company</span>
               <img
-                src="/assets/logo.svg"
+                src="/assets/prepto_logo.svg"
                 alt="Prepto Logo"
-                width={150}
-                height={24}
+                width={250}
+                height={50}
               />
             </a>
           </div>
