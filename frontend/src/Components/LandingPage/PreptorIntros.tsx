@@ -50,8 +50,8 @@ const PreptorIntros = () => {
           Meet our upcoming <p className="text-main-color-900">Preptors</p>
         </p>
         <div className="mt-3 font-bold text-2xl w-[90%] text-box-font-color-900">
-          Our Preptors mirror real tutors' unique styles, offering personalized,
-          interactive course and 24/7 guidance on our platform
+          AI avatars trained to emulate the interview styles and rigor of
+          seasoned tech professionals from leading MAANG companies.
         </div>
         <div className="mb-20">
           {PreptorInfo.map((preptor) => (
