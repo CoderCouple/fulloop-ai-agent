@@ -120,7 +120,7 @@ const CodeEditor = () => {
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
   const options = {
     minimap: { enabled: false }, // This disables the minimap
-    readOnly: false
+    readOnly: false,
   };
 
   return (

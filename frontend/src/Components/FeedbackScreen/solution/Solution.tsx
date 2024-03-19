@@ -22,13 +22,16 @@ export interface SolutionPropList {
 const Solution: React.FC<SolutionPropList> = (solutionData) => {
   return (
     <>
+      <div className="font-bold text-3xl border border-solid border-t-0 border-l-0 border-r-0 pb-3 mb-4 flex flex-col w-full">
+        Solution
+      </div>
       {solutionData.solutions.map((data) => (
         <div className="w-full p-4 bg-white rounded-xl shadow-md border space-y-4 m-2">
           <h1 className="text-4xl font-semibold">{data.title}</h1>
-          <Criterion {...data.approach}></Criterion>
-          <CodeBlock {...data.codeBlock}></CodeBlock>
-          <Criterion {...data.pros}></Criterion>
-          <Criterion {...data.cons}></Criterion>
+          <Criterion {...data.approach} />
+          <CodeBlock {...data.codeBlock} />
+          <Criterion {...data.pros} />
+          <Criterion {...data.cons} />
         </div>
       ))}
     </>

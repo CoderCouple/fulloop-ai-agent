@@ -17,7 +17,7 @@ function App() {
     <BrowserRouter>
       <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
         <SignedIn>
-         <SignedInRoutes/>
+          <SignedInRoutes />
         </SignedIn>
         <SignedOut>
           <SignedOutRoutes />
