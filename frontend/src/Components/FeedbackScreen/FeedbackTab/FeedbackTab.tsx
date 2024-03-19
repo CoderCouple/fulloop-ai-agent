@@ -51,22 +51,7 @@ const tempRatingPills = [
     title: "Communication",
     rating: 3,
     outOf: 5,
-  },
-  {
-    title: "Coding",
-    rating: 3,
-    outOf: 5,
-  },
-  {
-    title: "Debugging",
-    rating: 3,
-    outOf: 5,
-  },
-  {
-    title: "Communication",
-    rating: 3,
-    outOf: 5,
-  },
+  }
 ];
 
 const FeedbackTab = () => {

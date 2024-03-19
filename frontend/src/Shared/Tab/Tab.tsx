@@ -1,9 +1,9 @@
 import FeedbackTab from "@src/Components/FeedbackScreen/FeedbackTab/FeedbackTab";
-import { CriterionType } from "@src/Components/FeedbackScreen/Solution/Criterion";
+import { CriterionType } from "@src/Components/FeedbackScreen/SolutionTab/Criterion";
 import Solution, {
   SolutionPropList,
-} from "@src/Components/FeedbackScreen/Solution/Solution";
-import Transcript from "@src/Components/FeedbackScreen/Transcript/Transcript";
+} from "@src/Components/FeedbackScreen/SolutionTab/Solution";
+import Transcript from "@src/Components/FeedbackScreen/TranscriptTab/Transcript";
 import clsx from "clsx";
 import React, { ReactNode, useState, HTMLAttributes } from "react";
 
@@ -27,8 +27,8 @@ export const Tab: React.FC<TabProps> = ({
 }) => {
   return (
     <li className="me-2" {...props}>
-      <button className="inline-flex items-center justify-center border-b-2 border-transparent rounded-t-lg group">
-        <img src={icon} alt="" className="w-4 h-4 me-2" />
+      <button className="inline-flex items-center justify-center border-b-2 border-transparent rounded-t-lg group text-2xl m-5">
+        <img src={icon} alt="" className="w-8 h-8 me-2" />
         {/* Use <img> for SVG icon */}
         {title}
       </button>
