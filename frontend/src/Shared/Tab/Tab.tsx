@@ -1,6 +1,9 @@
-import { CriterionType } from "@src/Components/FeedbackScreen/solution/Criterion";
-import Solution, { SolutionPropList} from "@src/Components/FeedbackScreen/solution/Solution";
-import Transcript from "@src/Components/FeedbackScreen/transcript/Transcript";
+import FeedbackTab from "@src/Components/FeedbackScreen/FeedbackTab/FeedbackTab";
+import { CriterionType } from "@src/Components/FeedbackScreen/Solution/Criterion";
+import Solution, {
+  SolutionPropList,
+} from "@src/Components/FeedbackScreen/Solution/Solution";
+import Transcript from "@src/Components/FeedbackScreen/Transcript/Transcript";
 import clsx from "clsx";
 import React, { ReactNode, useState, HTMLAttributes } from "react";
 
@@ -38,14 +41,14 @@ type TabsProps = {
   children: React.ReactElement<TabProps>[];
 };
 
-const solutionData:SolutionPropList =  {
+const solutionData: SolutionPropList = {
   solutions: [
     {
       title: "Iterative Solution Using BFS",
       approach: {
         title: "Approach",
         items: [
-          "Use Breadth-First Search (BFS) to iteratively generate all possible combinations and then filter out the valid ones."
+          "Use Breadth-First Search (BFS) to iteratively generate all possible combinations and then filter out the valid ones.",
         ],
         type: CriterionType.NORMAL,
       },
@@ -53,7 +56,7 @@ const solutionData:SolutionPropList =  {
         title: "Pros",
         items: [
           "Non-Recursive: Avoids the stack overflow risk associated with deep recursive calls.",
-          "Explicit State Management: Each state is explicitly managed and processed, which might be clearer for some."
+          "Explicit State Management: Each state is explicitly managed and processed, which might be clearer for some.",
         ],
         type: CriterionType.PRO,
       },
@@ -61,68 +64,7 @@ const solutionData:SolutionPropList =  {
         title: "Cons",
         items: [
           "Memory Usage: Might consume more memory since it stores intermediate states in a queue.",
-          "Less Intuitive: For many, iterative solutions to problems inherently suited for recursion/backtracking might be less intuitive."
-        ],
-        type: CriterionType.CON,
-      },
-      codeBlock: {
-        code: `import java.util.ArrayList;
-  import java.util.LinkedList;
-  import java.util.List;
-  import java.util.Queue;
-  
-  public class Solution {
-      class Node {
-          String str;
-          int open, close;
-          Node(String s, int o, int c) {
-              str = s;
-              open = o;
-              close = c;
-          }
-      }
-  
-      public List<String> generateParenthesis(int n) {
-          List<String> result = new ArrayList<>();
-          Queue<Node> queue = new LinkedList<>();
-          queue.add(new Node("", 0, 0));
-          while (!queue.isEmpty()) {
-              Node current = queue.poll();
-              if (current.str.length() == n * 2) {
-                  result.add(current.str);
-                  continue;
-              }
-              if (current.open < n) queue.add(new Node(current.str + "(", current.open + 1, current.close));
-              if (current.close < current.open) queue.add(new Node(current.str + ")", current.open, current.close + 1));
-          }
-          return result;
-      }
-  }`,
-        language: "java",
-      },
-    },
-    {
-      title: "Iterative Solution Using BFS",
-      approach: {
-        title: "Approach",
-        items: [
-          "Use Breadth-First Search (BFS) to iteratively generate all possible combinations and then filter out the valid ones."
-        ],
-        type: CriterionType.NORMAL,
-      },
-      pros: {
-        title: "Pros",
-        items: [
-          "Non-Recursive: Avoids the stack overflow risk associated with deep recursive calls.",
-          "Explicit State Management: Each state is explicitly managed and processed, which might be clearer for some."
-        ],
-        type: CriterionType.PRO,
-      },
-      cons: {
-        title: "Cons",
-        items: [
-          "Memory Usage: Might consume more memory since it stores intermediate states in a queue.",
-          "Less Intuitive: For many, iterative solutions to problems inherently suited for recursion/backtracking might be less intuitive."
+          "Less Intuitive: For many, iterative solutions to problems inherently suited for recursion/backtracking might be less intuitive.",
         ],
         type: CriterionType.CON,
       },
@@ -161,8 +103,69 @@ const solutionData:SolutionPropList =  {
   }`,
         language: "javascript",
       },
-    }
-  ]
+    },
+    {
+      title: "Iterative Solution Using BFS",
+      approach: {
+        title: "Approach",
+        items: [
+          "Use Breadth-First Search (BFS) to iteratively generate all possible combinations and then filter out the valid ones.",
+        ],
+        type: CriterionType.NORMAL,
+      },
+      pros: {
+        title: "Pros",
+        items: [
+          "Non-Recursive: Avoids the stack overflow risk associated with deep recursive calls.",
+          "Explicit State Management: Each state is explicitly managed and processed, which might be clearer for some.",
+        ],
+        type: CriterionType.PRO,
+      },
+      cons: {
+        title: "Cons",
+        items: [
+          "Memory Usage: Might consume more memory since it stores intermediate states in a queue.",
+          "Less Intuitive: For many, iterative solutions to problems inherently suited for recursion/backtracking might be less intuitive.",
+        ],
+        type: CriterionType.CON,
+      },
+      codeBlock: {
+        code: `import java.util.ArrayList;
+  import java.util.LinkedList;
+  import java.util.List;
+  import java.util.Queue;
+  
+  public class Solution {
+      class Node {
+          String str;
+          int open, close;
+          Node(String s, int o, int c) {
+              str = s;
+              open = o;
+              close = c;
+          }
+      }
+  
+      public List<String> generateParenthesis(int n) {
+          List<String> result = new ArrayList<>();
+          Queue<Node> queue = new LinkedList<>();
+          queue.add(new Node("", 0, 0));
+          while (!queue.isEmpty()) {
+              Node current = queue.poll();
+              if (current.str.length() == n * 2) {
+                  result.add(current.str);
+                  continue;
+              }
+              if (current.open < n) queue.add(new Node(current.str + "(", current.open + 1, current.close));
+              if (current.close < current.open) queue.add(new Node(current.str + ")", current.open, current.close + 1));
+          }
+          return result;
+      }
+  }`,
+        language: "javascript",
+      },
+    },
+  ],
 };
 
 export const Tabs: React.FC<TabsProps> = ({ children }) => {
@@ -189,10 +192,10 @@ export const Tabs: React.FC<TabsProps> = ({ children }) => {
       </div>
 
       <div className="flex flex-col w-full">
-        {activeTab === TABS.SOLUTION && <Transcript />}
+        {activeTab === TABS.FEEDBACK && <FeedbackTab />}
       </div>
       <div className="flex flex-col w-full ">
-        {activeTab === TABS.FEEDBACK && <Solution {...solutionData} />}
+        {activeTab === TABS.SOLUTION && <Solution {...solutionData} />}
       </div>
       <div className="flex flex-col w-full">
         {activeTab === TABS.TRANSCRIPT && <Transcript />}
