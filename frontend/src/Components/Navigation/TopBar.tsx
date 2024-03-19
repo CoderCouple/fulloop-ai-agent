@@ -1,4 +1,8 @@
-import { LinkIcon, XCircleIcon, CodeBracketSquareIcon } from "@heroicons/react/24/outline";
+import {
+  CodeBracketIcon,
+  LinkIcon,
+  XCircleIcon,
+} from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton } from "@clerk/clerk-react";
@@ -9,13 +13,9 @@ import Button from "@src/Shared/Button/Button";
 
 const endButtons = [
   {
-    name: "Start Interview",
-    icon: CodeBracketSquareIcon,
+    name: "Exit Interview",
+    icon: XCircleIcon,
   },
-  // {
-  //   name: "Exit Interview",
-  //   icon: XCircleIcon,
-  // },
   {
     name: "Url",
     icon: LinkIcon,
@@ -37,10 +37,10 @@ const TopBar = () => {
           <a href="/">
             <span className="sr-only">Your Company</span>
             <img
-              src="/assets/prepto_logo.svg"
+              src="/assets/logo.svg"
               alt="Prepto Logo"
-              width={250}
-              height={50}
+              width={150}
+              height={24}
             />
           </a>
         </div>

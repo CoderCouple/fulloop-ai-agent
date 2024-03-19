@@ -45,10 +45,10 @@ const Footer = () => {
       <div className="flex justify-center bg-main-color-900">
         <div className="w-[85%] flex justify-between my-10 max-md:flex-col gap-4">
           <img
-            src="/assets/prepto_logo.svg"
+            src="/assets/logo.svg"
             alt="Prepto Logo"
-            width={250}
-            height={50}
+            width={150}
+            height={24}
           />
           <div className="flex  justify-between w-1/2 max-lg:flex-col gap-4">
             <div className="flex items-center gap-2">
