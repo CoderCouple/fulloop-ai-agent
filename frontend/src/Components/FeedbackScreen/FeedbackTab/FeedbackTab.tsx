@@ -95,8 +95,8 @@ const FeedbackTab = () => {
           allowed you to solve the problem in O(log n) time complexity.
         </div>
         <div className="flex gap-4 mt-6">
-          {tempProsConsCards.map((tempProsConsCards) => (
-            <ProsConsCard {...tempProsConsCards} />
+          {tempProsConsCards.map((tempProsConsCard, index) => (
+            <ProsConsCard {...tempProsConsCard} key={index} />
           ))}
         </div>
       </div>
