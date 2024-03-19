@@ -47,7 +47,7 @@ const Footer = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <img src="/assets/LandingPage/LinkedinIcon.png" width={45} />
+              <img src="/assets/LandingPage/LinkedInIcon.png" width={45} />
               <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
               <img src="/assets/LandingPage/XIcon.png" width={45} />
               <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
