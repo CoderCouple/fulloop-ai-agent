@@ -32,6 +32,17 @@ const TopBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [interviewStart, setInterviewStart] = useState(false);
+  const { startInterview, exitInterview, isWaiting } = usePreptor();
+
+  const onClickExitInterview = async () => {
+    await exitInterview();
+    navigate("/feedback");
+  };
+
+  const onClickStartInterview = async () => {
+    await startInterview();
+    setInterviewStart(true);
+  };
 
   return (
     <header className="bg-white-50">
@@ -66,13 +77,15 @@ const TopBar = () => {
               <Button
                 title="Exit Interview"
                 StartIcon={XCircleIcon}
-                onClick={() => navigate("/feedback")}
+                onClick={onClickExitInterview}
+                disabled={isWaiting}
               />
             ) : (
               <Button
                 title="Start Interview"
                 StartIcon={CodeBracketIcon}
-                onClick={() => setInterviewStart(true)}
+                onClick={onClickStartInterview}
+                disabled={isWaiting}
               />
             ))}
           <UserButton afterSignOutUrl="/" />

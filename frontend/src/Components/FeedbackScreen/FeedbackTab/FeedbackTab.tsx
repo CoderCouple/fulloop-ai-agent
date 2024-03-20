@@ -18,8 +18,8 @@ const FeedbackTab = () => {
     },
   ];
 
-  const suggestions = feedbackTabData.performance.suggestion;
-  const ratings = Object.entries(feedbackTabData.rating);
+  const suggestion = feedbackTabData.performance.suggestion;
+  const ratings = Object.entries(feedbackTabData.rating || ["Performance", 3]);
 
   return (
     <>
@@ -46,9 +46,7 @@ const FeedbackTab = () => {
       <div>
         <div className="font-semibold text-2xl mt-8 mb-2">Suggestions</div>
         <ul className="list-disc list-inside">
-          {suggestions.map((suggestion) => (
-            <li className="mb-1">{suggestion}</li>
-          ))}
+          <li className="mb-1">{suggestion}</li>
         </ul>
       </div>
     </>
