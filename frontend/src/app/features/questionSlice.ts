@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface Solution {
+export interface Solution {
   approach: string;
   code: string;
   timeComplexity: string;
@@ -13,6 +13,7 @@ interface Solution {
 export interface Question {
   questionDescription: string;
   difficultyLevel: string;
+  questionType:string;
   skeletonCode: string;
   avgTimeToSolve: number;
   idealTimeComplexity: string;
@@ -31,12 +32,13 @@ const initialState: QuestionsState = {
   question: {
     questionDescription: "",
     difficultyLevel: "",
+    questionType: "",
     skeletonCode: "",
     avgTimeToSolve: 30,
     idealTimeComplexity: "",
     idealSpaceComplexity: "",
     companyTags: ["Tier A", "MAANG"],
-    yourSolution: {
+    yourSolution:  {
       approach: "",
       code: "",
       timeComplexity: "",
@@ -45,29 +47,28 @@ const initialState: QuestionsState = {
       cons: [],
       language: "",
     },
-    otherSolutions: [],
-  },
-};
+    otherSolutions:[],
+  }
+}
 
 export const questionsSlice = createSlice({
-  name: "question",
+  name: 'question',
   initialState,
   reducers: {
     updateQuestion: (state, action: PayloadAction<Question>) => {
       state.question = action.payload;
     },
     updateYourSolution: (state, action: PayloadAction<Solution>) => {
-      state.question.yourSolution = action.payload;
+      state.question.yourSolution = action.payload
     },
     updateOtherSolutions: (state, action: PayloadAction<Solution[]>) => {
-      state.question.otherSolutions = action.payload;
-    },
+      state.question.otherSolutions = action.payload
+    }
   },
 });
 
 // Export the action creators
-export const { updateQuestion, updateYourSolution, updateOtherSolutions } =
-  questionsSlice.actions;
+export const { updateQuestion, updateYourSolution,  updateOtherSolutions} = questionsSlice.actions;
 
 // Export the reducer, to be used in the store configuration
 export default questionsSlice.reducer;
