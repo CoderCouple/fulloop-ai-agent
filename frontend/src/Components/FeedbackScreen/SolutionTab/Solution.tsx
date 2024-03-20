@@ -1,6 +1,8 @@
 import React from "react";
 import CodeBlock from "./CodeBlock";
-import Criterion, { CriterionProp } from "./Criterion";
+import Criterion, { CriterionProp, CriterionType } from "./Criterion";
+import { useSelector } from "react-redux";
+import { IRootState } from "@src/app/store";
 
 export interface SolutionProp {
   title: string;
@@ -15,17 +17,71 @@ export interface CodeBlock {
   language?: string; // Optional prop to specify the language
 }
 
-export interface SolutionPropList {
-  solutions: SolutionProp[]; // An array of SolutionProp
-}
+const Solution = (): React.ReactElement => {
+  const yourSolution = useSelector(
+    (state: IRootState) => state.question.question.yourSolution
+  );
+  const otherSolutions = useSelector(
+    (state: IRootState) => state.question.question.otherSolutions
+  );
 
-const Solution: React.FC<SolutionPropList> = (solutionData) => {
+  const solutionData = [
+    {
+      title: "Solution 1",
+      approach: {
+        title: "Approach",
+        items: [yourSolution?.approach || ""],
+        type: CriterionType.NORMAL,
+      },
+      pros: {
+        title: "Pros",
+        items: yourSolution?.pros || [],
+        type: CriterionType.PRO,
+      },
+      cons: {
+        title: "Cons",
+        items: yourSolution?.cons || [],
+        type: CriterionType.CON,
+      },
+      codeBlock: {
+        code: yourSolution?.code || "",
+        language: yourSolution?.language,
+      },
+    },
+  ];
+
+  otherSolutions?.map((otherSolution, index) => {
+    let newSolution = {
+      title: `Solution ${index + 2}`,
+      approach: {
+        title: "Approach",
+        items: [otherSolution?.approach || ""],
+        type: CriterionType.NORMAL,
+      },
+      pros: {
+        title: "Pros",
+        items: otherSolution?.pros || [],
+        type: CriterionType.PRO,
+      },
+      cons: {
+        title: "Cons",
+        items: otherSolution?.cons || [],
+        type: CriterionType.CON,
+      },
+      codeBlock: {
+        code: otherSolution?.code || "",
+        language: otherSolution?.language,
+      },
+    };
+    solutionData.push(newSolution);
+  });
+
   return (
     <>
       <div className="font-bold text-3xl border border-solid border-t-0 border-l-0 border-r-0 pb-3 mb-4 flex flex-col w-full">
         Solution
       </div>
-      {solutionData.solutions.map((data) => (
+      {solutionData.map((data) => (
         <div className="w-full p-4 bg-white rounded-xl shadow-md border space-y-4 m-2">
           <h1 className="text-4xl font-semibold">{data.title}</h1>
           <Criterion {...data.approach} />

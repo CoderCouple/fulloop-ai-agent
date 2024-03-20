@@ -1,4 +1,9 @@
-import { LinkIcon, XCircleIcon, CodeBracketSquareIcon } from "@heroicons/react/24/outline";
+import {
+  LinkIcon,
+  XCircleIcon,
+  CodeBracketSquareIcon,
+  CodeBracketIcon,
+} from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton } from "@clerk/clerk-react";
@@ -6,6 +11,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { useState } from "react";
 import Button from "@src/Shared/Button/Button";
+import usePreptor from "../Preptor/Preptor";
 
 const endButtons = [
   {
