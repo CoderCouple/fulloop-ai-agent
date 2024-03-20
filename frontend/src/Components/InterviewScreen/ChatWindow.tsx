@@ -212,6 +212,7 @@ const ChatWindow = () => {
                 sendMessage();
               }
             }}
+            disabled={isWaiting}
           />
         </div>
       </div>
