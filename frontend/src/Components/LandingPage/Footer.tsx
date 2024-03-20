@@ -65,9 +65,15 @@ const Footer = () => {
               >
                 <img src="/assets/LandingPage/LinkedInIcon.png" width={45} />
               </a>
-              <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
-              <img src="/assets/LandingPage/XIcon.png" width={45} />
-              <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
+              <div>
+                <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
+              </div>
+              <div>
+                <img src="/assets/LandingPage/XIcon.png" width={45} />
+              </div>
+              <div>
+                <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
+              </div>
             </div>
           </div>
         </div>
