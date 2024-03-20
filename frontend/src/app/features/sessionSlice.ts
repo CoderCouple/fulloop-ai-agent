@@ -4,8 +4,8 @@ import { Judge0Status } from "@src/Shared/const";
 // Define a type for the code part of the session
 export interface Code {
   content: string;
-  userComplexity: string;
-  aiComplexity: string;
+  timeComplexity: string;
+  spaceComplexity: string;
   input: string | null;
   output: string | null;
   standardError: string | null;
@@ -32,12 +32,11 @@ export interface Language {
 // Define a type for the session slice state
 interface SessionState {
   userName: String;
-  recording: boolean;
-  mode: string; // "Practice" or "Proctor"
+  interviewMode: string; // "Practice" or "Proctor"
   language: Language;
   token: String;
   totalTime: number;
-  stage: string; // "Problem solving", "Coding", or "Debugging"
+  mode: string; // "Problem solving", "Coding", or "Debugging"
   time: number; // number of seconds since interview started
   problemSolvingTime: number; // time spent in seconds
   codingTime: number; // time spent in seconds
@@ -49,25 +48,24 @@ interface SessionState {
 // Define the initial state using that type
 const initialState: SessionState = {
   userName: "",
-  recording: false,
-  mode: "",
+  interviewMode: "",
   language: {
-    name: "Javascript",
+    name: "Java",
     id: 93,
     version: "Node (18.15.0)",
     href: "#",
   },
   token: "",
   totalTime: 0,
-  stage: "",
+  mode: "",
   time: 0,
   problemSolvingTime: 0,
   codingTime: 0,
   debuggingTime: 0,
   code: {
     content: "",
-    userComplexity: "",
-    aiComplexity: "",
+    timeComplexity: "",
+    spaceComplexity: "",
     input: "",
     output: "",
     standardError: "",
@@ -88,11 +86,8 @@ export const sessionSlice = createSlice({
   name: "session",
   initialState,
   reducers: {
-    setRecording: (state, action: PayloadAction<boolean>) => {
-      state.recording = action.payload;
-    },
-    setMode: (state, action: PayloadAction<string>) => {
-      state.mode = action.payload;
+    setInterviewMode: (state, action: PayloadAction<string>) => {
+      state.interviewMode = action.payload;
     },
     setLanguage: (state, action: PayloadAction<Language>) => {
       state.language = action.payload;
@@ -103,8 +98,8 @@ export const sessionSlice = createSlice({
     setTotalTime: (state, action: PayloadAction<number>) => {
       state.totalTime = action.payload;
     },
-    setStage: (state, action: PayloadAction<string>) => {
-      state.stage = action.payload;
+    setMode: (state, action: PayloadAction<string>) => {
+      state.mode = action.payload;
     },
     updateTime: (state, action: PayloadAction<number>) => {
       state.time = action.payload;
@@ -121,13 +116,14 @@ export const sessionSlice = createSlice({
 
     // Reducers for the "Code" part of the session
     updateCode: (state, action: PayloadAction<string>) => {
+      //console.log(action.payload);
       state.code.content = action.payload;
     },
     updateUserComplexity: (state, action: PayloadAction<string>) => {
-      state.code.userComplexity = action.payload;
+      state.code.timeComplexity = action.payload;
     },
     updateAIComplexity: (state, action: PayloadAction<string>) => {
-      state.code.aiComplexity = action.payload;
+      state.code.spaceComplexity = action.payload;
     },
     updateInput: (state, action: PayloadAction<string | null>) => {
       state.code.input = action.payload;
@@ -161,12 +157,11 @@ export const sessionSlice = createSlice({
 
 // Export the action creators
 export const {
-  setRecording,
-  setMode,
+  setInterviewMode,
   setLanguage,
   setToken,
   setTotalTime,
-  setStage,
+  setMode,
   updateTime,
   updateProblemSolvingTime,
   updateCodingTime,

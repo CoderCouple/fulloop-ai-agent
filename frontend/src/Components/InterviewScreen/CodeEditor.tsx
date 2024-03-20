@@ -20,6 +20,7 @@ import {
 import OutputWindow from "./OutputWindow";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 import { Judge0Status } from "@src/Shared/const";
+import usePreptor from "../Preptor/Preptor";
 
 const CodeEditor = () => {
   const clerk = useClerk();
@@ -32,6 +33,7 @@ const CodeEditor = () => {
   const [currentToken, setCurrentToken] = useState("");
   const [isCodeExecuting, setIsCodeExecuting] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
+  const { getPreptorMessage } = usePreptor();
 
   const dispatch = useDispatch();
 
@@ -49,18 +51,9 @@ const CodeEditor = () => {
     }
   };
 
-  //@ts-ignore
   const sendCode = () => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    dispatch(
-      addMessage({
-        value: currentCode,
-        type: "code",
-        role: "User",
-        time: timeNow,
-      })
-    );
+    console.log("Sending code to Preptor" + code.content);
+    getPreptorMessage(code.content);
   };
 
   const submissionPostRequest: SubmissionPostRequest = {
@@ -80,6 +73,7 @@ const CodeEditor = () => {
       const newToken = response.token;
       dispatchToken(newToken);
       setCurrentCode(newToken);
+      sendCode();
 
       await delay(1000);
       let isCompleted: Boolean = false;
@@ -120,9 +114,10 @@ const CodeEditor = () => {
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
   const options = {
     minimap: { enabled: false }, // This disables the minimap
-    readOnly: false
+    readOnly: false,
   };
 
+  //console.log(code.content);
   return (
     <div className="w-[55%] flex flex-col">
       <div className="font-medium text-2xl mb-4">Program Window</div>
@@ -136,6 +131,7 @@ const CodeEditor = () => {
             keepCurrentModel={true}
             onChange={dispatchCode}
             defaultValue={code.content}
+            value={code.content}
             options={options}
           />
           <div className="flex items-center justify-between">

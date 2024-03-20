@@ -1,15 +1,24 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface Feedback {
-  rating: number;
+export interface Feedback {
   hiringStatus: string;
-  description: string;
-  title: string;
-  summary: string;
-  positive: string[];
-  negative: string[];
-  details: string;
-  suggestions: string[];
+  rating: {
+     problem_understanding: number,
+     problem_solving: number,
+     coding: number,
+     optimization: number,
+     debugging: number,
+     time_management: number
+  };
+  performance: {
+    summary: string;
+    positive: string[];
+    negative: string[];
+    suggestion: string;
+    hints_needed: number;
+    bugs_found: number;
+    code_quality: string;
+  }
 }
 
 interface FeedbackState {
@@ -18,15 +27,21 @@ interface FeedbackState {
 
 const initialState: FeedbackState = {
   feedback: {
-    rating: 0,
     hiringStatus: "",
-    description: "",
-    title: "",
-    summary: "",
-    positive: [],
-    negative: [],
-    details: "",
-    suggestions: [],
+    rating: {
+     problem_understanding: 0,
+     problem_solving: 0,
+     coding: 0,
+     optimization: 0,
+     debugging: 0,
+     time_management: 0
+    },
+    performance: {
+      summary: "",
+      positive: [],
+      negative: [],
+      suggestion: "",
+    }
   },
 };
 
