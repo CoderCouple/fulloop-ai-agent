@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import OpenAI from "openai";
 import { useDispatch, useSelector } from "react-redux";
 import { addMessage, setMode, updateCode, updateCodingTime, updateDebuggingTime, updateProblemSolvingTime } from "@src/app/features/sessionSlice";
-import { Question, updateOtherSolutions, updateQuestion, updateYourSolution } from "@src/app/features/questionSlice";
-import { updateFeedback } from "@src/app/features/feedbackSlice";
+import { Question, Solution, updateOtherSolutions, updateQuestion, updateYourSolution } from "@src/app/features/questionSlice";
+import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
+import Solution from "../FeedbackScreen/solution/Solution";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -43,12 +44,12 @@ const usePreptor = () => {
 
   //@ts-ignore
   const startInterview = () => {
-    getPreptorMessage("Start the interview and provide the skeleton code in programming language" + session.language );
+    getPreptorMessage("Start the interview and provide the skeleton code in programming language" + session.language.name );
   }
 
   //@ts-ignore
   const changeLanguage = () => {
-    getPreptorMessage("Change the programming language to" + session.language );
+    getPreptorMessage("Change the programming language to" + session.language.name );
   }
 
   const sendMessage = (message: string) => {
@@ -78,6 +79,68 @@ const usePreptor = () => {
     }
   }
 
+  const getQuestionFromJson = (json: any) => {
+    let question: Question = {
+      questionDescription: json.questionDescription,
+      difficultyLevel: json.difficultyLevel,
+      questionType: json.questionType,
+      skeletonCode: json.skeletonCode,
+      avgTimeToSolve: json.avgTimeToSolve,
+      idealTimeComplexity: json.idealTimeComplexity,
+      idealSpaceComplexity: json.idealSpaceComplexity,
+      companyTags: json.companyTags,
+      yourSolution: undefined,
+      otherSolutions: undefined,
+    };
+    return question; 
+    //return JSON.parse(json.toString());
+  }
+
+  const getSolutionFromJson = (json: any) => {
+    let solution: Solution = {
+      approach: json.approach,
+      code: json.code,
+      timeComplexity: json.timeComplexity,
+      spaceComplexity: json.spaceComplexity,
+      pros: json.pros,
+      cons: json.cons,
+      language: json.language
+    };
+      return solution;
+  }
+
+  const getSolutionsFromJson = (json: any) => {
+    let solutions: Solution[] = []
+    for(var i=0; i< json.otherSolutions.length; i++) {
+      solutions.push(getSolutionFromJson(json.otherSolutions[i]));
+    }
+    return solutions
+  }
+
+  const getFeedbackFromJson = (json:any) => {
+    let feedback: Feedback = {
+      hiringStatus: json.hiringStatus,
+      rating: {
+        problem_understanding: json.rating.problem_understanding,
+        problem_solving: json.rating.problem_solving,
+        coding: json.rating.coding,
+        optimization: json.rating.optimization,
+        debugging: json.rating.debugging,
+        time_management: json.rating.time_management
+      },
+      performance: {
+        summary: json.performance.summary,
+        positive: json.performance.positives,
+        negative: json.performance.negatives,
+        suggestion: json.performance.suggestions,
+        hints_needed: json.hints_needed,
+        bugs_found: json.bugs_found,
+        code_quality: json.code_quality
+      }
+    }
+
+  }
+
   const parsePreptorMessageJSON = (message: string) => {
     try {
     const JSONOutput = JSON.parse(message);
@@ -91,29 +154,23 @@ const usePreptor = () => {
       sendMessage(outputMessage.value);
     } else if (mode === "questioning") {
       console.log("in questioning");
-      let question: Question = {
-        questionDescription: outputMessage.questionDescription,
-        difficultyLevel: outputMessage.difficultyLevel,
-        skeletonCode: outputMessage.skeletonCode,
-        avgTimeToSolve: outputMessage.avgTimeToSolve,
-        idealTimeComplexity: outputMessage.idealTimeComplexity,
-        idealSpaceComplexity: outputMessage.idealSpaceComplexity,
-        companyTags: outputMessage.companyTags,
-        yourSolution: undefined,
-        otherSolutions: undefined,
-      };
+      let question = getQuestionFromJson(outputMessage);
       dispatch(updateQuestion(question));
       sendMessage(outputMessage.questionDescription);
       dispatch(updateCode(outputMessage.skeletonCode));
     } else if (mode === "evaluating") {
       console.log("in evaluating");
+      let feedback= getFeedbackFromJson(outputMessage)
       dispatch(updateFeedback(outputMessage));
-      sendMessage(outputMessage.performance.summary +"\n Positives: \n"+outputMessage.performance.positives+"\n Negatives: \n"+outputMessage.performance.negatives+"\n Suggestions: \n" + outputMessage.performance.suggestions);
+      sendMessage(outputMessage.performance.summary +"\n\nPositives: \n"+outputMessage.performance.positives+"\n\nNegatives: \n"+outputMessage.performance.negatives+"\n\nSuggestions: \n" + outputMessage.performance.suggestions);
       getPreptorMessage("Let's move on to solutions");
-      console.log(feedback.feedback);
+      console.log(feedback);
     } else if (mode === "solution") {
-      dispatch(updateYourSolution(outputMessage.yourSolution));
-      dispatch(updateOtherSolutions(outputMessage.otherSolutions));
+      let yourSolution = getSolutionFromJson(outputMessage.yourSolution)
+      dispatch(updateYourSolution(yourSolution));
+
+      let otherSolutions = getSolutionsFromJson(outputMessage.otherSolutions)
+      dispatch(updateOtherSolutions(otherSolutions));
       sendMessage("Feel free to ask me more about the feedback. If there are no further questions, please click Exit Interview to see detailed feedback");
       console.log(question.question.yourSolution);
       console.log(question.question.otherSolutions);
@@ -168,7 +225,7 @@ const usePreptor = () => {
     }
   };
 
-  return { isWaiting, getPreptorMessage };
+  return { isWaiting, getPreptorMessage, startInterview };
 };
 
 export default usePreptor;

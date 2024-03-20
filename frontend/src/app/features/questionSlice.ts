@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-interface Solution {
+export interface Solution {
   approach: string;
   code: string;
   timeComplexity: string;
@@ -13,6 +13,7 @@ interface Solution {
 export interface Question {
   questionDescription: string;
   difficultyLevel: string;
+  questionType:string;
   skeletonCode: string;
   avgTimeToSolve: number;
   idealTimeComplexity: string;
@@ -31,6 +32,7 @@ const initialState: QuestionsState = {
   question: {
     questionDescription: "",
     difficultyLevel: "",
+    questionType: "",
     skeletonCode: "",
     avgTimeToSolve: 30,
     idealTimeComplexity: "",
