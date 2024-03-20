@@ -5,7 +5,7 @@ import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
 import { pause } from "./Speaker";
@@ -29,6 +29,7 @@ const ChatWindow = () => {
   } = useSpeechToText();
 
   const [microphoneActive, setMicrophoneActive] = useState(false);
+  const messageRef = useRef<any>();
   // const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
   //   useReactMediaRecorder({
   //     audio: true,
@@ -36,6 +37,14 @@ const ChatWindow = () => {
   //       type: "audio/mpeg",
   //     },
   //   });
+
+  const scrollToBottom = () => {
+    messageRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isWaiting]);
 
   const stopVoiceRecognition = () => {
     setInputMessage(transcript);
@@ -99,7 +108,7 @@ const ChatWindow = () => {
             )}
           </div>
         ))}
-        <div>
+        <div ref={messageRef}>
           {isWaiting ? (
             <div className="flex">
               <ChatMessage
