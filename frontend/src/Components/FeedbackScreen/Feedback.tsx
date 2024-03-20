@@ -52,54 +52,6 @@ const cardData = [
       { segmentKey: "Efficiency", segmentValue: "High" },
     ],
   },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
-  {
-    cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
-    cardType: "Bugs",
-    segments: [
-      { segmentKey: "Speed", segmentValue: "Fast" },
-      { segmentKey: "Efficiency", segmentValue: "High" },
-    ],
-  },
 ];
 
 export const tabs = [
@@ -123,12 +75,12 @@ export default function Feedback() {
       <div className="w-full min-w-1 shadow sm:rounded-3xl p-6 gap-2 flex flex-col bg-white-50 border">
         <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50  border ">
           <UserProfile
-            profileImageUrl="https://gravatar.com/avatar/df3669997d0b73724ccd55b4cb3b31d2?s=800&d=mp&r=x"
+            profileImageUrl="/assets/feedback/profile/profile.svg"
             name="Sunil"
             percentage={70}
             status={status}
           />
-          <div className="w-full flex flex-row flex-wrap gap-2 h-fit">
+          <div className="w-full flex flex-row flex-wrap h-fit my-10 mx-20 gap-6">
             {cardData.map((card, index) => (
               <PerformanceCard
                 key={index}
@@ -139,7 +91,7 @@ export default function Feedback() {
             ))}
           </div>
         </div>
-        <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50  border ">
+        <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50 border mt-4">
           <Tabs>
             {tabs.map((tab) => (
               <Tab title={tab.title} icon={tab.iconUrl}></Tab>

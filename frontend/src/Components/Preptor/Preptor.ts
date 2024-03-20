@@ -5,7 +5,7 @@ import { addMessage, setMode, updateCode, updateCodingTime, updateDebuggingTime,
 import { Question, Solution, updateOtherSolutions, updateQuestion, updateYourSolution } from "@src/app/features/questionSlice";
 import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
-import Solution from "../FeedbackScreen/solution/Solution";
+
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -171,6 +171,7 @@ const usePreptor = () => {
 
       let otherSolutions = getSolutionsFromJson(outputMessage.otherSolutions)
       dispatch(updateOtherSolutions(otherSolutions));
+
       sendMessage("Feel free to ask me more about the feedback. If there are no further questions, please click Exit Interview to see detailed feedback");
       console.log(question.question.yourSolution);
       console.log(question.question.otherSolutions);

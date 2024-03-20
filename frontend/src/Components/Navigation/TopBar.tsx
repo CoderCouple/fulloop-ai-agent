@@ -1,14 +1,27 @@
-import { LinkIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import {
+  LinkIcon,
+  XCircleIcon,
+  CodeBracketSquareIcon,
+  CodeBracketIcon,
+} from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton } from "@clerk/clerk-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
+import { useState } from "react";
+import Button from "@src/Shared/Button/Button";
+import usePreptor from "../Preptor/Preptor";
 
 const endButtons = [
   {
-    name: "Exit Interview",
-    icon: XCircleIcon,
+    name: "Start Interview",
+    icon: CodeBracketSquareIcon,
   },
+  // {
+  //   name: "Exit Interview",
+  //   icon: XCircleIcon,
+  // },
   {
     name: "Url",
     icon: LinkIcon,
@@ -17,6 +30,9 @@ const endButtons = [
 
 const TopBar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [interviewStart, setInterviewStart] = useState(false);
+
   return (
     <header className="bg-white-50">
       <nav
@@ -27,34 +43,38 @@ const TopBar = () => {
           <a href="/">
             <span className="sr-only">Your Company</span>
             <img
-              src="/assets/logo.svg"
+              src="/assets/prepto_logo.svg"
               alt="Prepto Logo"
-              width={150}
-              height={24}
+              width={250}
+              height={50}
             />
           </a>
         </div>
-        <div className="flex gap-x-12">
-          <TopBarDropDown />
-        </div>
-        <div className="flex ">
-          <Timer />
-        </div>
-        {/* change start to exit and exit to start button */}
+        {PATHS.HOME === location.pathname && (
+          <>
+            <div className="flex gap-x-12">
+              <TopBarDropDown />
+            </div>
+            <div className="flex ">
+              <Timer interviewStart={interviewStart} />
+            </div>
+          </>
+        )}
         <div className="flex justify-end gap-3">
-          {endButtons.map((endButton) => (
-            <>
-              <button
-                type="button"
-                className="bg-main-color-900 inline-flex items-center gap-3 rounded-md px-3  py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                key={endButton.name}
+          {PATHS.HOME === location.pathname &&
+            (interviewStart ? (
+              <Button
+                title="Exit Interview"
+                StartIcon={XCircleIcon}
                 onClick={() => navigate("/feedback")}
-              >
-                <endButton.icon className="-ml-0.5 h-5 w-5 text-white-50" />
-                <div className="text-white-50">{endButton.name}</div>
-              </button>
-            </>
-          ))}
+              />
+            ) : (
+              <Button
+                title="Start Interview"
+                StartIcon={CodeBracketIcon}
+                onClick={() => setInterviewStart(true)}
+              />
+            ))}
           <UserButton afterSignOutUrl="/" />
         </div>
       </nav>
