@@ -51,7 +51,7 @@ const cardData = [
       { segmentKey: "Speed", segmentValue: "Fast" },
       { segmentKey: "Efficiency", segmentValue: "High" },
     ],
-  }
+  },
 ];
 
 export const tabs = [
@@ -80,7 +80,7 @@ export default function Feedback() {
             percentage={70}
             status={status}
           />
-          <div className="w-full  flex flex-row flex-wrap gap-10 h-fit my-10 mx-20">
+          <div className="w-full flex flex-row flex-wrap h-fit my-10 mx-20 gap-6">
             {cardData.map((card, index) => (
               <PerformanceCard
                 key={index}
