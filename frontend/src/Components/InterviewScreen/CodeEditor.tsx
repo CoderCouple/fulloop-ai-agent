@@ -2,7 +2,6 @@ import { useClerk } from "@clerk/clerk-react";
 import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import {
-  addMessage,
   updateCode,
   setToken,
   updateOutput,
@@ -28,6 +27,7 @@ const CodeEditor = () => {
   const code = useSelector((state: IRootState) => state.session.code);
   const [showOutputWindow, setShowOutputWindow] = useState(false);
 
+  //@ts-ignore
   const [currentCode, setCurrentCode] = useState("");
   //@ts-ignore
   const [currentToken, setCurrentToken] = useState("");

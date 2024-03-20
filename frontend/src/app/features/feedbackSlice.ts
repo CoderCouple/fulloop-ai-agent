@@ -41,6 +41,9 @@ const initialState: FeedbackState = {
       positive: [],
       negative: [],
       suggestion: "",
+      hints_needed: 0,
+      bugs_found: 0,
+      code_quality: "",
     }
   },
 };

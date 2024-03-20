@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import OpenAI from "openai";
 import { useDispatch, useSelector } from "react-redux";
-import sessionSlice, { addMessage, setMode, updateCode, updateCodingTime, updateDebuggingTime, updateProblemSolvingTime } from "@src/app/features/sessionSlice";
+import { addMessage, setMode, updateCode, updateCodingTime, updateDebuggingTime, updateProblemSolvingTime } from "@src/app/features/sessionSlice";
 import { Question, updateOtherSolutions, updateQuestion, updateYourSolution } from "@src/app/features/questionSlice";
-import Feedback from "../FeedbackScreen/Feedback";
 import { updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
 
@@ -42,10 +41,12 @@ const usePreptor = () => {
     setThread(thread);
   };
 
+  //@ts-ignore
   const startInterview = () => {
     getPreptorMessage("Start the interview and provide the skeleton code in programming language" + session.language );
   }
 
+  //@ts-ignore
   const changeLanguage = () => {
     getPreptorMessage("Change the programming language to" + session.language );
   }
