@@ -31,7 +31,7 @@ const useSpeechToText = () => {
     };
 
     recognition.onstart = () => {
-      console.log("started");
+      //console.log("started");
     };
 
     return () => {
@@ -49,7 +49,7 @@ const useSpeechToText = () => {
   const stopListening = () => {
     if (recogRef && recogRef.current !== null && isListening) {
       recogRef.current.stop();
-      console.log("stopping");
+      //console.log("stopping");
       setIsListening(false);
     }
   };

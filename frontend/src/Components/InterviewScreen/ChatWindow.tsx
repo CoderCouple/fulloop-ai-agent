@@ -8,9 +8,9 @@ import { addMessage } from "@src/app/features/sessionSlice";
 import { useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
-import usePreptor from "./Preptor";
 import { pause } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
+import usePreptor from "../Preptor/Preptor";
 
 const ChatWindow = () => {
   const messages = useSelector(
