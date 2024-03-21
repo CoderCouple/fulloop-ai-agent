@@ -15,6 +15,7 @@ import usePreptor from "../Preptor/Preptor";
 import { useDispatch } from "react-redux";
 import { setTotalTime } from "@src/app/features/sessionSlice";
 
+//@ts-ignore
 const endButtons = [
   {
     name: "Start Interview",
