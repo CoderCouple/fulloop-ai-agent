@@ -18,7 +18,9 @@ const FeedbackTab = () => {
     },
   ];
 
-  const suggestion = feedbackTabData.performance.suggestion;
+  const suggestions = feedbackTabData.performance.suggestion || [];
+  const summary = feedbackTabData.performance.summary || [];
+  const summaryString = summary.join(" ");
   const ratings = Object.entries(feedbackTabData.rating || ["Performance", 3]);
 
   return (
@@ -36,7 +38,7 @@ const FeedbackTab = () => {
 
       <div>
         <div className="font-semibold text-2xl mt-2 mb-2">Overall Feedback</div>
-        <div>{feedbackTabData.performance.summary}</div>
+        <div>{summaryString}</div>
         <div className="flex gap-4 mt-6">
           {prosConsCard.map((prosConsCard, index) => (
             <ProsConsCard {...prosConsCard} key={index} />
@@ -46,7 +48,9 @@ const FeedbackTab = () => {
       <div>
         <div className="font-semibold text-2xl mt-8 mb-2">Suggestions</div>
         <ul className="list-disc list-inside">
-          <li className="mb-1">{suggestion}</li>
+          {suggestions.map((suggestion) => (
+            <li className="mb-1">{suggestion}</li>
+          ))}
         </ul>
       </div>
     </>
