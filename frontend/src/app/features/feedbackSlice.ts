@@ -11,10 +11,10 @@ export interface Feedback {
     time_management: number;
   };
   performance: {
-    summary: string;
+    summary: string[];
     positive: string[];
     negative: string[];
-    suggestion: string;
+    suggestion: string[];
     hints_needed: number;
     bugs_found: number;
     code_quality: string;
@@ -37,10 +37,10 @@ const initialState: FeedbackState = {
       time_management: 0,
     },
     performance: {
-      summary: "",
+      summary: [],
       positive: [],
       negative: [],
-      suggestion: "",
+      suggestion: [],
       hints_needed: 0,
       bugs_found: 0,
       code_quality: "",
