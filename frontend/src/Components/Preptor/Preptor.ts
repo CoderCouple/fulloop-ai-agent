@@ -190,7 +190,7 @@ const usePreptor = () => {
       } else if (mode === "evaluating") {
         console.log("in evaluating");
         let feedback = getFeedbackFromJson(outputMessage);
-        dispatch(updateFeedback(outputMessage));
+        dispatch(updateFeedback(feedback));
         sendMessage(
           outputMessage.performance.summary +
             "\n\nPositives: \n" +
@@ -249,7 +249,6 @@ const usePreptor = () => {
 
     // Get the messages for the thread
     const messageList = await openai.beta.threads.messages.list(thread.id);
-
     // Find the last message for the current run
     const preptorMessage = messageList.data
       .filter(
