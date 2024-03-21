@@ -19,10 +19,10 @@ export interface CodeBlock {
 
 const Solution = (): React.ReactElement => {
   const yourSolution = useSelector(
-    (state: IRootState) => state.question.question.yourSolution
+    (state: IRootState) => state.solution.solutionSet.yourSolution
   );
   const otherSolutions = useSelector(
-    (state: IRootState) => state.question.question.otherSolutions
+    (state: IRootState) => state.solution.solutionSet.otherSolutions
   );
 
   const solutionData = [

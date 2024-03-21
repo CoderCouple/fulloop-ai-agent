@@ -26,7 +26,9 @@ const usePreptor = () => {
   const [openai, setOpenai] = useState<any>(null);
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
+  //@ts-ignore
   const feedback = useSelector((state: IRootState) => state.feedback);
+  //@ts-ignore
   const question = useSelector((state: IRootState) => state.question);
 
   useEffect(() => {
@@ -132,6 +134,7 @@ const usePreptor = () => {
     return solution;
   };
 
+  //@ts-ignore
   const getSolutionsFromJson = (json: any) => {
     let solutions: Solution[] = [];
     for (var i = 0; i < json.otherSolutions.length; i++) {
@@ -203,10 +206,10 @@ const usePreptor = () => {
         getPreptorMessage("Let's move on to solutions");
         console.log(feedback);
       } else if (mode === "solution") {
-        let yourSolution = getSolutionFromJson(outputMessage.yourSolution);
+        //let yourSolution = getSolutionFromJson(outputMessage.yourSolution);
         //dispatch(updateYourSolution(yourSolution));
 
-        let otherSolutions = getSolutionsFromJson(outputMessage.otherSolutions);
+        //let otherSolutions = getSolutionsFromJson(outputMessage.otherSolutions);
         //dispatch(updateOtherSolutions(otherSolutions));
 
         sendMessage(

@@ -4,6 +4,7 @@ import UserProfile from "./UserProfile";
 import { Status_To_Progress } from "@src/Shared/const";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
+//@ts-ignore
 import { useUser } from "@clerk/clerk-react";
 
 export const tabs = [
