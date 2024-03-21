@@ -27,7 +27,7 @@ const Solution = (): React.ReactElement => {
 
   const solutionData = [
     {
-      title: "Solution 1",
+      title: yourSolution.title,
       approach: {
         title: "Approach",
         items: [yourSolution?.approach || ""],
@@ -50,9 +50,9 @@ const Solution = (): React.ReactElement => {
     },
   ];
 
-  otherSolutions?.map((otherSolution, index) => {
+  otherSolutions?.map((otherSolution) => {
     let newSolution = {
-      title: `Solution ${index + 2}`,
+      title: otherSolution.title,
       approach: {
         title: "Approach",
         items: [otherSolution?.approach || ""],
