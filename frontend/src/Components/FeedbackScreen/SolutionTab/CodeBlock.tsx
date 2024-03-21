@@ -56,7 +56,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, language }) => {
           className={`language-${language} flex-1 text-black text-sm overflow-auto border box-border rounded-lg`}
           ref={codeRef}
         >
-          <code className={`language-${language}`}>{code}</code>
+          <code className={`language-javascript`}>{code}</code>
         </pre>
       </div>
     </div>
