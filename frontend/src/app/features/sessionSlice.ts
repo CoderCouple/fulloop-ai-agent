@@ -11,6 +11,7 @@ export interface Code {
   standardError: string | null;
   errorMessage?: string;
   statusId?: Judge0Status;
+  compileErrorMessage?: string;
 }
 
 // Define a type for individual messages in the conversation
@@ -70,6 +71,7 @@ const initialState: SessionState = {
     output: "",
     standardError: "",
     errorMessage: "",
+    compileErrorMessage: "",
   },
   conversations: [
     {
@@ -141,11 +143,13 @@ export const sessionSlice = createSlice({
         errorMessage: string;
         standardError: string;
         statusId: Judge0Status;
+        compileErrorMessage: string;
       }>
     ) => {
       state.code.standardError = action.payload.standardError;
       state.code.errorMessage = action.payload.errorMessage;
       state.code.statusId = action.payload.statusId;
+      state.code.compileErrorMessage = action.payload.compileErrorMessage;
     },
 
     // Reducer to handle conversation messages

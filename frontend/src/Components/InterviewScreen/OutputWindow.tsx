@@ -17,6 +17,7 @@ const OutputWindow = ({
   const errorMessage = code.errorMessage;
   const statusId = code.statusId;
   const acceptedOutput = code.output;
+  const compileErrorMessage = code.compileErrorMessage;
 
   return (
     <>
@@ -47,6 +48,9 @@ const OutputWindow = ({
                   <div className="bg-red-300 p-3 rounded-lg text-red-700 overflow-y-scroll max-h-[20vh]">
                     <div>{decode(errorMessage)}</div>
                     <div className="whitespace-pre-wrap">{standardError_}</div>
+                    <div className="whitespace-pre-wrap">
+                      {compileErrorMessage}
+                    </div>
                   </div>
                 </div>
               )
