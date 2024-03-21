@@ -94,6 +94,7 @@ const CodeEditor = () => {
               errorMessage: output.message || "",
               standardError: output.standardError || "",
               statusId: output.status.id,
+              compileErrorMessage: output.compileOutput || "",
             })
           );
         } else if (time > 5) {
