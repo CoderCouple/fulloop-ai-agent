@@ -52,8 +52,8 @@ const initialState: SessionState = {
   interviewMode: "",
   language: {
     name: "Java",
-    id: 93,
-    version: "Node (18.15.0)",
+    id: 91,
+    version: "JDK (17.0.6)",
     href: "#",
   },
   token: "",
@@ -97,8 +97,8 @@ export const sessionSlice = createSlice({
     setToken: (state, action: PayloadAction<string>) => {
       state.token = action.payload;
     },
-    setTotalTime: (state, action: PayloadAction<number>) => {
-      state.totalTime = action.payload;
+    setTotalTime: (state) => {
+      state.totalTime = state.time;
     },
     setMode: (state, action: PayloadAction<string>) => {
       state.mode = action.payload;

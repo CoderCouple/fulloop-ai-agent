@@ -9,7 +9,7 @@ export interface CardProps {
 
 export interface CardSegments {
   segmentKey: string;
-  segmentValue: string;
+  segmentValue: any;
 }
 
 const PerformanceCard: React.FC<CardProps> = (prop) => {

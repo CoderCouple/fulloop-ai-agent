@@ -19,8 +19,6 @@ export interface Question {
   idealTimeComplexity: string;
   idealSpaceComplexity: string;
   companyTags: string[];
-  yourSolution: Solution | undefined;
-  otherSolutions: Solution[] | undefined;
 }
 
 interface QuestionsState {
@@ -37,17 +35,7 @@ const initialState: QuestionsState = {
     avgTimeToSolve: 30,
     idealTimeComplexity: "",
     idealSpaceComplexity: "",
-    companyTags: ["Tier A", "MAANG"],
-    yourSolution:  {
-      approach: "",
-      code: "",
-      timeComplexity: "",
-      spaceComplexity: "",
-      pros: [],
-      cons: [],
-      language: "",
-    },
-    otherSolutions:[],
+    companyTags: ["Tier A"],
   }
 }
 
@@ -58,17 +46,11 @@ export const questionsSlice = createSlice({
     updateQuestion: (state, action: PayloadAction<Question>) => {
       state.question = action.payload;
     },
-    updateYourSolution: (state, action: PayloadAction<Solution>) => {
-      state.question.yourSolution = action.payload
-    },
-    updateOtherSolutions: (state, action: PayloadAction<Solution[]>) => {
-      state.question.otherSolutions = action.payload
-    }
   },
 });
 
 // Export the action creators
-export const { updateQuestion, updateYourSolution,  updateOtherSolutions} = questionsSlice.actions;
+export const { updateQuestion} = questionsSlice.actions;
 
 // Export the reducer, to be used in the store configuration
 export default questionsSlice.reducer;

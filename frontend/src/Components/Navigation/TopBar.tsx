@@ -12,6 +12,8 @@ import { PATHS } from "@src/Shared/const";
 import { useState } from "react";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor";
+import { useDispatch } from "react-redux";
+import { setTotalTime } from "@src/app/features/sessionSlice";
 
 const endButtons = [
   {
@@ -33,10 +35,13 @@ const TopBar = () => {
   const location = useLocation();
   const [interviewStart, setInterviewStart] = useState(false);
   const { startInterview, exitInterview, isWaiting } = usePreptor();
+  const dispatch = useDispatch();
 
   const onClickExitInterview = async () => {
     await exitInterview();
+    dispatch(setTotalTime())
     navigate("/feedback");
+
   };
 
   const onClickStartInterview = async () => {

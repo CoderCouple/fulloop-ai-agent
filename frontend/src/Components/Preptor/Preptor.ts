@@ -12,9 +12,9 @@ import {
 import {
   Question,
   Solution,
-  updateOtherSolutions,
+  //updateOtherSolutions,
   updateQuestion,
-  updateYourSolution,
+  //updateYourSolution,
 } from "@src/app/features/questionSlice";
 import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
@@ -112,8 +112,8 @@ const usePreptor = () => {
       idealTimeComplexity: json.idealTimeComplexity,
       idealSpaceComplexity: json.idealSpaceComplexity,
       companyTags: json.companyTags,
-      yourSolution: undefined,
-      otherSolutions: undefined,
+      //yourSolution: undefined,
+      //otherSolutions: undefined,
     };
     return question;
     //return JSON.parse(json.toString());
@@ -204,16 +204,16 @@ const usePreptor = () => {
         console.log(feedback);
       } else if (mode === "solution") {
         let yourSolution = getSolutionFromJson(outputMessage.yourSolution);
-        dispatch(updateYourSolution(yourSolution));
+        //dispatch(updateYourSolution(yourSolution));
 
         let otherSolutions = getSolutionsFromJson(outputMessage.otherSolutions);
-        dispatch(updateOtherSolutions(otherSolutions));
+        //dispatch(updateOtherSolutions(otherSolutions));
 
         sendMessage(
           "Feel free to ask me more about the feedback. If there are no further questions, please click Exit Interview to see detailed feedback"
         );
-        console.log(question.question.yourSolution);
-        console.log(question.question.otherSolutions);
+        //console.log(question.question.yourSolution);
+        //console.log(question.question.otherSolutions);
       }
     } catch (e) {
       console.log("in catch");
