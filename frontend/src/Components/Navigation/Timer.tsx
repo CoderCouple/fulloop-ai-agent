@@ -9,7 +9,7 @@ interface TimerProps {
   interviewStart: boolean;
 }
 
-const Timer = ({ callback, interviewStart }: TimerProps) => {
+const Timer = ({interviewStart }: TimerProps) => {
   const dispatch = useDispatch();
   const [pause, setPause] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -21,15 +21,17 @@ const Timer = ({ callback, interviewStart }: TimerProps) => {
   const timerPaused = interviewStart ? pause : true;
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!timerPaused) {
-        setSeconds((seconds) => seconds + 1);
-        callback && callback(seconds + 1);
-        dispatch(updateTime(seconds));
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timerPaused]);
+    if (!timerPaused) {
+      const interval = setInterval(() => {
+        setSeconds((prevSeconds) => {
+          const newSeconds = prevSeconds + 1;
+          dispatch(updateTime(newSeconds));
+          return newSeconds;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [timerPaused, dispatch]);
 
   const TimeText = useCallback((time: number) => {
     const timeString = String(time);

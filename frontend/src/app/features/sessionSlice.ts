@@ -65,8 +65,8 @@ const initialState: SessionState = {
   debuggingTime: 0,
   code: {
     content: "",
-    timeComplexity: "",
-    spaceComplexity: "",
+    timeComplexity: "O(N)",
+    spaceComplexity: "O(N)",
     input: "",
     output: "",
     standardError: "",

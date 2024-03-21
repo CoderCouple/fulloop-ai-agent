@@ -34,7 +34,7 @@ export default function Feedback() {
   );
   const avgTime = useSelector((state: IRootState) => state.question.question.avgTimeToSolve || "NA");
   const totalTime = useSelector(
-    (state: IRootState) => state.session.totalTime || "NA"
+    (state: IRootState) => Math.floor(state.session.totalTime / 60) || "NA"
   );
   const idealTimeComplexity = useSelector(
     (state: IRootState) => state.question.question.idealTimeComplexity || "NA"
