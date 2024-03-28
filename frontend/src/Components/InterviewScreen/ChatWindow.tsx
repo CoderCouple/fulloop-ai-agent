@@ -81,7 +81,7 @@ const ChatWindow = () => {
 
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
-      <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
+      <div className="overflow-y-scroll p-4 bg-main-color-50 rounded-t-3xl">
         {messages.map((message, idx) => (
           <div key={idx}>
             {message.role === "AI" ? (
