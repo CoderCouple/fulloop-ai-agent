@@ -123,7 +123,7 @@ const CodeEditor = () => {
     <div className="w-[55%] flex flex-col">
       <div className="font-medium text-2xl mb-4">Program Window</div>
       {clerk.loaded ? (
-        <div className="overflow-scroll">
+        <div className="overflow-y-scroll">
           <Editor
             height={showOutputWindow ? "30vh" : "60vh"}
             language={languageHighlight}
