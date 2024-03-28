@@ -53,8 +53,8 @@ const usePreptor = () => {
   const startInterview = async () => {
     setIsWaiting(true);
     await getPreptorMessage(
-       "Start the interview and provide the skeleton code in programming language" +
-      //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
+      "Start the interview and provide the skeleton code in programming language" +
+        //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
         session.language.name,
       "user"
     );
