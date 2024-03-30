@@ -8,14 +8,21 @@ import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useRef, useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
-import { pause } from "./Speaker";
+import { pause, useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "../Preptor/Preptor";
+import AIAvatar from "./AIAvatar";
 
 const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
+  const isInterviewStart = messages.length > 1;
+
+  const { isAvatarSpeaking, stopAvatarSpeaking } = useAISpeaker(
+    messages[messages.length - 1]
+  );
+
   const clerkUser = useUser();
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
@@ -81,7 +88,12 @@ const ChatWindow = () => {
 
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
-      <div className="overflow-y-scroll p-4 bg-main-color-50 rounded-t-3xl">
+      <AIAvatar
+        isAIAvatarSpeaking={isAvatarSpeaking}
+        stopAvatarSpeaking={stopAvatarSpeaking}
+        interviewStart={isInterviewStart}
+      />
+      <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>
             {message.role === "AI" ? (
