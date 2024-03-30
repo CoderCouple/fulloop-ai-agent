@@ -15,7 +15,7 @@ export interface Code {
 }
 
 // Define a type for individual messages in the conversation
-interface Message {
+export interface Message {
   value: any;
   type: string; // "Code" or "Text" or any other type you might have
   role: string; // "User", "Interviewer", "AI"
