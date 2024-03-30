@@ -1,0 +1,39 @@
+import { StopCircleIcon } from "@heroicons/react/20/solid";
+import clsx from "clsx";
+
+interface AIAvatarProps {
+  isAIAvatarSpeaking: boolean;
+  stopAvatarSpeaking: () => void;
+  interviewStart?: boolean;
+}
+
+const AIAvatar = ({
+  isAIAvatarSpeaking,
+  stopAvatarSpeaking,
+  interviewStart,
+}: AIAvatarProps) => {
+  return (
+    <div className="px-4 py-2 bg-main-color-800 rounded-t-3xl flex items-center gap-2">
+      <img
+        width={40}
+        height={0}
+        src="/assets/LandingPage/PayalImage.png"
+        alt=""
+        className={clsx("rounded-full bg-white-50", {
+          "animate-blinkingBg": isAIAvatarSpeaking && interviewStart,
+        })}
+      />
+      {isAIAvatarSpeaking && interviewStart && (
+        <>
+          <StopCircleIcon
+            className="h-7 w-7 text-white-50 cursor-pointer"
+            onClick={stopAvatarSpeaking}
+          />
+          <div className="text-white-50">Preptor is Speaking ...</div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default AIAvatar;
