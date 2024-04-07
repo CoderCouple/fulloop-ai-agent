@@ -7,7 +7,7 @@ const PreptorInfo = [
     interviewerType: "System Design Interviewer",
     from: "Amazon, Ebay, Yahoo",
     description:
-      "Sunils is a full stack engineer with extensive experience in all aspects of software engineering - backend, frontend and even mobile. He imparts his senior engineer knowledge to his preptor who takes you to the depths of system design.",
+      "Sunil is a full stack engineer with extensive experience in all aspects of software engineering - backend, frontend and even mobile. He imparts his senior engineer knowledge to his preptor who takes you to the depths of system design.",
     imageUrl: "/assets/LandingPage/SunilAIFace.png",
   },
   {
@@ -50,16 +50,16 @@ const PreptorIntros = () => {
           Meet our upcoming <p className="text-main-color-900">Preptors</p>
         </p>
         <div className="mt-3 font-bold text-2xl w-[90%] text-box-font-color-900">
-          Our Preptors mirror real tutors' unique styles, offering personalized,
-          interactive course and 24/7 guidance on our platform
+          AI avatars trained to emulate the interview styles and rigor of
+          seasoned tech professionals from leading MAANG companies.
         </div>
-        <div className="mb-20">
+        <div className="mb-20 xl:grid xl:grid-cols-2 xl:gap-4">
           {PreptorInfo.map((preptor) => (
             <div
               key={preptor.id}
               className={clsx(
-                "items-center text-start justify-between my-10 gap-5 max-md:flex-col",
-                preptor.id % 2 ? "flex" : "flex flex-row-reverse"
+                "max-xl:items-center text-start justify-between my-10 gap-5 max-md:flex-col",
+                preptor.id % 2 ? "flex" : "flex md:max-xl:flex-row-reverse"
               )}
             >
               <div className="relative">
@@ -72,7 +72,7 @@ const PreptorIntros = () => {
                   </div>
                 </div>
               </div>
-              <div className="max-md:text-center md:w-[90%] flex-col flex text-lg">
+              <div className="xl:pt-2 2xl:pt-5 max-md:text-center md:w-[90%] flex-col flex text-lg">
                 <div>
                   <div className="font-bold text-2xl">
                     {preptor.interviewerType}

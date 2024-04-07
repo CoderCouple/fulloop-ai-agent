@@ -15,17 +15,29 @@ const Footer = () => {
           <div className="flex flex-col mb-10">
             <div className="flex flex-col">
               <div className="flex font-medium flex-row md:flex-col gap-1 lg:flex-row text-2xl">
-                Join Prepto Discord Community for university students Jobs +
+                Join Prepto's Discord Community for University student Jobs +
                 Internship
               </div>
-              <div className="text-main-color-900">support@prepto.com</div>
+              <a
+                className="text-main-color-900"
+                href="https://discord.gg/GkfFbqpYsM"
+                target="_blank"
+              >
+                Join Discord Community
+              </a>
             </div>
             <div className="flex flex-col mt-10">
               <div className="flex font-medium gap-1 text-2xl">
-                Join Prepto Discord Community for professionals looking to
+                Join Prepto's Slack Community for professionals looking to
                 elevate their career
               </div>
-              <div className="text-main-color-900">support@prepto.com</div>
+              <a
+                className="text-main-color-900"
+                href="https://join.slack.com/t/preptointervi-wjf8303/shared_invite/zt-2esen9gwg-Cx017SW56dkDGhBUlyw3NA"
+                target="_blank"
+              >
+                Join Slack Community
+              </a>
             </div>
           </div>
         </div>
@@ -33,10 +45,10 @@ const Footer = () => {
       <div className="flex justify-center bg-main-color-900">
         <div className="w-[85%] flex justify-between my-10 max-md:flex-col gap-4">
           <img
-            src="/assets/logo.svg"
+            src="/assets/prepto_logo.svg"
             alt="Prepto Logo"
-            width={150}
-            height={24}
+            width={250}
+            height={50}
           />
           <div className="flex  justify-between w-1/2 max-lg:flex-col gap-4">
             <div className="flex items-center gap-2">
@@ -47,10 +59,21 @@ const Footer = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <img src="/assets/LandingPage/LinkedinIcon.png" width={45} />
-              <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
-              <img src="/assets/LandingPage/XIcon.png" width={45} />
-              <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
+              <a
+                href="https://www.linkedin.com/company/prepto-ai"
+                target="_blank"
+              >
+                <img src="/assets/LandingPage/LinkedInIcon.png" width={45} />
+              </a>
+              <div>
+                <img src="/assets/LandingPage/InstagramIcon.png" width={45} />
+              </div>
+              <div>
+                <img src="/assets/LandingPage/XIcon.png" width={45} />
+              </div>
+              <div>
+                <img src="/assets/LandingPage/YouTubeIcon.png" width={45} />
+              </div>
             </div>
           </div>
         </div>

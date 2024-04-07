@@ -13,7 +13,7 @@ const QuickStartElements = [
     icon: "/assets/LandingPage/InterviewIcon.png",
     title: "2. Interview",
     description:
-      "In the interview phase with AI Preptor, candidates are presented with coding question of the FAANG standard. The process is interactive and thorough. It takes you through a question with examples, problem solving session and pushes you to optimize your algorithmic complexity. It also provides a live coding environment with capabilities to run and debug the test cases.",
+      "In the interview phase with AI Preptor, candidates are presented with coding question of FAANG standard. The process is interactive and thorough. It takes you through a question with examples, problem solving session and pushes you to optimize your algorithmic complexity. It also provides a live coding environment with capabilities to run and debug the test cases.",
   },
   {
     id: 3,
@@ -31,7 +31,7 @@ const QuickStart = () => {
       <div className="lg:w-[70%] flex flex-col items-center">
         <div className="mt-5 text-xl text-white-50">QUICK START</div>
         <div className="text-4xl font-bold text-white-50 text-center mt-5 min-w-40">
-          Prepto conducts mock interview in 3 simple
+          Prepto conducts mock interviews in 3 simple
         </div>
         <div className="flex items-center w-full mt-20">
           <div className="flex flex-col items-center w-full">

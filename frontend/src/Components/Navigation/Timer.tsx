@@ -6,9 +6,10 @@ import { useDispatch } from "react-redux";
 
 interface TimerProps {
   callback?: (arg0: number) => void;
+  interviewStart: boolean;
 }
 
-const Timer = ({ callback }: TimerProps) => {
+const Timer = ({interviewStart }: TimerProps) => {
   const dispatch = useDispatch();
   const [pause, setPause] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -17,16 +18,20 @@ const Timer = ({ callback }: TimerProps) => {
   const MINUTES = Math.floor(remMinutes / 60);
   const SECONDS = seconds - MINUTES * 60 - HOURS * 3600;
 
+  const timerPaused = interviewStart ? pause : true;
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!pause) {
-        setSeconds((seconds) => seconds + 1);
-        callback && callback(seconds + 1);
-        dispatch(updateTime(seconds));
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [pause]);
+    if (!timerPaused) {
+      const interval = setInterval(() => {
+        setSeconds((prevSeconds) => {
+          const newSeconds = prevSeconds + 1;
+          dispatch(updateTime(newSeconds));
+          return newSeconds;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [timerPaused, dispatch]);
 
   const TimeText = useCallback((time: number) => {
     const timeString = String(time);
@@ -42,11 +47,12 @@ const Timer = ({ callback }: TimerProps) => {
   return (
     <div className="flex flex-row items-center gap-2">
       <div onClick={() => setPause((pause) => !pause)}>
-        {pause ? (
-          <PlayCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />
-        ) : (
-          <PauseCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />
-        )}
+        {interviewStart &&
+          (pause ? (
+            <PlayCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />
+          ) : (
+            <PauseCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />
+          ))}
       </div>
       <div className="flex flex-row gap-1 items-center border rounded-md px-1.5 py-1 border-main-color-100">
         <ClockIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />

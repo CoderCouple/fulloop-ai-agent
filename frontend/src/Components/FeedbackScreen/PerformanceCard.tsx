@@ -9,12 +9,12 @@ export interface CardProps {
 
 export interface CardSegments {
   segmentKey: string;
-  segmentValue: string;
+  segmentValue: any;
 }
 
 const PerformanceCard: React.FC<CardProps> = (prop) => {
   return (
-    <div className="flex flex-col items-start justify-start box-border min-w-[20rem] max-w-[20rem] mx-5 my-5">
+    <div className="flex flex-col items-start justify-start box-border min-w-[20rem] max-w-[20rem]">
       <div className="self-stretch rounded-xl hover:bg-stone-100 bg-neutral-white shadow-[0px_0px_4px_rgba(0,_0,_0,_0.5)] flex flex-row items-start justify-start py-[1rem] px-[1rem] gap-[1rem_1rem]">
         <div className="w-[5rem] flex flex-col items-center justify-center box-border text-[1rem]">
           <div className="self-stretch flex flex-col items-center justify-center gap-[0.5rem_0rem]">

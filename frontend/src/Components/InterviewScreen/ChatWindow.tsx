@@ -5,17 +5,24 @@ import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
-import usePreptor from "./Preptor";
-import { pause } from "./Speaker";
+import { pause, useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
+import usePreptor from "../Preptor/Preptor";
+import AIAvatar from "./AIAvatar";
 
 const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
+  const isInterviewStart = messages.length > 1;
+
+  const { isAvatarSpeaking, stopAvatarSpeaking } = useAISpeaker(
+    messages[messages.length - 1]
+  );
+
   const clerkUser = useUser();
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
@@ -29,6 +36,7 @@ const ChatWindow = () => {
   } = useSpeechToText();
 
   const [microphoneActive, setMicrophoneActive] = useState(false);
+  const messageRef = useRef<any>();
   // const { status, startRecording, stopRecording, mediaBlobUrl, clearBlobUrl } =
   //   useReactMediaRecorder({
   //     audio: true,
@@ -36,6 +44,14 @@ const ChatWindow = () => {
   //       type: "audio/mpeg",
   //     },
   //   });
+
+  const scrollToBottom = () => {
+    messageRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isWaiting]);
 
   const stopVoiceRecognition = () => {
     setInputMessage(transcript);
@@ -72,7 +88,12 @@ const ChatWindow = () => {
 
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
-      <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
+      <AIAvatar
+        isAIAvatarSpeaking={isAvatarSpeaking}
+        stopAvatarSpeaking={stopAvatarSpeaking}
+        interviewStart={isInterviewStart}
+      />
+      <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>
             {message.role === "AI" ? (
@@ -99,7 +120,7 @@ const ChatWindow = () => {
             )}
           </div>
         ))}
-        <div>
+        <div ref={messageRef}>
           {isWaiting ? (
             <div className="flex">
               <ChatMessage
@@ -212,6 +233,7 @@ const ChatWindow = () => {
                 sendMessage();
               }
             }}
+            disabled={isWaiting}
           />
         </div>
       </div>

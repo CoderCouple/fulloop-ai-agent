@@ -2,7 +2,6 @@ import { useClerk } from "@clerk/clerk-react";
 import Editor from "@monaco-editor/react";
 import Button from "@src/Shared/Button/Button";
 import {
-  addMessage,
   updateCode,
   setToken,
   updateOutput,
@@ -20,6 +19,7 @@ import {
 import OutputWindow from "./OutputWindow";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 import { Judge0Status } from "@src/Shared/const";
+import usePreptor from "../Preptor/Preptor";
 
 const CodeEditor = () => {
   const clerk = useClerk();
@@ -27,11 +27,13 @@ const CodeEditor = () => {
   const code = useSelector((state: IRootState) => state.session.code);
   const [showOutputWindow, setShowOutputWindow] = useState(false);
 
+  //@ts-ignore
   const [currentCode, setCurrentCode] = useState("");
   //@ts-ignore
   const [currentToken, setCurrentToken] = useState("");
   const [isCodeExecuting, setIsCodeExecuting] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
+  const { getPreptorMessage } = usePreptor();
 
   const dispatch = useDispatch();
 
@@ -49,18 +51,9 @@ const CodeEditor = () => {
     }
   };
 
-  //@ts-ignore
   const sendCode = () => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    dispatch(
-      addMessage({
-        value: currentCode,
-        type: "code",
-        role: "User",
-        time: timeNow,
-      })
-    );
+    console.log("Sending code to Preptor" + code.content);
+    getPreptorMessage(code.content);
   };
 
   const submissionPostRequest: SubmissionPostRequest = {
@@ -80,6 +73,7 @@ const CodeEditor = () => {
       const newToken = response.token;
       dispatchToken(newToken);
       setCurrentCode(newToken);
+      sendCode();
 
       await delay(1000);
       let isCompleted: Boolean = false;
@@ -100,6 +94,7 @@ const CodeEditor = () => {
               errorMessage: output.message || "",
               standardError: output.standardError || "",
               statusId: output.status.id,
+              compileErrorMessage: output.compileOutput || "",
             })
           );
         } else if (time > 5) {
@@ -120,14 +115,15 @@ const CodeEditor = () => {
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
   const options = {
     minimap: { enabled: false }, // This disables the minimap
-    readOnly: false
+    readOnly: false,
   };
 
+  //console.log(code.content);
   return (
     <div className="w-[55%] flex flex-col">
       <div className="font-medium text-2xl mb-4">Program Window</div>
       {clerk.loaded ? (
-        <div className="overflow-scroll">
+        <div className="overflow-y-scroll">
           <Editor
             height={showOutputWindow ? "30vh" : "60vh"}
             language={languageHighlight}
@@ -136,6 +132,7 @@ const CodeEditor = () => {
             keepCurrentModel={true}
             onChange={dispatchCode}
             defaultValue={code.content}
+            value={code.content}
             options={options}
           />
           <div className="flex items-center justify-between">
