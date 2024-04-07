@@ -15,7 +15,7 @@ const Footer = () => {
           <div className="flex flex-col mb-10">
             <div className="flex flex-col">
               <div className="flex font-medium flex-row md:flex-col gap-1 lg:flex-row text-2xl">
-                Join Prepto Discord Community for university students Jobs +
+                Join Prepto's Discord Community for University student Jobs +
                 Internship
               </div>
               <a
@@ -28,8 +28,8 @@ const Footer = () => {
             </div>
             <div className="flex flex-col mt-10">
               <div className="flex font-medium gap-1 text-2xl">
-                Join Prepto Slack Community for professionals looking to elevate
-                their career
+                Join Prepto's Slack Community for professionals looking to
+                elevate their career
               </div>
               <a
                 className="text-main-color-900"
