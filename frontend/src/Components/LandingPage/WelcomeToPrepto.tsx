@@ -9,7 +9,7 @@ const WelcomeToPrepto = () => {
             Welcome to Prepto
           </div>
           <div className="flex text-4xl flex-col font-bold">
-            <div className="text-black">Exprience Real-World</div>
+            <div className="text-black">Experience Real-World</div>
             <div className="lg:flex gap-2">
               <div className="text-main-color-900">MAANG</div>
               <div className="text-black-950">
@@ -52,7 +52,7 @@ const WelcomeToPrepto = () => {
               <div className="flex items-center flex-col mb-2 pb-1 border-solid border-b-2">
                 <div className="font-bold text-lg">Meet AI Preptor Payal</div>
                 <div className="font-bold text-lg">
-                  MAANG conding interviewer
+                  MAANG coding interviewer
                 </div>
               </div>
               <div className="text-xs text-box-font-color-900 font-semibold">
