@@ -1,121 +1,25 @@
 import { useSelector, useDispatch } from "react-redux";
-import { MicrophoneIcon, UserCircleIcon } from "@heroicons/react/20/solid";
+import { MicrophoneIcon } from "@heroicons/react/20/solid";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useSpeechToText from "./speech";
-import OpenAI from "openai";
-
-interface ChatMessageProps {
-  text: string;
-  isAIAgent: boolean;
-  time: string;
-  type: string;
-}
+import { useUser } from "@clerk/clerk-react";
+import usePreptor from "./Preptor";
+import { pause } from "./Speaker";
+import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 
 const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
-  const userName = useSelector((state: IRootState) => state.user.name);
+  const clerkUser = useUser();
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
-
-  //Preptor code
-  const [isWaiting, setIsWaiting] = useState<boolean>(false);
-  const [assistantId, setAssistantId] = useState<string>("");
-  const [thread, setThread] = useState<any>(null);
-  const [openai, setOpenai] = useState<any>(null);
-
-  useEffect(() => {
-    initChatBot();
-  }, []);
-
-  const initChatBot = async () => {
-    const openai = new OpenAI({
-      // This is just for testing, we have to remove it from here before deployment
-      apiKey: "***REMOVED***",
-      dangerouslyAllowBrowser: true,
-    });
-
-    // Create a thread
-    const thread = await openai.beta.threads.create();
-
-    setOpenai(openai);
-    setAssistantId("asst_YM9H10swd0wuqKJTCyMDF9GG");
-    setThread(thread);
-  };
-
-  // const handleSendAction = () => {
-  //   if (isListening) {
-  //     onRecordClick();
-  //   }
-  //   sendMessage();
-  // };
-
-  const sendMessage = (inputValue?: string, role: string = "user") => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    const message = inputValue ? inputValue : inputMessage;
-    dispatch(
-      addMessage({
-        value: message,
-        type: "text",
-        role: role,
-        time: timeNow,
-      })
-    );
-    setInputMessage("");
-    if (role === "user") {
-      getPreptorMessage(message);
-    }
-  };
-
-  const getPreptorMessage = async (message: any) => {
-    // Send a message to the thread
-    await openai.beta.threads.messages.create(thread.id, {
-      role: "user",
-      content: message,
-    });
-
-    // Run the assistant
-    const run = await openai.beta.threads.runs.create(thread.id, {
-      assistant_id: assistantId,
-    });
-
-    // Create a response
-    let response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-
-    // Wait for the response to be ready
-    while (response.status === "in_progress" || response.status === "queued") {
-      setIsWaiting(true);
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      response = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-    }
-
-    setIsWaiting(false);
-
-    // Get the messages for the thread
-    const messageList = await openai.beta.threads.messages.list(thread.id);
-
-    // Find the last message for the current run
-    const lastMessage = messageList.data
-      .filter(
-        (message: any) =>
-          message.run_id === run.id && message.role === "assistant"
-      )
-      .pop();
-
-    // Print the last message coming from the assistant
-    if (lastMessage) {
-      sendMessage(lastMessage.content[0]["text"].value, "AI");
-    }
-  };
-
-  //Preptor code ends
+  const { isWaiting, getPreptorMessage } = usePreptor();
 
   const {
     isListening,
@@ -148,40 +52,26 @@ const ChatWindow = () => {
   //   clearBlobUrl();
   // };
 
-  const ChatMessage = ({ text, isAIAgent, time }: ChatMessageProps) => {
-    return (
-      <div className={clsx("flex gap-1.5", { "flex-row-reverse": isAIAgent })}>
-        <div className="h-full flex-col-reverse flex text-xs text-slate-500">
-          {time}
-        </div>
-        <div>
-          <div
-            className={clsx("mb-1 flex gap-2 items-center", {
-              "flex-row-reverse": !isAIAgent,
-            })}
-          >
-            <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
-            <div className="text-sm font-medium">
-              {isAIAgent ? "Preptor" : userName}
-            </div>
-          </div>
-          <div
-            className={clsx(
-              "max-w-80 rounded-b-xl p-1.5 text-xs whitespace-pre-wrap",
-              isAIAgent
-                ? "rounded-tr-xl bg-white-50"
-                : "rounded-tl-xl bg-main-color-900 text-white-50"
-            )}
-          >
-            {text}
-          </div>
-        </div>
-      </div>
+  const sendMessage = (inputValue?: string, role: string = "user") => {
+    const date = new Date();
+    const timeNow = date.getHours() + ":" + date.getMinutes();
+    const message = inputValue ? inputValue : inputMessage;
+    dispatch(
+      addMessage({
+        value: message,
+        type: "text",
+        role: role,
+        time: timeNow,
+      })
     );
+    setInputMessage("");
+    if (role === "user") {
+      getPreptorMessage(message);
+    }
   };
 
   return (
-    <div className="w-1/3 ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex">
+    <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
       <div className="overflow-scroll p-4 bg-main-color-50 rounded-t-3xl">
         {messages.map((message, idx) => (
           <div key={idx}>
@@ -201,6 +91,9 @@ const ChatWindow = () => {
                   isAIAgent={false}
                   time={message.time}
                   type={message.type}
+                  userName={
+                    clerkUser.user?.firstName || clerkUser.user?.username
+                  }
                 />
               </div>
             )}
@@ -210,7 +103,7 @@ const ChatWindow = () => {
           {isWaiting ? (
             <div className="flex">
               <ChatMessage
-                text={"typing..."}
+                text={"typing...                       "}
                 isAIAgent={true}
                 time={""}
                 type={"text"}
@@ -242,7 +135,7 @@ const ChatWindow = () => {
             }}
           />
         </div>
-        <div className="pt-2 flex bg-white px-4 pb-4 rounded-b-3xl items-center">
+        <div className="pt-2 flex bg-white-50 px-4 pb-4 rounded-b-3xl items-center">
           <MicrophoneIcon
             className={clsx(
               "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
@@ -250,7 +143,10 @@ const ChatWindow = () => {
                 ? "text-white-50 bg-main-color-900"
                 : "border-main-color-900 text-main-color-900 border-2"
             )}
-            onClick={onRecordClick}
+            onClick={() => {
+              pause();
+              onRecordClick();
+            }}
           />
           {/* {microphoneActive ? (
             <div className="flex w-full">Recording</div>

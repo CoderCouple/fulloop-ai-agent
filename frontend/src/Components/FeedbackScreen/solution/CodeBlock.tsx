@@ -1,26 +1,24 @@
 import React, { useEffect, useRef } from "react";
 import Prism from "prismjs";
-import "prismjs/themes/prism-tomorrow.css";
+//import "prismjs/themes/prism-solarizedlight.css";
 
+import "prismjs/themes/prism-okaidia.css";
+//https://unpkg.com/browse/prismjs@1.29.0/themes/
 interface CodeBlockProps {
   code: string;
   language?: string; // Optional prop to specify the language
 }
 
 const CodeBlock: React.FC<CodeBlockProps> = ({
-  code = 'console.log("Hello World")',
-  language = "javascript",
+  code,
+  language,
 }) => {
-  const codeRef = useRef<HTMLPreElement>(null);
-
+  const codeRef = useRef<HTMLPreElement | null>(null);
   useEffect(() => {
-    const highlight = async () => {
-      await Prism.highlightAll();
-    };
     if (codeRef.current) {
-      highlight();
+      Prism.highlightAll(); // Use Prism.highlightAllUnder for a specific element
     }
-  }, [code]);
+  }, []);
 
   const copyToClipboard = () => {
     if (codeRef.current) {
@@ -42,10 +40,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   };
 
   return (
-    <div className="relative p-4 bg-white rounded-lg overflow-auto border border-gray-700 pt-8">
+    <div className="relative m-2 p-5 bg-white rounded-lg overflow-auto border border-gray-700 pt-10">
       <button
         onClick={copyToClipboard}
-        className="absolute top-2 right-2 text-xs py-1 px-2 bg-gray-700 text-white rounded hover:bg-gray-600 focus:outline-none"
+        className="absolute top-2 right-2 text-md  text-slate-50 py-1 px-2 bg-main-color-800 rounded hover:bg-main-color-900 focus:outline-none"
       >
         Copy
       </button>
@@ -58,10 +56,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
           ))}
         </div>
         <pre
-          className="flex-1 text-black text-sm overflow-auto border box-border rounded-lg"
-          ref={codeRef}
+         className={`language-${language} flex-1 text-black text-sm overflow-auto border box-border rounded-lg`}
+         ref={codeRef}
         >
-          <code className={`language-${language}`}>{code.trim()}</code>
+          <code className={`language-${'language'}`}>{code}</code>
         </pre>
       </div>
     </div>

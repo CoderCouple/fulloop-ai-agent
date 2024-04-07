@@ -3,8 +3,7 @@ import OpenAI from "openai";
 import { useDispatch } from "react-redux";
 import { addMessage } from "@src/app/features/sessionSlice";
 
-const Preptor = () => {
-//@ts-ignore
+const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
   const [assistantId, setAssistantId] = useState<string>("");
   const [thread, setThread] = useState<any>(null);
@@ -30,21 +29,7 @@ const Preptor = () => {
     setThread(thread);
   };
 
-  const sendMessage = (inputValue: string) => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
-    dispatch(
-      addMessage({
-        value: inputValue,
-        type: "text",
-        role: "User",
-        time: timeNow,
-      })
-    );
-  };
-
-//  @ts-ignore
-  const handleSendMessage = async (message: String) => {
+  const getPreptorMessage = async (message: String) => {
     // Send a message to the thread
     await openai.beta.threads.messages.create(thread.id, {
       role: "user",
@@ -72,18 +57,35 @@ const Preptor = () => {
     const messageList = await openai.beta.threads.messages.list(thread.id);
 
     // Find the last message for the current run
-    const lastMessage = messageList.data
+    const preptorMessage = messageList.data
       .filter(
         (message: any) =>
           message.run_id === run.id && message.role === "assistant"
       )
-      .pop();
+      .pop().content[0]["text"].value;
 
     // Print the last message coming from the assistant
-    if (lastMessage) {
-      sendMessage(lastMessage);
+
+    if (preptorMessage) {
+      const date = new Date();
+      const timeNow = date.getHours() + ":" + date.getMinutes();
+
+      const JSONOutput = JSON.parse(preptorMessage)
+      console.log(JSONOutput.mode)
+      const outputMessage = JSONOutput.output
+      dispatch(
+        addMessage({
+          value: outputMessage,
+          type: "text",
+          role: "AI",
+          time: timeNow,
+        })
+      );
     }
+    return preptorMessage;
   };
+
+  return { isWaiting, getPreptorMessage };
 };
 
-export default Preptor;
+export default usePreptor;
