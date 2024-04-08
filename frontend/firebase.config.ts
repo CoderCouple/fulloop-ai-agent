@@ -6,4 +6,5 @@ export const firebaseConfig = {
   messagingSenderId: import.meta.env.VITE_MESSAGING_SENDERID,
   appId: import.meta.env.VITE_APPID,
   measurementId: import.meta.env.VITE_MEASUREMENTID,
+  databaseURL: import.meta.env.VITE_DATABASE_URL,
 };
