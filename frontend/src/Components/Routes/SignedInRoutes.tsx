@@ -20,8 +20,7 @@ const SignedInRoutes = () => {
     const signInWithClerk = async () => {
       const auth = getAuth();
       const token = await getToken({ template: "integration_firebase" });
-      const userCredentials = await signInWithCustomToken(auth, token || "");
-      console.log({ userCredentials });
+      await signInWithCustomToken(auth, token || "");
     };
 
     signInWithClerk();

@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import Button from "@src/Shared/Button/Button";
+import ChooseLanguage from "./ChooseLanguage";
 
 interface StartInterviewDialogueProps {
   onInterviewStart: () => Promise<void>;
@@ -53,14 +54,17 @@ const StartInterviewDialogue = ({
                     >
                       Start Interview
                     </Dialog.Title>
+                    <div>
+                      <ChooseLanguage />
+                    </div>
                     <div className="mt-2">
-                      <p className="text-sm text-gray-500">
+                      <p className="flex text-sm text-gray-500">
                         Start your session by clicking start interview
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className="mt-6">
+                <div className="mt-3">
                   <Button
                     title="Start"
                     className="w-full text-center flex justify-center focus-visible:outline-0 focus-visible:outline-offset-0 focus-visible:outline-white-50"

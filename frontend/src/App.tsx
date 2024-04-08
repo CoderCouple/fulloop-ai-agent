@@ -16,7 +16,6 @@ if (!PUBLISHABLE_KEY) {
 // initializeApp(firebaseConfig); // firebase config
 
 function App() {
-  console.log(import.meta.env.VITE_PUBLISHABLE_KEY);
   return (
     <BrowserRouter>
       <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
