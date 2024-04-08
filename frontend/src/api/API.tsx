@@ -1,8 +1,7 @@
 import axios from "axios";
 
 export const API_BASE_URL = "https://judge0-ce.p.rapidapi.com";
-export const RAPIDAPI_KEY =
-  "***REMOVED***";
+export const RAPIDAPI_KEY = import.meta.env.VITE_JUDGE0_KEY;
 export const RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com";
 export const CONTENT_TYPE = "application/json";
 
@@ -79,8 +78,8 @@ export const getSubmission = async (
 
   try {
     const response = await axios.request(options);
-    console.log(response)
-    console.log(transformToSubmissionResult(response.data))
+    console.log(response);
+    console.log(transformToSubmissionResult(response.data));
     return transformToSubmissionResult(response.data);
   } catch (error) {
     console.error(error);

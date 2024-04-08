@@ -38,7 +38,7 @@ const usePreptor = () => {
   const initChatBot = async () => {
     const openai = new OpenAI({
       // This is just for testing, we have to remove it from here before deployment
-      apiKey: "***REMOVED***",
+      apiKey: import.meta.env.VITE_OPENAI_KEY,
       dangerouslyAllowBrowser: true,
     });
 
