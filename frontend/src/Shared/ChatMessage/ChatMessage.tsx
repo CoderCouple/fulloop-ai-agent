@@ -1,3 +1,4 @@
+import { useUser } from "@clerk/clerk-react";
 import { UserCircleIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
 
@@ -10,6 +11,8 @@ interface ChatMessageProps {
 }
 
 const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
+  const user = useUser();
+
   return (
     <div
       className={clsx("flex gap-1.5 my-2", { "flex-row-reverse": isAIAgent })}
@@ -23,7 +26,19 @@ const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
             "flex-row-reverse": !isAIAgent,
           })}
         >
-          <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
+          {isAIAgent ? (
+            <img
+              width={40}
+              height={0}
+              src="/assets/LandingPage/PayalImage.png"
+              alt=""
+              className="rounded-full h-7 w-7"
+            />
+          ) : user.user?.imageUrl ? (
+            <img className="rounded-full h-7 w-7" src={user.user?.imageUrl} />
+          ) : (
+            <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
+          )}
           <div className="text-sm font-medium">
             {isAIAgent ? "Preptor" : userName}
           </div>
