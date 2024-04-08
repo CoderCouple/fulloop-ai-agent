@@ -8,11 +8,11 @@ import { useAuth } from "@clerk/clerk-react";
 import { useEffect } from "react";
 import { getAuth, signInWithCustomToken } from "firebase/auth";
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+// import { getAnalytics } from "firebase/analytics";
 import { firebaseConfig } from "../../../firebase.config";
 
-const app = initializeApp(firebaseConfig); // firebase config
-const analytics = getAnalytics(app);
+initializeApp(firebaseConfig); // firebase config
+// const analytics = getAnalytics(app);
 
 const SignedInRoutes = () => {
   const { getToken } = useAuth();
