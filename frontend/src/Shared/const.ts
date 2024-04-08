@@ -18,7 +18,7 @@ export const Status_To_Progress: StatusToProgress = {
   ["weak_hire"]: 60,
   ["potential_hire_future"]: 40,
   ["no_hire"]: 20,
-  ["never_hire"]: 0
+  ["never_hire"]: 0,
 };
 
 export type StatusToText = {
@@ -31,5 +31,12 @@ export const Status_To_Text: StatusToText = {
   ["weak_hire"]: "Weak Hire",
   ["potential_hire_future"]: "Potential Hire Future",
   ["no_hire"]: "No Hire",
-  ["never_hire"]: "Nver Hire"
+  ["never_hire"]: "Never Hire",
 };
+
+export const languagesMap = [
+  { name: "Python", id: 92, version: "Python (3.11.2)", href: "#" },
+  { name: "C++", id: 54, version: "GCC (9.2.0)", href: "#" },
+  { name: "Java", id: 91, version: "JDK (17.0.6)", href: "#" },
+  { name: "Javascript", id: 93, version: "Node (18.15.0)", href: "#" },
+];
