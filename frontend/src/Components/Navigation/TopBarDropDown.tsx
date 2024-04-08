@@ -4,13 +4,7 @@ import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { setLanguage, Language } from "@src/app/features/sessionSlice";
 import { IRootState } from "@src/app/store";
 import { useDispatch, useSelector } from "react-redux";
-
-const languages = [
-  { name: "Python", id: 92, version: "Python (3.11.2)", href: "#" },
-  { name: "C++", id: 54, version: "GCC (9.2.0)", href: "#" },
-  { name: "Java", id: 91, version: "JDK (17.0.6)", href: "#" },
-  { name: "Javascript", id: 93, version: "Node (18.15.0)", href: "#" },
-];
+import { languagesMap } from "@src/Shared/const";
 
 const TopBarDropDown: React.FC = () => {
   const language = useSelector(
@@ -45,7 +39,7 @@ const TopBarDropDown: React.FC = () => {
       >
         <Popover.Panel className="absolute left-1/2 z-10 mt-5 flex w-screen max-w-min -translate-x-1/2 px-4">
           <div className="w-56 shrink rounded-xl bg-white p-4 text-sm font-semibold leading-6 text-gray-900 shadow-lg ring-1 ring-gray-900/5">
-            {languages.map((item) => (
+            {languagesMap.map((item) => (
               <a
                 key={item.name}
                 href={item.href}

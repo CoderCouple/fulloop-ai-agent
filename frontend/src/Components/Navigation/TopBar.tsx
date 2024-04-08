@@ -9,7 +9,7 @@ import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor";
 import { useDispatch } from "react-redux";
 import { setTotalTime } from "@src/app/features/sessionSlice";
-import StartInterviewDialogue from "../InterviewScreen/StartInterviewDialogue";
+import StartInterviewDialogue from "@src/Components/StartInterviewModal/StartInterviewModal";
 
 const TopBar = () => {
   const navigate = useNavigate();
