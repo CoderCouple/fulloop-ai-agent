@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Judge0Status } from "@src/Shared/const";
+import { State } from "../store";
 
 // Define a type for the code part of the session
 export interface Code {
@@ -31,7 +32,8 @@ export interface Language {
 }
 
 // Define a type for the session slice state
-interface SessionState {
+interface SessionState extends State {
+  id: string,
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
   language: Language;
@@ -48,6 +50,8 @@ interface SessionState {
 
 // Define the initial state using that type
 const initialState: SessionState = {
+  id : "",
+  stateName : "SessionSate",
   userName: "",
   interviewMode: "",
   language: {
@@ -88,6 +92,9 @@ export const sessionSlice = createSlice({
   name: "session",
   initialState,
   reducers: {
+    setSessionId: (state, action: PayloadAction<string>) => {
+      state.id = action.payload;
+    },
     setInterviewMode: (state, action: PayloadAction<string>) => {
       state.interviewMode = action.payload;
     },
@@ -102,6 +109,7 @@ export const sessionSlice = createSlice({
     },
     setMode: (state, action: PayloadAction<string>) => {
       state.mode = action.payload;
+      
     },
     updateTime: (state, action: PayloadAction<number>) => {
       state.time = action.payload;
@@ -166,6 +174,7 @@ export const {
   setToken,
   setTotalTime,
   setMode,
+  setSessionId,
   updateTime,
   updateProblemSolvingTime,
   updateCodingTime,

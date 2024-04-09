@@ -4,8 +4,19 @@ import feedbackReducer from "./features/feedbackSlice";
 import questionReducer from "./features/questionSlice";
 import solutionReducer from "./features/solutionSlice";
 import userReducer from "./features/userSlice";
+import firestoreMiddleware from "./middleware";
 
 // Import other reducers...
+
+export interface State {
+  stateName: string
+}
+
+export interface ExtendedState<T extends State> {
+  state: T;  
+  userId: string;
+  sessionId: string;
+}
 
 const store = configureStore({
   reducer: {
@@ -17,7 +28,10 @@ const store = configureStore({
 
     // Add other reducers here...
   },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(firestoreMiddleware),
 });
+
 
 export default store;
 export type IRootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

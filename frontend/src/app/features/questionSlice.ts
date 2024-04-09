@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { State } from "../store";
 
 export interface Solution {
   approach: string;
@@ -21,7 +22,7 @@ export interface Question {
   companyTags: string[];
 }
 
-interface QuestionsState {
+export interface QuestionsState extends State {
   question: Question;
 }
 
@@ -36,7 +37,8 @@ const initialState: QuestionsState = {
     idealTimeComplexity: "",
     idealSpaceComplexity: "",
     companyTags: ["Tier A"],
-  }
+  }, 
+  stateName : "QuestionState"
 }
 
 export const questionsSlice = createSlice({

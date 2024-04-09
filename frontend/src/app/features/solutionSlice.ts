@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { State } from "../store";
 
 export interface Solution {
   title: string;
@@ -15,12 +16,13 @@ interface SolutionSet {
   otherSolutions: Solution[];
 }
 
-interface SolutionState {
+export interface SolutionState extends State {
   solutionSet: SolutionSet;
 }
 
 // Define the initial state using that type
 const initialState: SolutionState = {
+  stateName: "SolutionState",
   solutionSet: {
     yourSolution: {
       title: "Your Solution",
