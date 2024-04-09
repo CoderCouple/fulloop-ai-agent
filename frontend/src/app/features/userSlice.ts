@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { State } from '../store';
 
 interface UserStats {
   sweInterviewCount: number;
@@ -6,7 +7,8 @@ interface UserStats {
   readyForTier: string;
 }
 
-interface User {
+interface User extends State {
+  id: string
   name: string;
   email: string;
   phoneNo: string;
@@ -20,6 +22,7 @@ interface User {
 
 
 const initialState: User = {
+  id: '',
   name: '',
   email: '',
   phoneNo: '',
@@ -33,6 +36,7 @@ const initialState: User = {
     systemDesignCount: 0,
     readyForTier: '',
   },
+  stateName: "UserState"
 };
 
 
@@ -44,9 +48,12 @@ export const userSlice = createSlice({
     updateUser: (state, action: PayloadAction<User>) => {
       state = action.payload;
     },
+    setUserId: (state, action: PayloadAction<string>) => {
+      state.id = action.payload;
+    },
     // Additional reducers for updating specific user attributes can be added here
   },
 });
 
-export const { updateUser } = userSlice.actions;
+export const { updateUser, setUserId } = userSlice.actions;
 export default userSlice.reducer;

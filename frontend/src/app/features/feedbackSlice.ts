@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { State } from "../store";
 
 export interface Feedback {
   hiringStatus: string;
@@ -21,11 +22,11 @@ export interface Feedback {
   };
 }
 
-interface FeedbackState {
+export interface FeedbackState extends State  {
   feedback: Feedback;
 }
 
-const initialState: FeedbackState = {
+export const initialState: FeedbackState = {
   feedback: {
     hiringStatus: "",
     rating: {
@@ -46,6 +47,7 @@ const initialState: FeedbackState = {
       code_quality: "",
     },
   },
+  stateName: "FeedbackState"
 };
 
 export const feedbackSlice = createSlice({

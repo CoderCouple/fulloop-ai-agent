@@ -8,6 +8,7 @@ import {
   updateCodingTime,
   updateDebuggingTime,
   updateProblemSolvingTime,
+  setSessionId
 } from "@src/app/features/sessionSlice";
 import {
   Question,
@@ -16,8 +17,21 @@ import {
   updateQuestion,
   //updateYourSolution,
 } from "@src/app/features/questionSlice";
+import {
+  setUserId
+} from "@src/app/features/userSlice.ts";
 import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
+import {
+  createSession,
+  createDefaultSession,
+  addNewUser,
+  createUserObject,
+  storeReduxState,
+} from "../../api/FirestoreService.ts";
+import { app } from "../../api/Firebase.ts";
+import { useUser, useAuth, useSession } from "@clerk/clerk-react";
+import { getAuth, signInWithCustomToken } from "firebase/auth";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -25,11 +39,20 @@ const usePreptor = () => {
   const [thread, setThread] = useState<any>(null);
   const [openai, setOpenai] = useState<any>(null);
   const dispatch = useDispatch();
-  const session = useSelector((state: IRootState) => state.session);
+  const sessionState = useSelector((state: IRootState) => state.session);
   //@ts-ignore
-  const feedback = useSelector((state: IRootState) => state.feedback);
+  const feedbackState = useSelector((state: IRootState) => state.feedback);
   //@ts-ignore
-  const question = useSelector((state: IRootState) => state.question);
+  const questionState = useSelector((state: IRootState) => state.question);
+  //@ts-ignore
+  const userState = useSelector((state: IRootState) => state.user);
+  //@ts-ignore
+  const solutionState = useSelector((state: IRootState) => state.solution);
+
+  const clerkUser = useUser();
+  const { getToken } = useAuth(); // Clerk authentication hook
+  const auth = getAuth(app); // Firebase authentication instance
+  const { isLoaded, session, isSignedIn } = useSession();
 
   useEffect(() => {
     initChatBot();
@@ -52,16 +75,62 @@ const usePreptor = () => {
 
   const startInterview = async () => {
     setIsWaiting(true);
+    // https://www.youtube.com/watch?v=YcXvZ-nPXXQ
+    // https://gist.github.com/jamesmurdza/1948299751d2ddc22a74f0838f4e7e8b
+    if (isLoaded && isSignedIn) {
+      try {
+        console.log("Session :", clerkUser.user?.id!);
+        const firebaseToken = await getToken({
+          template: "integration_firebase",
+        });
+        if (firebaseToken) {
+          await signInWithCustomToken(auth, firebaseToken);
+        }
+
+        const sessionObj = createDefaultSession(
+          clerkUser.user?.id!,
+          session.id
+        );
+        createSession(sessionObj);
+
+        const userObj = createUserObject(clerkUser.user);
+        addNewUser(userObj);
+
+        storeReduxState(sessionState, clerkUser.user?.id!, session.id);
+        storeReduxState(feedbackState, clerkUser.user?.id!, session.id);
+        storeReduxState(questionState, clerkUser.user?.id!, session.id);
+        storeReduxState(userState, clerkUser.user?.id!, session.id);
+        storeReduxState(solutionState, clerkUser.user?.id!, session.id);
+        dispatch(setSessionId(session.id))
+        dispatch(setUserId(clerkUser.user?.id!))
+      } catch (err: any) {
+        // Handle any errors that occur during the retrieval process
+        console.log(err);
+      }
+    }
+
     await getPreptorMessage(
       "Start the interview and provide the skeleton code in programming language" +
         //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
-        session.language.name,
+        sessionState.language.name,
       "user"
     );
     setIsWaiting(false);
   };
 
   const exitInterview = async () => {
+    if (isLoaded && isSignedIn) {
+      try {
+        storeReduxState(sessionState, clerkUser.user?.id!, session.id);
+        storeReduxState(feedbackState, clerkUser.user?.id!, session.id);
+        storeReduxState(questionState, clerkUser.user?.id!, session.id);
+        storeReduxState(userState, clerkUser.user?.id!, session.id);
+        storeReduxState(solutionState, clerkUser.user?.id!, session.id);
+      } catch (err: any) {
+        // Handle any errors that occur during the retrieval process
+        console.log(err);
+      }
+    }
     setIsWaiting(true);
     await getPreptorMessage(
       "The user is exiting the interview prematurely, so let's give them feedback based on whatever they have done till now",
@@ -74,7 +143,7 @@ const usePreptor = () => {
     setIsWaiting(true);
     await getPreptorMessage(
       "Change the programming language of the whole interview to" +
-        session.language.name,
+        sessionState.language.name,
       "user"
     );
     setIsWaiting(false);
@@ -97,11 +166,15 @@ const usePreptor = () => {
     console.log(mode);
     dispatch(setMode(mode));
     if (mode == "coding") {
-      dispatch(updateProblemSolvingTime(session.time));
+      dispatch(updateProblemSolvingTime(sessionState.time));
     } else if (mode == "debugging") {
-      dispatch(updateCodingTime(session.time - session.problemSolvingTime));
+      dispatch(
+        updateCodingTime(sessionState.time - sessionState.problemSolvingTime)
+      );
     } else if (mode == "evaluating") {
-      dispatch(updateDebuggingTime(session.time - session.codingTime));
+      dispatch(
+        updateDebuggingTime(sessionState.time - sessionState.codingTime)
+      );
     }
   };
 
@@ -115,8 +188,6 @@ const usePreptor = () => {
       idealTimeComplexity: json.idealTimeComplexity,
       idealSpaceComplexity: json.idealSpaceComplexity,
       companyTags: json.companyTags,
-      //yourSolution: undefined,
-      //otherSolutions: undefined,
     };
     return question;
     //return JSON.parse(json.toString());

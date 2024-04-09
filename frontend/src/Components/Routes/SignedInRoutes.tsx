@@ -4,27 +4,27 @@ import Feedback from "@src/Components/FeedbackScreen/Feedback";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
 import store from "@src/app/store";
 import { Provider } from "react-redux";
-import { useAuth } from "@clerk/clerk-react";
-import { useEffect } from "react";
-import { getAuth, signInWithCustomToken } from "firebase/auth";
-import { initializeApp } from "firebase/app";
-// import { getAnalytics } from "firebase/analytics";
-import { firebaseConfig } from "../../../firebase.config";
+// import { useAuth } from "@clerk/clerk-react";
+// import { useEffect } from "react";
+// import { getAuth, signInWithCustomToken } from "firebase/auth";
+// import { initializeApp } from "firebase/app";
+// // import { getAnalytics } from "firebase/analytics";
+// import { firebaseConfig } from "../../../firebase.config";
 
-initializeApp(firebaseConfig); // firebase config
+//initializeApp(firebaseConfig); // firebase config
 // const analytics = getAnalytics(app);
 
 const SignedInRoutes = () => {
-  const { getToken } = useAuth();
-  useEffect(() => {
-    const signInWithClerk = async () => {
-      const auth = getAuth();
-      const token = await getToken({ template: "integration_firebase" });
-      await signInWithCustomToken(auth, token || "");
-    };
+  // const { getToken } = useAuth();
+  // useEffect(() => {
+  //   const signInWithClerk = async () => {
+  //     const auth = getAuth();
+  //     const token = await getToken({ template: "integration_firebase" });
+  //     await signInWithCustomToken(auth, token || "");
+  //   };
 
-    signInWithClerk();
-  }, []);
+  //   signInWithClerk();
+  // }, []);
   return (
     <Provider store={store}>
       <TopBar />
