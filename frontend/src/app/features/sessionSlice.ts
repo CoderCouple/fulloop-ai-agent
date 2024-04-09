@@ -51,7 +51,7 @@ interface SessionState extends State {
 // Define the initial state using that type
 const initialState: SessionState = {
   id : "",
-  stateName : "SessionSate",
+  stateName : "SessionState",
   userName: "",
   interviewMode: "",
   language: {
