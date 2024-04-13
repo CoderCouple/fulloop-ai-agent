@@ -4,7 +4,8 @@ export enum Judge0Status {
 }
 
 export enum PATHS {
-  HOME = "/",
+  INTERVIEW_START = "/",
+  HOME = "/interview",
   FEEDBACK = "/feedback",
 }
 
@@ -40,3 +41,8 @@ export const languagesMap = [
   { name: "Java", id: 91, version: "JDK (17.0.6)", href: "#" },
   { name: "Javascript", id: 93, version: "Node (18.15.0)", href: "#" },
 ];
+
+export enum InterviewTypes {
+  MOCK_INTERVIEW = "MOCK INTERVIEW",
+  PREPTO_INTERN_INTERVIEW = "PREPTO INTERN INTERVIEW",
+}
