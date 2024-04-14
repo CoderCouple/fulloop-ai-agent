@@ -51,7 +51,11 @@ export function restart(
   speak(text, voice, rate, pitch, volume); // Start speaking with the provided parameters
 }
 
-export const useAISpeaker = ({ value, role }: Message) => {
+interface AiSpeakerProps extends Message {
+  isMute: boolean;
+}
+
+export const useAISpeaker = ({ value, role, isMute }: AiSpeakerProps) => {
   const [utterance, setUtterence] = useState<SpeechSynthesisUtterance>();
   const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
 
@@ -61,21 +65,22 @@ export const useAISpeaker = ({ value, role }: Message) => {
   };
 
   useEffect(() => {
-    const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(value);
-    setUtterence(u);
-    if (role === "AI") {
-      setIsAvatarSpeaking(true);
-      synth.speak(u);
+    if (!isMute) {
+      const synth = window.speechSynthesis;
+      const u = new SpeechSynthesisUtterance(value);
+      setUtterence(u);
+      if (role === "AI") {
+        setIsAvatarSpeaking(true);
+        synth.speak(u);
+      }
+
+      u.onend = () => {
+        setIsAvatarSpeaking(false);
+      };
+      return () => {
+        synth.cancel();
+      };
     }
-
-    u.onend = () => {
-      setIsAvatarSpeaking(false);
-    };
-
-    return () => {
-      synth.cancel();
-    };
   }, [value]);
 
   return { utterance, isAvatarSpeaking, stopAvatarSpeaking };
