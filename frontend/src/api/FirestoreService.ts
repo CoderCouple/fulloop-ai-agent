@@ -206,7 +206,7 @@ export {
   storeReduxState,
 };
 
-export const validateCode = async (id: string, user_id: string) => {
+export const validateCode = async (id: string) => {
   try {
     const docRef = doc(db, "Codes", id);
     const docSnap = await getDoc(docRef);

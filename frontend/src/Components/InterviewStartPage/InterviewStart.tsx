@@ -57,7 +57,7 @@ const InterviewStart = () => {
   };
 
   const onClickVerifyCode = async () => {
-    const response = await validateCode(interviewCode, user.user?.id || "");
+    const response = await validateCode(interviewCode);
     setCodeValidateResp({ ...response, isRun: true });
   };
 
