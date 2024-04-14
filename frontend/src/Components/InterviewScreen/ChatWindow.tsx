@@ -18,10 +18,12 @@ const ChatWindow = () => {
     (state: IRootState) => state.session.conversations
   );
   const isInterviewStart = messages.length > 1;
+  const [isMute, setIsMute] = useState(false);
 
-  const { isAvatarSpeaking, stopAvatarSpeaking } = useAISpeaker(
-    messages[messages.length - 1]
-  );
+  const { isAvatarSpeaking, stopAvatarSpeaking } = useAISpeaker({
+    ...messages[messages.length - 1],
+    isMute,
+  });
 
   const clerkUser = useUser();
   const dispatch = useDispatch();
@@ -86,12 +88,24 @@ const ChatWindow = () => {
     }
   };
 
+  const onClickMute = () => {
+    setIsMute(true);
+    if (isAvatarSpeaking) {
+      stopAvatarSpeaking();
+    }
+  };
+
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
       <AIAvatar
         isAIAvatarSpeaking={isAvatarSpeaking}
         stopAvatarSpeaking={stopAvatarSpeaking}
         interviewStart={isInterviewStart}
+        isMute={isMute}
+        onClickMute={onClickMute}
+        onClickUnMute={() => {
+          setIsMute(false);
+        }}
       />
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
