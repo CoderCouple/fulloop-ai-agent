@@ -206,7 +206,7 @@ export {
   storeReduxState,
 };
 
-export const validateCode = async (id: string, user_id: string) => {
+export const validateCode = async (id: string) => {
   try {
     const docRef = doc(db, "Codes", id);
     const docSnap = await getDoc(docRef);
@@ -223,7 +223,7 @@ export const validateCode = async (id: string, user_id: string) => {
       return { message: "The current code has expired", isCodeValid: false };
     }
 
-    if (user && user === user_id) {
+    if (user) {
       return { message: "This code has already been used", isCodeValid: false };
     }
 
