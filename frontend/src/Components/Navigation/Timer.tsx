@@ -1,36 +1,37 @@
 import { PauseCircleIcon, PlayCircleIcon } from "@heroicons/react/16/solid";
 import { ClockIcon } from "@heroicons/react/24/outline";
+import { InterviewTypes } from "@src/Shared/const";
 import { updateTime } from "@src/app/features/sessionSlice";
+import { IRootState } from "@src/app/store";
 import { useCallback, useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
-interface TimerProps {
-  callback?: (arg0: number) => void;
-  interviewStart: boolean;
-}
-
-const Timer = ({interviewStart }: TimerProps) => {
+const Timer = () => {
   const dispatch = useDispatch();
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  const isMockInterview = interviewType === InterviewTypes.MOCK_INTERVIEW;
   const [pause, setPause] = useState(false);
-  const [seconds, setSeconds] = useState(0);
+  const [seconds, setSeconds] = useState(isMockInterview ? 0 : 2700);
   const HOURS = Math.floor(seconds / 3600);
   const remMinutes = seconds - HOURS * 3600;
   const MINUTES = Math.floor(remMinutes / 60);
   const SECONDS = seconds - MINUTES * 60 - HOURS * 3600;
-
-  const timerPaused = interviewStart ? pause : true;
+  const timerPaused = pause;
 
   useEffect(() => {
+    let interval: string | number | NodeJS.Timeout | undefined = undefined;
     if (!timerPaused) {
-      const interval = setInterval(() => {
+      interval = setInterval(() => {
         setSeconds((prevSeconds) => {
-          const newSeconds = prevSeconds + 1;
+          const newSeconds = prevSeconds + (isMockInterview ? 1 : -1);
           dispatch(updateTime(newSeconds));
           return newSeconds;
         });
       }, 1000);
-      return () => clearInterval(interval);
     }
+    return () => clearInterval(interval);
   }, [timerPaused, dispatch]);
 
   const TimeText = useCallback((time: number) => {
@@ -47,7 +48,7 @@ const Timer = ({interviewStart }: TimerProps) => {
   return (
     <div className="flex flex-row items-center gap-2">
       <div onClick={() => setPause((pause) => !pause)}>
-        {interviewStart &&
+        {isMockInterview &&
           (pause ? (
             <PlayCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />
           ) : (
