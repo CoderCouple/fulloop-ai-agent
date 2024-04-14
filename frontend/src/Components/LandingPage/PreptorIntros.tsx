@@ -53,33 +53,39 @@ const PreptorIntros = () => {
           AI avatars trained to emulate the interview styles and rigor of
           seasoned tech professionals from leading MAANG companies.
         </div>
-        <div className="mb-20 xl:grid xl:grid-cols-2 xl:gap-4">
+        <div className="mb-20 xl:grid xl:grid-cols-2 xl:gap-4 my-10">
           {PreptorInfo.map((preptor) => (
-            <div
-              key={preptor.id}
-              className={clsx(
-                "max-xl:items-center text-start justify-between my-10 gap-5 max-md:flex-col",
-                preptor.id % 2 ? "flex" : "flex md:max-xl:flex-row-reverse"
-              )}
-            >
-              <div className="relative">
-                <div className="bg-main-color-100 p-5 rounded-t-2xl">
-                  <img src={preptor.imageUrl} width={150} />
-                </div>
-                <div className="flex bg-main-color-900 p-1.5 flex-col top-44 rounded-b-xl text-center">
-                  <div className="w-[180px] text-white-50 font-bold text-lg">
-                    {preptor.name}
+            <div className="overflow-hidden rounded-lg bg-white shadow-md ">
+              <div className="px-4 py-5 sm:p-6">
+                <div
+                  key={preptor.id}
+                  className={clsx(
+                    "max-xl:items-center text-start justify-between gap-5 max-md:flex-col",
+                    preptor.id % 2 ? "flex" : "flex md:max-xl:flex-row-reverse"
+                  )}
+                >
+                  <div className="relative">
+                    <div className="bg-main-color-100 p-5 rounded-t-2xl">
+                      <img src={preptor.imageUrl} width={150} />
+                    </div>
+                    <div className="flex bg-main-color-900 p-1.5 flex-col top-44 rounded-b-xl text-center">
+                      <div className="w-[180px] text-white-50 font-bold text-lg">
+                        {preptor.name}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="xl:pt-2 2xl:pt-5 max-md:text-center md:w-[90%] flex-col flex text-lg">
+                    <div>
+                      <div className="font-bold text-2xl">
+                        {preptor.interviewerType}
+                      </div>
+                      <div className="text-slate-600 text-md">
+                        {preptor.from}{" "}
+                      </div>
+                    </div>
+                    <div>{preptor.description}</div>
                   </div>
                 </div>
-              </div>
-              <div className="xl:pt-2 2xl:pt-5 max-md:text-center md:w-[90%] flex-col flex text-lg">
-                <div>
-                  <div className="font-bold text-2xl">
-                    {preptor.interviewerType}
-                  </div>
-                  <div className="text-slate-600 text-md">{preptor.from} </div>
-                </div>
-                <div>{preptor.description}</div>
               </div>
             </div>
           ))}
