@@ -6,7 +6,12 @@ import { IRootState } from "@src/app/store";
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-const Timer = () => {
+interface TimerProps {
+  showModalOnTimerEnd: () => void;
+  pauseTimer: boolean;
+}
+
+const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
   const dispatch = useDispatch();
   const interviewType = useSelector(
     (state: IRootState) => state.session.interviewType
@@ -18,7 +23,7 @@ const Timer = () => {
   const remMinutes = seconds - HOURS * 3600;
   const MINUTES = Math.floor(remMinutes / 60);
   const SECONDS = seconds - MINUTES * 60 - HOURS * 3600;
-  const timerPaused = pause;
+  const timerPaused = pause || pauseTimer;
 
   useEffect(() => {
     let interval: string | number | NodeJS.Timeout | undefined = undefined;
@@ -27,6 +32,10 @@ const Timer = () => {
         setSeconds((prevSeconds) => {
           const newSeconds = prevSeconds + (isMockInterview ? 1 : -1);
           dispatch(updateTime(newSeconds));
+          if (!isMockInterview && newSeconds === 0) {
+            setPause(true);
+            showModalOnTimerEnd();
+          }
           return newSeconds;
         });
       }, 1000);

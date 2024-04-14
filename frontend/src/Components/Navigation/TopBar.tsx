@@ -3,21 +3,42 @@ import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton } from "@clerk/clerk-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PATHS } from "@src/Shared/const";
+import { InterviewTypes, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor";
 import { useDispatch } from "react-redux";
 import { setTotalTime } from "@src/app/features/sessionSlice";
+import EndInternInterview from "./EndInternInterview";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { IRootState } from "@src/app/store";
+
 const TopBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { exitInterview, isWaiting } = usePreptor();
   const dispatch = useDispatch();
+  const [showExitModal, setShowExitModal] = useState(false);
+  const [stopTimer, setStopTimer] = useState(false);
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  const isInternInterviewMode =
+    interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW;
 
   const onClickExitInterview = async () => {
+    setStopTimer(true);
     await exitInterview();
     dispatch(setTotalTime());
-    navigate("/feedback");
+    if (isInternInterviewMode) {
+      setShowExitModal(true);
+    } else {
+      navigate("/feedback");
+    }
+  };
+
+  const showModalOnTimerEnd = () => {
+    setShowExitModal(true);
   };
 
   return (
@@ -27,6 +48,7 @@ const TopBar = () => {
           className="mx-auto flex items-center justify-between py-3.5 px-8"
           aria-label="Global"
         >
+          {isInternInterviewMode && <EndInternInterview open={showExitModal} />}
           <div className="flex">
             <a href="/">
               <span className="sr-only">Your Company</span>
@@ -44,7 +66,10 @@ const TopBar = () => {
                 <TopBarDropDown />
               </div>
               <div className="flex ">
-                <Timer />
+                <Timer
+                  showModalOnTimerEnd={showModalOnTimerEnd}
+                  pauseTimer={stopTimer}
+                />
               </div>
             </>
           )}
