@@ -1,16 +1,26 @@
-import { StopCircleIcon } from "@heroicons/react/20/solid";
+import {
+  SpeakerWaveIcon,
+  SpeakerXMarkIcon,
+  StopCircleIcon,
+} from "@heroicons/react/20/solid";
 import clsx from "clsx";
 
 interface AIAvatarProps {
   isAIAvatarSpeaking: boolean;
   stopAvatarSpeaking: () => void;
   interviewStart?: boolean;
+  isMute: boolean;
+  onClickMute: () => void;
+  onClickUnMute: () => void;
 }
 
 const AIAvatar = ({
   isAIAvatarSpeaking,
   stopAvatarSpeaking,
   interviewStart,
+  isMute,
+  onClickMute,
+  onClickUnMute,
 }: AIAvatarProps) => {
   return (
     <div className="px-4 py-2 bg-main-color-800 rounded-t-3xl flex items-center gap-2">
@@ -23,6 +33,17 @@ const AIAvatar = ({
           "animate-blinkingBg": isAIAvatarSpeaking && interviewStart,
         })}
       />
+      {isMute ? (
+        <SpeakerXMarkIcon
+          onClick={onClickUnMute}
+          className="h-7 w-7 text-white-50 cursor-pointer"
+        />
+      ) : (
+        <SpeakerWaveIcon
+          onClick={onClickMute}
+          className="h-7 w-7 text-white-50 cursor-pointer"
+        />
+      )}
       {isAIAvatarSpeaking && interviewStart && (
         <>
           <StopCircleIcon
