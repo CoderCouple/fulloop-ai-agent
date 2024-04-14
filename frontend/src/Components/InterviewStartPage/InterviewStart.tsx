@@ -86,19 +86,13 @@ const InterviewStart = () => {
           <>
             <div className="mt-4 flex justify-center">
               <iframe
-                width="560"
-                height="315"
-                src="https://www.youtube.com/embed/h6gmyama23e?si=znalsww1ge_nrbwo"
+                width="853"
+                height="480"
+                src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Embedded youtube"
               />
-              {/* <iframe
-              width="853"
-              height="480"
-              src={`https://www.youtube.com/embed/rokGy0huYEA?autoplay=1`}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              title="Embedded youtube"
-            /> */}
             </div>
             <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
               <li>
