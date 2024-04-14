@@ -44,7 +44,7 @@ const TopBar = () => {
                 <TopBarDropDown />
               </div>
               <div className="flex ">
-                <Timer interviewStart={true} />
+                <Timer />
               </div>
             </>
           )}
