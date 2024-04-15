@@ -22,7 +22,9 @@ const UserProfile: React.FC<UserProfileProps> = ({ percentage, status }) => {
             alt={"Profile Image " + percentage + status}
           />
           <div className="bg-white-50 relative top-[10%] h-14 w-4/5 flex items-center justify-center rounded-lg">
-            <p className="font-mono font-bold text-2xl">{user.name}</p>
+            <p className="font-mono font-bold text-2xl">
+              {user.name.split(" ")[0]}
+            </p>
           </div>
         </div>
         <div className="pt-10 justify-center items-center mx-auto">

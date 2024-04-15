@@ -13,6 +13,7 @@ interface EndInternInterviewProps {
 
 const EndInternInterview = ({ open }: EndInternInterviewProps) => {
   const navigate = useNavigate();
+  //@ts-ignore
   const onClickButton = () => {
     navigate(PATHS.INTERVIEW_START);
     const sessionId = useSelector((state: IRootState) => state.session.id);

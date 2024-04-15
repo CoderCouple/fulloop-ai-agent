@@ -25,7 +25,7 @@ const Button = ({
   const handleClick = () => {
     // Define the event you want to log
     const event = {
-      name: title || "title",
+      name: title || "NA",
       type: "BUTTON_CLICK",
       timestamp: new Date().toISOString(),
       details: `Button with title '${title}' was clicked.`,
@@ -34,8 +34,7 @@ const Button = ({
     const sessionId = clerkSession.session?.id!; // This should be dynamically determined or passed in
 
     // Log the event
-    if (sessionId) 
-    logEvents(event, sessionId);
+    if (sessionId && event.name != "NA") logEvents(event, sessionId);
 
     // Call the original onClick if it exists
     if (onClick) {
