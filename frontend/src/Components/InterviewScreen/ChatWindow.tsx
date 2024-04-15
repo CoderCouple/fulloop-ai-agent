@@ -10,7 +10,7 @@ import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
 import { pause, useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 import AIAvatar from "./AIAvatar";
 
 const ChatWindow = () => {
@@ -110,7 +110,7 @@ const ChatWindow = () => {
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>
-            {message.role === "AI" ? (
+            {message.role === "assistant" ? (
               <div className="flex">
                 <ChatMessage
                   text={message.value}
@@ -119,7 +119,7 @@ const ChatWindow = () => {
                   type={message.type}
                 />
               </div>
-            ) : (
+            ) : message.role === "user" ? (
               <div className="flex flex-row-reverse">
                 <ChatMessage
                   text={message.value}
@@ -131,6 +131,8 @@ const ChatWindow = () => {
                   }
                 />
               </div>
+            ) : (
+              <div />
             )}
           </div>
         ))}
