@@ -22,12 +22,13 @@ const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
+  const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
 
   // Axios configuration with API key
   const axiosInstance = axios.create({
     baseURL: "https://api.openai.com/v1",
     headers: {
-      Authorization: `Bearer ***REMOVED***`, // Ensure the API key is stored in your environment variables
+      Authorization: `Bearer ${OPEN_API_KEY}`, // Ensure the API key is stored in your environment variables
       "Content-Type": "application/json",
       Accept: "application/json", // Ensures that the server knows to send back JSON
     },
