@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ChooseLanguage from "./ChooseLanguage";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import {
@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
 import { updateInterviewType } from "@src/app/features/sessionSlice";
+import { updateClerkUserInfo } from "@src/app/features/userSlice";
 
 const Tabs = {
   [InterviewTypes.PREPTO_INTERN_INTERVIEW]: "Screening Interview",
@@ -34,6 +35,19 @@ const InterviewStart = () => {
     isCodeValid: true,
     isRun: false,
   });
+
+  useEffect(() => {
+    dispatch(
+      updateClerkUserInfo({
+        id: user.user?.id || "",
+        email: user.user?.primaryEmailAddress?.emailAddress || "",
+        name: user.user?.fullName || "",
+        phoneNo: user?.user?.primaryPhoneNumber?.phoneNumber || "",
+        profilePic: user?.user?.imageUrl || "",
+      })
+    );
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const isCodeInvalid = codeValidateResp.isRun
     ? !codeValidateResp?.isCodeValid
