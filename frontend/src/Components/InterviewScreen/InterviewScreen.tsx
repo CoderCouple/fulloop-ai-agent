@@ -13,7 +13,6 @@ const InterviewScreen = () => {
   );
   useEffect(() => {
     if (interviewType === null) {
-      console.log("=");
       navigate(PATHS.INTERVIEW_START);
     }
   }, []);
