@@ -1,6 +1,6 @@
 import { Middleware, PayloadAction } from "@reduxjs/toolkit";
 import { IRootState } from "@src/app/store";
-import { storeReduxState } from "@src/api/FirestoreService";
+import { storeReduxState } from "../firebase/service/SessionService";
 
 const firestoreMiddleware: Middleware = (storeApi) => (next) => (action) => {
   

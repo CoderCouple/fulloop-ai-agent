@@ -22,7 +22,7 @@ const UserProfile: React.FC<UserProfileProps> = ({
 }) => {
   return (
     <div className="flex min-w-fit">
-      <div className="flex flex-col h-[30rem] w-5/10 p-5 rounded-lg bg-red-700 p-5 shadow-lg">
+      <div className="flex flex-col h-[30rem] w-5/10 rounded-lg bg-red-700 p-5 shadow-lg">
         <div className="flex flex-col pt-5 h-3/5 w-full justify-center items-center rounded-lg bg-red-100">
           <img
             className="w-4/5 h-4/5 rounded-full"

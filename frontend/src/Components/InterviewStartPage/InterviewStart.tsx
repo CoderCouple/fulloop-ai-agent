@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ChooseLanguage from "./ChooseLanguage";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import {
@@ -7,13 +7,18 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/20/solid";
 import Button from "@src/Shared/Button/Button";
-import { applyCode, validateCode } from "@src/api/FirestoreService";
-import { useUser } from "@clerk/clerk-react";
+import { applyCode, validateCode } from "../../firebase/service/PromoService";
+import { useUser, useSession } from "@clerk/clerk-react";
 import usePreptor from "../Preptor/Preptor";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
-import { updateInterviewType } from "@src/app/features/sessionSlice";
+import {
+  setSessionId,
+  updateInterviewType,
+} from "@src/app/features/sessionSlice";
+import { setUserId } from "@src/app/features/userSlice";
+import { createSession } from "@src/firebase/service/SessionService";
 
 const Tabs = {
   [InterviewTypes.PREPTO_INTERN_INTERVIEW]: "Screening Interview",
@@ -25,6 +30,7 @@ const InterviewStart = () => {
     InterviewTypes.PREPTO_INTERN_INTERVIEW
   );
   const user = useUser();
+  const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [interviewCode, setInterviewCode] = useState("");
@@ -42,6 +48,13 @@ const InterviewStart = () => {
     currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW
       ? isCodeInvalid || !user.user?.id
       : false;
+
+  useEffect(() => {
+    dispatch(setSessionId(session.session?.id!));
+    dispatch(setUserId(user.user?.id!));
+    createSession(user.user?.id!,session.session?.id!)
+  }, []); // Empty dependency array to run only on mount
+
   const onStartClick = async () => {
     setLoading(true);
     await startInterview();
