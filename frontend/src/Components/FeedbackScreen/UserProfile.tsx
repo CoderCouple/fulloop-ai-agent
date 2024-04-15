@@ -9,6 +9,14 @@ export interface UserProfileProps {
   status: string;
 }
 
+<<<<<<< HEAD
+=======
+const val: CircularProgressBarProps = {
+  value: 70,
+  hireStatus: "Weak Hire",
+};
+
+>>>>>>> 4211f5a (Preptor v2)
 const UserProfile: React.FC<UserProfileProps> = ({
   profileImageUrl = "/assets/feedback/profile/profile.svg",
   name = "Sunil",

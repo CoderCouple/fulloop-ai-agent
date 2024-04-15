@@ -7,7 +7,10 @@ import { useSelector } from "react-redux";
 import { useEffect } from "react";
 //@ts-ignore
 import { useUser } from "@clerk/clerk-react";
+<<<<<<< HEAD
 import useFirebase from "../../firebase/hooks/UseFirebase";
+=======
+>>>>>>> 4211f5a (Preptor v2)
 
 export const tabs = [
   {

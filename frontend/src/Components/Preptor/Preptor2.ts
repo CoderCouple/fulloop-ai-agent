@@ -23,19 +23,27 @@ const usePreptor = () => {
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
 <<<<<<< HEAD
+<<<<<<< HEAD
   const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
 =======
 >>>>>>> 98c8931 (New Chat completion Preptor)
+=======
+  const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
+>>>>>>> 4211f5a (Preptor v2)
 
   // Axios configuration with API key
   const axiosInstance = axios.create({
     baseURL: "https://api.openai.com/v1",
     headers: {
 <<<<<<< HEAD
+<<<<<<< HEAD
       Authorization: `Bearer ${OPEN_API_KEY}`, // Ensure the API key is stored in your environment variables
 =======
       Authorization: `Bearer ***REMOVED***`, // Ensure the API key is stored in your environment variables
 >>>>>>> 98c8931 (New Chat completion Preptor)
+=======
+      Authorization: `Bearer ${OPEN_API_KEY}`, // Ensure the API key is stored in your environment variables
+>>>>>>> 4211f5a (Preptor v2)
       "Content-Type": "application/json",
       Accept: "application/json", // Ensures that the server knows to send back JSON
     },
