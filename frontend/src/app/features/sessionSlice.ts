@@ -82,12 +82,6 @@ const initialState: SessionState = {
   },
   conversations: [
     {
-      value: preptor_prompt,
-      type: "text",
-      role: "system",
-      time: new Date().toLocaleTimeString("en-US"),
-    },
-    {
       value:
         "Hello! I'm Pi. I specialize in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
       type: "text",

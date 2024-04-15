@@ -17,6 +17,8 @@ import {
   updateOtherSolutions,
   updateYourSolution,
 } from "@src/app/features/solutionSlice";
+import { InterviewTypes } from "@src/Shared/const";
+import { preptor_prompt, proctor_prompt } from "./Assistant";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
@@ -52,10 +54,15 @@ const usePreptor = () => {
   const startInterview = async () => {
     setIsWaiting(true);
     const message =
-      "Start the interview and provide the skeleton code in programming language " +
-      session.language.name;
+      session.interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW
+        ? proctor_prompt
+        : preptor_prompt +
+          " Now, Start the interview and provide the skeleton code in programming language " +
+          session.language.name;
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
+    console.log(message);
     await getPreptorMessage(message, "system");
+    sendMessage(message, "system");
     setIsWaiting(false);
   };
 
@@ -208,7 +215,7 @@ const usePreptor = () => {
         mode !== "solution"
       ) {
         console.log("in solving, coding or debugging");
-        if (details) {
+        if (details && details.length > 0) {
           sendMessage(JSON.stringify(details, null, 2));
         }
       } else if (mode === "questioning") {
