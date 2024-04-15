@@ -8,30 +8,16 @@ import {
   updateCodingTime,
   updateDebuggingTime,
   updateProblemSolvingTime,
-  setSessionId
 } from "@src/app/features/sessionSlice";
 import {
   Question,
-  Solution,
   //updateOtherSolutions,
   updateQuestion,
   //updateYourSolution,
 } from "@src/app/features/questionSlice";
-import {
-  setUserId
-} from "@src/app/features/userSlice.ts";
 import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
-import {
-  createSession,
-  createDefaultSession,
-  addNewUser,
-  createUserObject,
-  storeReduxState,
-} from "../../api/FirestoreService.ts";
-import { app } from "../../api/Firebase.ts";
-import { useUser, useAuth, useSession } from "@clerk/clerk-react";
-import { getAuth, signInWithCustomToken } from "firebase/auth";
+import { Solution } from "@src/app/features/solutionSlice";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -49,13 +35,8 @@ const usePreptor = () => {
   //@ts-ignore
   const solutionState = useSelector((state: IRootState) => state.solution);
 
-  const clerkUser = useUser();
-  const { getToken } = useAuth(); // Clerk authentication hook
-  const auth = getAuth(app); // Firebase authentication instance
-  const { isLoaded, session, isSignedIn } = useSession();
-
   useEffect(() => {
-    initChatBot();
+    //initChatBot();
   }, []);
 
   const initChatBot = async () => {
@@ -75,40 +56,6 @@ const usePreptor = () => {
 
   const startInterview = async () => {
     setIsWaiting(true);
-    // https://www.youtube.com/watch?v=YcXvZ-nPXXQ
-    // https://gist.github.com/jamesmurdza/1948299751d2ddc22a74f0838f4e7e8b
-    if (isLoaded && isSignedIn) {
-      try {
-        console.log("Session :", clerkUser.user?.id!);
-        const firebaseToken = await getToken({
-          template: "integration_firebase",
-        });
-        if (firebaseToken) {
-          await signInWithCustomToken(auth, firebaseToken);
-        }
-
-        const sessionObj = createDefaultSession(
-          clerkUser.user?.id!,
-          session.id
-        );
-        createSession(sessionObj);
-
-        const userObj = createUserObject(clerkUser.user);
-        addNewUser(userObj);
-
-        storeReduxState(sessionState, clerkUser.user?.id!, session.id);
-        storeReduxState(feedbackState, clerkUser.user?.id!, session.id);
-        storeReduxState(questionState, clerkUser.user?.id!, session.id);
-        storeReduxState(userState, clerkUser.user?.id!, session.id);
-        storeReduxState(solutionState, clerkUser.user?.id!, session.id);
-        dispatch(setSessionId(session.id))
-        dispatch(setUserId(clerkUser.user?.id!))
-      } catch (err: any) {
-        // Handle any errors that occur during the retrieval process
-        console.log(err);
-      }
-    }
-
     await getPreptorMessage(
       "Start the interview and provide the skeleton code in programming language" +
         //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
@@ -119,18 +66,6 @@ const usePreptor = () => {
   };
 
   const exitInterview = async () => {
-    if (isLoaded && isSignedIn) {
-      try {
-        storeReduxState(sessionState, clerkUser.user?.id!, session.id);
-        storeReduxState(feedbackState, clerkUser.user?.id!, session.id);
-        storeReduxState(questionState, clerkUser.user?.id!, session.id);
-        storeReduxState(userState, clerkUser.user?.id!, session.id);
-        storeReduxState(solutionState, clerkUser.user?.id!, session.id);
-      } catch (err: any) {
-        // Handle any errors that occur during the retrieval process
-        console.log(err);
-      }
-    }
     setIsWaiting(true);
     await getPreptorMessage(
       "The user is exiting the interview prematurely, so let's give them feedback based on whatever they have done till now",
@@ -142,7 +77,7 @@ const usePreptor = () => {
   const changeLanguage = async () => {
     setIsWaiting(true);
     await getPreptorMessage(
-      "Change the programming language of the whole interview to" +
+      "Change the programming language of the whole interview to " +
         sessionState.language.name,
       "user"
     );
@@ -156,7 +91,7 @@ const usePreptor = () => {
       addMessage({
         value: message,
         type: "text",
-        role: "AI",
+        role: "assistant",
         time: timeNow,
       })
     );
@@ -195,6 +130,7 @@ const usePreptor = () => {
 
   const getSolutionFromJson = (json: any) => {
     let solution: Solution = {
+      title: json.title,
       approach: json.approach,
       code: json.code,
       timeComplexity: json.timeComplexity,

@@ -7,7 +7,6 @@ import { useSelector } from "react-redux";
 //@ts-ignore
 import { useUser } from "@clerk/clerk-react";
 
-
 export const tabs = [
   {
     iconUrl: "/assets/feedback/tab_icons/feedback.svg",
@@ -32,7 +31,9 @@ export default function Feedback() {
   const questionType = useSelector(
     (state: IRootState) => state.question.question.questionType || "NA"
   );
-  const avgTime = useSelector((state: IRootState) => state.question.question.avgTimeToSolve || "NA");
+  const avgTime = useSelector(
+    (state: IRootState) => state.question.question.avgTimeToSolve || "NA"
+  );
   const totalTime = useSelector(
     (state: IRootState) => Math.floor(state.session.totalTime / 60) || "NA"
   );
@@ -49,12 +50,10 @@ export default function Feedback() {
     (state: IRootState) => state.session.code.spaceComplexity || "NA"
   );
   const bugsFound = useSelector(
-    (state: IRootState) =>
-      state.feedback.feedback.performance.bugs_found || "NA"
+    (state: IRootState) => state.feedback.feedback.performance.bugs_found || 0
   );
   const hintsNeeded = useSelector(
-    (state: IRootState) =>
-      state.feedback.feedback.performance.hints_needed || "NA"
+    (state: IRootState) => state.feedback.feedback.performance.hints_needed || 0
   );
   const companies = useSelector(
     (state: IRootState) => state.question.question.companyTags || "NA"
@@ -108,7 +107,7 @@ export default function Feedback() {
     },
 
     {
-      cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
+      cardImageUrl: "/assets/feedback/parameter_cards/tier.svg",
       cardType: "Tags",
       segments: [
         { segmentKey: "Tier", segmentValue: companies },
