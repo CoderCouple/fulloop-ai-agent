@@ -1,7 +1,23 @@
+import { IRootState } from "@src/app/store";
 import ChatWindow from "./ChatWindow";
 import CodeEditor from "./CodeEditor";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
+import { useEffect } from "react";
 
 const InterviewScreen = () => {
+  const navigate = useNavigate();
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  useEffect(() => {
+    if (interviewType === null) {
+      console.log("=");
+      navigate(PATHS.INTERVIEW_START);
+    }
+  }, []);
+
   return (
     <div className="w-full p-8 bg-box-stock-900">
       <div className="p-6 bg-white-50 shadow sm:rounded-3xl w-full flex h-[85vh]">

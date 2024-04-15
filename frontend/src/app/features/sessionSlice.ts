@@ -34,7 +34,7 @@ export interface Language {
 // Define a type for the session slice state
 interface SessionState extends State {
   id: string;
-  interviewType: InterviewTypes;
+  interviewType: InterviewTypes | null;
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
   language: Language;
@@ -52,7 +52,7 @@ interface SessionState extends State {
 // Define the initial state using that type
 const initialState: SessionState = {
   id: "",
-  interviewType: InterviewTypes.MOCK_INTERVIEW,
+  interviewType: null,
   stateName: "SessionState",
   userName: "",
   interviewMode: "",
