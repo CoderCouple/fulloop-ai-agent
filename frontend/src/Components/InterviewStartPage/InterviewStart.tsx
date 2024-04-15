@@ -13,6 +13,7 @@ import usePreptor from "../Preptor/Preptor2";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
+import { updateClerkUserInfo } from "@src/app/features/userSlice";
 import {
   setSessionId,
   updateInterviewType,
@@ -40,6 +41,19 @@ const InterviewStart = () => {
     isCodeValid: true,
     isRun: false,
   });
+
+  useEffect(() => {
+    dispatch(
+      updateClerkUserInfo({
+        id: user.user?.id || "",
+        email: user.user?.primaryEmailAddress?.emailAddress || "",
+        name: user.user?.fullName || "",
+        phoneNo: user?.user?.primaryPhoneNumber?.phoneNumber || "",
+        profilePic: user?.user?.imageUrl || "",
+      })
+    );
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const isCodeInvalid = codeValidateResp.isRun
     ? !codeValidateResp?.isCodeValid
