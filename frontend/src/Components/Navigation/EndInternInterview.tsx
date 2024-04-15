@@ -76,15 +76,15 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
                     </div>
                   </div>
                 </div>
-                <div className="mt-5 sm:mt-6">
-                  <button
+                {/*<div className="mt-5 sm:mt-6">
+                  { <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md bg-main-color-900 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm"
                     onClick={onClickButton}
                   >
                     Try Mock Interviews
-                  </button>
-                </div>
+                  </button> }
+                </div>*/}
               </Dialog.Panel>
             </Transition.Child>
           </div>
