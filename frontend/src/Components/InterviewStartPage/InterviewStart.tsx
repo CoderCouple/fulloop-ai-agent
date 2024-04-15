@@ -45,14 +45,16 @@ const InterviewStart = () => {
   const onStartClick = async () => {
     setLoading(true);
     await startInterview();
-    navigate(PATHS.HOME);
     if (
       currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW &&
       user.user?.id
     ) {
       dispatch(updateInterviewType(InterviewTypes.PREPTO_INTERN_INTERVIEW));
       applyCode(interviewCode, user.user?.id);
+    } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
+      dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
     }
+    navigate(PATHS.HOME);
     setLoading(false);
   };
 
