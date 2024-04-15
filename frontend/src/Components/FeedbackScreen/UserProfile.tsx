@@ -1,6 +1,5 @@
 import { Status_To_Text } from "@src/Shared/const";
-import CircularProgressBar, {
-} from "./CircularPreogressBar";
+import CircularProgressBar from "./CircularPreogressBar";
 
 export interface UserProfileProps {
   profileImageUrl: string;
