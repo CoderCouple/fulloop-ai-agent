@@ -65,17 +65,14 @@ const InterviewStart = () => {
       ? isCodeInvalid || !user.user?.id
       : false;
 
-  const { saveState, initiateSession, registerNewUser } = useFirebase();    
+  const { saveState, initiateSession, registerNewUser } = useFirebase();
   useEffect(() => {
     dispatch(setSessionId(session.session?.id!));
     dispatch(setUserId(user.user?.id!));
     createSession(user.user?.id!, session.session?.id!);
-<<<<<<< HEAD
-    initiateSession()
-    registerNewUser()
-    saveState()
-=======
->>>>>>> 4211f5a (Preptor v2)
+    initiateSession();
+    registerNewUser();
+    saveState();
   }, []); // Empty dependency array to run only on mount
 
   const onStartClick = async () => {

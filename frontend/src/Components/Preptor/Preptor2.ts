@@ -24,28 +24,13 @@ const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
-<<<<<<< HEAD
-<<<<<<< HEAD
   const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
-=======
->>>>>>> 98c8931 (New Chat completion Preptor)
-=======
-  const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
->>>>>>> 4211f5a (Preptor v2)
 
   // Axios configuration with API key
   const axiosInstance = axios.create({
     baseURL: "https://api.openai.com/v1",
     headers: {
-<<<<<<< HEAD
-<<<<<<< HEAD
       Authorization: `Bearer ${OPEN_API_KEY}`, // Ensure the API key is stored in your environment variables
-=======
-      Authorization: `Bearer ***REMOVED***`, // Ensure the API key is stored in your environment variables
->>>>>>> 98c8931 (New Chat completion Preptor)
-=======
-      Authorization: `Bearer ${OPEN_API_KEY}`, // Ensure the API key is stored in your environment variables
->>>>>>> 4211f5a (Preptor v2)
       "Content-Type": "application/json",
       Accept: "application/json", // Ensures that the server knows to send back JSON
     },
@@ -216,7 +201,7 @@ const usePreptor = () => {
       ) {
         console.log("in solving, coding or debugging");
         if (details && details.length > 0) {
-          sendMessage(JSON.stringify(details, null, 2));
+          sendMessage(JSON.stringify(details));
         }
       } else if (mode === "questioning") {
         console.log("in questioning");
