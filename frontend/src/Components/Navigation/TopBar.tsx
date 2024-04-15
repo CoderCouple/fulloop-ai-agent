@@ -25,15 +25,15 @@ const TopBar = () => {
     (state: IRootState) => state.session.interviewType
   );
   const isInternInterviewMode =
-    interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW;
+    interviewType === InterviewTypes.SCREENING_INTERVIEW;
 
-  const { saveState, endSession} = useFirebase();    
+  const { saveState, endSession } = useFirebase();
   const onClickExitInterview = async () => {
     setStopTimer(true);
     await exitInterview();
     dispatch(setTotalTime());
-    endSession()
-    saveState()
+    endSession();
+    saveState();
     if (isInternInterviewMode) {
       setShowExitModal(true);
     } else {

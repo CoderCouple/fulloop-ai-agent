@@ -18,9 +18,7 @@ const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
-  const sessionId = useSelector(
-    (state: IRootState) => state.session.id
-  );
+  const sessionId = useSelector((state: IRootState) => state.session.id);
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
 
@@ -96,7 +94,7 @@ const ChatWindow = () => {
       timestamp: new Date().toISOString(),
       details: `Button with title Send Message was clicked.`,
     };
-    logEvents(event, sessionId)
+    logEvents(event, sessionId);
   };
 
   const onClickMute = () => {
@@ -110,7 +108,7 @@ const ChatWindow = () => {
       timestamp: new Date().toISOString(),
       details: `Button with title onClickMute was clicked.`,
     };
-    logEvents(event, sessionId)
+    logEvents(event, sessionId);
   };
 
   return (
@@ -129,7 +127,7 @@ const ChatWindow = () => {
             timestamp: new Date().toISOString(),
             details: `Button with title onClickUnMute was clicked.`,
           };
-          logEvents(event, sessionId)
+          logEvents(event, sessionId);
         }}
       />
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
@@ -214,7 +212,7 @@ const ChatWindow = () => {
                 timestamp: new Date().toISOString(),
                 details: `Button with title MicrophoneIcon was clicked.`,
               };
-              logEvents(event, sessionId)
+              logEvents(event, sessionId);
             }}
           />
           {/* {microphoneActive ? (

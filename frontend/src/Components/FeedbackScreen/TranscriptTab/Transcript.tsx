@@ -30,7 +30,7 @@ const Transcript = () => {
                     type={message.type}
                   />
                 </div>
-              ) : (
+              ) : message.role === "user" ? (
                 <div className="flex flex-row-reverse">
                   <ChatMessage
                     text={message.value}
@@ -42,6 +42,8 @@ const Transcript = () => {
                     }
                   />
                 </div>
+              ) : (
+                <div />
               )}
             </div>
           ))}

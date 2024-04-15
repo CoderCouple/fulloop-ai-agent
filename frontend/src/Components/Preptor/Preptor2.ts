@@ -18,7 +18,10 @@ import {
   updateYourSolution,
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
+<<<<<<< HEAD
 import { preptor_prompt, proctor_prompt } from "./Assistant";
+=======
+>>>>>>> f840500 (final changes)
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
@@ -200,7 +203,11 @@ const usePreptor = () => {
         mode !== "solution"
       ) {
         console.log("in solving, coding or debugging");
+<<<<<<< HEAD
         if (details && details.length > 0) {
+=======
+        if (details) {
+>>>>>>> f840500 (final changes)
           sendMessage(JSON.stringify(details));
         }
       } else if (mode === "questioning") {

@@ -127,12 +127,7 @@ export default function Feedback() {
     <div className="w-full p-8">
       <div className="w-full min-w-1 shadow sm:rounded-3xl p-6 gap-2 flex flex-col bg-white-50 border">
         <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50  border ">
-          <UserProfile
-            profileImageUrl="/assets/feedback/profile/profile.svg"
-            name={"Sunil"}
-            percentage={progress}
-            status={hiringStatus}
-          />
+          <UserProfile percentage={progress} status={hiringStatus} />
           <div className="w-full flex flex-row flex-wrap h-fit my-10 mx-20 gap-6">
             {cardData.map((card, index) => (
               <PerformanceCard
