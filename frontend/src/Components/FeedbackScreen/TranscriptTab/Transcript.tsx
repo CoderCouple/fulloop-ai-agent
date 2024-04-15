@@ -21,7 +21,7 @@ const Transcript = () => {
         <div className="flex-col rounded-3xl border border-solid justify-between flex bg-main-color-50 overflow-scroll p-4 h-[90vh]">
           {messages.map((message, idx) => (
             <div key={idx}>
-              {message.role === "AI" ? (
+              {message.role === "assistant" ? (
                 <div className="flex">
                   <ChatMessage
                     text={message.value}

@@ -1,3 +1,4 @@
+import { Status_To_Text } from "@src/Shared/const";
 import CircularProgressBar, {
   CircularProgressBarProps,
 } from "./CircularPreogressBar";
@@ -6,12 +7,12 @@ export interface UserProfileProps {
   profileImageUrl: string;
   name: string;
   percentage: number;
-  status: String;
+  status: string;
 }
 
 const val: CircularProgressBarProps = {
   value: 70,
-  hireStatus: "Weak Hire"
+  hireStatus: "Weak Hire",
 };
 
 const UserProfile: React.FC<UserProfileProps> = ({
@@ -36,7 +37,10 @@ const UserProfile: React.FC<UserProfileProps> = ({
           </div>
         </div>
         <div className="pt-10 justify-center items-center mx-auto">
-        <CircularProgressBar {...val}></CircularProgressBar>
+          <CircularProgressBar
+            value={percentage}
+            hireStatus={Status_To_Text[status]}
+          ></CircularProgressBar>
         </div>
       </div>
     </div>

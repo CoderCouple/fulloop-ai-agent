@@ -9,7 +9,7 @@ import {
 import Button from "@src/Shared/Button/Button";
 import { applyCode, validateCode } from "../../firebase/service/PromoService";
 import { useUser, useSession } from "@clerk/clerk-react";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
@@ -52,7 +52,7 @@ const InterviewStart = () => {
   useEffect(() => {
     dispatch(setSessionId(session.session?.id!));
     dispatch(setUserId(user.user?.id!));
-    createSession(user.user?.id!,session.session?.id!)
+    createSession(user.user?.id!, session.session?.id!);
   }, []); // Empty dependency array to run only on mount
 
   const onStartClick = async () => {

@@ -5,7 +5,7 @@ import { UserButton } from "@clerk/clerk-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 import { useDispatch } from "react-redux";
 import { setTotalTime } from "@src/app/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
