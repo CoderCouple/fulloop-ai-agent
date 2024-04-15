@@ -1,5 +1,5 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { State } from '../store';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { State } from "../store";
 
 interface UserStats {
   sweInterviewCount: number;
@@ -8,7 +8,7 @@ interface UserStats {
 }
 
 interface User extends State {
-  id: string
+  id: string;
   name: string;
   email: string;
   phoneNo: string;
@@ -20,33 +20,54 @@ interface User extends State {
   stats: UserStats;
 }
 
-
 const initialState: User = {
-  id: '',
-  name: '',
-  email: '',
-  phoneNo: '',
-  profilePic: '',
-  targetCompany: '',
-  targetLevel: '',
-  role: '',
+  id: "",
+  name: "",
+  email: "",
+  phoneNo: "",
+  profilePic: "",
+  targetCompany: "",
+  targetLevel: "",
+  role: "",
   yoe: 0,
   stats: {
     sweInterviewCount: 0,
     systemDesignCount: 0,
-    readyForTier: '',
+    readyForTier: "",
   },
-  stateName: "UserState"
+  stateName: "UserState",
 };
 
-
 export const userSlice = createSlice({
-  name: 'user',
+  name: "user",
   initialState,
   reducers: {
-    //@ts-ignore
+    updateClerkUserInfo: (
+      state,
+      action: PayloadAction<{
+        id: string;
+        name: string;
+        email: string;
+        phoneNo: string;
+        profilePic: string;
+      }>
+    ) => {
+      state.id = action.payload.id;
+      state.name = action.payload.name;
+      state.email = action.payload.email;
+      state.phoneNo = action.payload.phoneNo;
+      state.profilePic = action.payload.profilePic;
+    },
     updateUser: (state, action: PayloadAction<User>) => {
-      state = action.payload;
+      state.id = action.payload.id;
+      state.name = action.payload.name;
+      state.email = action.payload.email;
+      state.phoneNo = action.payload.phoneNo;
+      state.profilePic = action.payload.profilePic;
+      state.targetCompany = action.payload.targetCompany;
+      state.targetLevel = action.payload.targetCompany;
+      state.role = action.payload.role;
+      state.yoe = action.payload.yoe;
     },
     setUserId: (state, action: PayloadAction<string>) => {
       state.id = action.payload;
@@ -55,5 +76,5 @@ export const userSlice = createSlice({
   },
 });
 
-export const { updateUser, setUserId } = userSlice.actions;
+export const { updateUser, setUserId, updateClerkUserInfo } = userSlice.actions;
 export default userSlice.reducer;
