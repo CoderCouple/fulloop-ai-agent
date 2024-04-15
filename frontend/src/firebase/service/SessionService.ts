@@ -42,7 +42,7 @@ export async function createSession(userId: string, sessionId: string) {
   }
 }
 
-export function updateMode( sessionId: string, mode: Mode) {
+export function updateMode(sessionId: string, mode: Mode) {
   try {
     const sessionDocRef = doc(db, "Sessions", sessionId);
     updateDoc(sessionDocRef, { modes: arrayUnion(mode) });

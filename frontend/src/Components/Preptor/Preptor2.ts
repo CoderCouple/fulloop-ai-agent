@@ -18,15 +18,14 @@ import {
   updateYourSolution,
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
-<<<<<<< HEAD
 import { preptor_prompt, proctor_prompt } from "./Assistant";
-=======
->>>>>>> f840500 (final changes)
+import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
+  const firebase = useFirebase();
   const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
 
   // Axios configuration with API key
@@ -42,7 +41,7 @@ const usePreptor = () => {
   const startInterview = async () => {
     setIsWaiting(true);
     const message =
-      session.interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW
+      session.interviewType === InterviewTypes.SCREENING_INTERVIEW
         ? proctor_prompt
         : preptor_prompt +
           " Now, Start the interview and provide the skeleton code in programming language " +
@@ -92,6 +91,7 @@ const usePreptor = () => {
       sendMessage("Error processing your request.");
     }
     setIsWaiting(false);
+    //firebase.saveState();
   };
 
   // Function to add messages to Redux store
@@ -203,11 +203,7 @@ const usePreptor = () => {
         mode !== "solution"
       ) {
         console.log("in solving, coding or debugging");
-<<<<<<< HEAD
         if (details && details.length > 0) {
-=======
-        if (details) {
->>>>>>> f840500 (final changes)
           sendMessage(JSON.stringify(details));
         }
       } else if (mode === "questioning") {
@@ -235,6 +231,7 @@ const usePreptor = () => {
         sendMessage(
           "Feel free to ask me more about the feedback. If there are no further questions, please click Exit Interview to see detailed feedback"
         );
+        firebase.saveState();
       }
     } catch (e) {
       console.log("in catch");
