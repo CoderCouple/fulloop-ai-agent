@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { InterviewTypes, Judge0Status } from "@src/Shared/const";
 import { State } from "../store";
-import preptor_prompt from "@src/Components/Preptor/Assistant";
 
 // Define a type for the code part of the session
 export interface Code {
