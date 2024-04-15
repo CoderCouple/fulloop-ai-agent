@@ -1,6 +1,5 @@
 import { Status_To_Text } from "@src/Shared/const";
 import CircularProgressBar, {
-  CircularProgressBarProps,
 } from "./CircularPreogressBar";
 
 export interface UserProfileProps {
@@ -9,11 +8,6 @@ export interface UserProfileProps {
   percentage: number;
   status: string;
 }
-
-const val: CircularProgressBarProps = {
-  value: 70,
-  hireStatus: "Weak Hire",
-};
 
 const UserProfile: React.FC<UserProfileProps> = ({
   profileImageUrl = "/assets/feedback/profile/profile.svg",

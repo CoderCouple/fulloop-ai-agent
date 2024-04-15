@@ -3,6 +3,9 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
+import { logEvents } from "@src/firebase/service/TelemetryService";
+import { IRootState } from "@src/app/store";
+import { useSelector } from "react-redux";
 
 interface EndInternInterviewProps {
   open: boolean;
@@ -12,6 +15,14 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
   const navigate = useNavigate();
   const onClickButton = () => {
     navigate(PATHS.INTERVIEW_START);
+    const sessionId = useSelector((state: IRootState) => state.session.id);
+    const event = {
+      name: "title",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title Start Interview  was clicked.`,
+    };
+    logEvents(event, sessionId);
   };
 
   return (

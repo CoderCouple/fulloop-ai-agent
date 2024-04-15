@@ -5,6 +5,8 @@ import { IRootState } from "@src/app/store";
 import {
   createSession,
   storeReduxState,
+  updateMode,
+  updateSessionEndTime,
 } from "../service/SessionService";
 import { readCollectionFromFirestore } from "../service/FirebaseService";
 import { addNewUser, createUserObject } from "../service/UserService";
@@ -13,7 +15,7 @@ import { getAuth, signInWithCustomToken } from "firebase/auth";
 // import { setUserId } from "@src/app/features/userSlice.ts";
 import { app } from "../Firebase.ts";
 import { logEvents } from "../service/TelemetryService.ts";
-import { Event } from "../model/Session.ts";
+import { Event, Mode } from "../model/Session.ts";
 
 const useFirebase = () => {
   const clerkUser = useUser(); // Clerk user hook
@@ -52,13 +54,45 @@ const useFirebase = () => {
     }
   };
 
+  const endSession = () => {
+    if (session?.id) {
+      updateSessionEndTime(session.id);
+      console.log("Session end time updated");
+
+      const endSessionEvent = {
+        name: "SessionEnded",
+        type: "SESSION_EVENT",
+        details: "The session has ended.",
+        timestamp: new Date().toISOString(),
+      };
+
+      handleEventLogging(endSessionEvent, session.id);
+    }
+  };
+
+  const updatSessionMode = (mode: Mode, sessionId: string = session?.id!) => {
+    if (session?.id) {
+      updateMode(sessionId, mode);
+      console.log(`Session mode updated to ${mode.name}`);
+
+      const modeChangeEvent = {
+        name: "ModeChange",
+        type: "MODE_CHANGE",
+        details: `Session mode changed to ${mode.name}.`,
+        timestamp: new Date().toISOString(),
+      };
+
+      handleEventLogging(modeChangeEvent, session.id);
+    }
+  };
+
   // Example function to handle an event logging action
-  const handleEventLogging =  (
+  const handleEventLogging = (
     eventData: Event,
     sessionId: string = session?.id!
   ) => {
     try {
-     logEvents(eventData, sessionId);
+      logEvents(eventData, sessionId);
       console.log("Event logged successfully");
     } catch (error) {
       console.error("Error while logging event:", error);
@@ -73,11 +107,11 @@ const useFirebase = () => {
             signInWithCustomToken(auth, firebaseToken)
               .then(() => {
                 //Create Session
-                createSession(clerkUser.user?.id!,session?.id!);
+                //createSession(clerkUser.user?.id!,session?.id!);
 
                 //Create User
-                const userObj = createUserObject(clerkUser.user);
-                addNewUser(userObj);
+                //const userObj = createUserObject(clerkUser.user);
+                //addNewUser(userObj);
 
                 // Store various states in Redux
                 storeReduxState(sessionState, clerkUser.user?.id!, session.id);
@@ -107,6 +141,8 @@ const useFirebase = () => {
     registerNewUser,
     saveState,
     handleEventLogging,
+    endSession,
+    updatSessionMode,
   };
 };
 

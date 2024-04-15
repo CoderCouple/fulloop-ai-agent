@@ -19,6 +19,8 @@ import {
   updateInterviewType,
 } from "@src/app/features/sessionSlice";
 import { setUserId } from "@src/app/features/userSlice";
+import useFirebase from "../../firebase/hooks/UseFirebase";
+import { logEvents } from "@src/firebase/service/TelemetryService";
 import { createSession } from "@src/firebase/service/SessionService";
 
 const Tabs = {
@@ -63,10 +65,14 @@ const InterviewStart = () => {
       ? isCodeInvalid || !user.user?.id
       : false;
 
+  const { saveState, initiateSession, registerNewUser } = useFirebase();    
   useEffect(() => {
     dispatch(setSessionId(session.session?.id!));
     dispatch(setUserId(user.user?.id!));
     createSession(user.user?.id!, session.session?.id!);
+    initiateSession()
+    registerNewUser()
+    saveState()
   }, []); // Empty dependency array to run only on mount
 
   const onStartClick = async () => {
@@ -83,6 +89,13 @@ const InterviewStart = () => {
     }
     navigate(PATHS.HOME);
     setLoading(false);
+    const event = {
+      name: "title",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title Start Interview  was clicked.`,
+    };
+    logEvents(event, session.session?.id!);
   };
 
   const onClickVerifyCode = async () => {

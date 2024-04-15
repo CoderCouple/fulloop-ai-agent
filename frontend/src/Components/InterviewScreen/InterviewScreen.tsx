@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { useEffect } from "react";
+import useFirebase from "../../firebase/hooks/UseFirebase";
 
 const InterviewScreen = () => {
   const navigate = useNavigate();
@@ -15,6 +16,11 @@ const InterviewScreen = () => {
     if (interviewType === null) {
       navigate(PATHS.INTERVIEW_START);
     }
+  }, []);
+
+  const { saveState } = useFirebase();
+  useEffect(() => {
+    saveState();
   }, []);
 
   return (

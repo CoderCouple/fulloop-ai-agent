@@ -4,8 +4,10 @@ import UserProfile from "./UserProfile";
 import { Status_To_Progress } from "@src/Shared/const";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
+import { useEffect } from "react";
 //@ts-ignore
 import { useUser } from "@clerk/clerk-react";
+import useFirebase from "../../firebase/hooks/UseFirebase";
 
 export const tabs = [
   {
@@ -25,6 +27,11 @@ export const tabs = [
 //const clerkUser = useUser();
 
 export default function Feedback() {
+  const { saveState } = useFirebase();
+  useEffect(() => {
+    saveState();
+  }, []);
+
   const difficultyLevel = useSelector(
     (state: IRootState) => state.question.question.difficultyLevel || "NA"
   );

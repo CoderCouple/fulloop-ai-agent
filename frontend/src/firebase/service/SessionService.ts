@@ -1,27 +1,20 @@
 // services/sessionService.ts
 import { db } from "../Firebase";
-import { getDoc, setDoc, doc, updateDoc } from "firebase/firestore";
+import { getDoc, setDoc, doc, updateDoc, arrayUnion } from "firebase/firestore";
 import { Session, Mode } from "../model/Session";
 import { ExtendedState, State } from "@src/app/store";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
 
 export function createDefaultSession(
   userId: string,
   sessionId: string
 ): Session {
-  const defaultMode: Mode = { isStarted: false, time: 0 };
   return {
     userId: userId,
     sessionId: sessionId,
     sessionStartTime: new Date().toISOString(), // Defaults to current time
     sessionEndTime: "", // No default end time
-    modes: {
-      problemUnderstanding: { ...defaultMode },
-      problemSolving: { ...defaultMode },
-      coding: { ...defaultMode },
-      debugging: { ...defaultMode },
-      evaluating: { ...defaultMode },
-    },
+    modes: [], // Empty array by default
     events: [], // Empty array by default
   };
 }
@@ -30,7 +23,7 @@ export async function createSession(userId: string, sessionId: string) {
   try {
     // Create a default session if no session ID is provided
     const uniqueSessionId = sessionId || uuidv4();
-    const sessionData = createDefaultSession(userId, uniqueSessionId)
+    const sessionData = createDefaultSession(userId, uniqueSessionId);
     const sessionDocRef = doc(db, "Sessions", sessionData.sessionId);
 
     // Check if the document already exists
@@ -49,20 +42,31 @@ export async function createSession(userId: string, sessionId: string) {
   }
 }
 
-export function updateSessionMode(
-  sessionId: string,
-  mode: string,
-  update: Mode
-) {
+export function updateMode( sessionId: string, mode: Mode) {
   try {
     const sessionDocRef = doc(db, "Sessions", sessionId);
-    const modePath = `modes.${mode}`;
-    updateDoc(sessionDocRef, {
-      [`${modePath}.isStarted`]: update.isStarted,
-      [`${modePath}.time`]: update.time,
-    });
+    updateDoc(sessionDocRef, { modes: arrayUnion(mode) });
+    console.log(
+      `SessionId: ${sessionId} and Mode : ${JSON.stringify(mode, null, 2)}`
+    );
   } catch (error) {
-    console.error("Failed to update session mode:", error);
+    console.error("Failed to update mode:", error);
+  }
+}
+
+export function updateSessionEndTime(sessionId: string) {
+  const sessionDocRef = doc(db, "Sessions", sessionId);
+
+  // The new end time for the session
+  const newEndTime = new Date().toISOString();
+
+  try {
+    updateDoc(sessionDocRef, {
+      sessionEndTime: newEndTime,
+    });
+    console.log("Session updated with new end time");
+  } catch (error) {
+    console.error("Error updating session:", error);
   }
 }
 

@@ -12,6 +12,7 @@ import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { IRootState } from "@src/app/store";
+import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const TopBar = () => {
   const navigate = useNavigate();
@@ -26,10 +27,13 @@ const TopBar = () => {
   const isInternInterviewMode =
     interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW;
 
+  const { saveState, endSession} = useFirebase();    
   const onClickExitInterview = async () => {
     setStopTimer(true);
     await exitInterview();
     dispatch(setTotalTime());
+    endSession()
+    saveState()
     if (isInternInterviewMode) {
       setShowExitModal(true);
     } else {
