@@ -25,7 +25,7 @@ const Button = ({
   const handleClick = () => {
     // Define the event you want to log
     const event = {
-      name: "title",
+      name: title || "title",
       type: "BUTTON_CLICK",
       timestamp: new Date().toISOString(),
       details: `Button with title '${title}' was clicked.`,

@@ -39,6 +39,7 @@ const usePreptor = () => {
     //initChatBot();
   }, []);
 
+  //@ts-ignore
   const initChatBot = async () => {
     const openai = new OpenAI({
       // This is just for testing, we have to remove it from here before deployment

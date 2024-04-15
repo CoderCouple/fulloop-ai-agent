@@ -1,6 +1,6 @@
 export interface Mode {
-  isStarted: boolean;
-  time: number;
+  name: string;
+  time: string;
 }
 
 export interface Event {
@@ -15,12 +15,6 @@ export interface Session {
   userId: string;
   sessionStartTime: Date | string;
   sessionEndTime: Date | string;
-  modes: {
-    problemUnderstanding: Mode;
-    problemSolving: Mode;
-    coding: Mode;
-    debugging: Mode;
-    evaluating: Mode;
-  };
+  modes: Mode []
   events: Event[];
 }

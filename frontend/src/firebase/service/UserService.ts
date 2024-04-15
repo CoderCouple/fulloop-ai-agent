@@ -1,6 +1,6 @@
 // services/sessionService.ts
 import { db } from "../Firebase";
-import { setDoc, doc } from "firebase/firestore";
+import { getDoc, setDoc, doc } from "firebase/firestore";
 import { User } from "../model/User"
 import type { UserResource } from "@clerk/types";
 
@@ -43,11 +43,17 @@ export const createUserObject = (clerkUser?: UserResource | null): User => {
     try {
       // Create a reference to the document with a custom ID in the "Users" collection
       const userDocRef = doc(db, "Users", user.userId!);
-
-      // Set the user document with the specified custom ID
+  
+      // Check if a document with the same ID already exists
+      const docSnap = await getDoc(userDocRef);
+      if (docSnap.exists()) {
+        console.log("User already exists with ID: ", user.userId);
+        return; // Exit the function if user already exists
+      }
+  
+      // If the document does not exist, create a new one
       await setDoc(userDocRef, user);
-
-      console.log("User document written with custom ID: ", user.userId);
+      console.log("User document created with custom ID: ", user.userId);
     } catch (e) {
       console.error("Error adding user document: ", e);
       throw e; // Re-throw the error for handling by the caller
