@@ -11,13 +11,13 @@ import {
 } from "@src/app/features/sessionSlice";
 import {
   Question,
-  Solution,
   //updateOtherSolutions,
   updateQuestion,
   //updateYourSolution,
 } from "@src/app/features/questionSlice";
 import { Feedback, updateFeedback } from "@src/app/features/feedbackSlice";
 import { IRootState } from "@src/app/store";
+import { Solution } from "@src/app/features/solutionSlice";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -32,7 +32,7 @@ const usePreptor = () => {
   const question = useSelector((state: IRootState) => state.question);
 
   useEffect(() => {
-    initChatBot();
+    //initChatBot();
   }, []);
 
   const initChatBot = async () => {
@@ -73,7 +73,7 @@ const usePreptor = () => {
   const changeLanguage = async () => {
     setIsWaiting(true);
     await getPreptorMessage(
-      "Change the programming language of the whole interview to" +
+      "Change the programming language of the whole interview to " +
         session.language.name,
       "user"
     );
@@ -87,7 +87,7 @@ const usePreptor = () => {
       addMessage({
         value: message,
         type: "text",
-        role: "AI",
+        role: "assistant",
         time: timeNow,
       })
     );
@@ -124,6 +124,7 @@ const usePreptor = () => {
 
   const getSolutionFromJson = (json: any) => {
     let solution: Solution = {
+      title: json.title,
       approach: json.approach,
       code: json.code,
       timeComplexity: json.timeComplexity,

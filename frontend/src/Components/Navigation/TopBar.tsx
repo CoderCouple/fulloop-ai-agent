@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { useState } from "react";
 import Button from "@src/Shared/Button/Button";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 import { useDispatch } from "react-redux";
 import { setTotalTime } from "@src/app/features/sessionSlice";
 import StartInterviewDialogue from "../InterviewScreen/StartInterviewDialogue";

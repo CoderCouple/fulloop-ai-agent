@@ -64,7 +64,7 @@ export const useAISpeaker = ({ value, role }: Message) => {
     const synth = window.speechSynthesis;
     const u = new SpeechSynthesisUtterance(value);
     setUtterence(u);
-    if (role === "AI") {
+    if (role === "assistant") {
       setIsAvatarSpeaking(true);
       synth.speak(u);
     }

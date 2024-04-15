@@ -1,19 +1,9 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export interface Solution {
-  approach: string;
-  code: string;
-  timeComplexity: string;
-  spaceComplexity: string;
-  pros: string[];
-  cons: string[];
-  language: string;
-}
-
 export interface Question {
   questionDescription: string;
   difficultyLevel: string;
-  questionType:string;
+  questionType: string;
   skeletonCode: string;
   avgTimeToSolve: number;
   idealTimeComplexity: string;
@@ -36,11 +26,11 @@ const initialState: QuestionsState = {
     idealTimeComplexity: "",
     idealSpaceComplexity: "",
     companyTags: ["Tier A"],
-  }
-}
+  },
+};
 
 export const questionsSlice = createSlice({
-  name: 'question',
+  name: "question",
   initialState,
   reducers: {
     updateQuestion: (state, action: PayloadAction<Question>) => {
@@ -50,7 +40,7 @@ export const questionsSlice = createSlice({
 });
 
 // Export the action creators
-export const { updateQuestion} = questionsSlice.actions;
+export const { updateQuestion } = questionsSlice.actions;
 
 // Export the reducer, to be used in the store configuration
 export default questionsSlice.reducer;
