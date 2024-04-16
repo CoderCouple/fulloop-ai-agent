@@ -176,12 +176,12 @@ const ChatWindow = () => {
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
-          <Button
+          {/* <Button
             title="Give Me A New Question"
             onClick={() => {
               sendMessage("Give Me A New Question");
             }}
-          />
+          /> */}
           <Button
             title="Give An Example"
             onClick={() => {
