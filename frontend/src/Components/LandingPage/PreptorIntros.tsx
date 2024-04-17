@@ -3,7 +3,7 @@ import clsx from "clsx";
 const PreptorInfo = [
   {
     id: 1,
-    name: "AI Preptor Sunil",
+    name: "AI Preptor Alpha",
     interviewerType: "System Design Interviewer",
     from: "Amazon, Ebay, Yahoo",
     description:
@@ -12,7 +12,7 @@ const PreptorInfo = [
   },
   {
     id: 2,
-    name: "AI Preptor Payal",
+    name: "AI Preptor Pi",
     interviewerType: "Data Engineering Interviewer",
     from: "Meta",
     description:
@@ -21,7 +21,7 @@ const PreptorInfo = [
   },
   {
     id: 3,
-    name: "AI Preptor Darshan",
+    name: "AI Preptor Sigma",
     interviewerType: "ML Interviewer",
     from: "Amazon",
     description:
@@ -30,7 +30,7 @@ const PreptorInfo = [
   },
   {
     id: 4,
-    name: "AI Preptor Rakesh",
+    name: "AI Preptor Root",
     interviewerType: "Mobile Interviewer",
     from: "Google",
     description:
@@ -51,7 +51,7 @@ const PreptorIntros = () => {
         </p>
         <div className="mt-3 font-bold text-2xl w-[90%] text-box-font-color-900">
           AI avatars trained to emulate the interview styles and rigor of
-          seasoned tech professionals from leading MAANG companies.
+          seasoned tech professionals from leading FAANG companies.
         </div>
         <div className="mb-20 xl:grid xl:grid-cols-2 xl:gap-4 my-10">
           {PreptorInfo.map((preptor) => (

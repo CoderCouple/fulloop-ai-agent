@@ -127,7 +127,7 @@ const InterviewStart = () => {
               <iframe
                 width="853"
                 height="480"
-                src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1"
+                src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1&rel=0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 title="Embedded youtube"
