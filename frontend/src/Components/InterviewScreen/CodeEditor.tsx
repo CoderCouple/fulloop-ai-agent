@@ -131,7 +131,7 @@ const CodeEditor = () => {
       <div className="font-medium text-2xl mb-2">Program Window</div>
       {disableEditor && (
         <div className="mb-4">
-          Please make discuss your approach with Pi before moving to coding
+          Please discuss your approach with Pi before moving to coding
         </div>
       )}
       {clerk.loaded ? (
