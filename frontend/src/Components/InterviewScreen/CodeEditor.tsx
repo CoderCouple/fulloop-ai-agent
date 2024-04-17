@@ -18,7 +18,7 @@ import {
 } from "@src/api/API";
 import OutputWindow from "./OutputWindow";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
-import { Judge0Status } from "@src/Shared/const";
+import { InterviewTypes, Judge0Status } from "@src/Shared/const";
 import usePreptor from "../Preptor/Preptor2";
 
 const CodeEditor = () => {
@@ -33,6 +33,13 @@ const CodeEditor = () => {
   const [currentToken, setCurrentToken] = useState("");
   const [isCodeExecuting, setIsCodeExecuting] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  const mode = useSelector((state: IRootState) => state.session.mode);
+  const disableEditor =
+    interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW &&
+    (mode === "questioning" || mode === "");
   const { getPreptorMessage } = usePreptor();
 
   const dispatch = useDispatch();
@@ -115,13 +122,18 @@ const CodeEditor = () => {
     languageName == "c++" ? "cpp" : language.name.toLowerCase();
   const options = {
     minimap: { enabled: false }, // This disables the minimap
-    readOnly: false,
+    readOnly: disableEditor,
   };
 
   //console.log(code.content);
   return (
     <div className="w-[55%] flex flex-col">
-      <div className="font-medium text-2xl mb-4">Program Window</div>
+      <div className="font-medium text-2xl mb-2">Program Window</div>
+      {disableEditor && (
+        <div className="mb-4">
+          Please make discuss your approach with Pi before moving to coding
+        </div>
+      )}
       {clerk.loaded ? (
         <div className="overflow-y-scroll">
           <Editor
