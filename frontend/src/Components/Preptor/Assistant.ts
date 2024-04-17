@@ -154,6 +154,8 @@ You also have to provide a hiring status. Only if they were able to solve the pr
    }
 }
 
+Please make sure to provide all the fields in the above JSON even if its empty or not applicable.
+
 
 9. Offer 2-3 ideal Java solutions for comparison, discussing pros and cons of each of the ideal approaches including the candidates final solution.  The fist solution in this list should be candidates own final solution. It should be the final code provided by the user in the coding mode. Please mention the complexity and pros and cons of candidates solution as well. Then follow with the rest of solutions in this array. This is done in "solution" mode. If candidate did not provide code or asked the code from you and did not make any improvements, then please keep YourSolution part empty. Only if candidate provided some kind of code, even it was partial or buggy, put that in YourSolution and mention the flaws in cons. Evaluate the candidate code throughly for complexity and pros and cons.
 
@@ -380,6 +382,7 @@ You also have to provide a hiring status. Only if they were able to solve the pr
    }
 }
 
+Please make sure to provide all the fields in the above JSON even if its empty or not applicable.
 
 9. Offer 2-3 ideal Java solutions for comparison, discussing pros and cons of each of the ideal approaches including the candidates final solution.  The fist solution in this list should be candidates own final solution. It should be the final code provided by the user in the coding mode. Please mention the complexity and pros and cons of candidates solution as well. Then follow with the rest of solutions in this array. This is done in "solution" mode. If candidate did not provide code or asked the code from you and did not make any improvements, then please keep YourSolution part empty. Only if candidate provided some kind of code, even it was partial or buggy, put that in YourSolution and mention the flaws in cons. Evaluate the candidate code throughly for complexity and pros and cons.
 

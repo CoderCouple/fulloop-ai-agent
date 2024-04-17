@@ -85,7 +85,9 @@ const Solution = (): React.ReactElement => {
         <div className="w-full p-4 bg-white rounded-xl shadow-md border space-y-4 m-2">
           <h1 className="text-4xl font-semibold">{data.title}</h1>
           <Criterion {...data.approach} />
-          <CodeBlock {...data.codeBlock} />
+          {data.codeBlock?.code && data.codeBlock.code.trim() !== "" && (
+            <CodeBlock {...data.codeBlock} />
+          )}
           <Criterion {...data.pros} />
           <Criterion {...data.cons} />
         </div>

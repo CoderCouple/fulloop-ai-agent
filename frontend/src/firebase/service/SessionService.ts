@@ -89,6 +89,8 @@ export const storeReduxState = async <T extends State>(
       sessionId,
     };
 
+    console.log(`storeReduxState: ${JSON.stringify(state, null, 2)}`);
+    console.log(`storeReduxState: ${JSON.stringify(extendedState, null, 2)}`);
     // Use setDoc to store the extended state data at the specified document reference
     await setDoc(docRef, extendedState);
 
