@@ -3,6 +3,9 @@ import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
+import { logEvents } from "@src/firebase/service/TelemetryService";
+import { IRootState } from "@src/app/store";
+import { useSelector } from "react-redux";
 
 interface EndInternInterviewProps {
   open: boolean;
@@ -10,8 +13,17 @@ interface EndInternInterviewProps {
 
 const EndInternInterview = ({ open }: EndInternInterviewProps) => {
   const navigate = useNavigate();
+  //@ts-ignore
   const onClickButton = () => {
     navigate(PATHS.INTERVIEW_START);
+    const sessionId = useSelector((state: IRootState) => state.session.id);
+    const event = {
+      name: "title",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title Start Interview  was clicked.`,
+    };
+    logEvents(event, sessionId);
   };
 
   return (
@@ -65,15 +77,15 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
                     </div>
                   </div>
                 </div>
-                <div className="mt-5 sm:mt-6">
-                  <button
+                {/*<div className="mt-5 sm:mt-6">
+                  { <button
                     type="button"
                     className="inline-flex w-full justify-center rounded-md bg-main-color-900 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm"
                     onClick={onClickButton}
                   >
                     Try Mock Interviews
-                  </button>
-                </div>
+                  </button> }
+                </div>*/}
               </Dialog.Panel>
             </Transition.Child>
           </div>

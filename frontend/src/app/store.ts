@@ -4,7 +4,8 @@ import feedbackReducer from "./features/feedbackSlice";
 import questionReducer from "./features/questionSlice";
 import solutionReducer from "./features/solutionSlice";
 import userReducer from "./features/userSlice";
-import firestoreMiddleware from "./middleware";
+import stateMiddleware from "./stateMiddleware";
+import modeMiddleware from "./modeMiddleware";
 
 // Import other reducers...
 
@@ -28,7 +29,9 @@ const store = configureStore({
 
     // Add other reducers here...
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(firestoreMiddleware),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware()
+  .concat(stateMiddleware)
+  .concat(modeMiddleware)
 });
 
 

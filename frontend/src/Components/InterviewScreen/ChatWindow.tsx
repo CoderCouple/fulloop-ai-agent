@@ -10,13 +10,15 @@ import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
 import { pause, useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 import AIAvatar from "./AIAvatar";
+import { logEvents } from "@src/firebase/service/TelemetryService";
 
 const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
+  const sessionId = useSelector((state: IRootState) => state.session.id);
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
 
@@ -86,6 +88,13 @@ const ChatWindow = () => {
     if (role === "user") {
       getPreptorMessage(message);
     }
+    const event = {
+      name: "Send Message",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title Send Message was clicked.`,
+    };
+    logEvents(event, sessionId);
   };
 
   const onClickMute = () => {
@@ -93,6 +102,13 @@ const ChatWindow = () => {
     if (isAvatarSpeaking) {
       stopAvatarSpeaking();
     }
+    const event = {
+      name: "Mute ",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title onClickMute was clicked.`,
+    };
+    logEvents(event, sessionId);
   };
 
   return (
@@ -105,12 +121,19 @@ const ChatWindow = () => {
         onClickMute={onClickMute}
         onClickUnMute={() => {
           setIsMute(false);
+          const event = {
+            name: "UnMute",
+            type: "BUTTON_CLICK",
+            timestamp: new Date().toISOString(),
+            details: `Button with title onClickUnMute was clicked.`,
+          };
+          logEvents(event, sessionId);
         }}
       />
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>
-            {message.role === "AI" ? (
+            {message.role === "assistant" ? (
               <div className="flex">
                 <ChatMessage
                   text={message.value}
@@ -119,7 +142,7 @@ const ChatWindow = () => {
                   type={message.type}
                 />
               </div>
-            ) : (
+            ) : message.role === "user" ? (
               <div className="flex flex-row-reverse">
                 <ChatMessage
                   text={message.value}
@@ -131,6 +154,8 @@ const ChatWindow = () => {
                   }
                 />
               </div>
+            ) : (
+              <div />
             )}
           </div>
         ))}
@@ -151,12 +176,12 @@ const ChatWindow = () => {
       </div>
       <div>
         <div className="flex  flex-row gap-3 py-2 px-4 justify-around bg-main-color-100">
-          <Button
+          {/* <Button
             title="Give Me A New Question"
             onClick={() => {
               sendMessage("Give Me A New Question");
             }}
-          />
+          /> */}
           <Button
             title="Give An Example"
             onClick={() => {
@@ -181,6 +206,13 @@ const ChatWindow = () => {
             onClick={() => {
               pause();
               onRecordClick();
+              const event = {
+                name: "MicrophoneIcon ",
+                type: "BUTTON_CLICK",
+                timestamp: new Date().toISOString(),
+                details: `Button with title MicrophoneIcon was clicked.`,
+              };
+              logEvents(event, sessionId);
             }}
           />
           {/* {microphoneActive ? (
