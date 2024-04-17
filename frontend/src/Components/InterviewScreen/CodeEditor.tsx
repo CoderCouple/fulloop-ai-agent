@@ -38,7 +38,7 @@ const CodeEditor = () => {
   );
   const mode = useSelector((state: IRootState) => state.session.mode);
   const disableEditor =
-    interviewType === InterviewTypes.PREPTO_INTERN_INTERVIEW &&
+    interviewType === InterviewTypes.SCREENING_INTERVIEW &&
     (mode === "questioning" || mode === "");
   const { getPreptorMessage } = usePreptor();
 
