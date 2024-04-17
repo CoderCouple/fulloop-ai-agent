@@ -19,7 +19,7 @@ import {
 import OutputWindow from "./OutputWindow";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 import { InterviewTypes, Judge0Status } from "@src/Shared/const";
-import usePreptor from "../Preptor/Preptor";
+import usePreptor from "../Preptor/Preptor2";
 
 const CodeEditor = () => {
   const clerk = useClerk();

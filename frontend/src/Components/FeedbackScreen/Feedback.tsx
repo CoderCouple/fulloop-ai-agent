@@ -4,9 +4,10 @@ import UserProfile from "./UserProfile";
 import { Status_To_Progress } from "@src/Shared/const";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
+import { useEffect } from "react";
 //@ts-ignore
 import { useUser } from "@clerk/clerk-react";
-
+import useFirebase from "../../firebase/hooks/UseFirebase";
 
 export const tabs = [
   {
@@ -26,13 +27,20 @@ export const tabs = [
 //const clerkUser = useUser();
 
 export default function Feedback() {
+  const { saveState } = useFirebase();
+  useEffect(() => {
+    saveState();
+  }, []);
+
   const difficultyLevel = useSelector(
     (state: IRootState) => state.question.question.difficultyLevel || "NA"
   );
   const questionType = useSelector(
     (state: IRootState) => state.question.question.questionType || "NA"
   );
-  const avgTime = useSelector((state: IRootState) => state.question.question.avgTimeToSolve || "NA");
+  const avgTime = useSelector(
+    (state: IRootState) => state.question.question.avgTimeToSolve || "NA"
+  );
   const totalTime = useSelector(
     (state: IRootState) => Math.floor(state.session.totalTime / 60) || "NA"
   );
@@ -49,12 +57,10 @@ export default function Feedback() {
     (state: IRootState) => state.session.code.spaceComplexity || "NA"
   );
   const bugsFound = useSelector(
-    (state: IRootState) =>
-      state.feedback.feedback.performance.bugs_found || "NA"
+    (state: IRootState) => state.feedback.feedback.performance.bugs_found || 0
   );
   const hintsNeeded = useSelector(
-    (state: IRootState) =>
-      state.feedback.feedback.performance.hints_needed || "NA"
+    (state: IRootState) => state.feedback.feedback.performance.hints_needed || 0
   );
   const companies = useSelector(
     (state: IRootState) => state.question.question.companyTags || "NA"
@@ -108,7 +114,7 @@ export default function Feedback() {
     },
 
     {
-      cardImageUrl: "/assets/feedback/parameter_cards/bugs.svg",
+      cardImageUrl: "/assets/feedback/parameter_cards/tier.svg",
       cardType: "Tags",
       segments: [
         { segmentKey: "Tier", segmentValue: companies },
@@ -121,12 +127,7 @@ export default function Feedback() {
     <div className="w-full p-8">
       <div className="w-full min-w-1 shadow sm:rounded-3xl p-6 gap-2 flex flex-col bg-white-50 border">
         <div className="shadow sm:rounded-3xl w-full p-6 gap-2 flex bg-white-50  border ">
-          <UserProfile
-            profileImageUrl="/assets/feedback/profile/profile.svg"
-            name={"Sunil"}
-            percentage={progress}
-            status={hiringStatus}
-          />
+          <UserProfile percentage={progress} status={hiringStatus} />
           <div className="w-full flex flex-row flex-wrap h-fit my-10 mx-20 gap-6">
             {cardData.map((card, index) => (
               <PerformanceCard

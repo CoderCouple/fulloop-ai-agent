@@ -5,6 +5,7 @@ import { updateTime } from "@src/app/features/sessionSlice";
 import { IRootState } from "@src/app/store";
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { logEvents } from "@src/firebase/service/TelemetryService";
 
 interface TimerProps {
   showModalOnTimerEnd: () => void;
@@ -16,6 +17,7 @@ const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
   const interviewType = useSelector(
     (state: IRootState) => state.session.interviewType
   );
+  const sessionId = useSelector((state: IRootState) => state.session.id);
   const isMockInterview = interviewType === InterviewTypes.MOCK_INTERVIEW;
   const [pause, setPause] = useState(false);
   const [seconds, setSeconds] = useState(isMockInterview ? 0 : 2700);
@@ -56,7 +58,18 @@ const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
 
   return (
     <div className="flex flex-row items-center gap-2">
-      <div onClick={() => setPause((pause) => !pause)}>
+      <div
+        onClick={() => {
+          const event = {
+            name: "Time Play/Pause",
+            type: "BUTTON_CLICK",
+            timestamp: new Date().toISOString(),
+            details: `Button with title Time Play/Pause was clicked.`,
+          };
+          setPause((pause) => !pause);
+          logEvents(event, sessionId);
+        }}
+      >
         {isMockInterview &&
           (pause ? (
             <PlayCircleIcon className="-ml-0.5 h-7 w-7 text-main-color-900" />

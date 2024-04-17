@@ -7,25 +7,33 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/20/solid";
 import Button from "@src/Shared/Button/Button";
-import { applyCode, validateCode } from "@src/api/FirestoreService";
-import { useUser } from "@clerk/clerk-react";
-import usePreptor from "../Preptor/Preptor";
+import { applyCode, validateCode } from "../../firebase/service/PromoService";
+import { useUser, useSession } from "@clerk/clerk-react";
+import usePreptor from "../Preptor/Preptor2";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
-import { updateInterviewType } from "@src/app/features/sessionSlice";
 import { updateClerkUserInfo } from "@src/app/features/userSlice";
+import {
+  setSessionId,
+  updateInterviewType,
+} from "@src/app/features/sessionSlice";
+import { setUserId } from "@src/app/features/userSlice";
+import useFirebase from "../../firebase/hooks/UseFirebase";
+import { logEvents } from "@src/firebase/service/TelemetryService";
+import { createSession } from "@src/firebase/service/SessionService";
 
 const Tabs = {
-  [InterviewTypes.PREPTO_INTERN_INTERVIEW]: "Screening Interview",
+  [InterviewTypes.SCREENING_INTERVIEW]: "Screening Interview",
   [InterviewTypes.MOCK_INTERVIEW]: "Mock Interview",
 };
 
 const InterviewStart = () => {
   const [currentTab, setCurrentTab] = useState(
-    InterviewTypes.PREPTO_INTERN_INTERVIEW
+    InterviewTypes.SCREENING_INTERVIEW
   );
   const user = useUser();
+  const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [interviewCode, setInterviewCode] = useState("");
@@ -53,23 +61,38 @@ const InterviewStart = () => {
     ? !codeValidateResp?.isCodeValid
     : true;
   const isButtonDisabled =
-    currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW
+    currentTab === InterviewTypes.SCREENING_INTERVIEW
       ? isCodeInvalid || !user.user?.id
       : false;
+
+  const { saveState, initiateSession, registerNewUser } = useFirebase();
+  useEffect(() => {
+    dispatch(setSessionId(session.session?.id!));
+    dispatch(setUserId(user.user?.id!));
+    createSession(user.user?.id!, session.session?.id!);
+    initiateSession();
+    registerNewUser();
+    saveState();
+  }, []); // Empty dependency array to run only on mount
+
   const onStartClick = async () => {
     setLoading(true);
     await startInterview();
-    if (
-      currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW &&
-      user.user?.id
-    ) {
-      dispatch(updateInterviewType(InterviewTypes.PREPTO_INTERN_INTERVIEW));
+    if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
+      dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
       applyCode(interviewCode, user.user?.id);
     } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
       dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
     }
     navigate(PATHS.HOME);
     setLoading(false);
+    const event = {
+      name: "Start Interview",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title Start Interview  was clicked.`,
+    };
+    logEvents(event, session.session?.id!);
   };
 
   const onClickVerifyCode = async () => {
@@ -98,7 +121,7 @@ const InterviewStart = () => {
             ))}
           </nav>
         </div>
-        {currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW && (
+        {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
           <>
             <div className="mt-4 flex justify-center">
               <iframe
@@ -133,7 +156,7 @@ const InterviewStart = () => {
         )}
         <div className="grid grid-cols-2 gap-3">
           <ChooseLanguage />
-          {currentTab === InterviewTypes.PREPTO_INTERN_INTERVIEW && (
+          {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
             <>
               <div className="mt-9 flex gap-4">
                 <div className="relative mt-2 rounded-md flex w-full flex-col">

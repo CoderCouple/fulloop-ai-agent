@@ -1,4 +1,6 @@
 import clsx from "clsx";
+import { logEvents } from "../../firebase/service/TelemetryService";
+import { useSession } from "@clerk/clerk-react";
 
 interface ButtonProps {
   EndIcon?: React.FC<any>;
@@ -19,10 +21,31 @@ const Button = ({
   onClick,
   disabled,
 }: ButtonProps) => {
+  const clerkSession = useSession();
+  const handleClick = () => {
+    // Define the event you want to log
+    const event = {
+      name: title || "NA",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title '${title}' was clicked.`,
+    };
+
+    const sessionId = clerkSession.session?.id!; // This should be dynamically determined or passed in
+
+    // Log the event
+    if (sessionId && event.name != "NA") logEvents(event, sessionId);
+
+    // Call the original onClick if it exists
+    if (onClick) {
+      onClick();
+    }
+  };
+
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
       className={clsx(
         buttonColor ?? "bg-main-color-900",
         "inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400",

@@ -19,7 +19,7 @@ export interface Code {
 export interface Message {
   value: any;
   type: string; // "Code" or "Text" or any other type you might have
-  role: string; // "User", "Interviewer", "AI"
+  role: string; // "user", "system", "assistant"
   time: string;
 }
 
@@ -82,9 +82,9 @@ const initialState: SessionState = {
   conversations: [
     {
       value:
-        "Hello! I'm a your Preptor, specializing in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
+        "Hello! I'm Pi. I specialize in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
       type: "text",
-      role: "AI",
+      role: "assistant",
       time: new Date().toLocaleTimeString("en-US"),
     },
   ],
