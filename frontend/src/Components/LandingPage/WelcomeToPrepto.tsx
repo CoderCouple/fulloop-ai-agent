@@ -11,7 +11,7 @@ const WelcomeToPrepto = () => {
           <div className="flex text-4xl flex-col font-bold">
             <div className="text-black">Experience Real-World</div>
             <div className="lg:flex gap-2">
-              <div className="text-main-color-900">MAANG</div>
+              <div className="text-main-color-900">FAANG</div>
               <div className="text-black-950">
                 like technical interviews with
               </div>
@@ -23,8 +23,8 @@ const WelcomeToPrepto = () => {
             <div>AI Interviewer</div>
           </div>
           <div className="text-lg font-medium text-box-font-900 mt-10">
-            Our AI interviewer modeled after experienced MAANG interviewers
-            conducts in-depth mock interviews, mirroring the rigor of MAANG tech
+            Our AI interviewer modeled after experienced FAANG interviewers
+            conducts in-depth mock interviews, mirroring the rigor of FAANG tech
             interviews, and provides comprehensive feedback to enhance your
             skills.
           </div>
@@ -52,7 +52,7 @@ const WelcomeToPrepto = () => {
               <div className="flex items-center flex-col mb-2 pb-1 border-solid border-b-2">
                 <div className="font-bold text-lg">Meet AI Preptor Payal</div>
                 <div className="font-bold text-lg">
-                  MAANG coding interviewer
+                  FAANG coding interviewer
                 </div>
               </div>
               <div className="text-xs text-box-font-color-900 font-semibold">
@@ -62,7 +62,7 @@ const WelcomeToPrepto = () => {
                   <li>Experienced at Meta, Snap and Uber</li>
                   <li>Has Interviewed 100s of tech candidates</li>
                   <li>
-                    Provides extensive feedback using the frameworks at MAANG
+                    Provides extensive feedback using the frameworks at FAANG
                   </li>
                 </ul>
               </div>
