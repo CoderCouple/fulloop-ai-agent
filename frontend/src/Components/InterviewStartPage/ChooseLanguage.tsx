@@ -31,7 +31,7 @@ const ChooseLanguage = () => {
             key={language.id}
             onSelect={() => {
               dispatch(setLanguage(language));
-              console.log("=");
+              //console.log("=");
             }}
           >
             {language.name}

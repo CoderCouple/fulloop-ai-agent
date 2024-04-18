@@ -12,7 +12,7 @@ const modeMiddleware: Middleware = (storeApi) => (next) => (action) => {
   const sessionId = store.session.id;
   // Check if the action is setMode
   if (payloadAction.type === "session/setMode") {
-    console.log(`Mode set to: ${payloadAction.payload}`);
+    //console.log(`Mode set to: ${payloadAction.payload}`);
     updateMode(sessionId, {
       name: store.session.mode,
       time: new Date().toISOString(),

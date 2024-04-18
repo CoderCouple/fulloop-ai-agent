@@ -50,14 +50,14 @@ const useFirebase = () => {
     if (clerkUser) {
       const userObj = createUserObject(clerkUser.user);
       await addNewUser(userObj);
-      console.log("New user registered");
+      //console.log("New user registered");
     }
   };
 
   const endSession = () => {
     if (session?.id) {
       updateSessionEndTime(session.id);
-      console.log("Session end time updated");
+      //console.log("Session end time updated");
 
       const endSessionEvent = {
         name: "SessionEnded",
@@ -73,7 +73,7 @@ const useFirebase = () => {
   const updatSessionMode = (mode: Mode, sessionId: string = session?.id!) => {
     if (session?.id) {
       updateMode(sessionId, mode);
-      console.log(`Session mode updated to ${mode.name}`);
+      //console.log(`Session mode updated to ${mode.name}`);
 
       const modeChangeEvent = {
         name: "ModeChange",
@@ -93,7 +93,7 @@ const useFirebase = () => {
   ) => {
     try {
       logEvents(eventData, sessionId);
-      console.log("Event logged successfully");
+      //console.log("Event logged successfully");
     } catch (error) {
       console.error("Error while logging event:", error);
     }
