@@ -99,7 +99,7 @@ const usePreptor = () => {
   };
 
   const processMode = (mode: string) => {
-    console.log(mode);
+    //console.log(mode);
     dispatch(setMode(mode));
     if (mode == "coding") {
       dispatch(updateProblemSolvingTime(sessionState.time));
@@ -184,23 +184,23 @@ const usePreptor = () => {
       const mode = JSONOutput.mode;
       const outputMessage = JSONOutput.output;
       processMode(mode);
-      console.log(outputMessage);
+      //console.log(outputMessage);
 
       if (
         mode !== "questioning" &&
         mode !== "evaluating" &&
         mode !== "solution"
       ) {
-        console.log("in solving, coding or debugging");
+        //console.log("in solving, coding or debugging");
         sendMessage(outputMessage.value);
       } else if (mode === "questioning") {
-        console.log("in questioning");
+        //console.log("in questioning");
         let question = getQuestionFromJson(outputMessage);
         dispatch(updateQuestion(question));
         sendMessage(outputMessage.questionDescription);
         dispatch(updateCode(outputMessage.skeletonCode));
       } else if (mode === "evaluating") {
-        console.log("in evaluating");
+        //console.log("in evaluating");
         let feedback = getFeedbackFromJson(outputMessage);
         dispatch(updateFeedback(feedback));
         sendMessage(
@@ -213,7 +213,7 @@ const usePreptor = () => {
             outputMessage.performance.suggestions
         );
         getPreptorMessage("Let's move on to solutions");
-        console.log(feedback);
+        //console.log(feedback);
       } else if (mode === "solution") {
         //let yourSolution = getSolutionFromJson(outputMessage.yourSolution);
         //dispatch(updateYourSolution(yourSolution));
@@ -228,14 +228,14 @@ const usePreptor = () => {
         //console.log(question.question.otherSolutions);
       }
     } catch (e) {
-      console.log("in catch");
+      //console.log("in catch");
       sendMessage(message);
     }
   };
 
   // Sends message to openAi
   const getPreptorMessage = async (message: string, role: string = "user") => {
-    console.log(message);
+    //console.log(message);
     // Send a message to the thread
     await openai.beta.threads.messages.create(thread.id, {
       role: role,
@@ -268,7 +268,7 @@ const usePreptor = () => {
           message.run_id === run.id && message.role === "assistant"
       )
       .pop().content[0]["text"].value;
-    console.log(preptorMessage);
+    //console.log(preptorMessage);
 
     // Print the last message coming from the assistant
 

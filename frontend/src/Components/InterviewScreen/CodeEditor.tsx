@@ -59,7 +59,7 @@ const CodeEditor = () => {
   };
 
   const sendCode = () => {
-    console.log("Sending code to Preptor" + code.content);
+    //console.log("Sending code to Preptor" + code.content);
     getPreptorMessage(code.content);
   };
 

@@ -27,7 +27,7 @@ export const validateCode = async (id: string) => {
 
     return { message: "This code is valid", isCodeValid: true };
   } catch (e) {
-    console.log(e);
+    //console.log(e);
     return { message: "Oops! Something went wrong.", isCodeValid: false };
   }
 };

@@ -47,13 +47,13 @@ export const createUserObject = (clerkUser?: UserResource | null): User => {
       // Check if a document with the same ID already exists
       const docSnap = await getDoc(userDocRef);
       if (docSnap.exists()) {
-        console.log("User already exists with ID: ", user.userId);
+        //console.log("User already exists with ID: ", user.userId);
         return; // Exit the function if user already exists
       }
   
       // If the document does not exist, create a new one
       await setDoc(userDocRef, user);
-      console.log("User document created with custom ID: ", user.userId);
+      //console.log("User document created with custom ID: ", user.userId);
     } catch (e) {
       console.error("Error adding user document: ", e);
       throw e; // Re-throw the error for handling by the caller

@@ -6,7 +6,7 @@ export function logEvents(event: Event, sessionId: string) {
   try {
     const sessionDocRef = doc(db, "Sessions", sessionId);
     updateDoc(sessionDocRef, { events: arrayUnion(event) });
-    console.log(`SessionId: ${sessionId} and Event : ${JSON.stringify(event, null, 2)}`)
+    //console.log(`SessionId: ${sessionId} and Event : ${JSON.stringify(event, null, 2)}`)
   } catch (error) {
     console.error("Failed to log event:", error);
   }

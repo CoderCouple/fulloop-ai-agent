@@ -78,8 +78,8 @@ export const getSubmission = async (
 
   try {
     const response = await axios.request(options);
-    console.log(response);
-    console.log(transformToSubmissionResult(response.data));
+    //console.log(response);
+    //console.log(transformToSubmissionResult(response.data));
     return transformToSubmissionResult(response.data);
   } catch (error) {
     console.error(error);

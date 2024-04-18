@@ -29,13 +29,13 @@ export async function createSession(userId: string, sessionId: string) {
     // Check if the document already exists
     const docSnap = await getDoc(sessionDocRef);
     if (docSnap.exists()) {
-      console.log("Session already exists with ID:", sessionData.sessionId);
+      //console.log("Session already exists with ID:", sessionData.sessionId);
       return; // Optionally return existing document data or a message
     }
 
     // Document does not exist, create a new one
     await setDoc(sessionDocRef, sessionData);
-    console.log("Session document created with ID:", sessionData.sessionId);
+    //console.log("Session document created with ID:", sessionData.sessionId);
   } catch (e) {
     console.error("Error accessing or setting session document: ", e);
     throw e; // Rethrow to handle the error outside this function if needed
@@ -46,9 +46,9 @@ export function updateMode(sessionId: string, mode: Mode) {
   try {
     const sessionDocRef = doc(db, "Sessions", sessionId);
     updateDoc(sessionDocRef, { modes: arrayUnion(mode) });
-    console.log(
-      `SessionId: ${sessionId} and Mode : ${JSON.stringify(mode, null, 2)}`
-    );
+    // console.log(
+    //   `SessionId: ${sessionId} and Mode : ${JSON.stringify(mode, null, 2)}`
+    // );
   } catch (error) {
     console.error("Failed to update mode:", error);
   }
@@ -64,7 +64,7 @@ export function updateSessionEndTime(sessionId: string) {
     updateDoc(sessionDocRef, {
       sessionEndTime: newEndTime,
     });
-    console.log("Session updated with new end time");
+    //console.log("Session updated with new end time");
   } catch (error) {
     console.error("Error updating session:", error);
   }
@@ -89,15 +89,15 @@ export const storeReduxState = async <T extends State>(
       sessionId,
     };
 
-    console.log(`storeReduxState: ${JSON.stringify(state, null, 2)}`);
-    console.log(`storeReduxState: ${JSON.stringify(extendedState, null, 2)}`);
+    // console.log(`storeReduxState: ${JSON.stringify(state, null, 2)}`);
+    // console.log(`storeReduxState: ${JSON.stringify(extendedState, null, 2)}`);
     // Use setDoc to store the extended state data at the specified document reference
     await setDoc(docRef, extendedState);
 
-    console.log(
-      `State stored in '${state.stateName}' collection with custom ID: `,
-      documentId
-    );
+    // console.log(
+    //   `State stored in '${state.stateName}' collection with custom ID: `,
+    //   documentId
+    // );
   } catch (e) {
     console.error("Error setting document: ", e);
   }

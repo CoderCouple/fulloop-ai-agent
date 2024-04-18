@@ -47,7 +47,7 @@ const usePreptor = () => {
           " Now, Start the interview and provide the skeleton code in programming language " +
           session.language.name;
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
-    console.log(message);
+    //console.log(message);
     await getPreptorMessage(message, "system");
     sendMessage(message, "system");
     setIsWaiting(false);
@@ -84,7 +84,7 @@ const usePreptor = () => {
       });
 
       const lastMessage = response.data.choices[0].message.content;
-      console.log(lastMessage);
+      //console.log(lastMessage);
       parsePreptorMessageJSON(lastMessage);
     } catch (error) {
       console.error("Error fetching chat completion:", error);
@@ -112,7 +112,7 @@ const usePreptor = () => {
 
   // Function to process modes and dispatch to Redux
   const processMode = (mode: string) => {
-    console.log(mode);
+    //console.log(mode);
     dispatch(setMode(mode));
     if (mode === "coding") {
       dispatch(updateProblemSolvingTime(session.time));
@@ -194,33 +194,33 @@ const usePreptor = () => {
       const details = JSONOutput.details;
       sendMessage(outputMessage);
       processMode(mode);
-      console.log(outputMessage);
-      console.log(details);
+      //console.log(outputMessage);
+      //console.log(details);
 
       if (
         mode !== "questioning" &&
         mode !== "evaluating" &&
         mode !== "solution"
       ) {
-        console.log("in solving, coding or debugging");
+        //console.log("in solving, coding or debugging");
         if (details && details.length > 0) {
           sendMessage(JSON.stringify(details));
         }
       } else if (mode === "questioning") {
-        console.log("in questioning");
-        console.log(details);
+        //console.log("in questioning");
+        //console.log(details);
         let question = getQuestionFromJson(outputMessage, details);
         dispatch(updateQuestion(question));
         dispatch(updateCode(details.skeletonCode));
       } else if (mode === "evaluating") {
-        console.log("in evaluating");
+        //console.log("in evaluating");
         let feedback = getFeedbackFromJson(details);
         dispatch(updateFeedback(feedback));
         getPreptorMessage(
           "Let's move on to final solutions and answer in solution mode",
           "system"
         );
-        console.log(feedback);
+        //console.log(feedback);
       } else if (mode === "solution") {
         let yourSolution = getSolutionFromJson(details.yourSolution);
         dispatch(updateYourSolution(yourSolution));
@@ -234,7 +234,7 @@ const usePreptor = () => {
         firebase.saveState();
       }
     } catch (e) {
-      console.log("in catch");
+      //console.log("in catch");
       //sendMessage(message);
     }
   };

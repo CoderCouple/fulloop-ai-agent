@@ -11,7 +11,7 @@ export async function readCollectionFromFirestore<T>(collectionName: string): Pr
     querySnapshot.forEach((doc) => {
       dataList.push({ id: doc.id, ...doc.data() } as T);
     });
-    console.log(`${dataList.length} documents read from ${collectionName}`);
+    //console.log(`${dataList.length} documents read from ${collectionName}`);
     return dataList;
   } catch (e) {
     console.error(`Error reading documents from ${collectionName}: `, e);

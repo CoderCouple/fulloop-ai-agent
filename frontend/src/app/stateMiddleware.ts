@@ -24,8 +24,8 @@ const stateMiddleware: Middleware = (storeApi) => (next) => (action) => {
   const payloadAction = action as PayloadAction<any>;
   if (!excludedActionTypes.includes(payloadAction.type)) {
     // Assuming updateFirestore is an async function that updates Firestore based on the current state
-    console.log(`storeReduxState: ${JSON.stringify(store.feedback, null, 2)}`);
-    console.log(`storeReduxState: ${JSON.stringify(store.solution, null, 2)}`);
+    //console.log(`storeReduxState: ${JSON.stringify(store.feedback, null, 2)}`);
+    //console.log(`storeReduxState: ${JSON.stringify(store.solution, null, 2)}`);
     storeReduxState(store.feedback, userId, sessionId);
     storeReduxState(store.question, userId, sessionId);
     storeReduxState(store.session, userId, sessionId);

@@ -5,18 +5,27 @@ import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
 import store from "@src/app/store";
 import { Provider } from "react-redux";
 import InterviewStart from "../InterviewStartPage/InterviewStart";
+import ErrorMessage from "../InterviewStartPage/Error";
 
 const SignedInRoutes = () => {
   return (
     <Provider store={store}>
       <Routes>
-        <Route path="/" element={<InterviewStart />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <InterviewStart /> <ErrorMessage open={true} />
+            </>
+          }
+        />
         <Route
           path="/interview"
           element={
             <>
               <TopBar />
               <InterviewScreen />
+              <ErrorMessage open={true} />
             </>
           }
         />
@@ -26,6 +35,7 @@ const SignedInRoutes = () => {
             <>
               <TopBar />
               <Feedback />
+              <ErrorMessage open={true} />
             </>
           }
         />
