@@ -6,16 +6,27 @@ import store from "@src/app/store";
 import { Provider } from "react-redux";
 import InterviewStart from "../InterviewStartPage/InterviewStart";
 import ErrorMessage from "../InterviewStartPage/Error";
+import { useEffect } from "react";
+import { useAuth } from "@clerk/clerk-react";
 
 const SignedInRoutes = () => {
+  const { signOut } = useAuth();
+  useEffect(() => {
+    window.onpopstate = () => {
+      signOut();
+      window.location.assign("/");
+    };
+  }, []);
   return (
     <Provider store={store}>
+      <TopBar />
       <Routes>
         <Route
           path="/"
           element={
             <>
-              <InterviewStart /> <ErrorMessage open={true} />
+              <InterviewStart />
+              <ErrorMessage open={true} />
             </>
           }
         />
@@ -23,7 +34,6 @@ const SignedInRoutes = () => {
           path="/interview"
           element={
             <>
-              <TopBar />
               <InterviewScreen />
               <ErrorMessage open={true} />
             </>
@@ -33,7 +43,6 @@ const SignedInRoutes = () => {
           path="feedback"
           element={
             <>
-              <TopBar />
               <Feedback />
               <ErrorMessage open={true} />
             </>

@@ -6,7 +6,7 @@ import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 //@ts-ignore
-import { useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import useFirebase from "../../firebase/hooks/UseFirebase";
 
 export const tabs = [
@@ -31,7 +31,16 @@ export default function Feedback() {
   useEffect(() => {
     saveState();
   }, []);
-
+  const { signOut } = useAuth();
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  useEffect(() => {
+    if (interviewType === null) {
+      signOut();
+      window.location.assign("/");
+    }
+  }, []);
   const difficultyLevel = useSelector(
     (state: IRootState) => state.question.question.difficultyLevel || "NA"
   );

@@ -1,8 +1,19 @@
-const Spinner = () => {
+import clsx from "clsx";
+
+interface SpinnerProps {
+  height?: number;
+  width?: number;
+}
+
+const Spinner = ({ height, width }: SpinnerProps) => {
   return (
     <svg
       aria-hidden="true"
-      className="inline w-5 h-5 text-blue-400 animate-spin dark:text-gray-600 fill-blue-600 "
+      className={clsx(
+        "inline text-blue-400 animate-spin dark:text-gray-600 fill-blue-600 ",
+        height ? `h-${height}` : "h-5",
+        width ? `w-${width}` : "w-5"
+      )}
       viewBox="0 0 100 101"
       fill="white"
       xmlns="http://www.w3.org/2000/svg"
