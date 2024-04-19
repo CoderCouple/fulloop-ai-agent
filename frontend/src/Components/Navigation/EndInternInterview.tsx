@@ -1,22 +1,35 @@
 import { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/24/outline";
-import { useNavigate } from "react-router-dom";
-import { PATHS } from "@src/Shared/const";
 import { logEvents } from "@src/firebase/service/TelemetryService";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
+import { useAuth } from "@clerk/clerk-react";
+import Spinner from "@src/Shared/Spinner/Spinner";
+import { InterviewTypes, PATHS } from "@src/Shared/const";
+import Button from "@src/Shared/Button/Button";
+import { useNavigate } from "react-router-dom";
 
 interface EndInternInterviewProps {
   open: boolean;
+  closeModal: () => void;
+  isWaiting: boolean;
 }
 
-const EndInternInterview = ({ open }: EndInternInterviewProps) => {
+const EndInternInterview = ({
+  open,
+  isWaiting,
+  closeModal,
+}: EndInternInterviewProps) => {
+  const { signOut } = useAuth();
   const navigate = useNavigate();
-  //@ts-ignore
+  const interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
+  const sessionId = useSelector((state: IRootState) => state.session.id);
+  const isInternInterviewMode =
+    interviewType === InterviewTypes.SCREENING_INTERVIEW;
   const onClickButton = () => {
-    navigate(PATHS.INTERVIEW_START);
-    const sessionId = useSelector((state: IRootState) => state.session.id);
     const event = {
       name: "title",
       type: "BUTTON_CLICK",
@@ -24,6 +37,8 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
       details: `Button with title Start Interview  was clicked.`,
     };
     logEvents(event, sessionId);
+    signOut();
+    window.location.assign("/");
   };
 
   return (
@@ -54,12 +69,19 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white-50 px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-sm sm:p-6">
                 <div>
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-                    <CheckIcon
-                      className="h-6 w-6 text-green-600"
-                      aria-hidden="true"
-                    />
-                  </div>
+                  {isWaiting ? (
+                    <div className="flex justify-center flex-col items-center">
+                      <Spinner height={12} width={12} />
+                      <p className="mt-5">Saving Interview</p>
+                    </div>
+                  ) : (
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+                      <CheckIcon
+                        className="h-6 w-6 text-green-600"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  )}
                   <div className="mt-3 text-center sm:mt-5">
                     <Dialog.Title
                       as="h3"
@@ -68,24 +90,43 @@ const EndInternInterview = ({ open }: EndInternInterviewProps) => {
                       Interview End
                     </Dialog.Title>
                     <div className="mt-2">
-                      <p className="text-sm text-gray-500">
-                        Thank you for your time and patience. We will review
-                        your interview and application and get back to you as
-                        soon as possible. In the mean time you can try out mock
-                        interivews
-                      </p>
+                      {isInternInterviewMode ? (
+                        <p className="text-sm text-gray-500">
+                          Thank you for your time and patience. We will review
+                          your interview and application and get back to you as
+                          soon as possible. In the mean time you can try out
+                          mock interviews
+                        </p>
+                      ) : (
+                        <p className="text-sm text-gray-500">
+                          Thank you for your time and patience. Please go to the
+                          feedback page to see the detailed feedback of your
+                          mock interview
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
-                {/*<div className="mt-5 sm:mt-6">
-                  { <button
-                    type="button"
-                    className="inline-flex w-full justify-center rounded-md bg-main-color-900 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm"
-                    onClick={onClickButton}
-                  >
-                    Try Mock Interviews
-                  </button> }
-                </div>*/}
+                <div className="flex w-full mt-5 sm:mt-6">
+                  {isInternInterviewMode ? (
+                    <Button
+                      onClick={onClickButton}
+                      title="Exit"
+                      disabled={isWaiting}
+                      className="w-full flex justify-center"
+                    />
+                  ) : (
+                    <Button
+                      title="Go to feedback"
+                      className="flex justify-center w-full"
+                      onClick={() => {
+                        navigate(PATHS.FEEDBACK);
+                        closeModal();
+                      }}
+                      disabled={isWaiting}
+                    />
+                  )}
+                </div>
               </Dialog.Panel>
             </Transition.Child>
           </div>

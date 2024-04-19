@@ -17,7 +17,7 @@ const ProsConsCard = ({
       key={key}
     >
       <div className="font-semibold mb-2 border border-l-0 border-r-0 border-t-0 pb-1">
-        {isPositive ? "Positives" : "Negaties"}
+        {isPositive ? "Positives" : "Negatives"}
       </div>
       {bulletPoints.map((bulletPoint) => (
         <div className="flex">
