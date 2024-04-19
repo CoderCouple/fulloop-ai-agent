@@ -2,19 +2,19 @@ import { IRootState } from "@src/app/store";
 import ChatWindow from "./ChatWindow";
 import CodeEditor from "./CodeEditor";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { PATHS } from "@src/Shared/const";
 import { useEffect } from "react";
 import useFirebase from "../../firebase/hooks/UseFirebase";
+import { useAuth } from "@clerk/clerk-react";
 
 const InterviewScreen = () => {
-  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const interviewType = useSelector(
     (state: IRootState) => state.session.interviewType
   );
   useEffect(() => {
     if (interviewType === null) {
-      navigate(PATHS.INTERVIEW_START);
+      signOut();
+      window.location.assign("/");
     }
   }, []);
 

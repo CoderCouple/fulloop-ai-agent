@@ -8,7 +8,7 @@ import {
 } from "@heroicons/react/20/solid";
 import Button from "@src/Shared/Button/Button";
 import { applyCode, validateCode } from "../../firebase/service/PromoService";
-import { useUser, useSession } from "@clerk/clerk-react";
+import { useUser, useSession, useAuth } from "@clerk/clerk-react";
 import usePreptor from "../Preptor/Preptor2";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
@@ -33,6 +33,7 @@ const InterviewStart = () => {
     InterviewTypes.SCREENING_INTERVIEW
   );
   const user = useUser();
+  const { signOut } = useAuth();
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -121,18 +122,18 @@ const InterviewStart = () => {
             ))}
           </nav>
         </div>
+        <div className="mt-4 flex justify-center">
+          <iframe
+            width="853"
+            height="480"
+            src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1&rel=0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title="Embedded youtube"
+          />
+        </div>
         {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
           <>
-            <div className="mt-4 flex justify-center">
-              <iframe
-                width="853"
-                height="480"
-                src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1&rel=0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title="Embedded youtube"
-              />
-            </div>
             <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
               <li>
                 This is a 45 minute coding interview asking a Data Structure and
@@ -214,10 +215,11 @@ const InterviewStart = () => {
           )}
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2 items-center mt-5 ">
+          <Button title="Cancel" onClick={() => signOut()} />
           <button
             type="button"
-            className="bg-main-color-900 gap-2 mt-5 inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
+            className="bg-main-color-900 gap-2 inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
             disabled={isButtonDisabled || loading}
             onClick={onStartClick}
           >
