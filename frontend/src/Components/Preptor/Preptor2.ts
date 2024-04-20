@@ -19,13 +19,14 @@ import {
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
 import { preptor_prompt, proctor_prompt } from "./Assistant";
-import useFirebase from "@src/firebase/hooks/UseFirebase";
+//import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
+  const [interviewCompleted, setInterviewCompleted] = useState(false);
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
-  const firebase = useFirebase();
+  //const firebase = useFirebase();
   const OPEN_API_KEY = import.meta.env.VITE_OPENAI_KEY;
 
   // Axios configuration with API key
@@ -38,10 +39,12 @@ const usePreptor = () => {
     },
   });
 
-  const startInterview = async () => {
+  const startInterview = async (interviewType : string | null) => {
     setIsWaiting(true);
+    //console.log(`startInterview : ${session.interviewType} : ${interviewType}`)
+    //console.log(`session.language.nam : ${session.language.name}`)
     const message =
-      session.interviewType === InterviewTypes.SCREENING_INTERVIEW
+    interviewType === InterviewTypes.SCREENING_INTERVIEW
         ? proctor_prompt
         : preptor_prompt +
           " Now, Start the interview and provide the skeleton code in programming language " +
@@ -231,12 +234,13 @@ const usePreptor = () => {
         sendMessage(
           "Feel free to ask me more about the feedback. If there are no further questions, please click Exit Interview to see detailed feedback"
         );
-        firebase.saveState();
+        setInterviewCompleted(true);
       }
     } catch (e) {
       //console.log("in catch");
       //sendMessage(message);
     }
+    //firebase.saveState("parsePreptorMessageJSON - Preptor2");
   };
 
   return {
@@ -244,6 +248,7 @@ const usePreptor = () => {
     getPreptorMessage,
     startInterview,
     exitInterview,
+    interviewCompleted
   };
 };
 

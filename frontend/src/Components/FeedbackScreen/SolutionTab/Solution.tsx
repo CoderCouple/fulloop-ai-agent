@@ -84,12 +84,10 @@ const Solution = (): React.ReactElement => {
       {solutionData.map((data) => (
         <div className="w-full p-4 bg-white rounded-xl shadow-md border space-y-4 m-2">
           <h1 className="text-4xl font-semibold">{data.title}</h1>
-          <Criterion {...data.approach} />
-          {data.codeBlock?.code && data.codeBlock.code.trim() !== "" && (
-            <CodeBlock {...data.codeBlock} />
-          )}
-          <Criterion {...data.pros} />
-          <Criterion {...data.cons} />
+          {data.pros.items && data.pros.items.length > 0 && <Criterion {...data.approach} />}
+          {data.codeBlock?.code && data.codeBlock.code.trim() !== "" && (<CodeBlock {...data.codeBlock} />)}
+          {data.pros.items && data.pros.items.length > 0 && <Criterion {...data.pros} />}
+          {data.pros.items && data.pros.items.length > 0 && <Criterion {...data.cons} />}
         </div>
       ))}
     </>

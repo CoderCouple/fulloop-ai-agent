@@ -42,10 +42,10 @@ export async function createSession(userId: string, sessionId: string) {
   }
 }
 
-export function updateMode(sessionId: string, mode: Mode) {
+export async function updateMode(sessionId: string, mode: Mode) {
   try {
     const sessionDocRef = doc(db, "Sessions", sessionId);
-    updateDoc(sessionDocRef, { modes: arrayUnion(mode) });
+    await updateDoc(sessionDocRef, { modes: arrayUnion(mode) });
     // console.log(
     //   `SessionId: ${sessionId} and Mode : ${JSON.stringify(mode, null, 2)}`
     // );
@@ -54,14 +54,14 @@ export function updateMode(sessionId: string, mode: Mode) {
   }
 }
 
-export function updateSessionEndTime(sessionId: string) {
+export async function updateSessionEndTime(sessionId: string) {
   const sessionDocRef = doc(db, "Sessions", sessionId);
 
   // The new end time for the session
   const newEndTime = new Date().toISOString();
 
   try {
-    updateDoc(sessionDocRef, {
+    await updateDoc(sessionDocRef, {
       sessionEndTime: newEndTime,
     });
     //console.log("Session updated with new end time");
@@ -73,7 +73,8 @@ export function updateSessionEndTime(sessionId: string) {
 export const storeReduxState = async <T extends State>(
   state: T,
   userId: string,
-  sessionId: string
+  sessionId: string,
+  _caller: string
 ): Promise<void> => {
   try {
     // Generate a document ID. Here, we're concatenating userId and sessionId, but you can choose your method
@@ -95,7 +96,7 @@ export const storeReduxState = async <T extends State>(
     await setDoc(docRef, extendedState);
 
     // console.log(
-    //   `State stored in '${state.stateName}' collection with custom ID: `,
+    //   `Caller: ${caller}State stored in '${state.stateName}' collection with custom ID: `,
     //   documentId
     // );
   } catch (e) {

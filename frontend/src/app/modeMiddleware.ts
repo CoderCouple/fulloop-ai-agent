@@ -6,8 +6,7 @@ import { IRootState } from "@src/app/store";
 const modeMiddleware: Middleware = (storeApi) => (next) => (action) => {
   // Pass all actions through by default
   const payloadAction = action as PayloadAction<any>;
-  next(payloadAction);
-
+  const result = next(action);
   const store = storeApi.getState() as unknown as IRootState;
   const sessionId = store.session.id;
   // Check if the action is setMode
@@ -18,6 +17,7 @@ const modeMiddleware: Middleware = (storeApi) => (next) => (action) => {
       time: new Date().toISOString(),
     });
   }
+  return result
 };
 
 export default modeMiddleware;

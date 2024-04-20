@@ -31,10 +31,10 @@ const EndInternInterview = ({
     interviewType === InterviewTypes.SCREENING_INTERVIEW;
   const onClickButton = () => {
     const event = {
-      name: "title",
+      name: "Exit Interview",
       type: "BUTTON_CLICK",
       timestamp: new Date().toISOString(),
-      details: `Button with title Start Interview  was clicked.`,
+      details: `Button with title Exit Interview  was clicked.`,
     };
     logEvents(event, sessionId);
     signOut();

@@ -7,7 +7,7 @@ import { useSelector } from "react-redux";
 import { useEffect } from "react";
 //@ts-ignore
 import { useAuth, useUser } from "@clerk/clerk-react";
-import useFirebase from "../../firebase/hooks/UseFirebase";
+//import useFirebase from "../../firebase/hooks/UseFirebase";
 
 export const tabs = [
   {
@@ -27,9 +27,9 @@ export const tabs = [
 //const clerkUser = useUser();
 
 export default function Feedback() {
-  const { saveState } = useFirebase();
+  //const { saveState } = useFirebase();
   useEffect(() => {
-    saveState();
+    //saveState("useEffect - Feedback");
   }, []);
   const { signOut } = useAuth();
   const interviewType = useSelector(

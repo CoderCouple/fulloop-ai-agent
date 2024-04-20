@@ -35,8 +35,27 @@ export const questionsSlice = createSlice({
   name: "question",
   initialState,
   reducers: {
-    updateQuestion: (state, action: PayloadAction<Question>) => {
-      state.question = action.payload;
+    updateQuestion: (state, action: PayloadAction<Partial<Question>>) => {
+      const {
+        questionDescription,
+        difficultyLevel,
+        questionType,
+        skeletonCode,
+        avgTimeToSolve,
+        idealTimeComplexity,
+        idealSpaceComplexity,
+        companyTags,
+      } = action.payload;
+
+      // Update fields individually only if they are provided in the action payload
+      if (questionDescription !== undefined) state.question.questionDescription = questionDescription;
+      if (difficultyLevel !== undefined) state.question.difficultyLevel = difficultyLevel;
+      if (questionType !== undefined) state.question.questionType = questionType;
+      if (skeletonCode !== undefined) state.question.skeletonCode = skeletonCode;
+      if (avgTimeToSolve !== undefined) state.question.avgTimeToSolve = avgTimeToSolve;
+      if (idealTimeComplexity !== undefined) state.question.idealTimeComplexity = idealTimeComplexity;
+      if (idealSpaceComplexity !== undefined) state.question.idealSpaceComplexity = idealSpaceComplexity;
+      if (companyTags !== undefined) state.question.companyTags = companyTags;
     },
   },
 });
