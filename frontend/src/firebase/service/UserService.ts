@@ -34,8 +34,8 @@ export const createUserObject = (clerkUser?: UserResource | null): User => {
         clerkUser?.phoneNumbers.some(
           (phone) => phone.verification?.status === "verified"
         ) ?? null,
-      userImageUrl: clerkUser?.profileImageUrl ?? null,
-      userHasImage: Boolean(clerkUser?.profileImageUrl) ?? null,
+      userImageUrl: clerkUser?.imageUrl ?? null,
+      userHasImage: Boolean(clerkUser?.imageUrl) ?? null,
     };
   };
 

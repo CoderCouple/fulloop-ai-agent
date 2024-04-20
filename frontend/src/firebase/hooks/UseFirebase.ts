@@ -16,6 +16,7 @@ import { getAuth, signInWithCustomToken } from "firebase/auth";
 import { app } from "../Firebase.ts";
 import { logEvents } from "../service/TelemetryService.ts";
 import { Event, Mode } from "../model/Session.ts";
+import type { UserResource } from "@clerk/types";
 
 const useFirebase = () => {
   const clerkUser = useUser(); // Clerk user hook
@@ -34,29 +35,31 @@ const useFirebase = () => {
   // Example function to initialize a new session
   const initiateSession = async () => {
     if (clerkUser && isSignedIn && isLoaded) {
+      //@ts-ignore
       const sessionId = await createSession(clerkUser.user?.id!, session.id);
-      console.log("Session created with ID:", sessionId);
+      //console.log("Session created with ID:", sessionId);
     }
   };
 
   // Example function to fetch all documents from a Firestore collection
   const fetchDocuments = async (collectionName: string) => {
+    //@ts-ignore
     const documents = await readCollectionFromFirestore(collectionName);
-    console.log("Fetched documents:", documents);
+    //console.log("Fetched documents:", documents);
   };
 
   // Example function to add a new user
-  const registerNewUser = async () => {
+  const registerNewUser = async (clerkUser?: UserResource | null) => {
     if (clerkUser) {
-      const userObj = createUserObject(clerkUser.user);
+      const userObj = createUserObject(clerkUser);
       await addNewUser(userObj);
       //console.log("New user registered");
     }
   };
 
-  const endSession = () => {
+  const endSession = async () => {
     if (session?.id) {
-      updateSessionEndTime(session.id);
+      await updateSessionEndTime(session.id);
       //console.log("Session end time updated");
 
       const endSessionEvent = {
@@ -66,13 +69,13 @@ const useFirebase = () => {
         timestamp: new Date().toISOString(),
       };
 
-      handleEventLogging(endSessionEvent, session.id);
+      await handleEventLogging(endSessionEvent, session.id);
     }
   };
 
-  const updatSessionMode = (mode: Mode, sessionId: string = session?.id!) => {
+  const updatSessionMode = async (mode: Mode, sessionId: string = session?.id!) => {
     if (session?.id) {
-      updateMode(sessionId, mode);
+      await updateMode(sessionId, mode);
       //console.log(`Session mode updated to ${mode.name}`);
 
       const modeChangeEvent = {
@@ -82,30 +85,32 @@ const useFirebase = () => {
         timestamp: new Date().toISOString(),
       };
 
-      handleEventLogging(modeChangeEvent, session.id);
+      await handleEventLogging(modeChangeEvent, session.id);
     }
   };
 
   // Example function to handle an event logging action
-  const handleEventLogging = (
+  const handleEventLogging = async (
     eventData: Event,
     sessionId: string = session?.id!
   ) => {
     try {
-      logEvents(eventData, sessionId);
+      await logEvents(eventData, sessionId);
       //console.log("Event logged successfully");
     } catch (error) {
       console.error("Error while logging event:", error);
     }
   };
 
-  const saveState = () => {
+  const saveState = async (_caller: string) => {
+    // console.log(`${caller} called saveState function`)
     if (isLoaded && isSignedIn) {
       getToken({ template: "integration_firebase" })
         .then((firebaseToken: any) => {
           if (firebaseToken) {
             signInWithCustomToken(auth, firebaseToken)
-              .then(() => {
+              .then(async () => {
+                // console.log("saveState called")
                 //Create Session
                 //createSession(clerkUser.user?.id!,session?.id!);
 
@@ -114,11 +119,11 @@ const useFirebase = () => {
                 //addNewUser(userObj);
 
                 // Store various states in Redux
-                storeReduxState(sessionState, clerkUser.user?.id!, session.id);
-                storeReduxState(feedbackState, clerkUser.user?.id!, session.id);
-                storeReduxState(questionState, clerkUser.user?.id!, session.id);
-                storeReduxState(userState, clerkUser.user?.id!, session.id);
-                storeReduxState(solutionState, clerkUser.user?.id!, session.id);
+                await storeReduxState(sessionState, clerkUser.user?.id!, session.id, "SaveState");
+                await storeReduxState(feedbackState, clerkUser.user?.id!, session.id, "SaveState");
+                await storeReduxState(questionState, clerkUser.user?.id!, session.id, "SaveState");
+                await storeReduxState(userState, clerkUser.user?.id!, session.id, "SaveState");
+                await storeReduxState(solutionState, clerkUser.user?.id!, session.id, "SaveState");
 
                 // Dispatch Redux actions if needed, assumed to be done elsewhere
                 // dispatch(setSessionId(session.id));

@@ -5,7 +5,7 @@ import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
 import store from "@src/app/store";
 import { Provider } from "react-redux";
 import InterviewStart from "../InterviewStartPage/InterviewStart";
-import ErrorMessage from "../InterviewStartPage/Error";
+//import ErrorMessage from "../InterviewStartPage/Error";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 
@@ -26,7 +26,7 @@ const SignedInRoutes = () => {
           element={
             <>
               <InterviewStart />
-              <ErrorMessage open={true} />
+              {/* <ErrorMessage open={true} /> */}
             </>
           }
         />
@@ -35,7 +35,7 @@ const SignedInRoutes = () => {
           element={
             <>
               <InterviewScreen />
-              <ErrorMessage open={true} />
+              {/* <ErrorMessage open={true} /> */}
             </>
           }
         />
@@ -44,7 +44,7 @@ const SignedInRoutes = () => {
           element={
             <>
               <Feedback />
-              <ErrorMessage open={true} />
+              {/* <ErrorMessage open={true} /> */}
             </>
           }
         />

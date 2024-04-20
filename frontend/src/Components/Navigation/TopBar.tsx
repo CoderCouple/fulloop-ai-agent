@@ -14,19 +14,19 @@ import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const TopBar = () => {
   const location = useLocation();
-  const { exitInterview, isWaiting } = usePreptor();
+  const { exitInterview, interviewCompleted } = usePreptor();
   const dispatch = useDispatch();
   const { signOut } = useAuth();
   const [showExitModal, setShowExitModal] = useState(false);
   const [stopTimer, setStopTimer] = useState(false);
 
-  const { saveState, endSession } = useFirebase();
+  const { endSession } = useFirebase();
   const onClickExitInterview = async () => {
     setStopTimer(true);
     exitInterview();
     dispatch(setTotalTime());
     endSession();
-    saveState();
+    //saveState("onClickExitInterview - TopBar");
     setShowExitModal(true);
   };
 
@@ -43,7 +43,7 @@ const TopBar = () => {
         >
           <EndInternInterview
             open={showExitModal}
-            isWaiting={isWaiting}
+            isWaiting={!interviewCompleted}
             closeModal={() => setShowExitModal(false)}
           />
           <div className="flex">
@@ -82,7 +82,7 @@ const TopBar = () => {
                 title="Exit Interview"
                 StartIcon={XCircleIcon}
                 onClick={onClickExitInterview}
-                disabled={isWaiting}
+                disabled={interviewCompleted}
               />
             )}
             <UserButton afterSignOutUrl="/" />

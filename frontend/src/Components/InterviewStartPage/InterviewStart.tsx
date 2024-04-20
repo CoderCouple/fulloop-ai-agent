@@ -18,10 +18,9 @@ import {
   setSessionId,
   updateInterviewType,
 } from "@src/app/features/sessionSlice";
-import { setUserId } from "@src/app/features/userSlice";
 import useFirebase from "../../firebase/hooks/UseFirebase";
 import { logEvents } from "@src/firebase/service/TelemetryService";
-import { createSession } from "@src/firebase/service/SessionService";
+import { createSession,  } from "@src/firebase/service/SessionService";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Screening Interview",
@@ -44,8 +43,11 @@ const InterviewStart = () => {
     isCodeValid: true,
     isRun: false,
   });
+  const { registerNewUser } = useFirebase();
+  const [firstEffectDone, setFirstEffectDone] = useState(false);
 
   useEffect(() => {
+    //console.log("Running first effect");
     dispatch(
       updateClerkUserInfo({
         id: user.user?.id || "",
@@ -55,7 +57,22 @@ const InterviewStart = () => {
         profilePic: user?.user?.imageUrl || "",
       })
     );
+    dispatch(setSessionId(session.session?.id!));
+    setTimeout(() => {
+      setFirstEffectDone(true);  // Update the state to indicate completion
+    }, 100);
   }, []);
+
+
+   //Second useEffect that depends on the first
+   useEffect(() => {
+    if (firstEffectDone) {
+      //console.log("First effect is done, now this runs");
+      createSession(user.user?.id!, session.session?.id!);
+      registerNewUser(user.user);
+      //saveState("useEffect - InterviewStart");
+    }
+  }, [firstEffectDone]); // This runs when firstEffectDone or data changes
 
   const [loading, setLoading] = useState(false);
   const isCodeInvalid = codeValidateResp.isRun
@@ -66,25 +83,18 @@ const InterviewStart = () => {
       ? isCodeInvalid || !user.user?.id
       : false;
 
-  const { saveState, initiateSession, registerNewUser } = useFirebase();
-  useEffect(() => {
-    dispatch(setSessionId(session.session?.id!));
-    dispatch(setUserId(user.user?.id!));
-    createSession(user.user?.id!, session.session?.id!);
-    initiateSession();
-    registerNewUser();
-    saveState();
-  }, []); // Empty dependency array to run only on mount
-
   const onStartClick = async () => {
     setLoading(true);
-    await startInterview();
+    let interviewType : string| null = null
     if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
       dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
+      interviewType = InterviewTypes.SCREENING_INTERVIEW
       applyCode(interviewCode, user.user?.id);
     } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
       dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
+      interviewType = InterviewTypes.MOCK_INTERVIEW
     }
+    await startInterview(interviewType);
     navigate(PATHS.HOME);
     setLoading(false);
     const event = {

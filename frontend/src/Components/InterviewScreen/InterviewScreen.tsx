@@ -3,7 +3,7 @@ import ChatWindow from "./ChatWindow";
 import CodeEditor from "./CodeEditor";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
-import useFirebase from "../../firebase/hooks/UseFirebase";
+//import useFirebase from "../../firebase/hooks/UseFirebase";
 import { useAuth } from "@clerk/clerk-react";
 
 const InterviewScreen = () => {
@@ -11,16 +11,14 @@ const InterviewScreen = () => {
   const interviewType = useSelector(
     (state: IRootState) => state.session.interviewType
   );
+  //const { saveState } = useFirebase();
   useEffect(() => {
+    //console.log("Value of interview type : ", interviewType)
     if (interviewType === null) {
       signOut();
       window.location.assign("/");
     }
-  }, []);
-
-  const { saveState } = useFirebase();
-  useEffect(() => {
-    saveState();
+//    saveState("useEffect - InterviewScreen");
   }, []);
 
   return (
