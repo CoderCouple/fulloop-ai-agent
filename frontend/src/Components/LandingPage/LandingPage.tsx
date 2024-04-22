@@ -3,6 +3,9 @@ import WelcomeToPrepto from "./WelcomeToPrepto";
 import QuickStart from "./QuickStart";
 import PreptorIntros from "./PreptorIntros";
 import Footer from "./Footer";
+import DemoVideos from "./DemoVideos";
+import Testimonials from "./Testimonials";
+import Stats from "./Stats";
 
 const LandingPage = () => {
   return (
@@ -31,6 +34,9 @@ const LandingPage = () => {
         </nav>
       </header>
       <WelcomeToPrepto />
+      <Stats />
+      <DemoVideos />
+      <Testimonials />
       <QuickStart />
       <PreptorIntros />
       <Footer />

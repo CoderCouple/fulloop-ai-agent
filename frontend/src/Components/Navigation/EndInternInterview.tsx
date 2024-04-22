@@ -73,6 +73,9 @@ const EndInternInterview = ({
                     <div className="flex justify-center flex-col items-center">
                       <Spinner height={12} width={12} />
                       <p className="mt-5">Saving Interview</p>
+                      <p>
+                        This may take upto 30 seconds, so please don't close the browser or refresh the page.
+                      </p>
                     </div>
                   ) : (
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
@@ -83,12 +86,21 @@ const EndInternInterview = ({
                     </div>
                   )}
                   <div className="mt-3 text-center sm:mt-5">
-                    <Dialog.Title
-                      as="h3"
-                      className="text-base font-semibold leading-6 text-gray-900"
-                    >
-                      Interview End
-                    </Dialog.Title>
+                    {isWaiting ? (
+                      <Dialog.Title
+                        as="h3"
+                        className="text-base font-semibold leading-6 text-gray-900"
+                      >
+                        Submiting interview . . .
+                      </Dialog.Title>
+                    ) : (
+                      <Dialog.Title
+                        as="h3"
+                        className="text-base font-semibold leading-6 text-gray-900"
+                      >
+                        Interview Submitted !
+                      </Dialog.Title>
+                    )}
                     <div className="mt-2">
                       {isInternInterviewMode ? (
                         <p className="text-sm text-gray-500">

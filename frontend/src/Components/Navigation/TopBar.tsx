@@ -1,4 +1,4 @@
-import { XCircleIcon } from "@heroicons/react/24/outline";
+import { ArrowUpCircleIcon } from "@heroicons/react/24/outline";
 import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton, useAuth } from "@clerk/clerk-react";
@@ -79,8 +79,8 @@ const TopBar = () => {
           <div className="flex justify-end gap-3">
             {PATHS.HOME === location.pathname && (
               <Button
-                title="Exit Interview"
-                StartIcon={XCircleIcon}
+                title="Submit Interview"
+                StartIcon={ArrowUpCircleIcon}
                 onClick={onClickExitInterview}
                 disabled={interviewCompleted}
               />

@@ -145,6 +145,7 @@ const InterviewStart = () => {
         {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
           <>
             <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
+              <li>Please use chrome for a better experience</li>
               <li>
                 This is a 45 minute coding interview asking a Data Structure and
                 Algorithm question
