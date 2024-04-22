@@ -28,31 +28,37 @@ const WelcomeToPrepto = () => {
             interviews, and provides comprehensive feedback to enhance your
             skills.
           </div>
-          <div className="flex gap-4">
+          <div className="flex gap-4 mt-6">
             <a href="/sign-in">
-              <Button title="Let's Start" className="rounded-full z-5 mt-6" />
+              <Button title="Try now" className="text-xl rounded-full z-5" />
             </a>
-            <a href="#preptor-intro">
-              <Button
-                title="Meet Upcoming Preptors"
-                className="rounded-full z-5 mt-6"
-              />
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSdhmurU8QsUl1M_qq7bwISNUxpIUvsbnngRhmcbgB_jvuh5aw/viewform?usp=sf_link">
+              <Button title="Schedule Demo"  className="text-xl rounded-full z-5"/>
             </a>
           </div>
         </div>
         <div className="max-sm:mt-16 sm:ps-10">
-          <div className="flex flex-col items-center">
-            <img
+          <div className="flex flex-col items-center mt-5">
+            {/* <img
               width={300}
               height={0}
               src="/assets/LandingPage/PayalImage.png"
               alt=""
-            />
-            <div className="bg-white-50 px-4 py-2 rounded-xl">
+            /> */}
+            <div className="bg-white-50 px-5 py-5 rounded-xl flex flex-col items-center">
+              <iframe
+                width="560"
+                height="315"
+                src="https://www.youtube.com/embed/-ZgqMgjqYPE?si=_R7Ri6YMSYVr8Chs&rel=0"
+                title="youtube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
               <div className="flex items-center flex-col mb-2 pb-1 border-solid border-b-2">
-                <div className="font-bold text-lg">Meet AI Preptor Payal</div>
+                <div className="font-bold text-lg">Meet Pi</div>
                 <div className="font-bold text-lg">
-                  FAANG coding interviewer
+                  Superhuman AI coding interviewer
                 </div>
               </div>
               <div className="text-xs text-box-font-color-900 font-semibold">

@@ -3,7 +3,7 @@ import clsx from "clsx";
 const PreptorInfo = [
   {
     id: 1,
-    name: "AI Preptor Alpha",
+    name: "Alpha",
     interviewerType: "System Design Interviewer",
     from: "Amazon, Ebay, Yahoo",
     description:
@@ -12,7 +12,7 @@ const PreptorInfo = [
   },
   {
     id: 2,
-    name: "AI Preptor Pi",
+    name: "Pi",
     interviewerType: "Data Engineering Interviewer",
     from: "Meta",
     description:
@@ -21,7 +21,7 @@ const PreptorInfo = [
   },
   {
     id: 3,
-    name: "AI Preptor Sigma",
+    name: "Sigma",
     interviewerType: "ML Interviewer",
     from: "Amazon",
     description:
@@ -30,7 +30,7 @@ const PreptorInfo = [
   },
   {
     id: 4,
-    name: "AI Preptor Root",
+    name: "Root",
     interviewerType: "Mobile Interviewer",
     from: "Google",
     description:
@@ -55,7 +55,7 @@ const PreptorIntros = () => {
         </div>
         <div className="mb-20 xl:grid xl:grid-cols-2 xl:gap-4 my-10">
           {PreptorInfo.map((preptor) => (
-            <div className="overflow-hidden rounded-lg bg-white shadow-md ">
+            <div className="overflow-hidden rounded-lg bg-white border max-xl:my-3">
               <div className="px-4 py-5 sm:p-6">
                 <div
                   key={preptor.id}
