@@ -6,8 +6,23 @@ import Footer from "./Footer";
 import DemoVideos from "./DemoVideos";
 import Testimonials from "./Testimonials";
 import Stats from "./Stats";
+import { useEffect, useState } from "react";
 
 const LandingPage = () => {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   return (
     <div>
       <header className="bg-white-50 flex justify-center">
@@ -33,9 +48,9 @@ const LandingPage = () => {
           </div>
         </nav>
       </header>
-      <WelcomeToPrepto />
+      <WelcomeToPrepto width={width} />
       <Stats />
-      <DemoVideos />
+      <DemoVideos width={width} />
       <Testimonials />
       <QuickStart />
       <PreptorIntros />
