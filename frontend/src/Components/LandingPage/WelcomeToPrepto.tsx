@@ -1,9 +1,16 @@
 import Button from "@src/Shared/Button/Button";
 
-const WelcomeToPrepto = () => {
+interface WelcomeToPreptoProps {
+  width: number;
+}
+
+const WelcomeToPrepto = ({ width }: WelcomeToPreptoProps) => {
+  let videoWidth = width < 768 ? width - 80 : 440;
+  let videoHeight = width < 768 ? width * 0.5 : 315;
+
   return (
     <div className="flex justify-center relative bg-main-color-50">
-      <div className="flex max-sm:flex-col sm:w-[85%] items-center z-10 justify-between mb-16 max-sm:px-4">
+      <div className="flex max-[769px]:flex-col sm:w-[85%] items-center z-10 justify-between mb-16 max-sm:px-4">
         <div className="flex-row sm:w-4/6">
           <div className="text-lg font-semibold text-main-color-900">
             Welcome to Prepto
@@ -33,11 +40,14 @@ const WelcomeToPrepto = () => {
               <Button title="Try now" className="text-xl rounded-full z-5" />
             </a>
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSdhmurU8QsUl1M_qq7bwISNUxpIUvsbnngRhmcbgB_jvuh5aw/viewform?usp=sf_link">
-              <Button title="Schedule Demo"  className="text-xl rounded-full z-5"/>
+              <Button
+                title="Schedule Demo"
+                className="text-xl rounded-full z-5"
+              />
             </a>
           </div>
         </div>
-        <div className="max-sm:mt-16 sm:ps-10">
+        <div className="max-sm:mt-16 min-[769px]:ps-10">
           <div className="flex flex-col items-center mt-5">
             {/* <img
               width={300}
@@ -45,10 +55,10 @@ const WelcomeToPrepto = () => {
               src="/assets/LandingPage/PayalImage.png"
               alt=""
             /> */}
-            <div className="bg-white-50 px-5 py-5 rounded-xl flex flex-col items-center">
+            <div className="bg-white-50 py-3 px-3 mx-2 rounded-xl flex flex-col items-center">
               <iframe
-                width="560"
-                height="315"
+                width={`${videoWidth}`}
+                height={`${videoHeight}`}
                 src="https://www.youtube.com/embed/-ZgqMgjqYPE?si=_R7Ri6YMSYVr8Chs&rel=0"
                 title="youtube video player"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
