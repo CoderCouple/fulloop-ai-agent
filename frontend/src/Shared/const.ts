@@ -36,10 +36,11 @@ export const Status_To_Text: StatusToText = {
 };
 
 export const languagesMap = [
-  { name: "Python", id: 92, version: "Python (3.11.2)", href: "#" },
-  { name: "C++", id: 54, version: "GCC (9.2.0)", href: "#" },
-  { name: "Java", id: 91, version: "JDK (17.0.6)", href: "#" },
-  { name: "Javascript", id: 93, version: "Node (18.15.0)", href: "#" },
+  { name: "Select your language...", id: 0, version: "" },
+  { name: "Python", id: 92, version: "Python (3.11.2)" },
+  { name: "C++", id: 54, version: "GCC (9.2.0)" },
+  { name: "Java", id: 91, version: "JDK (17.0.6)" },
+  { name: "Javascript", id: 93, version: "Node (18.15.0)" },
 ];
 
 export enum InterviewTypes {

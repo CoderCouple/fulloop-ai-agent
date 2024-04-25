@@ -20,7 +20,9 @@ import {
 } from "@src/app/features/sessionSlice";
 import useFirebase from "../../firebase/hooks/UseFirebase";
 import { logEvents } from "@src/firebase/service/TelemetryService";
-import { createSession,  } from "@src/firebase/service/SessionService";
+import { createSession } from "@src/firebase/service/SessionService";
+import { useSelector } from "react-redux";
+import { IRootState } from "@src/app/store";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Screening Interview",
@@ -45,6 +47,7 @@ const InterviewStart = () => {
   });
   const { registerNewUser } = useFirebase();
   const [firstEffectDone, setFirstEffectDone] = useState(false);
+  const language = useSelector((state: IRootState) => state.session.language);
 
   useEffect(() => {
     //console.log("Running first effect");
@@ -59,13 +62,12 @@ const InterviewStart = () => {
     );
     dispatch(setSessionId(session.session?.id!));
     setTimeout(() => {
-      setFirstEffectDone(true);  // Update the state to indicate completion
+      setFirstEffectDone(true); // Update the state to indicate completion
     }, 100);
   }, []);
 
-
-   //Second useEffect that depends on the first
-   useEffect(() => {
+  //Second useEffect that depends on the first
+  useEffect(() => {
     if (firstEffectDone) {
       //console.log("First effect is done, now this runs");
       createSession(user.user?.id!, session.session?.id!);
@@ -79,20 +81,20 @@ const InterviewStart = () => {
     ? !codeValidateResp?.isCodeValid
     : true;
   const isButtonDisabled =
-    currentTab === InterviewTypes.SCREENING_INTERVIEW
+    (currentTab === InterviewTypes.SCREENING_INTERVIEW
       ? isCodeInvalid || !user.user?.id
-      : false;
+      : false) || !(language.id > 0);
 
   const onStartClick = async () => {
     setLoading(true);
-    let interviewType : string| null = null
+    let interviewType: string | null = null;
     if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
       dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
-      interviewType = InterviewTypes.SCREENING_INTERVIEW
+      interviewType = InterviewTypes.SCREENING_INTERVIEW;
       applyCode(interviewCode, user.user?.id);
     } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
       dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
-      interviewType = InterviewTypes.MOCK_INTERVIEW
+      interviewType = InterviewTypes.MOCK_INTERVIEW;
     }
     await startInterview(interviewType);
     navigate(PATHS.HOME);

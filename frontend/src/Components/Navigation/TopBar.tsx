@@ -1,5 +1,4 @@
 import { ArrowUpCircleIcon } from "@heroicons/react/24/outline";
-import TopBarDropDown from "./TopBarDropDown";
 import Timer from "./Timer";
 import { UserButton, useAuth } from "@clerk/clerk-react";
 import { useLocation } from "react-router-dom";
@@ -65,9 +64,6 @@ const TopBar = () => {
           </div>
           {PATHS.HOME === location.pathname && (
             <>
-              <div className="flex gap-x-12">
-                <TopBarDropDown />
-              </div>
               <div className="flex ">
                 <Timer
                   showModalOnTimerEnd={showModalOnTimerEnd}
