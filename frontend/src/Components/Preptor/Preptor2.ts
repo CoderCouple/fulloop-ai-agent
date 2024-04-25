@@ -39,13 +39,13 @@ const usePreptor = () => {
     },
   });
 
-  const startInterview = async (interviewType : string | null) => {
+  const startInterview = async (interviewType: string | null) => {
     setIsWaiting(true);
     //console.log(`startInterview : ${session.interviewType} : ${interviewType}`)
     //console.log(`session.language.nam : ${session.language.name}`)
     const message =
-    interviewType === InterviewTypes.SCREENING_INTERVIEW
-        ? proctor_prompt
+      interviewType === InterviewTypes.SCREENING_INTERVIEW
+        ? `${proctor_prompt} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
         : preptor_prompt +
           " Now, Start the interview and provide the skeleton code in programming language " +
           session.language.name;
@@ -248,7 +248,7 @@ const usePreptor = () => {
     getPreptorMessage,
     startInterview,
     exitInterview,
-    interviewCompleted
+    interviewCompleted,
   };
 };
 

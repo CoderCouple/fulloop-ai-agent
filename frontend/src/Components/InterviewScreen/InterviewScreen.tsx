@@ -18,7 +18,7 @@ const InterviewScreen = () => {
       signOut();
       window.location.assign("/");
     }
-//    saveState("useEffect - InterviewScreen");
+    //    saveState("useEffect - InterviewScreen");
   }, []);
 
   return (

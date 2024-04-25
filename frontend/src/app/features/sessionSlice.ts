@@ -28,7 +28,6 @@ export interface Language {
   name: string;
   id: number;
   version: string;
-  href: string;
 }
 
 // Define a type for the session slice state
@@ -57,10 +56,9 @@ const initialState: SessionState = {
   userName: "",
   interviewMode: "",
   language: {
-    name: "Java",
-    id: 91,
-    version: "JDK (17.0.6)",
-    href: "#",
+    name: "Select your language...",
+    id: 0,
+    version: "",
   },
   token: "",
   totalTime: 0,

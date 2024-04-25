@@ -23,7 +23,6 @@ const ChooseLanguage = () => {
       <select
         name="language"
         className="mt-2 block w-full ring-0 outline-black-100 rounded-md border-2 py-1.5 pl-3 pr-10 text-gray-900"
-        defaultValue="Java"
         onChange={onLanguageChange}
       >
         {languagesMap.map((language) => (
