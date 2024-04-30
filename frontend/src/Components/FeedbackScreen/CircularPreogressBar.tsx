@@ -16,13 +16,12 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
 }) => {
   return (
     <div className="w-40 h-40">
-      {" "}
       {/* Adjust size as needed using Tailwind CSS */}
       <CircularProgressbarWithChildren
         value={value}
         styles={buildStyles({
           // Customize the path, i.e., the "completed progress"
-          pathColor: `rgba(255, 255, 255, ${value / 100})`,
+          pathColor: `rgba(255, 255, 255, 0.8)`,
           // Whether to use rounded or flat corners on the ends - can use 'butt' or 'round'
           strokeLinecap: "round",
           // Customize transition animation
@@ -37,7 +36,7 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
       >
         {/* Value text */}
         <div
-          className="text-center text-white"
+          className="text-center text-white-50 font-bold"
           style={{ fontSize: 20, marginTop: -15 }}
         >
           {`${value}%`}
@@ -45,7 +44,7 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
 
         {/* Status text */}
         <div
-          className="text-center text-white"
+          className="text-center text-white-50"
           style={{ fontSize: 20, marginTop: 5 }}
         >
           {hireStatus}
