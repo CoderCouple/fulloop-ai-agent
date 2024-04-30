@@ -31,7 +31,7 @@ const UserProfile: React.FC<UserProfileProps> = ({ percentage, status }) => {
           <CircularProgressBar
             value={percentage}
             hireStatus={Status_To_Text[status]}
-          ></CircularProgressBar>
+          />
         </div>
       </div>
     </div>
