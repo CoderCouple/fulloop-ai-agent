@@ -19,6 +19,7 @@ import {
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
 import { preptor_prompt, proctor_prompt } from "./Assistant";
+import { getUTCNow } from "@src/Shared/Utils";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
@@ -100,8 +101,7 @@ const usePreptor = () => {
   // Function to add messages to Redux store
   const sendMessage = (message: string, role = "assistant") => {
     if (message.length > 0) {
-      const date = new Date();
-      const timeNow = date.getHours() + ":" + date.getMinutes();
+      const timeNow = getUTCNow();
       dispatch(
         addMessage({
           value: message,

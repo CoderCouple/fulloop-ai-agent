@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { InterviewTypes, Judge0Status } from "@src/Shared/const";
 import { State } from "../store";
+import { getUTCNow } from "@src/Shared/Utils";
 
 // Define a type for the code part of the session
 export interface Code {
@@ -83,7 +84,7 @@ const initialState: SessionState = {
         "Hello! I'm Pi. I specialize in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
       type: "text",
       role: "assistant",
-      time: new Date().toLocaleTimeString("en-US"),
+      time: getUTCNow(),
     },
   ],
 };
