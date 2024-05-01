@@ -12,13 +12,19 @@ interface ChatMessageProps {
 
 const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
   const user = useUser();
+  const formattedTime = new Date(time);
+  const localTime = `${
+    formattedTime.getHours() === 12 ? "12" : formattedTime.getHours() % 12
+  }:${formattedTime.getMinutes()} ${
+    formattedTime.getHours() >= 12 ? "PM" : "AM"
+  }`;
 
   return (
     <div
       className={clsx("flex gap-1.5 my-2", { "flex-row-reverse": isAIAgent })}
     >
       <div className="h-full flex-col-reverse flex text-xs text-slate-500">
-        {time}
+        {localTime}
       </div>
       <div>
         <div
