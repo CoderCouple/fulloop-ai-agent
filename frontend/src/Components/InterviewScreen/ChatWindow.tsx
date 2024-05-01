@@ -13,6 +13,7 @@ import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "../Preptor/Preptor2";
 import AIAvatar from "./AIAvatar";
 import { logEvents } from "@src/firebase/service/TelemetryService";
+import { getUTCNow } from "@src/Shared/Utils";
 
 const ChatWindow = () => {
   const messages = useSelector(
@@ -73,8 +74,7 @@ const ChatWindow = () => {
   // };
 
   const sendMessage = (inputValue?: string, role: string = "user") => {
-    const date = new Date();
-    const timeNow = date.getHours() + ":" + date.getMinutes();
+    const timeNow = getUTCNow();
     const message = inputValue ? inputValue : inputMessage;
     dispatch(
       addMessage({
@@ -91,7 +91,7 @@ const ChatWindow = () => {
     const event = {
       name: "Send Message",
       type: "BUTTON_CLICK",
-      timestamp: new Date().toISOString(),
+      timestamp: timeNow,
       details: `Button with title Send Message was clicked.`,
     };
     logEvents(event, sessionId);
@@ -165,7 +165,7 @@ const ChatWindow = () => {
               <ChatMessage
                 text={"typing...                       "}
                 isAIAgent={true}
-                time={""}
+                time={getUTCNow()}
                 type={"text"}
               />
             </div>
