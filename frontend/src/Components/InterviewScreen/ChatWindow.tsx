@@ -19,6 +19,7 @@ const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
+  console.log({ messages });
   const sessionId = useSelector((state: IRootState) => state.session.id);
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
@@ -59,7 +60,7 @@ const ChatWindow = () => {
   }, [messages, isWaiting]);
 
   const stopVoiceRecognition = () => {
-    setInputMessage(transcript);
+    setInputMessage(inputMessage + transcript);
     stopListening();
   };
 
@@ -249,17 +250,21 @@ const ChatWindow = () => {
             rows={3}
             name="comment"
             id="comment"
-            className="flex my-1 w-full resize-none border-0 bg-transparent py-1.5 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6"
+            className={clsx(
+              "flex my-1 w-full resize-none border-0 bg-transparent py-1.5 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6",
+              { "bg-black-100": isListening }
+            )}
             placeholder="Add your comment..."
             onChange={(e) => setInputMessage(e.target.value)}
             value={transcript ? inputMessage + transcript : inputMessage}
+            disabled={isListening}
             onKeyUp={(event) => {
               if (event.key === "Enter") {
                 if (isListening) {
                   // This is a work around, it needs a proper fix later
                   stopVoiceRecognition();
                   setMicrophoneActive(!microphoneActive);
-                  sendMessage(transcript);
+                  sendMessage(inputMessage);
                 } else {
                   sendMessage();
                 }
@@ -274,7 +279,7 @@ const ChatWindow = () => {
               if (isListening) {
                 stopVoiceRecognition();
                 setMicrophoneActive(!microphoneActive);
-                sendMessage(transcript);
+                sendMessage(inputMessage);
               } else {
                 sendMessage();
               }
