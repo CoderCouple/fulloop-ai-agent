@@ -19,7 +19,6 @@ const ChatWindow = () => {
   const messages = useSelector(
     (state: IRootState) => state.session.conversations
   );
-  console.log({ messages });
   const sessionId = useSelector((state: IRootState) => state.session.id);
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
