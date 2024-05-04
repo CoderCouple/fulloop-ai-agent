@@ -28,12 +28,6 @@ export function speak(
   speechSynthesis.speak(speakData);
 }
 
-export function pause(): void {
-  if (speechSynthesis.speaking && !speechSynthesis.paused) {
-    speechSynthesis.pause();
-  }
-}
-
 export function resume(): void {
   if (speechSynthesis.paused) {
     speechSynthesis.resume();
@@ -64,6 +58,13 @@ export const useAISpeaker = ({ value, role, isMute }: AiSpeakerProps) => {
     speechSynthesis.cancel();
   };
 
+  function pause(): void {
+    if (speechSynthesis.speaking && !speechSynthesis.paused) {
+      speechSynthesis.pause();
+      setIsAvatarSpeaking(false);
+    }
+  }
+
   useEffect(() => {
     if (!isMute) {
       const synth = window.speechSynthesis;
@@ -83,5 +84,5 @@ export const useAISpeaker = ({ value, role, isMute }: AiSpeakerProps) => {
     }
   }, [value]);
 
-  return { utterance, isAvatarSpeaking, stopAvatarSpeaking };
+  return { utterance, isAvatarSpeaking, stopAvatarSpeaking, pause };
 };

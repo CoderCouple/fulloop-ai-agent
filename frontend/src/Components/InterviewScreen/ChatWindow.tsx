@@ -8,7 +8,7 @@ import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useRef, useState } from "react";
 import useSpeechToText from "./speech";
 import { useUser } from "@clerk/clerk-react";
-import { pause, useAISpeaker } from "./Speaker";
+import { useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "../Preptor/Preptor2";
 import AIAvatar from "./AIAvatar";
@@ -23,7 +23,7 @@ const ChatWindow = () => {
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
 
-  const { isAvatarSpeaking, stopAvatarSpeaking } = useAISpeaker({
+  const { isAvatarSpeaking, stopAvatarSpeaking, pause } = useAISpeaker({
     ...messages[messages.length - 1],
     isMute,
   });
@@ -111,6 +111,16 @@ const ChatWindow = () => {
     logEvents(event, sessionId);
   };
 
+  const clickSend = () => {
+    if (isListening) {
+      sendMessage(inputMessage + transcript);
+      stopListening();
+      setMicrophoneActive(!microphoneActive);
+    } else {
+      sendMessage();
+    }
+  };
+
   return (
     <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
       <AIAvatar
@@ -196,13 +206,10 @@ const ChatWindow = () => {
           />
         </div>
         <div className="pt-2 flex bg-white-50 px-4 pb-4 rounded-b-3xl items-center">
-          <MicrophoneIcon
-            className={clsx(
-              "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
-              microphoneActive
-                ? "text-white-50 bg-main-color-900"
-                : "border-main-color-900 text-main-color-900 border-2"
-            )}
+          <button
+            disabled={isWaiting}
+            style={{ color: "GrayText" }}
+            className="text-black-500 cursor-pointer"
             onClick={() => {
               pause();
               onRecordClick();
@@ -214,7 +221,16 @@ const ChatWindow = () => {
               };
               logEvents(event, sessionId);
             }}
-          />
+          >
+            <MicrophoneIcon
+              className={clsx("-ml-0.5 h-10 w-10 rounded-full p-1 me-2", {
+                [microphoneActive
+                  ? "text-white-50 bg-main-color-900"
+                  : "border-main-color-900 text-main-color-900 border-2"]:
+                  !isWaiting,
+              })}
+            />
+          </button>
           {/* {microphoneActive ? (
             <div className="flex w-full">Recording</div>
           ) : mediaBlobUrl ? (
@@ -259,30 +275,14 @@ const ChatWindow = () => {
             disabled={isListening}
             onKeyUp={(event) => {
               if (event.key === "Enter") {
-                if (isListening) {
-                  // This is a work around, it needs a proper fix later
-                  stopVoiceRecognition();
-                  setMicrophoneActive(!microphoneActive);
-                  sendMessage(inputMessage);
-                } else {
-                  sendMessage();
-                }
+                clickSend();
               }
             }}
           />
           <Button
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
-            onClick={() => {
-              // This is a work around, it needs a proper fix later
-              if (isListening) {
-                stopVoiceRecognition();
-                setMicrophoneActive(!microphoneActive);
-                sendMessage(inputMessage);
-              } else {
-                sendMessage();
-              }
-            }}
+            onClick={clickSend}
             disabled={isWaiting}
           />
         </div>
