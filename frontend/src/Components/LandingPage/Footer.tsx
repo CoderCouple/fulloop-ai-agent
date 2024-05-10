@@ -18,35 +18,19 @@ const Footer = () => {
                 Join Prepto communities that support both university students
                 and professionals alike.
               </div>
-              <div className="flex gap-4 max-lg:flex-col max-lg:items-center">
-                <a href="https://discord.gg/GkfFbqpYsM" target="_blank">
-                  <div className="flex bg-white-50 w-44 gap-3 p-2 rounded-xl border border-violet-400">
-                    <img
-                      src="/assets/LandingPage/discord.svg"
-                      width={40}
-                      height={40}
-                    />
-                    <div className="text-violet-400">
-                      Newgrad Jobs and Internship
-                    </div>
-                  </div>
-                </a>
-                <a
-                  href="https://join.slack.com/t/preptointervi-wjf8303/shared_invite/zt-2esen9gwg-Cx017SW56dkDGhBUlyw3NA"
-                  target="_blank"
-                >
-                  <div className="flex bg-white-50 w-44 gap-3 p-2 rounded-xl border border-black-400">
-                    <img
-                      src="/assets/LandingPage/slack.svg"
-                      width={40}
-                      height={40}
-                    />
-                    <div className="text-black-950">
-                      Experienced Jobseekers Community
-                    </div>
-                  </div>
-                </a>
-              </div>
+              <a
+                href="https://join.slack.com/t/preptointervi-wjf8303/shared_invite/zt-2esen9gwg-Cx017SW56dkDGhBUlyw3NA"
+                target="_blank"
+              >
+                <div className="flex bg-white-50 w-44 gap-3 p-2 rounded-xl border border-black-400">
+                  <img
+                    src="/assets/LandingPage/slack.svg"
+                    width={40}
+                    height={40}
+                  />
+                  <div className="text-black-950">Jobseekers Community</div>
+                </div>
+              </a>
             </div>
           </div>
         </div>
@@ -72,7 +56,7 @@ const Footer = () => {
                 href="https://www.linkedin.com/company/prepto-ai"
                 target="_blank"
               >
-                <img src="/assets/LandingPage/LinkedinIcon.png" width={45} />
+                <img src="/assets/LandingPage/LinkedInIcon.png" width={45} />
               </a>
               <div>
                 <img src="/assets/LandingPage/InstagramIcon.png" width={45} />

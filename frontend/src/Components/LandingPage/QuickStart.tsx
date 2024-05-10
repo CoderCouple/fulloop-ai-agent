@@ -31,7 +31,7 @@ const QuickStart = () => {
       <div className="lg:w-[70%] flex flex-col items-center">
         <div className="mt-5 text-xl text-white-50">QUICK START</div>
         <div className="text-4xl font-bold text-white-50 text-center mt-5 min-w-40">
-          Prepto conducts mock interviews in 3 simple
+          Prepto conducts interviews in 3 simple steps
         </div>
         <div className="flex items-center w-full mt-20">
           <div className="flex flex-col items-center w-full">
