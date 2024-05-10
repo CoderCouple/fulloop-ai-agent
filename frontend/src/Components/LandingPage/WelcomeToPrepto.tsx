@@ -15,25 +15,17 @@ const WelcomeToPrepto = ({ width }: WelcomeToPreptoProps) => {
           <div className="text-lg font-semibold text-main-color-900">
             Welcome to Prepto
           </div>
-          <div className="flex text-4xl flex-col font-bold">
-            <div className="text-black">Experience Real-World</div>
-            <div className="lg:flex gap-2">
-              <div className="text-main-color-900">FAANG</div>
-              <div className="text-black-950">
-                like technical interviews with
-              </div>
-            </div>
-            <div className="lg:flex gap-2">
-              <div className="text-main-color-900">Preptor:</div>
-              <div className="text-black-950">The Ultimate</div>
-            </div>
-            <div>AI Interviewer</div>
-          </div>
+          <span className="text-4xl font-bold">
+            Close your tech headcounts faster with Preptor—our superhuman
+            <span className="text-main-color-900 ms-2">AI interviewer</span>.
+            Experience the new generation of smarter, more cost-effective
+            hiring.
+          </span>
           <div className="text-lg font-medium text-box-font-900 mt-10">
-            Our AI interviewer modeled after experienced FAANG interviewers
-            conducts in-depth mock interviews, mirroring the rigor of FAANG tech
-            interviews, and provides comprehensive feedback to enhance your
-            skills.
+            Our AI interviewer modeled after experienced FAANG interviewers can
+            conduct thousands of in-depth tech interviews in a day and provide
+            comprehensive feedback on each candidate to help you make smart and
+            quick hiring decisions.
           </div>
           <div className="flex gap-4 mt-6">
             <a href="/sign-in">
