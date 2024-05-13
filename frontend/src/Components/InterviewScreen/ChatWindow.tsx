@@ -122,7 +122,7 @@ const ChatWindow = () => {
   };
 
   return (
-    <div className="w-[45%] ms-4 flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50">
+    <div className="flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50 w-full">
       <AIAvatar
         isAIAvatarSpeaking={isAvatarSpeaking}
         stopAvatarSpeaking={stopAvatarSpeaking}
