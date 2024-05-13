@@ -127,7 +127,7 @@ const CodeEditor = () => {
 
   //console.log(code.content);
   return (
-    <div className="w-[55%] flex flex-col">
+    <div className="flex flex-col">
       <div className="font-medium text-2xl mb-2">Program Window</div>
       {disableEditor && (
         <div className="mb-4">
