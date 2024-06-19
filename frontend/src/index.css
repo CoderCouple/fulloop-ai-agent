@@ -21,6 +21,10 @@
   background-color: #EAEAEA;
 }
 
+*{
+  @apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700 font-sans
+}
+
 .custom__height {
   @apply sm:h-[90vh] h-[95vh]
 }
@@ -68,5 +72,35 @@
   cursor: pointer;
 }
 
+.no-job {
+  @apply h-[60vh] w-[120%] ml-0
+}
+
+.custom-bullet {
+  position: relative;
+  padding-left: 1.5em;
+}
+
+.custom-bullet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.6em;
+  height: 0.6em;
+  background-color: #fca5a5; /* Light red */
+  border-radius: 50%;
+}
+
+.custom-bullet::after {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.6em;
+  width: 0.3em;
+  height: 0.3em;
+  background-color: white;
+  border-radius: 50%;
+}
 
 
