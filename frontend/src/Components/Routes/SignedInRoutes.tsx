@@ -8,6 +8,7 @@ import InterviewStart from "../InterviewStartPage/InterviewStart";
 //import ErrorMessage from "../InterviewStartPage/Error";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
+import Prescreen from "../Prescreen/Prescreen";
 
 const SignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -48,6 +49,7 @@ const SignedInRoutes = () => {
             </>
           }
         />
+        <Route path="prescreen" element={<Prescreen />} />
       </Routes>
     </Provider>
   );
