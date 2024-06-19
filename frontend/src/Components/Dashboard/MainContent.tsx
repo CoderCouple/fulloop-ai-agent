@@ -3,12 +3,14 @@ import Button from "@src/Shared/Button/Button";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import Stepper from "./Stepper";
 import JoditEditor from "jodit-react";
+import JobList from "./JobList";
 
 interface MainContentProps {
   selectedIcon: Number;
+  setSelectedIcon: (iconId: number) => void;
 }
 
-const MainContent: React.FC<MainContentProps> = ({ selectedIcon }) => {
+const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon }) => {
   const [step, setStep] = useState(1);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [selectedAdditionalSkills, setSelectedAdditionalSkills] = useState<
@@ -684,7 +686,9 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon }) => {
       case 1:
         return (
           <div>
-            <div>Content for Icon 1</div>
+            <div>
+              <JobList selectedIcon={selectedIcon} setSelectedIcon={setSelectedIcon}/>
+            </div>
           </div>
         );
       case 2:

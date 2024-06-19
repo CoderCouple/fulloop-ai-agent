@@ -23,7 +23,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
 
 
   return (
-    <div className="flex flex-col custom__height justify-between bg-white-50 p-4">
+    <div className="flex flex-col custom__height justify-between bg-white-50 p-4 ">
       <div className="flex flex-col gap-2">
         {topIcons.map((icon) => (
           <button
