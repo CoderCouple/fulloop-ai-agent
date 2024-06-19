@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import JobDescription from "../Dashboard/JobDescription";
 
+
 const SignedInRoutes = () => {
   const { signOut } = useAuth();
   useEffect(() => {
@@ -52,6 +53,7 @@ const SignedInRoutes = () => {
             </>
           }
         />
+        <Route path="prescreen" element={<Prescreen />} />
       </Routes>
     </Provider>
   );

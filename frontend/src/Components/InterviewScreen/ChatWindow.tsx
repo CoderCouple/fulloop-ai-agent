@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useRef, useState } from "react";
-import useSpeechToText from "./speech";
+import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
 import { useUser } from "@clerk/clerk-react";
 import { useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
