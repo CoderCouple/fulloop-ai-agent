@@ -18,7 +18,7 @@ import {
   updateYourSolution,
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
-import { preptor_prompt, proctor_prompt } from "./Assistant";
+import {  proctor_prompt } from "./Assistant";
 import { getUTCNow } from "@src/Shared/Utils";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
