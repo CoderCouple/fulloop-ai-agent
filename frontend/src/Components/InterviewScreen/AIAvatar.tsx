@@ -12,6 +12,7 @@ interface AIAvatarProps {
   isMute: boolean;
   onClickMute: () => void;
   onClickUnMute: () => void;
+  ttsLoading?: boolean;
 }
 
 const AIAvatar = ({
@@ -21,6 +22,7 @@ const AIAvatar = ({
   isMute,
   onClickMute,
   onClickUnMute,
+  ttsLoading,
 }: AIAvatarProps) => {
   return (
     <div className="px-4 py-2 bg-main-color-800 rounded-t-3xl flex items-center gap-2">
@@ -53,6 +55,7 @@ const AIAvatar = ({
           <div className="text-white-50">Preptor is Speaking ...</div>
         </>
       )}
+      {ttsLoading && <div className="text-white-50"> audio loading ...</div>}
     </div>
   );
 };
