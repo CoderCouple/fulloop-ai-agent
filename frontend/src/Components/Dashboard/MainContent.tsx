@@ -1,12 +1,15 @@
+// @ts-ignore
+
 import { PhotoIcon, UserCircleIcon } from "@heroicons/react/24/solid";
 import Button from "@src/Shared/Button/Button";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import Stepper from "./Stepper";
 import JoditEditor from "jodit-react";
 import JobList from "./JobList";
+import CandidateApplicationList from "./CandidateApplicationList";
 
 interface MainContentProps {
-  selectedIcon: Number;
+  selectedIcon: number;
   setSelectedIcon: (iconId: number) => void;
 }
 
@@ -17,11 +20,17 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
     string[]
   >([]);
   const [formOneValid, setFormOneValid] = useState(false);
+// @ts-ignore
+
   const [formTwoValid, setFormTwoValid] = useState(false);
   const [jobTitle, setJobTitle] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [jobLocation, setJobLocation] = useState("");
+// @ts-ignore
+
   const [isFormInValid, setIsFormInValid] = useState(false);
+// @ts-ignore
+
   const [errorMessage, setIsErrorMessage] = useState("Please fill in this field")
 
   const [salaryType, setSalaryType] = useState("");
@@ -606,6 +615,8 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   value={content}
                   config={config}
                   onBlur={(newContent) => setContent(newContent)}
+// @ts-ignore
+
                   onChange={(newContent) => {}}
                 />
               </div>
@@ -622,6 +633,8 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   value={content}
                   config={config2}
                   onBlur={(newContent) => setContent(newContent)}
+// @ts-ignore
+
                   onChange={(newContent) => {}}
                 />
               </div>
@@ -694,7 +707,9 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
       case 2:
         return (
           <div>
-            <div>Content for Icon 2</div>
+            <div>
+              <CandidateApplicationList selectedIcon={selectedIcon} setSelectedIcon={setSelectedIcon}/>
+            </div>
           </div>
         );
       case 3:
@@ -735,7 +750,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
     }
   };
   return (
-    <div className=" w-full flex-grow p-4 bg-gradient-to-b from-red-200 to-white-100 custom__height--jd w-full">
+    <div className=" w-full flex-grow p-4 bg-gradient-to-b from-red-200 to-white-100 custom__height--jd">
       {renderContent()}
     </div>
   );

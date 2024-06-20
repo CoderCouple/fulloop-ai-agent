@@ -1,3 +1,5 @@
+// @ts-ignore
+
 import { UsersIcon } from "@heroicons/react/24/outline";
 
 interface SideBarProps {

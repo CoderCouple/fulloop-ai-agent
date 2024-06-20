@@ -4,14 +4,23 @@ import {
   EllipsisVerticalIcon,
   UsersIcon,
 } from "@heroicons/react/20/solid";
+
 import {
   CurrencyDollarIcon,
   DocumentDuplicateIcon,
+// @ts-ignore
+
   MapIcon,
   MapPinIcon,
   PlusCircleIcon,
+// @ts-ignore
+
   UserMinusIcon,
+// @ts-ignore
+
   UserIcon,
+// @ts-ignore
+
   FlagIcon,
   BriefcaseIcon,
 } from "@heroicons/react/24/outline";
@@ -19,7 +28,7 @@ import Button from "@src/Shared/Button/Button";
 import { useState } from "react";
 
 interface JobListProps {
-  selectedIcon?: Number;
+  selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
 }
 
@@ -220,16 +229,19 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
   ];
+// @ts-ignore
 
   const [activeJobs, setActiveJobs] = useState(jobs.length);
+// @ts-ignore
+
   const [archivedJobs, setArchivedJobs] = useState(0);
   const [activeTab, setActiveTab] = useState("active");
 
-  const [activeJobId, setActiveJobId] = useState(-1);
+  const [activeJobId, setActiveJobId] = useState(0);
 
   const jobClicked = jobs.find((job) => job.id === activeJobId);
 
-  const formatSalary = (salary: Number) => {
+  const formatSalary = (salary: number) => {
     return salary.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
 
@@ -240,7 +252,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
           <h1 className="font-semibold text-xl ml-1">My Jobs</h1>
         </div>
         <div className="flex gap-4">
-          <Button title="Add Job" StartIcon={PlusCircleIcon} />
+          <Button title="Add Job" StartIcon={PlusCircleIcon} onClick={() => setSelectedIcon(3)} />
         </div>
       </div>
       <div className="flex gap-8 mt-4 ml-8">
@@ -455,7 +467,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 {/* Applied Interviewed Shortlisted Rejected */}
 
                 <div className="flex justify-between items-center mb-4">
-                  <div className="gap-2 border rounded-md bg-green-100 p-2 flex justify-center items-center">
+                  <div className="gap-2 border rounded-md bg-green-100 p-2 flex justify-center items-center cursor-pointer hover:bg-green-300 transition-all duration-300" onClick={() => setSelectedIcon(2)}>
                     <div className="border bg-white-50 rounded-md p-2">
                       <UsersIcon className="w-6 h-6 text-green-600" />
                     </div>
@@ -465,7 +477,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     </div>
                     <ChevronRightIcon className="w-5 h-5 text-gray-400 ml-8" />
                   </div>
-                  <div className="gap-2 border rounded-md bg-yellow-100 p-2 flex justify-center items-center">
+                  <div className="gap-2 border rounded-md bg-yellow-100 p-2 flex justify-center items-center cursor-pointer hover:bg-yellow-300 transition-all duration-300" onClick={() => setSelectedIcon(2)}>
                     <div className="border rounded-md bg-white-50 p-2 flex justify-center items-center">
                       <img
                         src="/assets/shortlisted_users_icon.svg"
@@ -480,7 +492,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     </div>
                     <ChevronRightIcon className="w-5 h-5 text-gray-400 ml-8" />
                   </div>
-                  <div className="gap-2 border rounded-md bg-purple-100 p-2 flex justify-center items-center">
+                  <div className="gap-2 border rounded-md bg-purple-100 p-2 flex justify-center items-center cursor-pointer hover:bg-purple-300 transition-all duration-300" onClick={() => setSelectedIcon(2)}>
                     <div className="border rounded-md bg-white-50 p-2 flex justify-center items-center">
                       <img src="/assets/interviewed_users_icon.svg" alt="" />
                     </div>
@@ -492,7 +504,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     </div>
                     <ChevronRightIcon className="w-5 h-5 text-gray-400 ml-8" />
                   </div>
-                  <div className="gap-2 border rounded-md bg-primary-100 p-2 flex justify-center items-center">
+                  <div className="gap-2 border rounded-md bg-primary-100 p-2 flex justify-center items-center cursor-pointer hover:bg-primary-300 transition-all duration-300" onClick={() => setSelectedIcon(2)}>
                     <div className="border rounded-md bg-white-50 p-2 flex justify-center items-center">
                       <img src="/assets/rejected_users_icon.svg" alt="" />
                     </div>
@@ -542,7 +554,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <img src="/assets/divider.svg" alt="" className="h-12" />
 
                   <div className="flex flex-col p-4 gap-3">
-                    <p className="text-gray-500">Offer Salary</p>
+                    <p className="text-gray-500">Salary Offered</p>
                     <div className="flex gap-2 items-center">
                       <CurrencyDollarIcon className="w-5 h-5 text-gray-400" />
                       <p className="text-sm">

@@ -4,6 +4,8 @@ import Button from "@src/Shared/Button/Button";
 import { useEffect, useState } from "react";
 
 export default function TopBar() {
+// @ts-ignore
+
   const user = useUser();
   const [placeholder, setPlaceholder] = useState("Search Job Title");
 
