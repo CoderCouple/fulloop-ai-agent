@@ -25,8 +25,8 @@ import { useSelector } from "react-redux";
 import { IRootState } from "@src/app/store";
 
 const Tabs = {
-  [InterviewTypes.SCREENING_INTERVIEW]: "Screening Interview",
-  [InterviewTypes.MOCK_INTERVIEW]: "Mock Interview",
+  [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
+  [InterviewTypes.MOCK_INTERVIEW]: "Coding",
 };
 
 const InterviewStart = () => {
@@ -38,6 +38,7 @@ const InterviewStart = () => {
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  //@ts-ignore
   const [interviewCode, setInterviewCode] = useState("");
   const { startInterview } = usePreptor();
   const [codeValidateResp, setCodeValidateResp] = useState({
@@ -81,6 +82,7 @@ const InterviewStart = () => {
   const isCodeInvalid = codeValidateResp.isRun
     ? !codeValidateResp?.isCodeValid
     : true;
+  //@ts-ignore
   const isButtonDisabled =
     (currentTab === InterviewTypes.SCREENING_INTERVIEW
       ? isCodeInvalid || !user.user?.id
@@ -98,7 +100,8 @@ const InterviewStart = () => {
       interviewType = InterviewTypes.MOCK_INTERVIEW;
     }
     await startInterview(interviewType);
-    navigate(PATHS.HOME);
+    currentTab === InterviewTypes.SCREENING_INTERVIEW ? navigate(PATHS.QUESTION) : navigate(PATHS.HOME)
+    
     setLoading(false);
     const event = {
       name: "Start Interview",
@@ -108,7 +111,8 @@ const InterviewStart = () => {
     };
     logEvents(event, session.session?.id!);
   };
-
+ 
+  //@ts-ignore
   const onClickVerifyCode = async () => {
     const response = await validateCode(interviewCode);
     setCodeValidateResp({ ...response, isRun: true });
@@ -153,7 +157,7 @@ const InterviewStart = () => {
             </div>
             {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
               <>
-                <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
+                {/* <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
                   <li>Please use chrome for a better experience</li>
                   <li>
                     This is a 45 minute coding interview asking a Data Structure
@@ -172,7 +176,7 @@ const InterviewStart = () => {
                     sources is banned. We calculate an integrity score and rate
                     you according to that.
                   </li>
-                </ul>
+                </ul> */}
               </>
             )}
             <div className="grid grid-cols-2 gap-3">
@@ -181,7 +185,7 @@ const InterviewStart = () => {
                 <>
                   <div className="mt-9 flex gap-4">
                     <div className="relative mt-2 rounded-md flex w-full flex-col">
-                      <input
+                      {/* <input
                         type="email"
                         name="email"
                         className={clsx(
@@ -198,7 +202,7 @@ const InterviewStart = () => {
                         placeholder="Enter your interview code"
                         onChange={(e) => setInterviewCode(e.target.value)}
                         value={interviewCode}
-                      />
+                      /> */}
                       {isCodeInvalid && codeValidateResp.isRun && (
                         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-7">
                           <ExclamationCircleIcon
@@ -225,11 +229,11 @@ const InterviewStart = () => {
                         {codeValidateResp.message}
                       </div>
                     </div>
-                    <Button
+                    {/* <Button
                       title="Verify Code"
                       className="h-8 w-40 mt-2 justify-center"
                       onClick={onClickVerifyCode}
-                    />
+                    /> */}
                   </div>
                 </>
               )}
@@ -240,8 +244,10 @@ const InterviewStart = () => {
               <button
                 type="button"
                 className="bg-main-color-900 gap-2 inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
-                disabled={isButtonDisabled || loading}
+                disabled={false}
+
                 onClick={onStartClick}
+
               >
                 {loading ? (
                   <>

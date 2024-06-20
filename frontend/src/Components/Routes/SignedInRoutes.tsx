@@ -6,9 +6,11 @@ import store from "@src/app/store";
 import { Provider } from "react-redux";
 import InterviewStart from "../InterviewStartPage/InterviewStart";
 //import ErrorMessage from "../InterviewStartPage/Error";
-import { useEffect } from "react";
+import { SetStateAction, useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import Prescreen from "../Prescreen/Prescreen";
+// import Prescreen from "../Prescreen/Prescreen";
+import QuestionScreen from "../Prescreen/QuestionScreen";
+import { STEP } from "../Prescreen/PrescreenConst";
 
 const SignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -49,7 +51,11 @@ const SignedInRoutes = () => {
             </>
           }
         />
-        <Route path="prescreen" element={<Prescreen />} />
+        
+        <Route path="prescreen" element={<QuestionScreen setPage={function (): void {
+          throw new Error("Function not implemented.");
+        } } />} />
+        {/* <Route path="prescreen" element={<Prescreen />} /> */}
       </Routes>
     </Provider>
   );
