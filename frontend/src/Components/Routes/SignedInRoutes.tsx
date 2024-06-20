@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import TopBar from "@src/Components/Navigation/TopBar";
 import Feedback from "@src/Components/FeedbackScreen/Feedback";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
@@ -8,8 +8,7 @@ import InterviewStart from "../InterviewStartPage/InterviewStart";
 //import ErrorMessage from "../InterviewStartPage/Error";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import JobDescription from "../Dashboard/JobDescription";
-
+import Prescreen from "../Prescreen/Prescreen";
 
 const SignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -19,18 +18,15 @@ const SignedInRoutes = () => {
       window.location.assign("/");
     };
   }, []);
-
-  const location = useLocation();
   return (
     <Provider store={store}>
-      {location.pathname !== "/" && <TopBar />}
+      <TopBar />
       <Routes>
         <Route
           path="/"
           element={
             <>
-              {/* <InterviewStart /> */}
-              <JobDescription />
+              <InterviewStart />
               {/* <ErrorMessage open={true} /> */}
             </>
           }
