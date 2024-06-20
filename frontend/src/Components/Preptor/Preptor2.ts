@@ -50,7 +50,7 @@ const usePreptor = () => {
     const message =
       interviewType === InterviewTypes.SCREENING_INTERVIEW
         ? `${proctor_prompt} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
-        : preptor_prompt +
+        : proctor_prompt +
           " Now, Start the interview and provide the skeleton code in programming language " +
           session.language.name;
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
