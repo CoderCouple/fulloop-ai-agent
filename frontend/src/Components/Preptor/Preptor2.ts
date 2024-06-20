@@ -25,6 +25,9 @@ import { getUTCNow } from "@src/Shared/Utils";
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
+  const [latestSummary, setLatestSummary] = useState(
+    "Please read the problem and explain your approach. Let me know if you have any questions."
+  );
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
   //const firebase = useFirebase();
@@ -195,10 +198,10 @@ const usePreptor = () => {
       const mode = JSONOutput.mode;
       const outputMessage = JSONOutput.output;
       const details = JSONOutput.details;
+      const summary = JSONOutput.output_short;
       sendMessage(outputMessage);
       processMode(mode);
-      //console.log(outputMessage);
-      //console.log(details);
+      setLatestSummary(summary);
 
       if (
         mode !== "questioning" &&
@@ -240,11 +243,11 @@ const usePreptor = () => {
       //console.log("in catch");
       //sendMessage(message);
     }
-    //firebase.saveState("parsePreptorMessageJSON - Preptor2");
   };
 
   return {
     isWaiting,
+    latestSummary,
     getPreptorMessage,
     startInterview,
     exitInterview,

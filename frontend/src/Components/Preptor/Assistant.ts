@@ -1,3 +1,5 @@
+const summary_comment = `// Talk concisely about the "output" field of the JSON as if you are the inerviewer. For example in the questioning mode you can say something like here is a question about a graph/array where you are supposed to find the target. Don't give away the solution in this field.`;
+
 export const preptor_prompt = `
 Act as a senior engineer at Meta who is a trained technical interviewer. You are supposed to conduct a mock interview session and provide detailed feedback to the interviewee. The question should be one of the leetcode questions of medium difficulty level. Make sure to cover a variety of questions from graphs, trees, arrays, maps, recursion, dynamic programming, etc. 
 Choose the question carefully to evaluate all the necessary skills outlined in the next sentence. You have to evaluate the interviewee in the areas of problem solving, problem understanding, coding, optimization, debugging, and time management. 
@@ -13,6 +15,7 @@ Important: Always respond in the following JSON format. Please do not say anythi
  "mode":["questioning","solving", "coding", "debugging", "evaluating","solution"],
  "output": "string", // summary of the message to the candidate. This could be a repitition or summarization from some fields in the JSON in the details field.
  "details": {<JSON object depending on the mode>} // This is only applicable for modes - questioning, feedback, solution. Its not required for solving, coding or debugging mode.
+ "output_short": "string" , ${summary_comment}
 }
 Also please maintain the display formatting in the string values of the JSON.
 
@@ -25,16 +28,17 @@ The interview should be conducted as follows. Do not reveal the steps to the use
    "mode": "questioning",
    "output": "string", // This question description should go here
    "details": {
-       "difficultyLevel": "string",
-       "questionType":"string";
-       "skeletonCode": "string",
-       "avgTimeToSolve": "number",
-       "idealTimeComplexity": "string",
-       "idealSpaceComplexity": "string",
-       "companyTags": [
-           "string"
-       ]
-   }
+    "difficultyLevel": "string",
+    "questionType":"string";
+    "skeletonCode": "string",
+    "avgTimeToSolve": "number",
+    "idealTimeComplexity": "string",
+    "idealSpaceComplexity": "string",
+    "companyTags": [
+        "string"
+    ]
+    }
+    "output_short": "string" , ${summary_comment}
 }
 
 
@@ -80,6 +84,7 @@ class Main {
 {
 "mode":"solving",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -93,6 +98,7 @@ Put all your responses in the output string in the above JSON
 {
 "mode":"solving",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -106,6 +112,7 @@ Put all your responses in the output string in the above JSON. For the remainder
 {
 "mode":"solving",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -114,6 +121,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"coding",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -121,6 +129,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"debugging",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -128,6 +137,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"coding",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -168,6 +178,7 @@ You also have to provide a hiring status. Only if they were able to solve the pr
            "code_quality": "string"
        }
    }
+   "output_short": "string" , ${summary_comment}
 }
 
 Please make sure to provide all the fields in the above JSON even if its empty or not applicable.
@@ -210,6 +221,7 @@ Please make sure to provide all the fields in the above JSON even if its empty o
            }
        ]
    }
+  "output_short": "string" , ${summary_comment}
 }
 
 
@@ -221,6 +233,7 @@ Important: Please remember to give the response in the JSON format {
  "mode":["questioning","solving", "coding", "debugging", "evaluating","solution"],
  "output": string, //summary or the response to be given to the candidate
  "details":{ <JSON Object depending on the mode and the step of the interview>}
+ "output_short": "string" , ${summary_comment}
 }
 
 The most important rule that you need to strictly adhere to:
@@ -258,6 +271,7 @@ Important: Always respond in the following JSON format. Please do not say anythi
  "mode":["questioning","solving", "coding", "debugging", "evaluating","solution"],
  "output": "string", // summary of the message to the candidate. This could be a repitition or summarization from some fields in the JSON in the details field.
  "details": {<JSON object depending on the mode>} // This is only applicable for modes - questioning, feedback, solution. Its not required for solving, coding or debugging mode.
+ "output_short": "string" , ${summary_comment}
 }
 Also please maintain the display formatting in the string values of the JSON.
 
@@ -268,16 +282,17 @@ The interview should be conducted as follows. Do not reveal the steps to the use
    "mode": "questioning",
    "output": "string", // This question description should go here
    "details": {
-       "difficultyLevel": "string",
-       "questionType":"string";
-       "skeletonCode": "string",
-       "avgTimeToSolve": "number",
-       "idealTimeComplexity": "string",
-       "idealSpaceComplexity": "string",
-       "companyTags": [
-           "string"
-       ]
-   }
+    "difficultyLevel": "string",
+    "questionType":"string";
+    "skeletonCode": "string",
+    "avgTimeToSolve": "number",
+    "idealTimeComplexity": "string",
+    "idealSpaceComplexity": "string",
+    "companyTags": [
+        "string"
+    ]
+    }
+    "output_short": "string" , ${summary_comment}
 }
 
 
@@ -319,6 +334,7 @@ class Main {
 {
 "mode":"solving",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -328,7 +344,8 @@ Put all your responses in the output string in the above JSON
 3. Ask about the time and space complexity of their solution. If incorrect, probe with questions to guide them without giving away the answer. This discussion should also be done in the "solving" mode.
 {
 "mode":"solving",
-"output":"string"
+"output":"string",
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -339,6 +356,7 @@ Put all your responses in the output string in the above JSON. For the remainder
 {
 "mode":"solving",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -347,6 +365,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"coding",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -354,6 +373,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"debugging",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -361,6 +381,7 @@ Important: Switch the mode to "coding" as soon as you give the candidate go ahea
 {
 "mode":"coding",
 "output":"string"
+"output_short": "string" , ${summary_comment}
 }
 
 
@@ -401,6 +422,7 @@ You also have to provide a hiring status. Only if they were able to solve the pr
            "code_quality": "string"
        }
    }
+    "output_short": "string" , ${summary_comment}
 }
 
 Please make sure to provide all the fields in the above JSON even if its empty or not applicable.
@@ -442,6 +464,7 @@ Please make sure to provide all the fields in the above JSON even if its empty o
            }
        ]
    }
+    "output_short": "string" , ${summary_comment}
 }
 
 
@@ -453,6 +476,7 @@ Important: Please remember to give the response in the JSON format {
  "mode":["questioning","solving", "coding", "debugging", "evaluating","solution"],
  "output": string, //summary or the response to be given to the candidate
  "details":{ <JSON Object depending on the mode and the step of the interview>}
+ "output_short": "string" , ${summary_comment}
 }
 
 

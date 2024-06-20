@@ -22,6 +22,7 @@ export interface Message {
   type: string; // "Code" or "Text" or any other type you might have
   role: string; // "user", "system", "assistant"
   time: string;
+  summary?: string;
 }
 
 // Define an interface for the language items
