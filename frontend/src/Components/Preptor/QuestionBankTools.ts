@@ -8,8 +8,8 @@ export class Question {
     public answer: string;
     public followup: string;
     public difficulty: string;
-    public testcases: string[];
-    public testcaseAnswers: string[];
+    public testcases: string;
+    public testcaseAnswers: string;
 
     constructor (){
         this.name = "";
@@ -21,8 +21,8 @@ export class Question {
         this.answer = "";
         this.followup = "";
         this.difficulty = "";
-        this.testcases = [];
-        this.testcaseAnswers = [];
+        this.testcases = "";
+        this.testcaseAnswers = "";
     }
 }
 
@@ -33,8 +33,12 @@ export class QuestionBank {
         this.questions = [];
     }
 
-    public getQuestion(): Question{
-        const randidx = Math.random() % this.questions.length;
+    getQuestion(): Question | null{
+        if (this.questions.length === 0) {
+            return null; // Return null if there are no questions
+        }
+        const randidx = Math.floor(Math.random() * this.questions.length);
+
         return this.questions[randidx];
     }
 }
