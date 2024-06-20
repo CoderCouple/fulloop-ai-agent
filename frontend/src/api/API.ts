@@ -299,3 +299,34 @@ export const decode = (bytes: string | null | undefined): string => {
     return unescape(escaped);
   }
 };
+
+
+/* =========================== [POST] Answer API ======================================= */
+
+export interface AnswerPostRequest {
+  candidateId: string;
+  isFollowUpQuestion: boolean;
+  questionId: string;
+  question: string;
+  answer: string;
+  jobId: string;
+}
+
+export const postAnswer = async (answerPostRequest: AnswerPostRequest): Promise<void> => {
+  const options = {
+    method: "POST",
+    url: "http://localhost:8080/api/v1/question/answer",
+    headers: {
+      "Content-Type": CONTENT_TYPE,
+    },
+    data: answerPostRequest,
+  };
+
+  try {
+    await axios.request(options);
+    console.log("Answer submitted successfully.");
+  } catch (error) {
+    console.error("Error submitting answer:", error);
+    throw error;
+  }
+};
