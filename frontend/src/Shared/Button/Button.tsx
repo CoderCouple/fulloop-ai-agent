@@ -48,7 +48,7 @@ const Button = ({
       onClick={handleClick}
       className={clsx(
         buttonColor ?? "bg-main-color-900",
-        "inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400",
+        "inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400",
         className
       )}
       disabled={disabled}
