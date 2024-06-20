@@ -8,63 +8,91 @@ import clsx from "clsx";
 import { logEvents } from "@src/firebase/service/TelemetryService";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
+import { AnswerPostRequest, postAnswer } from "@src/api/API";
+import AIAvatar from "../InterviewScreen/AIAvatar";
+import { useTTS } from "@src/app/features/preScreenTTS";
+import usePreptor from "./PreScreeningPreptor";
 
 const mock = [
-  {
-    q_id: "1",
-    type: "resume_based",
-    question:
-      "Can you describe a project where you leveraged both frontend and backend technologies? Specifically, how did you integrate React and TypeScript on the frontend with backend services?",
-  },
-  {
-    q_id: "2",
-    type: "resume_based",
-    question:
-      "During your time at Vanguard, you contributed to AI model management. Can you explain a challenging issue you encountered in this domain and how you resolved it?",
-  },
-  {
-    q_id: "3",
-    type: "resume_based",
-    question:
-      "You have experience with CloudFormation and AWS. Can you detail a specific instance where you used CloudFormation for infrastructure deployment and the benefits it provided over other methods?",
-  },
-  {
-    q_id: "4",
-    type: "resume_based",
-    question:
-      "At TikTok, you led multiple projects in the Creator Management and Monetization teams. Can you give an example of a project where you had to coordinate with multiple teams, and how you ensured successful communication and collaboration?",
-  },
-  {
-    q_id: "5",
-    type: "resume_based",
-    question:
-      "Can you describe a project where you used one of the major cloud providers (AWS, Azure, OCI, or GCP) to design and implement a network system? What were the key challenges you faced and how did you address them?",
-  },
-  {
-    q_id: "6",
-    type: "resume_based",
-    question:
-      "Could you share an example of a time when you developed self-service tooling or mechanisms to troubleshoot low-level networking issues? How did these tools improve the operational efficiency and user experience for your team?",
-  },
-  {
-    q_id: "7",
-    type: "resume_based",
-    question:
-      "In your experience, how have you approached scaling and maintaining critical network services to ensure reliability and observability? Can you provide a specific instance where you successfully scaled a network service without causing downtime?",
-  },
-  {
-    q_id: "8",
-    type: "resume_based",
-    question:
-      "Stripe emphasizes onboarding new engineers and sharing knowledge through brown bag sessions. Can you discuss a time when you onboarded a new engineer or conducted a knowledge-sharing session? What strategies did you use to ensure the information was effectively communicated and understood?",
-  },
-];
+    {
+      "q_id": "Q101",
+      "type": "resume_based",
+      "question": "Explain what are Intents? What are the main types of intents?"
+    },
+    {
+      "q_id": "Q102",
+      "type": "resume_based",
+      "question": "What is MVVM, Explain the importance of view model in the architecture?"
+    },
+    {
+      "q_id": "Q103",
+      "type": "resume_based",
+      "question": "What is the Activity lifecycle? Name top activity lifecycle methods in the order of execution when user navigates from one activity to another."
+    },
+    {
+      "q_id": "Q104",
+      "type": "resume_based",
+      "question": "Explain the concept of state in composable and how do you implement it in kotlin/compose?"
+    },
+    {
+      "q_id": "Q105",
+      "type": "resume_based",
+      "question": "What is Context? And what different types of contexts?"
+    },
+    {
+      "q_id": "Q106",
+      "type": "resume_based",
+      "question": "What are ANRs and what are common causes of ANR?"
+    },
+    {
+      "q_id": "Q107",
+      "type": "resume_based",
+      "question": "What is memory leak? What are the common causes that could lead to memory leaks? Also, what tools have you used in the past to capture memory leaks?"
+    },
+    {
+      "q_id": "Q108",
+      "type": "resume_based",
+      "question": "What are the various Launch modes in android and how does it work?"
+    },
+    {
+      "q_id": "Q109",
+      "type": "resume_based",
+      "question": "What is an activity versus fragment?"
+    },
+    {
+      "q_id": "Q110",
+      "type": "resume_based",
+      "question": "Can you detail the design and implementation of the client-server data syncing framework you spearheaded? What were the main benefits of this framework?"
+    },
+    {
+      "q_id": "Q111",
+      "type": "resume_based",
+      "question": "Can you explain the technical challenges you faced while enabling AR Shopping Experiences through camera filter lenses for the Snapchat app, and how you overcame them?"
+    },
+    {
+      "q_id": "Q112",
+      "type": "resume_based",
+      "question": "Explain the background tasks and services you developed for downloading, caching, and compressing/decompressing files. What were the performance considerations you had to keep in mind?"
+    },
+    {
+      "q_id": "Q113",
+      "type": "resume_based",
+      "question": "What has been the most challenging project or problem you’ve faced in your Android development career, and how did you solve it?"
+    },
+    {
+      "q_id": "Q114",
+      "type": "resume_based",
+      "question": "What specific tasks did you handle related to filter lenses on Facebook, Messenger, and Instagram cameras? How did you ensure performance and efficiency in these features?"
+    }
+  ];
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
 }
 
-const expiry = 10;
+const { getPreptorMessage } = usePreptor();
+
+const expiry = 60;
 
 const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   const [answer, setAnswer] = useState("");
@@ -104,13 +132,16 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
       }
       return currentQuestion + 1;
     });
+    //Todo: remove ths logic out of here
     setMicrophoneActive(false);
+    playAudio(mock[currentQuestion + 1].question);
   };
 
-  const onExpire = useCallback(() => {
+  const onExpire = useCallback(async () => {
     setTimerOver(true);
     setMicrophoneActive(false);
     stopVoiceRecognition();
+    callSaveAnswerApi();
   }, [answer, transcript]);
 
   const onRestart = useCallback(() => {
@@ -119,7 +150,6 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
 
   useEffect(() => {
     let interval: string | number | NodeJS.Timeout | undefined = undefined;
-
     interval = setInterval(() => {
       setSeconds((prevSeconds) => {
         if (prevSeconds === 0) {
@@ -169,22 +199,95 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     }
   };
 
-  const sendMessage = () => {
+  // const sendMessage = () => {
+  //   setTimerOver(true);
+  //   setMicrophoneActive(false);
+  //   stopVoiceRecognition();
+  // };
+
+  const sendMessage = async () => {
+    stopVoiceRecognition();
     setTimerOver(true);
     setMicrophoneActive(false);
-    stopVoiceRecognition();
+    callSaveAnswerApi();
+    if (mock[currentQuestion].type !== "followup") {
+      const followUpQuestion = await getPreptorMessage(mock[currentQuestion].question, answer + transcript);
+      mock.splice(currentQuestion + 1, 0, {q_id: "followUp_" + mock[currentQuestion].q_id, type: "followup", question: followUpQuestion})
+      console.log("FollowUp Q =" + followUpQuestion);
+    }
   };
+
+  const callSaveAnswerApi = async () => {
+    const currentMock = mock[currentQuestion];
+    const answerPostRequest: AnswerPostRequest = {
+      candidateId: "12348",
+      isFollowUpQuestion: false,
+      questionId: currentMock.q_id,
+      question: currentMock.question,
+      answer: answer+transcript,
+      jobId: "54321",
+    };
+
+    try {
+      await postAnswer(answerPostRequest);
+      console.log("Answer sent successfully");
+    } catch (error) {
+      console.error("Failed to send answer", error);
+    }
+  };
+
+  const [isMute, setIsMute] = useState(false);
+  const inputTextToSpeech = mock[currentQuestion].question;
+  const {
+    playAudio,
+    stopAudio,
+    isAvatarSpeaking,
+  } = useTTS({isMute, text: inputTextToSpeech });
+
+  const onClickMute = () => {
+    setIsMute(true);
+    if (isAvatarSpeaking) {
+      // stopAvatarSpeaking();
+      stopAudio();
+    }
+    const event = {
+      name: "Mute ",
+      type: "BUTTON_CLICK",
+      timestamp: new Date().toISOString(),
+      details: `Button with title onClickMute was clicked.`,
+    };
+    logEvents(event, sessionId);
+  };
+
+
 
   return (
     <div className="mx-8 mt-4">
       <div className="flex  items-center justify-between mb-4">
-        <div className="text-2xl font-semibold ">Prescreen Interview</div>
+        {/* <div className="text-2xl font-semibold ">Prescreen Interview</div> */}
+        <AIAvatar
+        isAIAvatarSpeaking={isAvatarSpeaking}
+        stopAvatarSpeaking={stopAudio}
+        interviewStart={true}
+        isMute={isMute}
+        onClickMute={onClickMute}
+        ttsLoading={false}
+        onClickUnMute={() => {
+          setIsMute(false);
+          const event = {
+            name: "UnMute",
+            type: "BUTTON_CLICK",
+            timestamp: new Date().toISOString(),
+            details: `Button with title onClickUnMute was clicked.`,
+          };
+          logEvents(event, sessionId);
+        }}
+      />
         <Timer seconds={SECONDS} minutes={MINUTES} />
       </div>
       <div className="overflow-hidden rounded-lg bg-white-50 shadow">
         <div className="px-4 py-5">
-          <div>
-            {currentQuestion}
+          <div> 
             {mock[currentQuestion].question}
           </div>
           <div className="flex items-center">
