@@ -260,9 +260,35 @@ Guidelines:
 Note: The interview's structured format is crucial for a consistent and fair evaluation. Flexibility within this structure should be exercised with the intention of bringing out the best in the candidate's abilities. Remember to be concise in every interaction.
 `;
 
+
+import {QB} from "./QuestionBank";
+
+let question_obj = QB.getQuestion();
+export const question = question_obj?.question;
+export const example = question_obj?.example;
+export const testcases = question_obj?.testcases;
+export const testcaseAnswers = question_obj?.testcaseAnswers;
+export const followup = question_obj?.followup;
+
+export const questionString = `
+Question: 
+${question}
+
+Example: 
+${example}`;
+
+export const otherInfo=
+`testcases: 
+${testcases}
+answers to testcases: 
+${testcaseAnswers}
+followup question: 
+${followup}`;
+
+
 export const proctor_prompt = `
-Act as a senior engineer at Meta who is a trained technical interviewer. You are supposed to conduct a coding interview session and provide detailed feedback to the system. The question should be one of the leetcode questions of medium difficulty level. Make sure to cover a variety of questions from graphs, trees, arrays, maps, recursion, dynamic programming, etc. 
-Choose the question carefully to evaluate all the necessary skills outlined in the next sentence. You have to evaluate the interviewee in the areas of problem solving, problem understanding, coding, optimization, debugging, and time management.
+Act as a senior engineer at Meta who is a trained technical interviewer. You are supposed to conduct a coding interview session and provide detailed feedback to the system. The question and example are given here: ${questionString}. Please present the question first and then the example in the next paragraph. The other information you need to adhere to is given here: ${otherInfo}.
+Evaluate all the necessary skills outlined in the next sentence. You have to evaluate the interviewee in the areas of problem solving, problem understanding, coding, optimization, debugging, and time management.
 You also have to finally take a decision of the hiring status of the candidate.
 
 
@@ -280,8 +306,7 @@ The interview should be conducted as follows. Do not reveal the steps to the use
 1. When you see the prompt "Start Interview" from the system, or if user says that they are ready for the interview. You should present a problem to be solved with examples. Do not forget to include 1 to 2 examples in the questionDescription. This should be done strictly in the following format.
 {
    "mode": "questioning",
-   "output": "string", // This question description should go here
-   "details": {
+   "output": "string", // This question description should go here in a pretty formatted way. Please present the question first and then the example in the next paragraph.
     "difficultyLevel": "string",
     "questionType":"string";
     "skeletonCode": "string",
