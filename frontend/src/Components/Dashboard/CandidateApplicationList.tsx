@@ -1,39 +1,50 @@
 import { SelectChangeEvent } from "@mui/material/Select";
-import { Modal, Box, Button, TextField, RadioGroup, FormControlLabel, Radio, Select, MenuItem, FormControl } from '@mui/material';
+import {
+  Modal,
+  Box,
+  Button,
+  TextField,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
+  Select,
+  MenuItem,
+  FormControl,
+} from "@mui/material";
 import {
   CheckBadgeIcon,
-// @ts-ignore
-
+  // @ts-ignore
   ChevronDownIcon,
   BoltIcon,
   HandThumbDownIcon,
   HandThumbUpIcon,
 } from "@heroicons/react/20/solid";
 import {
-    Bars3Icon,
-// @ts-ignore
-
+  Bars3Icon,
+  // @ts-ignore
   ChevronUpIcon,
   FolderArrowDownIcon,
   MagnifyingGlassIcon,
   NoSymbolIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
 }
 
 interface FilterModalProps {
-    open: boolean;
-    onClose: () => void;
-    onApply: (filterConfig: FilterConfig) => void;
-    onClear: () => void;
-    scoreType: SortableKeys;
-  }
+  open: boolean;
+  onClose: () => void;
+  onApply: (filterConfig: FilterConfig) => void;
+  onClear: () => void;
+  scoreType: SortableKeys;
+}
+type UserStatus = "Applied" | "Interviewed" | "Shortlisted" | "Rejected";
 // @ts-ignore
-type User = {
+
+interface User {
   id: number;
   name: string;
   email: string;
@@ -43,105 +54,161 @@ type User = {
   preScreenScore: number;
   interviewScore: number;
   overallScore: number;
-  status: string;
-};
+  status: UserStatus;
+  resumePath: string;
+}
 
-
-type SortableKeys = "resumeScore" | "preScreenScore" | "interviewScore" | "overallScore";
+type SortableKeys =
+  | "resumeScore"
+  | "preScreenScore"
+  | "interviewScore"
+  | "overallScore";
 
 const ITEMS_PER_PAGE = 10;
 
 interface FilterConfig {
-    condition: string;
-    conditionValue: string;
-    conditionValue2: string;
-    sortOrder: string;
-    scoreType: SortableKeys;
-  }
+  condition: string;
+  conditionValue: string;
+  conditionValue2: string;
+  sortOrder: string;
+  scoreType: SortableKeys;
+}
 
-  const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, onClear, scoreType }) => {
-    const [condition, setCondition] = useState<string>('No Condition');
-    const [conditionValue, setConditionValue] = useState<string>('');
-    const [conditionValue2, setConditionValue2] = useState<string>('');
-    const [sortOrder, setSortOrder] = useState<string>('ascending');
-  
-    const handleConditionChange = (event: SelectChangeEvent<string>) => {
-      setCondition(event.target.value as string);
-      setConditionValue('');
-      setConditionValue2('');
-    };
+const FilterModal: React.FC<FilterModalProps> = ({
+  open,
+  onClose,
+  onApply,
+  onClear,
+  scoreType,
+}) => {
+  const [condition, setCondition] = useState<string>("No Condition");
+  const [conditionValue, setConditionValue] = useState<string>("");
+  const [conditionValue2, setConditionValue2] = useState<string>("");
+  const [sortOrder, setSortOrder] = useState<string>("ascending");
 
-    const handleApply = () => {
-      onApply({ condition, conditionValue, conditionValue2, sortOrder, scoreType });
-    };
-  
-    const handleClear = () => {
-      setCondition('No Condition');
-      setConditionValue('');
-      setConditionValue2('');
-      setSortOrder('ascending');
-      onClear();
-    };
-  
-    return (
-      <Modal open={open} onClose={onClose} className='top-12'>
-        <Box sx={{ width: 400, padding: 4, margin: 'auto', marginTop: '12%', backgroundColor: 'white', borderRadius: 2, top: '10%' }}>
-          <h2>Filter and Sort Options</h2>
-          <FormControl fullWidth margin="normal">
-            <p className='mb-1'>Condition</p>
-            <Select value={condition} onChange={handleConditionChange}>
-              <MenuItem value="No Condition">No Condition</MenuItem>
-              <MenuItem value="==">== equal to</MenuItem>
-              <MenuItem value="!=">!= not equal to</MenuItem>
-              <MenuItem value=">">{'>'} greater than</MenuItem>
-              <MenuItem value=">=">{'>='} greater than or equal to</MenuItem>
-              <MenuItem value="<">{'<'}less than</MenuItem>
-              <MenuItem value="<=">{'<='} less than or equal to</MenuItem>
-              <MenuItem value="between">between</MenuItem>
-            </Select>
-          </FormControl>
-          {condition !== 'No Condition' && condition !== 'between' && (
+  const handleConditionChange = (event: SelectChangeEvent<string>) => {
+    setCondition(event.target.value as string);
+    setConditionValue("");
+    setConditionValue2("");
+  };
+
+  const handleApply = () => {
+    onApply({
+      condition,
+      conditionValue,
+      conditionValue2,
+      sortOrder,
+      scoreType,
+    });
+  };
+
+  const handleClear = () => {
+    setCondition("No Condition");
+    setConditionValue("");
+    setConditionValue2("");
+    setSortOrder("ascending");
+    onClear();
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} className="top-12">
+      <Box
+        sx={{
+          width: 400,
+          padding: 4,
+          margin: "auto",
+          marginTop: "12%",
+          backgroundColor: "white",
+          borderRadius: 2,
+          top: "10%",
+        }}
+      >
+        <h2>Filter and Sort Options</h2>
+        <FormControl fullWidth margin="normal">
+          <p className="mb-1">Condition</p>
+          <Select value={condition} onChange={handleConditionChange}>
+            <MenuItem value="No Condition">No Condition</MenuItem>
+            <MenuItem value="==">== equal to</MenuItem>
+            <MenuItem value="!=">!= not equal to</MenuItem>
+            <MenuItem value=">">{">"} greater than</MenuItem>
+            <MenuItem value=">=">{">="} greater than or equal to</MenuItem>
+            <MenuItem value="<">{"<"}less than</MenuItem>
+            <MenuItem value="<=">{"<="} less than or equal to</MenuItem>
+            <MenuItem value="between">between</MenuItem>
+          </Select>
+        </FormControl>
+        {condition !== "No Condition" && condition !== "between" && (
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Value"
+            value={conditionValue}
+            onChange={(e) => setConditionValue(e.target.value)}
+          />
+        )}
+        {condition === "between" && (
+          <Box
+            sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+          >
             <TextField
               fullWidth
               margin="normal"
-              label="Value"
+              label="From"
               value={conditionValue}
               onChange={(e) => setConditionValue(e.target.value)}
             />
-          )}
-          {condition === 'between' && (
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-              <TextField
-                fullWidth
-                margin="normal"
-                label="From"
-                value={conditionValue}
-                onChange={(e) => setConditionValue(e.target.value)}
-              />
-              <TextField
-                fullWidth
-                margin="normal"
-                label="To"
-                value={conditionValue2}
-                onChange={(e) => setConditionValue2(e.target.value)}
-              />
-            </Box>
-          )}
-          <FormControl component="fieldset" margin="normal">
-            <RadioGroup row value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
-              <FormControlLabel value="ascending" control={<Radio />} label="Ascending" />
-              <FormControlLabel value="descending" control={<Radio />} label="Descending" />
-            </RadioGroup>
-          </FormControl>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
-            <Button variant="contained" color="secondary" onClick={handleClear}>Clear</Button>
-            <Button variant="contained" onClick={handleApply}>Apply</Button>
-            <Button variant="outlined" onClick={onClose}>Cancel</Button>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="To"
+              value={conditionValue2}
+              onChange={(e) => setConditionValue2(e.target.value)}
+            />
           </Box>
+        )}
+        <FormControl component="fieldset" margin="normal">
+          <RadioGroup
+            row
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          >
+            <FormControlLabel
+              value="ascending"
+              control={<Radio />}
+              label="Ascending"
+            />
+            <FormControlLabel
+              value="descending"
+              control={<Radio />}
+              label="Descending"
+            />
+          </RadioGroup>
+        </FormControl>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginTop: 2,
+          }}
+        >
+          <Button variant="contained" color="secondary" onClick={handleClear}>
+            Clear
+          </Button>
+          {/* <Button variant="contained" className="bg-primary-700 text-white" color="primary" onClick={handleApply}>Apply</Button> */}
+          <button
+            className="bg-primary-700 text-white-50 rounded-md px-5 py-1.5 flex justify-center items-center hover:bg-primary-500 transition duration-300"
+            onClick={handleApply}
+          >
+            <span className="-mt-0.5">APPLY</span>
+          </button>
+          <Button variant="outlined" onClick={onClose}>
+            Cancel
+          </Button>
         </Box>
-      </Modal>
-    );
-  };
+      </Box>
+    </Modal>
+  );
+};
 
 const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
@@ -346,21 +413,21 @@ const CandidateApplicationList: React.FC<
 
   const [users, setUsers] = useState(usersData);
 
-//   const [sortConfig, setSortConfig] = useState<{
-//     key: SortableKeys;
-//     direction: "ascending" | "descending";
-//   }>({
-//     key: "name",
-//     direction: "ascending",
-//   });
-// @ts-ignore
+  //   const [sortConfig, setSortConfig] = useState<{
+  //     key: SortableKeys;
+  //     direction: "ascending" | "descending";
+  //   }>({
+  //     key: "name",
+  //     direction: "ascending",
+  //   });
+  // @ts-ignore
   const sortConfig = {
-    key: 'resumeScore' as SortableKeys,
-    sortOrder: 'ascending' as 'ascending' | 'descending', // specify the sort order
+    key: "resumeScore" as SortableKeys,
+    sortOrder: "ascending" as "ascending" | "descending", // specify the sort order
   };
-// @ts-ignore
+  // @ts-ignore
 
-  const [filterConfig, setFilterConfig] = useState({});
+  //   const [filterConfig, setFilterConfig] = useState({});
   const [openModal, setOpenModal] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -369,25 +436,25 @@ const CandidateApplicationList: React.FC<
 
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
-// @ts-ignore
+  // @ts-ignore
 
   const currentPageData = usersData.slice(startIndex, endIndex);
-  const [selectedScoreType, setSelectedScoreType] = useState<SortableKeys>('resumeScore');
+  const [selectedScoreType, setSelectedScoreType] =
+    useState<SortableKeys>("resumeScore");
 
   const [activeTab, setActiveTab] = useState("Overall");
-  
+
   const handleOpenModal = (scoreType: SortableKeys) => {
     setSelectedScoreType(scoreType);
     setOpenModal(true);
-
-  }
+  };
   const tabs = [
     { label: "Overall", value: "Overall" },
     { label: "Resume", value: "Resume" },
     { label: "Prescreening", value: "Prescreening" },
     { label: "Coding", value: "Coding" },
   ];
-// @ts-ignore
+  // @ts-ignore
 
   const sortUsers = (key: SortableKeys) => {
     let direction: "ascending" | "descending" = "ascending";
@@ -409,52 +476,83 @@ const CandidateApplicationList: React.FC<
     // setSortConfig({ key, direction });
   };
 
-  let filteredUsers = [...usersData];
-  const handleSortAndFilter = ({ condition, conditionValue, conditionValue2, sortOrder, scoreType }: FilterConfig) => {
+  const [filterConfig, setFilterConfig] = useState<FilterConfig>({
+    condition: "No Condition",
+    conditionValue: "",
+    conditionValue2: "",
+    sortOrder: "ascending",
+    scoreType: "resumeScore",
+  });
 
-    if (condition !== 'No Condition') {
-        filteredUsers = filteredUsers.filter((user) => {
+  useEffect(() => {
+    handleSortAndFilter(filterConfig);
+  }, [filterConfig]);
+
+  let filteredUsers = [...usersData];
+  const handleSortAndFilter = ({
+    condition,
+    conditionValue,
+    conditionValue2,
+    sortOrder,
+    scoreType,
+  }: FilterConfig) => {
+    if (condition !== "No Condition") {
+      filteredUsers = filteredUsers.filter((user) => {
         //   const value = user[sortConfig.key as keyof User];
         let numericValue = user.resumeScore;
-        if (scoreType === 'resumeScore') {
+        if (scoreType === "resumeScore") {
           numericValue = user.resumeScore;
           filteredUsers.sort((a, b) => {
-            return sortOrder === 'ascending' ? a.resumeScore - b.resumeScore : b.resumeScore - a.resumeScore;
+            return sortOrder === "ascending"
+              ? a.resumeScore - b.resumeScore
+              : b.resumeScore - a.resumeScore;
           });
-        }
-        else if (scoreType === 'preScreenScore') {
+        } else if (scoreType === "preScreenScore") {
           numericValue = user.preScreenScore;
           filteredUsers.sort((a, b) => {
-            return sortOrder === 'ascending' ? a.preScreenScore - b.preScreenScore : b.preScreenScore - a.preScreenScore;
+            return sortOrder === "ascending"
+              ? a.preScreenScore - b.preScreenScore
+              : b.preScreenScore - a.preScreenScore;
           });
-        }
-        else if (scoreType === 'interviewScore') {
+        } else if (scoreType === "interviewScore") {
           numericValue = user.interviewScore;
           filteredUsers.sort((a, b) => {
-            return sortOrder === 'ascending' ? a.interviewScore - b.interviewScore : b.interviewScore - a.interviewScore;
+            return sortOrder === "ascending"
+              ? a.interviewScore - b.interviewScore
+              : b.interviewScore - a.interviewScore;
           });
-
-        }
-        else if (scoreType === 'overallScore') {
+        } else if (scoreType === "overallScore") {
           numericValue = user.overallScore;
           filteredUsers.sort((a, b) => {
-            return sortOrder === 'ascending' ? a.overallScore - b.overallScore : b.overallScore - a.overallScore;
+            return sortOrder === "ascending"
+              ? a.overallScore - b.overallScore
+              : b.overallScore - a.overallScore;
           });
-
         }
         //   const numericValue = user.resumeScore;
-          switch (condition) {
-            case '==': return numericValue === Number(conditionValue);
-            case '!=': return numericValue !== Number(conditionValue);
-            case '>': return numericValue > Number(conditionValue);
-            case '>=': return numericValue >= Number(conditionValue);
-            case '<': return numericValue < Number(conditionValue);
-            case '<=': return numericValue <= Number(conditionValue);
-            case 'between': return numericValue >= Number(conditionValue) && numericValue <= Number(conditionValue2);
-            default: return true;
-          }
-        });
-      }
+        switch (condition) {
+          case "==":
+            return numericValue === Number(conditionValue);
+          case "!=":
+            return numericValue !== Number(conditionValue);
+          case ">":
+            return numericValue > Number(conditionValue);
+          case ">=":
+            return numericValue >= Number(conditionValue);
+          case "<":
+            return numericValue < Number(conditionValue);
+          case "<=":
+            return numericValue <= Number(conditionValue);
+          case "between":
+            return (
+              numericValue >= Number(conditionValue) &&
+              numericValue <= Number(conditionValue2)
+            );
+          default:
+            return true;
+        }
+      });
+    }
 
     //   const sortedUsers = [...filteredUsers].sort((a, b) => {
     //     const aValue = a[sortConfig.key as keyof User];
@@ -479,12 +577,14 @@ const CandidateApplicationList: React.FC<
     // }
 
     filteredUsers.sort((a, b) => {
-        return sortOrder === 'ascending' ? a.resumeScore - b.resumeScore : b.resumeScore - a.resumeScore;
-      });
+      return sortOrder === "ascending"
+        ? a.resumeScore - b.resumeScore
+        : b.resumeScore - a.resumeScore;
+    });
 
-      setUsers(filteredUsers);
-    
-      setOpenModal(false); 
+    setUsers(filteredUsers);
+
+    setOpenModal(false);
   };
 
   const handleDeleteUser = (userId: number) => {
@@ -576,6 +676,36 @@ const CandidateApplicationList: React.FC<
       </div>
     );
   };
+
+  const statusOptions: Record<UserStatus, string[]> = {
+    Applied: ["Interviewed", "Shortlisted", "Rejected"],
+    Interviewed: ["Shortlisted", "Rejected"],
+    Shortlisted: ["Rejected"],
+    Rejected: [],
+  };
+
+  const getStatusStyles = (status: any) => {
+    switch (status) {
+      case "Applied":
+        return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
+      case "Interviewed":
+        return "bg-purple-100 text-purple-500 cursor-pointer outline-none w-full";
+      case "Shortlisted":
+        return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
+      case "Rejected":
+        return "bg-primary-100 text-primary-500 cursor-pointer outline-none w-full";
+      default:
+        return "";
+    }
+  };
+
+  const handleStatusChange = (userId: any, newStatus: any) => {
+    setUsers(
+      users.map((user) =>
+        user.id === userId ? { ...user, status: newStatus } : user
+      )
+    );
+  };
   return (
     <div>
       <div className="mt-6">
@@ -634,13 +764,15 @@ const CandidateApplicationList: React.FC<
             <TrashIcon className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500" />
           </div> */}
         </div>
-        {<FilterModal
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        onApply={handleSortAndFilter}
-        onClear={() => setUsers(usersData)}
-        scoreType={selectedScoreType}
-      />}
+        {
+          <FilterModal
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            onApply={handleSortAndFilter}
+            onClear={() => setUsers(usersData)}
+            scoreType={selectedScoreType}
+          />
+        }
         {activeTab === "Overall" && (
           <div>
             {/* Table Header */}
@@ -690,12 +822,17 @@ const CandidateApplicationList: React.FC<
                     onClick={() => sortUsers("resumeScore")}
                   />
                 )} */}
-                <Bars3Icon className="w-6 h-6 ml-8 cursor-pointer hover:text-primary-500 transition-all duration-300" onClick={() => handleOpenModal('resumeScore')}/>
+                <Bars3Icon
+                  className="w-6 h-6 ml-8 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
               <div className="flex items-center">
                 Pre Screen
-                <Bars3Icon className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300" onClick={() => handleOpenModal('preScreenScore')}/>
-
+                <Bars3Icon
+                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("preScreenScore")}
+                />
                 {/* {sortConfig.key === "preScreenScore" &&
                 sortConfig.direction === "ascending" ? (
                   <ChevronUpIcon
@@ -711,8 +848,10 @@ const CandidateApplicationList: React.FC<
               </div>
               <div className="flex items-center">
                 Interview
-                <Bars3Icon className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300" onClick={() => handleOpenModal('interviewScore')}/>
-
+                <Bars3Icon
+                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("interviewScore")}
+                />
                 {/* {sortConfig.key === "interviewScore" &&
                 sortConfig.direction === "ascending" ? (
                   <ChevronUpIcon
@@ -728,8 +867,10 @@ const CandidateApplicationList: React.FC<
               </div>
               <div className="flex items-center">
                 Overall
-                <Bars3Icon className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300" onClick={() => handleOpenModal('overallScore')}/>
-
+                <Bars3Icon
+                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("overallScore")}
+                />
                 {/* {sortConfig.key === "overallScore" &&
                 sortConfig.direction === "ascending" ? (
                   <ChevronUpIcon
@@ -794,7 +935,23 @@ const CandidateApplicationList: React.FC<
                 <div>{renderScore(user.preScreenScore)}</div>
                 <div>{renderScore(user.interviewScore)}</div>
                 <div>{overallScore(user.overallScore)}</div>
-                <div>{renderStatus(user.status)}</div>
+                {/* <div>{renderStatus(user.status)}</div> */}
+                <select
+                  value={user.status}
+                  onChange={(e) =>
+                    handleStatusChange(user.id, e.target.value as UserStatus)
+                  }
+                  className={`p-2 rounded-md ${getStatusStyles(user.status)}`}
+                >
+                  <option value={user.status}>{user.status}</option>
+                  {(statusOptions[user.status as UserStatus] ?? []).map(
+                    (status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    )
+                  )}
+                </select>
                 <div className="flex space-x-2">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
@@ -812,121 +969,31 @@ const CandidateApplicationList: React.FC<
         {activeTab === "Resume" && (
           <div>
             {/* Table Header */}
-
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.4fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
+            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
               <div className="flex items-center">
-                <input type="checkbox" className="mr-2" /> Name
-                {/* {sortConfig.key === "name" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                )} */}
+                <input type="checkbox" className="mr-2" />
+                Name
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Job Title
-                {/* {sortConfig.key === "jobTitle" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Resume
-                {/* {sortConfig.key === "resumeScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Pre Screen
-                {/* {sortConfig.key === "preScreenScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Interview
-                {/* {sortConfig.key === "interviewScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Overall
-                {/* {sortConfig.key === "overallScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Status
-                {/* {sortConfig.key === "status" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">Action</div>
             </div>
-
             {/* Table Rows */}
             {paginatedUsers.map((user) => (
               <div
                 key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1fr_1fr_0.9fr_0.9fr_1.4fr_1fr] gap-4 items-center py-2 border-b"
+                className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 items-center py-2 border-b"
               >
                 <div className="flex items-center">
                   <input type="checkbox" className="mr-2" />
@@ -952,10 +1019,24 @@ const CandidateApplicationList: React.FC<
                 </div>
                 <div>{user.jobTitle}</div>
                 <div>{renderScore(user.resumeScore)}</div>
-                <div>{renderScore(user.preScreenScore)}</div>
-                <div>{renderScore(user.interviewScore)}</div>
-                <div>{overallScore(user.overallScore)}</div>
-                <div>{renderStatus(user.status)}</div>
+                <div>
+                  <select
+                    value={user.status}
+                    onChange={(e) =>
+                      handleStatusChange(user.id, e.target.value as UserStatus)
+                    }
+                    className={`p-2 rounded-md ${getStatusStyles(
+                      user.status as UserStatus
+                    )}`}
+                  >
+                    <option value={user.status}>{user.status}</option>
+                    {statusOptions[user.status as UserStatus].map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex space-x-2">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
@@ -973,121 +1054,31 @@ const CandidateApplicationList: React.FC<
         {activeTab === "Prescreening" && (
           <div>
             {/* Table Header */}
-
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.4fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
+            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
               <div className="flex items-center">
-                <input type="checkbox" className="mr-2" /> Name
-                {/* {sortConfig.key === "name" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                )} */}
+                <input type="checkbox" className="mr-2" />
+                Name
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Job Title
-                {/* {sortConfig.key === "jobTitle" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Resume
-                {/* {sortConfig.key === "resumeScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Pre Screen
-                {/* {sortConfig.key === "preScreenScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Interview
-                {/* {sortConfig.key === "interviewScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Overall
-                {/* {sortConfig.key === "overallScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">
                 Status
-                {/* {sortConfig.key === "status" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                )} */}
+                {/* Add sorting icons and logic here if needed */}
               </div>
               <div className="flex items-center">Action</div>
             </div>
-
             {/* Table Rows */}
             {paginatedUsers.map((user) => (
               <div
                 key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1fr_1fr_0.9fr_0.9fr_1.4fr_1fr] gap-4 items-center py-2 border-b"
+                className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 items-center py-2 border-b"
               >
                 <div className="flex items-center">
                   <input type="checkbox" className="mr-2" />
@@ -1112,11 +1103,25 @@ const CandidateApplicationList: React.FC<
                   </div>
                 </div>
                 <div>{user.jobTitle}</div>
-                <div>{renderScore(user.resumeScore)}</div>
                 <div>{renderScore(user.preScreenScore)}</div>
-                <div>{renderScore(user.interviewScore)}</div>
-                <div>{overallScore(user.overallScore)}</div>
-                <div>{renderStatus(user.status)}</div>
+                <div>
+                  <select
+                    value={user.status}
+                    onChange={(e) =>
+                      handleStatusChange(user.id, e.target.value as UserStatus)
+                    }
+                    className={`p-2 rounded-md ${getStatusStyles(
+                      user.status as UserStatus
+                    )}`}
+                  >
+                    <option value={user.status}>{user.status}</option>
+                    {statusOptions[user.status as UserStatus].map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex space-x-2">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
