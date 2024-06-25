@@ -246,7 +246,7 @@ const CandidateApplicationList: React.FC<
       email: "emily.johnson@gmail.com",
       userImage: "/assets/users/user4.webp",
       jobTitle: "UX Designer",
-      resumeScore: 4,
+      resumeScore: 9,
       preScreenScore: 5,
       interviewScore: 3,
       overallScore: 4,
@@ -413,21 +413,6 @@ const CandidateApplicationList: React.FC<
 
   const [users, setUsers] = useState(usersData);
 
-  //   const [sortConfig, setSortConfig] = useState<{
-  //     key: SortableKeys;
-  //     direction: "ascending" | "descending";
-  //   }>({
-  //     key: "name",
-  //     direction: "ascending",
-  //   });
-  // @ts-ignore
-  const sortConfig = {
-    key: "resumeScore" as SortableKeys,
-    sortOrder: "ascending" as "ascending" | "descending", // specify the sort order
-  };
-  // @ts-ignore
-
-  //   const [filterConfig, setFilterConfig] = useState({});
   const [openModal, setOpenModal] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -475,7 +460,7 @@ const CandidateApplicationList: React.FC<
     setUsers(sortedUsers);
     // setSortConfig({ key, direction });
   };
-
+  // @ts-ignore
   const [filterConfig, setFilterConfig] = useState<FilterConfig>({
     condition: "No Condition",
     conditionValue: "",
@@ -554,28 +539,6 @@ const CandidateApplicationList: React.FC<
       });
     }
 
-    //   const sortedUsers = [...filteredUsers].sort((a, b) => {
-    //     const aValue = a[sortConfig.key as keyof User];
-    //     const bValue = b[sortConfig.key as keyof User];
-    //     if (aValue < bValue) {
-    //       return sortOrder === 'ascending' ? -1 : 1;
-    //     }
-    //     if (aValue > bValue) {
-    //       return sortOrder === 'ascending' ? 1 : -1;
-    //     }
-    //     return 0;
-    //   });
-    // if (sortOrder === 'ascending') {
-    //     const sortedUsers = [...filteredUsers].sort((a, b) => a.resumeScore - b.resumeScore);
-    //     setUsers(sortedUsers);
-
-    // }
-    // else {
-    //     const sortedUsersDescending = [...filteredUsers].sort((a, b) => b.resumeScore - a.resumeScore);
-    //     setUsers(sortedUsersDescending);
-
-    // }
-
     filteredUsers.sort((a, b) => {
       return sortOrder === "ascending"
         ? a.resumeScore - b.resumeScore
@@ -598,46 +561,49 @@ const CandidateApplicationList: React.FC<
   );
 
   const renderScore = (score: number) => {
+    const formattedScore = score < 10 ? score.toString().padStart(2, '0') : score.toString();
     if (score < 5)
       return (
-        <span className="text-primary-500">
-          <HandThumbDownIcon className="w-6 h-6 inline mr-1" />{" "}
-          <span className="text-lg">{score}</span>
-        </span>
-      );
-    if (score <= 8)
-      return (
-        <span className="text-yellow-400">
-          <HandThumbUpIcon className="w-6 h-6 inline mr-1" />{" "}
-          <span className="text-lg">{score}</span>
-        </span>
-      );
-    return (
-      <span className="text-green-500 flex items-center">
-        <img className="w-7 h-7" src="/assets/thumbsUp.png" alt="" />{" "}
-        <span className="ml-1 text-lg">{score}</span>
-      </span>
-    );
-  };
-  const overallScore = (score: number) => {
-    if (score < 5)
-      return (
-        <span className="text-primary-500">
-          <NoSymbolIcon className="w-6 h-6 inline mr-1" />{" "}
-          <span className="text-lg">{score}</span>
+        <span className="text-red-500">
+          {/* <HandThumbDownIcon className="w-6 h-6 inline mr-1" />{" "} */}
+          <span className="text-lg">{formattedScore}</span>
         </span>
       );
     if (score <= 8)
       return (
         <span className="text-yellow-500">
-          <BoltIcon className="w-6 h-6 inline mr-1" />{" "}
-          <span className="text-lg">{score}</span>
+          {/* <HandThumbUpIcon className="w-6 h-6 inline mr-1" />{" "} */}
+          <span className="text-lg">{formattedScore}</span>
         </span>
       );
     return (
       <span className="text-green-500 flex items-center">
-        <CheckBadgeIcon className="w-6 h-6 inline mr-1" />{" "}
-        <span className="text-lg ml-1">{score}</span>
+        {/* <img className="w-7 h-7" src="/assets/thumbsUp.png" alt="" />{" "} */}
+        <span className="ml-1 text-lg">{formattedScore}</span>
+      </span>
+    );
+  };
+  const overallScore = (score: number) => {
+    const formattedScore = score < 10 ? score.toString().padStart(2, '0') : score.toString();
+
+    if (score < 5)
+      return (
+        <span className="text-red-500">
+          {/* <NoSymbolIcon className="w-6 h-6 inline mr-1" />{" "} */}
+          <span className="text-lg">{formattedScore}</span>
+        </span>
+      );
+    if (score <= 8)
+      return (
+        <span className="text-yellow-500">
+          {/* <BoltIcon className="w-6 h-6 inline mr-1" />{" "} */}
+          <span className="text-lg">{formattedScore}</span>
+        </span>
+      );
+    return (
+      <span className="text-green-500 flex items-center">
+        {/* <CheckBadgeIcon className="w-6 h-6 inline mr-1" />{" "} */}
+        <span className="text-lg ml-1">{formattedScore}</span>
       </span>
     );
   };
@@ -658,8 +624,8 @@ const CandidateApplicationList: React.FC<
         textColor = "text-purple-500";
         break;
       case "Rejected":
-        bgColor = "bg-primary-100";
-        textColor = "text-primary-500";
+        bgColor = "bg-red-100";
+        textColor = "text-red-500";
         break;
       default:
         bgColor = "bg-gray-100";
@@ -668,7 +634,7 @@ const CandidateApplicationList: React.FC<
     return (
       <div className="flex items-center">
         <span
-          className={`${bgColor} ${textColor} px-5 py-1.5 rounded-md flex items-center w-2/3`}
+          className={`${bgColor} ${textColor} px-5 py-1.5 rounded-md flex items-center w-4/5`}
         >
           {status}
         </span>
@@ -693,7 +659,7 @@ const CandidateApplicationList: React.FC<
       case "Shortlisted":
         return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
       case "Rejected":
-        return "bg-primary-100 text-primary-500 cursor-pointer outline-none w-full";
+        return "bg-red-100 text-red-500 cursor-pointer outline-none w-full";
       default:
         return "";
     }
@@ -773,142 +739,58 @@ const CandidateApplicationList: React.FC<
             scoreType={selectedScoreType}
           />
         }
+
         {activeTab === "Overall" && (
           <div>
             {/* Table Header */}
-
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.4fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center">
+            <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
+              <div className="flex items-center w-2/5">
                 <input type="checkbox" className="mr-2" /> Name
-                {/* {sortConfig.key === "name" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">
-                Job Title
-                {/* {sortConfig.key === "jobTitle" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
+              <div className="flex items-center w-1/5">Job Title</div>
+              <div className="flex items-center w-1/6 justify-center">
                 Resume
-                {/* {sortConfig.key === "resumeScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                )} */}
                 <Bars3Icon
-                  className="w-6 h-6 ml-8 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
                   onClick={() => handleOpenModal("resumeScore")}
                 />
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center w-1/6 justify-center">
                 Pre Screen
                 <Bars3Icon
-                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
                   onClick={() => handleOpenModal("preScreenScore")}
                 />
-                {/* {sortConfig.key === "preScreenScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center w-1/6 justify-center">
                 Interview
                 <Bars3Icon
-                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
                   onClick={() => handleOpenModal("interviewScore")}
                 />
-                {/* {sortConfig.key === "interviewScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center w-1/6 justify-center">
                 Overall
                 <Bars3Icon
-                  className="w-6 h-6 ml-4 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
                   onClick={() => handleOpenModal("overallScore")}
                 />
-                {/* {sortConfig.key === "overallScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">
+              <div className="flex items-center w-1/4 ml-4">
                 Status
-                {/* {sortConfig.key === "status" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">Action</div>
+              <div className="flex items-center w-1/6 justify-center">
+                Action
+              </div>
             </div>
 
             {/* Table Rows */}
             {paginatedUsers.map((user) => (
               <div
                 key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1fr_1fr_0.9fr_0.9fr_1.4fr_1fr] gap-4 items-center py-2 border-b"
+                className="flex gap-4 items-center py-2 border-b"
               >
-                <div className="flex items-center">
+                <div className="flex items-center w-2/5">
                   <input type="checkbox" className="mr-2" />
                   {user.userImage === "" ? (
                     <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
@@ -930,42 +812,35 @@ const CandidateApplicationList: React.FC<
                     <span className="text-gray-500 text-sm">{user.email}</span>
                   </div>
                 </div>
-                <div>{user.jobTitle}</div>
-                <div>{renderScore(user.resumeScore)}</div>
-                <div>{renderScore(user.preScreenScore)}</div>
-                <div>{renderScore(user.interviewScore)}</div>
-                <div>{overallScore(user.overallScore)}</div>
-                {/* <div>{renderStatus(user.status)}</div> */}
-                <select
-                  value={user.status}
-                  onChange={(e) =>
-                    handleStatusChange(user.id, e.target.value as UserStatus)
-                  }
-                  className={`p-2 rounded-md ${getStatusStyles(user.status)}`}
-                >
-                  <option value={user.status}>{user.status}</option>
-                  {(statusOptions[user.status as UserStatus] ?? []).map(
-                    (status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    )
-                  )}
-                </select>
-                <div className="flex space-x-2">
+                <div className="w-1/5">{user.jobTitle}</div>
+                <div className="w-1/6 flex justify-center">
+                  {renderScore(user.resumeScore)}
+                </div>
+                <div className="w-1/6 flex justify-center">
+                  {renderScore(user.preScreenScore)}
+                </div>
+                <div className="w-1/6 flex justify-center">
+                  {renderScore(user.interviewScore)}
+                </div>
+                <div className="w-1/6 flex justify-center">
+                  {overallScore(user.overallScore)}
+                </div>
+                <div className="w-1/4">{renderStatus(user.status)}</div>
+                <div className="flex space-x-2 w-1/6 justify-center">
                   <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
+                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"
                     onClick={() => window.open(user.resumePath, "_blank")}
                   />
-                  <TrashIcon
+                  {/* <TrashIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
                     onClick={() => handleDeleteUser(user.id)}
-                  />
+                  /> */}
                 </div>
               </div>
             ))}
           </div>
         )}
+
         {activeTab === "Resume" && (
           <div>
             {/* Table Header */}
@@ -973,20 +848,10 @@ const CandidateApplicationList: React.FC<
               <div className="flex items-center">
                 <input type="checkbox" className="mr-2" />
                 Name
-                {/* Add sorting icons and logic here if needed */}
               </div>
-              <div className="flex items-center">
-                Job Title
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">
-                Resume
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">
-                Status
-                {/* Add sorting icons and logic here if needed */}
-              </div>
+              <div className="flex items-center">Job Title</div>
+              <div className="flex items-center">Resume</div>
+              <div className="flex items-center">Status</div>
               <div className="flex items-center">Action</div>
             </div>
             {/* Table Rows */}
@@ -1143,109 +1008,13 @@ const CandidateApplicationList: React.FC<
             <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.4fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
               <div className="flex items-center">
                 <input type="checkbox" className="mr-2" /> Name
-                {/* {sortConfig.key === "name" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-3 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("name")}
-                  />
-                )} */}
               </div>
-              <div className="flex items-center">
-                Job Title
-                {/* {sortConfig.key === "jobTitle" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("jobTitle")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Resume
-                {/* {sortConfig.key === "resumeScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-6 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("resumeScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Pre Screen
-                {/* {sortConfig.key === "preScreenScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 -ml- cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("preScreenScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Interview
-                {/* {sortConfig.key === "interviewScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-4 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("interviewScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Overall
-                {/* {sortConfig.key === "overallScore" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-1 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("overallScore")}
-                  />
-                )} */}
-              </div>
-              <div className="flex items-center">
-                Status
-                {/* {sortConfig.key === "status" &&
-                sortConfig.direction === "ascending" ? (
-                  <ChevronUpIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                ) : (
-                  <ChevronDownIcon
-                    className="w-4 h-4 ml-2 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => sortUsers("status")}
-                  />
-                )} */}
-              </div>
+              <div className="flex items-center">Job Title</div>
+              <div className="flex items-center">Resume</div>
+              <div className="flex items-center">Pre Screen</div>
+              <div className="flex items-center">Interview</div>
+              <div className="flex items-center">Overall</div>
+              <div className="flex items-center">Status</div>
               <div className="flex items-center">Action</div>
             </div>
 
@@ -1282,7 +1051,24 @@ const CandidateApplicationList: React.FC<
                 <div>{renderScore(user.preScreenScore)}</div>
                 <div>{renderScore(user.interviewScore)}</div>
                 <div>{overallScore(user.overallScore)}</div>
-                <div>{renderStatus(user.status)}</div>
+                <div className="w-1/5">
+                  <select
+                    value={user.status}
+                    onChange={(e) =>
+                      handleStatusChange(user.id, e.target.value as UserStatus)
+                    }
+                    className={`p-2 rounded-md ${getStatusStyles(user.status)}`}
+                  >
+                    <option value={user.status}>{user.status}</option>
+                    {(statusOptions[user.status as UserStatus] ?? []).map(
+                      (status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </div>
                 <div className="flex space-x-2">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"

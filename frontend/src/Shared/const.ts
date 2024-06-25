@@ -7,6 +7,7 @@ export enum PATHS {
   INTERVIEW_START = "/",
   HOME = "/interview",
   FEEDBACK = "/feedback",
+  SIGN_IN_CHOICE = "/sign-in-choice"
 }
 
 export type StatusToProgress = {

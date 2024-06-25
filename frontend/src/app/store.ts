@@ -4,6 +4,7 @@ import feedbackReducer from "./features/feedbackSlice";
 import questionReducer from "./features/questionSlice";
 import solutionReducer from "./features/solutionSlice";
 import userReducer from "./features/userSlice";
+import userTypeReducer from "./features/userTypeSlice";
 import stateMiddleware from "./stateMiddleware";
 import modeMiddleware from "./modeMiddleware";
 
@@ -26,7 +27,7 @@ const store = configureStore({
     question: questionReducer,
     solution: solutionReducer,
     user: userReducer,
-
+    userType: userTypeReducer,
     // Add other reducers here...
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware()

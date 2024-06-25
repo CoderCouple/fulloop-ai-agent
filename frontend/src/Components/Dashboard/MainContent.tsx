@@ -13,25 +13,30 @@ interface MainContentProps {
   setSelectedIcon: (iconId: number) => void;
 }
 
-const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon }) => {
+const MainContent: React.FC<MainContentProps> = ({
+  selectedIcon,
+  setSelectedIcon,
+}) => {
   const [step, setStep] = useState(1);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [selectedAdditionalSkills, setSelectedAdditionalSkills] = useState<
     string[]
   >([]);
   const [formOneValid, setFormOneValid] = useState(false);
-// @ts-ignore
+  // @ts-ignore
 
   const [formTwoValid, setFormTwoValid] = useState(false);
   const [jobTitle, setJobTitle] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [jobLocation, setJobLocation] = useState("");
-// @ts-ignore
+  // @ts-ignore
 
   const [isFormInValid, setIsFormInValid] = useState(false);
-// @ts-ignore
+  // @ts-ignore
 
-  const [errorMessage, setIsErrorMessage] = useState("Please fill in this field")
+  const [errorMessage, setIsErrorMessage] = useState(
+    "Please fill in this field"
+  );
 
   const [salaryType, setSalaryType] = useState("");
   const [range, setRange] = useState({ min: "", max: "" });
@@ -40,7 +45,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
   const [upTo, setUpTo] = useState("");
   const handleNextStep = () => {
     if (!formOneValid) {
-      setIsFormInValid(true)
+      setIsFormInValid(true);
     }
     if (step === 1 && formOneValid) {
       setStep(step + 1);
@@ -230,19 +235,8 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
     toolbar: true,
     toolbarSticky: false,
     height: 300,
-    buttons: [
-      "bold",
-      "italic",
-      "underline",
-      "|",
-      "ul",
-      "ol",
-      "|",
-      "link",
-      "|",
-    ],
+    buttons: ["bold", "italic", "underline", "|", "ul", "ol", "|", "link", "|"],
     toolbarContainer: "toolbar-bottom",
-    
   };
 
   const formPartOne = () => {
@@ -281,7 +275,11 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   onChange={(e) => setJobTitle(e.target.value)}
                 />
               </div>
-              {isFormInValid && jobTitle === "" && <p className="text-primary-500 -mt-2 mb-2 text-sm">Please enter the Job Title</p>}
+              {isFormInValid && jobTitle === "" && (
+                <p className="text-primary-500 -mt-2 mb-2 text-sm">
+                  Please enter the Job Title
+                </p>
+              )}
 
               {/* Type of Employment */}
               <div className="mb-3">
@@ -289,7 +287,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   htmlFor="employmentType"
                   className="block text-sm font-medium leading-6 text-gray-900"
                 >
-                  Type of Employment <span className="text-primary-500">*</span>
+                  Type of Employment <span className="text-red-500">*</span>
                 </label>
                 <select
                   id="employmentType"
@@ -309,8 +307,11 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                 </select>
               </div>
 
-              {isFormInValid && employmentType === "" && <p className="text-primary-500 -mt-2 mb-2 text-sm">Please enter the Employment Type</p>}
-
+              {isFormInValid && employmentType === "" && (
+                <p className="text-primary-500 -mt-2 mb-2 text-sm">
+                  Please enter the Employment Type
+                </p>
+              )}
 
               {/* Job Location */}
               <div className="mb-3">
@@ -329,8 +330,11 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   onChange={(e) => setJobLocation(e.target.value)}
                 />
               </div>
-              {isFormInValid && jobLocation === "" && <p className="text-primary-500 -mt-2 mb-2 text-sm">Please enter the Job Location</p>}
-
+              {isFormInValid && jobLocation === "" && (
+                <p className="text-primary-500 -mt-2 mb-2 text-sm">
+                  Please enter the Job Location
+                </p>
+              )}
 
               {/* Workplace Type */}
               <div className="flex gap-4">
@@ -554,13 +558,13 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                       <span
                         key={index}
                         className={`flex items-center justify-center ${
-                          index === 0 ? "bg-red-700" : "bg-red-600"
+                          index === 0 ? "bg-primary-700" : "bg-primary-600"
                         } rounded-full px-5 py-2 text-md text-white-50 mr-2 mt-1`}
                       >
                         {skill}
                         <button
                           type="button"
-                          className="ml-2 text-red-500 flex justify-center items-center"
+                          className="ml-2 text-primary-500 flex justify-center items-center"
                           onClick={() => removeSkill(skill)}
                         >
                           <div className="ml-1 border bg-white-50 rounded-full w-8 h-8 flex justify-center items-center hover:opacity-85 transition-all duration-300">
@@ -578,7 +582,11 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
           </div>
 
           <div className="mt-6 flex items-center justify-end gap-x-6">
-            <Button title="Save & Next" className="px-3 py-2.5" onClick={handleNextStep} />
+            <Button
+              title="Save & Next"
+              className="px-3 py-2.5"
+              onClick={handleNextStep}
+            />
           </div>
         </form>
       </div>
@@ -615,7 +623,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   value={content}
                   config={config}
                   onBlur={(newContent) => setContent(newContent)}
-// @ts-ignore
+                  // @ts-ignore
 
                   onChange={(newContent) => {}}
                 />
@@ -633,7 +641,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                   value={content}
                   config={config2}
                   onBlur={(newContent) => setContent(newContent)}
-// @ts-ignore
+                  // @ts-ignore
 
                   onChange={(newContent) => {}}
                 />
@@ -667,12 +675,12 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
                     {selectedAdditionalSkills.map((skill, index) => (
                       <span
                         key={index}
-                        className="flex items-center justify-center bg-red-700 rounded-full px-3 py-1.5 text-md text-white-50 mr-2 mt-1"
+                        className="flex items-center justify-center bg-primary-700 rounded-full px-3 py-1.5 text-md text-white-50 mr-2 mt-1"
                       >
                         {skill}
                         <button
                           type="button"
-                          className="ml-2 text-red-500 flex justify-center items-center"
+                          className="ml-2 text-primary-500 flex justify-center items-center"
                           onClick={() => removeAdditionalSkill(skill)}
                         >
                           <div className="border bg-white-50 rounded-full w-8 h-8 flex justify-center items-center hover:opacity-85 transition-all duration-300">
@@ -700,7 +708,10 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
         return (
           <div>
             <div>
-              <JobList selectedIcon={selectedIcon} setSelectedIcon={setSelectedIcon}/>
+              <JobList
+                selectedIcon={selectedIcon}
+                setSelectedIcon={setSelectedIcon}
+              />
             </div>
           </div>
         );
@@ -708,41 +719,46 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
         return (
           <div>
             <div>
-              <CandidateApplicationList selectedIcon={selectedIcon} setSelectedIcon={setSelectedIcon}/>
+              <CandidateApplicationList
+                selectedIcon={selectedIcon}
+                setSelectedIcon={setSelectedIcon}
+              />
             </div>
           </div>
         );
       case 3:
-        return (<div className="">
-          <div>
-            <div className="flex justify-between pl-4 pr-8 mt-6">
-              <div className="flex justify-center items-center">
-                <h1 className="font-semibold text-xl">Post a Job</h1>
-                {/* <img
+        return (
+          <div className="">
+            <div>
+              <div className="flex justify-between pl-4 pr-8 mt-6">
+                <div className="flex justify-center items-center">
+                  <h1 className="font-semibold text-xl">Post a Job</h1>
+                  {/* <img
                   src="/assets/laptopUser.webp"
                   alt=""
                   className="w-12 h-12"
                 /> */}
-              </div>
-              <div className="flex gap-4">
-                {/* <Button
+                </div>
+                <div className="flex gap-4">
+                  {/* <Button
                   title="Save to Draft"
                   className="bg-white-50 text-primary-800 hover:bg-primary-700 hover:text-white-50 transition-colors duration-300"
                 /> */}
-                <button className="text-primary-700 border bg-white-50 rounded-md px-6 hover:bg-primary-700 hover:text-white-50 transition-all duration-300">
-                  Save to Draft
-                </button>
-                <Button title="Publish" />
+                  <button className="text-primary-700 border bg-white-50 rounded-md px-6 hover:bg-primary-700 hover:text-white-50 transition-all duration-300">
+                    Save to Draft
+                  </button>
+                  <Button title="Publish" />
+                </div>
+              </div>
+              <div className="rounded-xl bg-white-50 border custom__width px-10 py-6 mt-6 mx-3">
+                <Stepper currentStep={step} setStep={setStep} />
+
+                {step === 1 && formPartOne()}
+                {step === 2 && formPartTwo()}
               </div>
             </div>
-            <div className="rounded-xl bg-white-50 border custom__width px-10 py-6 mt-6 mx-3">
-              <Stepper currentStep={step} setStep={setStep} />
-
-              {step === 1 && formPartOne()}
-              {step === 2 && formPartTwo()}
-            </div>
           </div>
-        </div>);
+        );
       case 4:
         return <div>Content for Icon 4</div>;
       default:
@@ -750,7 +766,7 @@ const MainContent: React.FC<MainContentProps> = ({ selectedIcon, setSelectedIcon
     }
   };
   return (
-    <div className=" w-full flex-grow p-4 bg-gradient-to-b from-red-200 to-white-100 custom__height--jd">
+    <div className=" w-full flex-grow p-4 bg-gradient-to-b from-primary-200 to-white-100 custom__height--jd">
       {renderContent()}
     </div>
   );

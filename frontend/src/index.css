@@ -63,11 +63,22 @@
 .input-field:focus {
   outline: none; 
   border-color: transparent; 
-  border-bottom: 2px solid rgba(255, 0, 0, 0.41); 
+  border-bottom: 2px solid #9d92f2; 
   box-shadow: none; 
 }
 
 .input-field:hover {
+  background-color: #f1f5f9; 
+  cursor: pointer;
+}
+.input-field-options:focus {
+  outline: none; 
+  border-color: transparent; 
+  border-bottom: 2px solid #9d92f2; 
+  box-shadow: none; 
+}
+
+.input-field-options:hover {
   background-color: #f1f5f9; 
   cursor: pointer;
 }
@@ -88,7 +99,7 @@
   top: 0.45em;
   width: 0.6em;
   height: 0.6em;
-  background-color: #fca5a5; /* Light red */
+  background-color: #9d92f2; /* Light red */
   border-radius: 50%;
 }
 

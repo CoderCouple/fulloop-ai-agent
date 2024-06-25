@@ -1,5 +1,6 @@
 import { UserButton, useUser } from "@clerk/clerk-react";
 import { BoltIcon } from "@heroicons/react/20/solid";
+import { BellIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import { useEffect, useState } from "react";
 
@@ -40,22 +41,19 @@ export default function TopBar() {
         </div>
         <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
           <div className="flex items-center border border-gray-300 rounded-full px-2 py-1 sm:px-3 sm:py-2">
-            <img
+            {/* <img
               src="/assets/dashboard_search.svg"
               alt="Dashboard Search"
               className="w-3 sm:w-5 md:w-6"
-            />
+            /> */}
+            <MagnifyingGlassIcon className="text-primary-500 w-3 sm:w-5 md:w-6"/>
             <input
               type="text"
               placeholder={placeholder}
               className="ml-2 bg-transparent focus:outline-none text-gray-400 text-xs sm:text-sm md:text-base placeholder-gray-400 sm:max-w-36 md:max-w-40 max-w-12"
             />
           </div>
-          <img
-            src="/assets/dashboard_topbar_notificationIcon.svg"
-            alt="Notification Icon"
-            className="w-4 sm:w-5 md:w-6 mx-1 sm:mx-2 cursor-pointer"
-          />
+          <BellIcon className="w-4 sm:w-5 md:w-6 mx-1 sm:mx-2 cursor-pointer text-primary-500"/>
           {/* <button className="flex items-center bg-primary-700 rounded-md px-2 py-1 sm:px-4 sm:py-2 gap-1 sm:gap-2">
             <img
               src="/assets/dashboard_topbar_flash.svg"
@@ -66,7 +64,7 @@ export default function TopBar() {
               Upgrade
             </p>
           </button> */}
-          <Button title="Upgrade" StartIcon={BoltIcon} />
+          <Button title="Upgrade" StartIcon={BoltIcon} className="bg-primary-700 hover:bg-primary-500"/>
           {/* <div className="flex rounded-full justify-center items-center">
             {user.user?.imageUrl ? (
               <img
