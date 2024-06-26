@@ -3,10 +3,10 @@
 import { PhotoIcon, UserCircleIcon } from "@heroicons/react/24/solid";
 import Button from "@src/Shared/Button/Button";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
-import Stepper from "./Stepper";
 import JoditEditor from "jodit-react";
 import JobList from "./JobList";
 import CandidateApplicationList from "./CandidateApplicationList";
+import Stepper from "../Stepper/Stepper";
 
 interface MainContentProps {
   selectedIcon: number;
@@ -622,7 +622,7 @@ const MainContent: React.FC<MainContentProps> = ({
                   ref={editor}
                   value={content}
                   config={config}
-                  onBlur={(newContent) => setContent(newContent)}
+                  onBlur={(newContent: any) => setContent(newContent)}
                   // @ts-ignore
 
                   onChange={(newContent) => {}}
@@ -640,7 +640,7 @@ const MainContent: React.FC<MainContentProps> = ({
                   ref={editor}
                   value={content}
                   config={config2}
-                  onBlur={(newContent) => setContent(newContent)}
+                  onBlur={(newContent: any) => setContent(newContent)}
                   // @ts-ignore
 
                   onChange={(newContent) => {}}

@@ -6,14 +6,14 @@ import clsx from "clsx";
 import { IRootState } from "@src/app/store";
 import { addMessage } from "@src/app/features/sessionSlice";
 import { useEffect, useRef, useState } from "react";
-import useSpeechToText from "./speech";
+import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
 import { useUser } from "@clerk/clerk-react";
-import { useAISpeaker } from "./Speaker";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 import usePreptor from "../Preptor/Preptor2";
 import AIAvatar from "./AIAvatar";
 import { logEvents } from "@src/firebase/service/TelemetryService";
 import { getUTCNow } from "@src/Shared/Utils";
+import { useTTS } from "../Preptor/TextToSpeech";
 
 const ChatWindow = () => {
   const messages = useSelector(
@@ -23,15 +23,20 @@ const ChatWindow = () => {
   const isInterviewStart = messages.length > 1;
   const [isMute, setIsMute] = useState(false);
 
-  const { isAvatarSpeaking, stopAvatarSpeaking, pause } = useAISpeaker({
-    ...messages[messages.length - 1],
-    isMute,
-  });
+  // const { isAvatarSpeaking, stopAvatarSpeaking, pause } = useAISpeaker({
+  //   ...messages[messages.length - 1],
+  //   isMute,
+  // });
 
   const clerkUser = useUser();
   const dispatch = useDispatch();
   const [inputMessage, setInputMessage] = useState("");
-  const { isWaiting, getPreptorMessage } = usePreptor();
+  const { isWaiting, getPreptorMessage, latestSummary } = usePreptor();
+  const {
+    stopAudio,
+    loading: ttsLoading,
+    isAvatarSpeaking,
+  } = useTTS({ summary: latestSummary, isMute });
 
   const {
     isListening,
@@ -100,7 +105,8 @@ const ChatWindow = () => {
   const onClickMute = () => {
     setIsMute(true);
     if (isAvatarSpeaking) {
-      stopAvatarSpeaking();
+      // stopAvatarSpeaking();
+      stopAudio();
     }
     const event = {
       name: "Mute ",
@@ -125,10 +131,11 @@ const ChatWindow = () => {
     <div className="flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50 w-full">
       <AIAvatar
         isAIAvatarSpeaking={isAvatarSpeaking}
-        stopAvatarSpeaking={stopAvatarSpeaking}
+        stopAvatarSpeaking={stopAudio}
         interviewStart={isInterviewStart}
         isMute={isMute}
         onClickMute={onClickMute}
+        ttsLoading={ttsLoading}
         onClickUnMute={() => {
           setIsMute(false);
           const event = {
@@ -207,11 +214,12 @@ const ChatWindow = () => {
         </div>
         <div className="pt-2 flex bg-white-50 px-4 pb-4 rounded-b-3xl items-center">
           <button
-            disabled={isWaiting}
+            disabled={isWaiting || ttsLoading}
             style={{ color: "GrayText" }}
             className="text-black-500 cursor-pointer"
             onClick={() => {
-              pause();
+              // pause();
+              stopAudio();
               onRecordClick();
               const event = {
                 name: "MicrophoneIcon ",
@@ -226,8 +234,9 @@ const ChatWindow = () => {
               className={clsx("-ml-0.5 h-10 w-10 rounded-full p-1 me-2", {
                 [microphoneActive
                   ? "text-white-50 bg-main-color-900"
-                  : "border-main-color-900 text-main-color-900 border-2"]:
-                  !isWaiting,
+                  : "border-main-color-900 text-main-color-900 border-2"]: !(
+                  isWaiting || ttsLoading
+                ),
               })}
             />
           </button>
@@ -283,7 +292,7 @@ const ChatWindow = () => {
             StartIcon={PaperAirplaneIcon}
             className="rounded-full ms-2 pe-0"
             onClick={clickSend}
-            disabled={isWaiting}
+            disabled={isWaiting || ttsLoading}
           />
         </div>
       </div>

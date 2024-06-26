@@ -18,13 +18,16 @@ import {
   updateYourSolution,
 } from "@src/app/features/solutionSlice";
 import { InterviewTypes } from "@src/Shared/const";
-import { preptor_prompt, proctor_prompt } from "./Assistant";
+import {  proctor_prompt } from "./Assistant";
 import { getUTCNow } from "@src/Shared/Utils";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
   const [isWaiting, setIsWaiting] = useState(false);
   const [interviewCompleted, setInterviewCompleted] = useState(false);
+  const [latestSummary, setLatestSummary] = useState(
+    "Please read the problem and explain your approach. Let me know if you have any questions."
+  );
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
   //const firebase = useFirebase();
@@ -47,7 +50,7 @@ const usePreptor = () => {
     const message =
       interviewType === InterviewTypes.SCREENING_INTERVIEW
         ? `${proctor_prompt} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
-        : preptor_prompt +
+        : proctor_prompt +
           " Now, Start the interview and provide the skeleton code in programming language " +
           session.language.name;
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
@@ -195,10 +198,10 @@ const usePreptor = () => {
       const mode = JSONOutput.mode;
       const outputMessage = JSONOutput.output;
       const details = JSONOutput.details;
+      const summary = JSONOutput.output_short;
       sendMessage(outputMessage);
       processMode(mode);
-      //console.log(outputMessage);
-      //console.log(details);
+      setLatestSummary(summary);
 
       if (
         mode !== "questioning" &&
@@ -240,11 +243,11 @@ const usePreptor = () => {
       //console.log("in catch");
       //sendMessage(message);
     }
-    //firebase.saveState("parsePreptorMessageJSON - Preptor2");
   };
 
   return {
     isWaiting,
+    latestSummary,
     getPreptorMessage,
     startInterview,
     exitInterview,

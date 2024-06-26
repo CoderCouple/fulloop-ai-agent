@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import TopBar from "@src/Components/Navigation/TopBar";
 import Feedback from "@src/Components/FeedbackScreen/Feedback";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
@@ -11,6 +11,7 @@ import InterviewStart from "../InterviewStartPage/InterviewStart";
 //import ErrorMessage from "../InterviewStartPage/Error";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
+import Prescreen from "../Prescreen/Prescreen";
 import JobDescription from "../Dashboard/JobDescription";
 // import Prescreen from "../Prescreen/Prescreen";
 
@@ -30,8 +31,6 @@ const SignedInRoutes = () => {
       window.location.assign("/");
     };
   }, []);
-
-  const location = useLocation();
   return (
     <>
       {userType === "candidate" && <TopBar />}
