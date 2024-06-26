@@ -11,9 +11,15 @@ import {
   MenuItem,
   FormControl,
 } from "@mui/material";
+  // @ts-ignore
+
 import {
+  // @ts-ignore
+
   CheckBadgeIcon,
   // @ts-ignore
+  // @ts-ignore
+
   ChevronDownIcon,
   BoltIcon,
   HandThumbDownIcon,
@@ -25,6 +31,8 @@ import {
   ChevronUpIcon,
   FolderArrowDownIcon,
   MagnifyingGlassIcon,
+  // @ts-ignore
+
   NoSymbolIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";

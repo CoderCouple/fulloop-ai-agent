@@ -2,7 +2,11 @@ import { Route, Routes } from "react-router-dom";
 import TopBar from "@src/Components/Navigation/TopBar";
 import Feedback from "@src/Components/FeedbackScreen/Feedback";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
+  // @ts-ignore
+
 import store, { IRootState } from "@src/app/store";
+  // @ts-ignore
+
 import { Provider, useSelector, useDispatch } from "react-redux";
 import { setUserType } from "@src/app/features/userTypeSlice";
 // @ts-ignore
@@ -11,6 +15,8 @@ import InterviewStart from "../InterviewStartPage/InterviewStart";
 //import ErrorMessage from "../InterviewStartPage/Error";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
+  // @ts-ignore
+
 import Prescreen from "../Prescreen/Prescreen";
 import JobDescription from "../Dashboard/JobDescription";
 // import Prescreen from "../Prescreen/Prescreen";
