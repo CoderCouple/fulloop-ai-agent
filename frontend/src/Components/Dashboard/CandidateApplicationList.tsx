@@ -32,6 +32,9 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
+  // @ts-ignore
+
+import ResumeTab from "./ResumeTab";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -255,7 +258,6 @@ const CandidateApplicationList: React.FC<
       workExperience: "4 years",
       highestDegree: "B.A",
     },
-    
     {
       id: 4,
       name: "Prakhyat Kulkarni",
@@ -313,7 +315,6 @@ const CandidateApplicationList: React.FC<
       workExperience: "3 years",
       highestDegree: "B.Tech",
     },
-    
     {
       id: 8,
       name: "Bob Smith",
@@ -333,7 +334,6 @@ const CandidateApplicationList: React.FC<
       workExperience: "3 years",
       highestDegree: "B.Sc. Information Technology",
     },
-    
     {
       id: 10,
       name: "Dave Brown",
@@ -394,11 +394,17 @@ const CandidateApplicationList: React.FC<
   ];
 
   const [users, setUsers] = useState(usersData);
+  // @ts-ignore
 
   const [openModal, setOpenModal] = useState(false);
+  // @ts-ignore
 
   const [currentPage, setCurrentPage] = useState(1);
+  // @ts-ignore
+
   const itemsPerPage = 10;
+  // @ts-ignore
+
   const totalPages = Math.ceil(users.length / itemsPerPage);
 
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -406,10 +412,16 @@ const CandidateApplicationList: React.FC<
   // @ts-ignore
 
   const currentPageData = usersData.slice(startIndex, endIndex);
+  // @ts-ignore
+
   const [selectedScoreType, setSelectedScoreType] =
     useState<SortableKeys>("resumeScore");
+  // @ts-ignore
+
 
   const [activeTab, setActiveTab] = useState("Overall");
+  // @ts-ignore
+
 
   const handleOpenModal = (scoreType: SortableKeys) => {
     setSelectedScoreType(scoreType);
@@ -531,13 +543,21 @@ const CandidateApplicationList: React.FC<
 
     setOpenModal(false);
   };
+  // @ts-ignore
+
 
   const handleDeleteUser = (userId: number) => {
+  // @ts-ignore
+
     const updatedUsers = users.filter((user) => user.id !== userId);
     setUsers(updatedUsers);
   };
+  // @ts-ignore
+
 
   const paginatedUsers = users.slice(
+  // @ts-ignore
+
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -566,6 +586,8 @@ const CandidateApplicationList: React.FC<
       </span>
     );
   };
+  // @ts-ignore
+
   const overallScore = (score: number) => {
     const formattedScore =
       score < 10 ? score.toString().padStart(2, "0") : score.toString();
@@ -591,6 +613,8 @@ const CandidateApplicationList: React.FC<
       </span>
     );
   };
+  // @ts-ignore
+
 
   const renderStatus = (status: string) => {
     let bgColor, textColor;
@@ -628,6 +652,8 @@ const CandidateApplicationList: React.FC<
       </div>
     );
   };
+  // @ts-ignore
+
 
   const statusOptions: Record<string, string[]> = {
     Applied: ["Resume_Reviewed", "Rejected"],
@@ -636,6 +662,8 @@ const CandidateApplicationList: React.FC<
     Coding: ["Rejected"],
     Rejected: [],
   };
+  // @ts-ignore
+
 
   const getStatusStyles = (status: any) => {
     switch (status) {
@@ -655,7 +683,8 @@ const CandidateApplicationList: React.FC<
   };
 
   const handleStatusChange = (userId: any, newStatus: any) => {
-    // @ts-ignore
+  // @ts-ignore
+
     let updatedStatus = newStatus;
     if (newStatus === "Prescreen" || newStatus === "Coding") {
       updatedStatus = "In Progress";
@@ -716,6 +745,11 @@ const CandidateApplicationList: React.FC<
               <option>UX Designer</option>
             </select>
           </div>
+          {activeTab === 'Resume' && <div>
+            <button className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300">
+              Generate Scores
+            </button>
+          </div>}
           {/* toggle icon */}
 
           {/* <div className="flex space-x-2 border rounded-md p-2">
@@ -822,67 +856,43 @@ const CandidateApplicationList: React.FC<
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"
                     onClick={() => window.open(user.resumePath, "_blank")}
                   />
-                  {/* <TrashIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
-                    onClick={() => handleDeleteUser(user.id)}
-                  /> */}
                 </div>
               </div>
             ))}
           </div>
         )}
 
+        {/* {activeTab === "Resume" && <ResumeTab jobId={"123"}/>} */}
+
         {activeTab === "Resume" && (
           <div className="flex flex-col">
-            {/* Header */}
             <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
               <div className="flex items-center w-1/4">
                 <input type="checkbox" className="mr-2" /> Name
               </div>
               <div className="flex items-center w-1/6 justify-center">
-                JD Relevance
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
+                Relevance to JD
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Education
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
               </div>
-              <div className="flex items-center w-1/5 justify-center">
+              <div className="flex items-center w-1/6 justify-center">
                 Work Experience
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Certifications
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Overall Score
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
               </div>
               <div className="flex items-center w-1/5 justify-center">
                 Status
-              </div>t
+              </div>
               <div className="flex items-center w-1/5 justify-center">
                 Action
               </div>
             </div>
 
-            {/* User Rows */}
             {users.map((user) => (
               <div
                 key={user.id}

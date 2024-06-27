@@ -2,9 +2,8 @@ import { Route, Routes } from "react-router-dom";
 import TopBar from "@src/Components/Navigation/TopBar";
 import Feedback from "@src/Components/FeedbackScreen/Feedback";
 import InterviewScreen from "@src/Components/InterviewScreen/InterviewScreen";
-import store, { IRootState } from "@src/app/store";
-import { Provider, useSelector, useDispatch } from "react-redux";
-import { setUserType } from "@src/app/features/userTypeSlice";
+import store from "@src/app/store";
+import { Provider } from "react-redux";
 // @ts-ignore
 
 import InterviewStart from "../InterviewStartPage/InterviewStart";
@@ -25,15 +24,15 @@ import Prescreen from "../Prescreen/Prescreen";
 
 const SignedInRoutes = () => {
   const { signOut } = useAuth();
-  const dispatch = useDispatch();
-  const userType = useSelector((state: IRootState) => state.userType.userType);
-  console.log(userType);
+  
+  const storedUserType = localStorage.getItem("userType");
+  console.log(storedUserType);
 
   useEffect(() => {
-    const storedUserType = localStorage.getItem("userType");
-    if (storedUserType) {
-      dispatch(setUserType(storedUserType));
-    }
+    // const storedUserType = localStorage.getItem("userType");
+    // if (storedUserType) {
+    //   dispatch(setUserType(storedUserType));
+    // }
     window.onpopstate = () => {
       signOut();
       window.location.assign("/");
@@ -41,9 +40,9 @@ const SignedInRoutes = () => {
   }, []);
   return (
     <Provider store={store}>
-      {userType === "candidate" && <TopBar />}
+      {storedUserType === "candidate" && <TopBar />}
       <Routes>
-        {userType === "candidate" && (
+        {storedUserType === "candidate" && (
           <>
             <Route
               path="/"
@@ -75,7 +74,7 @@ const SignedInRoutes = () => {
             <Route path="prescreen" element={<Prescreen />} />
           </>
         )}
-        {userType === "client" && (
+        {storedUserType === "client" && (
           <>
             <Route
               path="/"
