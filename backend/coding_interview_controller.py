@@ -3,6 +3,8 @@ from firebase_admin import credentials, firestore, initialize_app
 import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
+from dotenv import load_dotenv
+import os 
 
 
 app1 = FastAPI()
@@ -55,13 +57,14 @@ async def EvaluateCoding(usr_id: str) -> str:
     interview_data = await FormatExample(usr_id)
     data_json = json.loads(interview_data)
 
+    load_dotenv()
     llm = ChatOpenAI(
         model="gpt-4o",
         temperature=0,
         max_tokens=None,
         timeout=None,
         max_retries=2,
-        api_key="***REMOVED***",
+        api_key=os.getenv('OPENAI_API_KEY'),
     )
 
     user_instruction = "Here is the input which  JSON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
