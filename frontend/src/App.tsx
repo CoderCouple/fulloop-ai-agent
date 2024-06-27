@@ -8,6 +8,8 @@ import {
 } from "@clerk/clerk-react";
 import SignedOutRoutes from "@src/Components/Routes/SignedOutRoutes";
 import SignedInRoutes from "./Components/Routes/SignedInRoutes";
+import store from "@src/app/store";
+import { Provider } from "react-redux";
 
 //const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const PUBLISHABLE_KEY = import.meta.env.VITE_PUBLISHABLE_KEY as string;
@@ -33,12 +35,15 @@ function App() {
         // signInUrl={SIGNIN_URL}
       >
         <ClerkLoaded>
+        <Provider store={store}>
+
           <SignedIn>
             <SignedInRoutes />
           </SignedIn>
           <SignedOut>
             <SignedOutRoutes />
           </SignedOut>
+        </Provider>
         </ClerkLoaded>
       </ClerkProvider>
     </BrowserRouter>

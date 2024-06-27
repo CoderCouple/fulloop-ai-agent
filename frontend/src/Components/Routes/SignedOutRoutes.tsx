@@ -1,12 +1,22 @@
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Route, Routes } from "react-router-dom";
 import LandingPage from "../LandingPage/LandingPage";
+import SignInChoice from "../SignInChoice/SignInChoice";
+
+
+
 
 const SignedOutRoutes = () => {
   return (
     <>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route
+          path="sign-in-choice"
+          element={
+            <SignInChoice />
+          }
+        />
         <Route
           path="sign-in"
           element={
