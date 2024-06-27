@@ -20,3 +20,97 @@
   align-items: center; */
   background-color: #EAEAEA;
 }
+
+*{
+  @apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700 font-sans
+}
+
+.custom__height {
+  @apply sm:h-[90vh] h-[95vh]
+}
+
+.custom__height--jd {
+  @apply h-[30vh]
+}
+
+.custom__width {
+  @apply w-[89vw]
+}
+
+.input-field {
+  border: 1px solid rgb(239, 232, 232);
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: white; /* bg-white-50 */
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.input-field-options {
+  border: 1px solid rgb(239, 232, 232);
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background-color: white; /* bg-white-50 */
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.input-field-options:hover {
+  background-color: #f1f5f9; 
+}
+
+.input-field:focus {
+  outline: none; 
+  border-color: transparent; 
+  border-bottom: 2px solid #9d92f2; 
+  box-shadow: none; 
+}
+
+.input-field:hover {
+  background-color: #f1f5f9; 
+  cursor: pointer;
+}
+.input-field-options:focus {
+  outline: none; 
+  border-color: transparent; 
+  border-bottom: 2px solid #9d92f2; 
+  box-shadow: none; 
+}
+
+.input-field-options:hover {
+  background-color: #f1f5f9; 
+  cursor: pointer;
+}
+
+.no-job {
+  @apply h-[60vh] w-[120%] ml-0
+}
+
+.custom-bullet {
+  position: relative;
+  padding-left: 1.5em;
+}
+
+.custom-bullet::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.6em;
+  height: 0.6em;
+  background-color: #9d92f2; /* Light red */
+  border-radius: 50%;
+}
+
+.custom-bullet::after {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.6em;
+  width: 0.3em;
+  height: 0.3em;
+  background-color: white;
+  border-radius: 50%;
+}
+
