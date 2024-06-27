@@ -840,23 +840,43 @@ const CandidateApplicationList: React.FC<
                 <input type="checkbox" className="mr-2" /> Name
               </div>
               <div className="flex items-center w-1/6 justify-center">
-                Relevance to JD
+                JD Relevance
+                <Bars3Icon
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Education
+                <Bars3Icon
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
-              <div className="flex items-center w-1/6 justify-center">
+              <div className="flex items-center w-1/5 justify-center">
                 Work Experience
+                <Bars3Icon
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Certifications
+                <Bars3Icon
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
               <div className="flex items-center w-1/6 justify-center">
                 Overall Score
+                <Bars3Icon
+                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
+                  onClick={() => handleOpenModal("resumeScore")}
+                />
               </div>
               <div className="flex items-center w-1/5 justify-center">
                 Status
-              </div>
+              </div>t
               <div className="flex items-center w-1/5 justify-center">
                 Action
               </div>

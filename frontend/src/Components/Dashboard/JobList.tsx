@@ -2,7 +2,6 @@ import {
   ChevronRightIcon,
   EllipsisHorizontalIcon,
   // @ts-ignore
-
   EllipsisVerticalIcon,
   UsersIcon,
 } from "@heroicons/react/20/solid";
@@ -24,6 +23,7 @@ import {
 } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
+import { postBulkUpload } from "@src/api/B2BAPI";
 import { useEffect, useRef, useState } from "react";
 
 interface JobListProps {
@@ -34,7 +34,7 @@ interface JobListProps {
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const initialJobsData = [
     {
-      id: 0,
+      id: "123",
       jobTitle: "Software Engineer",
       status: "Published",
       jobSummary:
@@ -72,7 +72,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
     {
-      id: 1,
+      id: "1",
       jobTitle: "Backend Developer",
       status: "Draft",
       jobSummary:
@@ -102,7 +102,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
     {
-      id: 2,
+      id: "2",
       jobTitle: "Frontend Developer",
       status: "Published",
       jobSummary:
@@ -132,7 +132,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
     {
-      id: 3,
+      id: "3",
       jobTitle: "DevOps Engineer",
       status: "Published",
       jobSummary:
@@ -162,7 +162,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
     {
-      id: 4,
+      id: "4",
       jobTitle: "Data Scientist",
       status: "Draft",
       jobSummary:
@@ -192,7 +192,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       ],
     },
     {
-      id: 5,
+      id: "5",
       jobTitle: "Full Stack Developer",
       status: "Published",
       jobSummary:
@@ -226,66 +226,89 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const [activeJobs, setActiveJobs] = useState(initialJobsData.length);
   // @ts-ignore
-  const [bulkUploadJobId, setBulkUploadJobId] = useState<number | null>(null);
+  const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
   const [jobs, setJobs] = useState(initialJobsData);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useEffect(() => {}, [jobs]);
 
-  }, [jobs])
-
-  const toggleBulkUploadDropdown = (jobId: number) => {
+  const toggleBulkUploadDropdown = (jobId: string) => {
     setBulkUploadJobId((prevJobId) => (prevJobId === jobId ? null : jobId));
-    setIsOpen(!isOpen)
+    setIsOpen(!isOpen);
   };
 
-  const handleBulkUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBulkUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const files = event.target.files;
-    if (files) {
-      const numberOfFiles = files.length;
-      updateJobAppliedCount(bulkUploadJobId!, numberOfFiles);
+    if (!files || !bulkUploadJobId) {
+      alert("Cannot upload files");
+      return;
+    }
+    try {
+      const response = await postBulkUpload(bulkUploadJobId, files);
+      console.log(response)
+      if (response.result === "success") {
+        alert("Files have been successfully uploaded");
+        updateJobAppliedCount(bulkUploadJobId, files.length);
+      }
+    } catch (error) {
+      console.log("Error", error)
+      alert(error)
+
+    } finally {
+      // Reset state after upload
       setBulkUploadJobId(null);
-      alert(`Successfully uploaded ${numberOfFiles} files.`);
+      setIsOpen(false);
+      // Clear the file input value to allow re-upload of the same file
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
-  const updateJobAppliedCount = (jobId: number, count: number) => {
+  const updateJobAppliedCount = (jobId: string, count: number) => {
     setJobs((prevJobs) =>
       prevJobs.map((job) =>
-        job.id === jobId ? { ...job, applied: job.applied + count } : job
+        job.id === jobId ? { ...job, applied: (Number(job.applied) + count) } : job
       )
     );
   };
 
+
   const handleResumeBulkUploadClick = () => {
-    fileInputRef.current?.click();
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
   };
-  
+
   // @ts-ignore
   const [archivedJobs, setArchivedJobs] = useState(0);
   const [activeTab, setActiveTab] = useState("active");
 
-  const [activeJobId, setActiveJobId] = useState(0);
+  const [activeJobId, setActiveJobId] = useState("123");
   // @ts-ignore
 
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const handleClickOutside = (event: MouseEvent) => {
-    if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-      setIsOpen(false);
-    }
-  };
 
   useEffect(() => {
-    document.addEventListener('mousedown', handleClickOutside);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+        setBulkUploadJobId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
 
   const jobClicked = jobs.find((job) => job.id === activeJobId);
 
@@ -379,7 +402,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               <div
                 key={index}
                 className={`p-4 mb-4 bg-white border rounded-lg shadow-md cursor-pointer hover:bg-gray-100 transition-all duration-300 ${
-                  activeJobId === index
+                  Number(activeJobId) === index
                     ? "border-primary-500"
                     : "hover:shadow-lg"
                 }`}
@@ -542,34 +565,35 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       <option value="Archive">Archive</option>
                       <option value="Duplicate">Duplicate</option>
                     </select>
-                    <div ref={dropdownRef}
-                    className= "relative border border-gray-400 rounded-full p-1 hover:bg-primary-700 hover:text-white-50 transition-all duration-300 cursor-pointer"
-                    onClick={() => toggleBulkUploadDropdown(jobClicked.id)}
-                  >
-                    <EllipsisHorizontalIcon className="w-6 h-6 text-gray-800 hover:text-white-50 transition-all duration-300" />
-                    {bulkUploadJobId === jobClicked.id && isOpen && (
-                      <div className="absolute bg-white-50 shadow-lg rounded-lg mt-2 right-0 text-black-950 z-10 w-44 h-8 flex items-center justify-center border border-black-800">
-                        <div
-                          className="cursor-pointer hover:bg-gray-100"
-                          onClick={() => {
-                            handleResumeBulkUploadClick();
-                            setBulkUploadJobId(null);
-                          }}
-                        >
-                          Resume Bulk Upload
+                    <div
+                      ref={dropdownRef}
+                      className="relative border border-gray-400 rounded-full p-1 hover:bg-primary-700 hover:text-white-50 transition-all duration-300 cursor-pointer"
+                      onClick={() => toggleBulkUploadDropdown(jobClicked.id)}
+                    >
+                      <EllipsisHorizontalIcon className="w-6 h-6 text-gray-800 hover:text-white-50 transition-all duration-300" />
+                      {bulkUploadJobId === jobClicked.id && isOpen && (
+                        <div className="absolute bg-white-50 shadow-lg rounded-lg mt-2 right-0 text-black-950 z-10 w-44 h-8 flex items-center justify-center border border-black-800">
+                          <div
+                            className="cursor-pointer hover:bg-gray-100"
+                            onClick={() => {
+                              handleResumeBulkUploadClick();
+                              setBulkUploadJobId(null);
+                            }}
+                          >
+                            Resume Bulk Upload
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    {/* Hidden file input */}
-                    <input
-                      type="file"
-                      multiple
-                      accept="application/pdf"
-                      ref={fileInputRef}
-                      className="hidden"
-                      onChange={handleBulkUpload}
-                    />
-                  </div>
+                      )}
+                      {/* Hidden file input */}
+                      <input
+                        type="file"
+                        multiple
+                        accept="application/pdf"
+                        ref={fileInputRef}
+                        className="hidden"
+                        onChange={handleBulkUpload}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center mb-4">
