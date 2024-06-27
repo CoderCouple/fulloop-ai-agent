@@ -3,7 +3,7 @@ from firebase_admin import credentials, firestore, initialize_app
 import json
 
 
-app = FastAPI()
+app1 = FastAPI()
 
 # Initialize Firebase
 cred = credentials.Certificate('serviceAccountKey_Prod.json')
@@ -38,7 +38,7 @@ async def FormatExample(usr_id: str) -> str:
 
     return json.dumps(output)
 
-@app.get("/codingInterview")
+@app1.get("/interview")
 async def get_format_example(usr_id: str):
     try:
         result = await FormatExample(usr_id)
