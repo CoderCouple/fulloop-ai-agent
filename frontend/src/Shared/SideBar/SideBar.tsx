@@ -64,7 +64,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
             key={icon.id}
             className="p-2 pb-8 rounded-md bg-white flex justify-center items-center"
           >
-            <img src={icon.src} alt={icon.alt} className="-mb-4 w-6 h-6" />
+            <img src={icon.src} alt={icon.alt} className="-mb-8 w-6 " />
           </button>
         ))}
       </div>

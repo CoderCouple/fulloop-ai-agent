@@ -19,7 +19,9 @@ const Stepper: React.FC<StepperProps> = ({ currentStep, setStep }) => {
           key={step.number}
           onClick={() => setStep(step.number)}
           className={`cursor-pointer p-2 rounded-md ${
-            currentStep === step.number ? "bg-blue-500 text-white" : "bg-gray-200"
+            currentStep === step.number
+              ? "bg-blue-500 text-white"
+              : "bg-gray-200"
           }`}
         >
           {step.label}

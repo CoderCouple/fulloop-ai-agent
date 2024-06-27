@@ -1,5 +1,4 @@
-  // @ts-ignore
-
+// @ts-ignore
 import Button from "@src/Shared/Button/Button";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";

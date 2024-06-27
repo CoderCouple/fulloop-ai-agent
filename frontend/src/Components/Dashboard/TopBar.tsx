@@ -29,12 +29,12 @@ export default function TopBar() {
       <div className="flex justify-between items-center gap-2 sm:gap-4">
         <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
           <img
-            className="w-4 h-4 sm:w-6 sm:h-6 md:w-8 md:h-8 cursor-pointer"
+            className="w-4 h-4 sm:w-5 sm:h-5 md:w-8 md:h-8 cursor-pointer"
             src="/assets/dashboard_topbar_arrow.svg"
             alt="Double Arrow"
           />
           <img
-            src="/assets/prepto_logo.svg"
+            src="/assets/prepto_logo2.jpeg"
             alt="Prepto Logo"
             className="w-28 sm:w-36 md:w-40"
           />

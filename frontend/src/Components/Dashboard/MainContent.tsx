@@ -622,7 +622,7 @@ const MainContent: React.FC<MainContentProps> = ({
                   ref={editor}
                   value={content}
                   config={config}
-                  onBlur={(newContent: any) => setContent(newContent)}
+                  onBlur={(newContent) => setContent(newContent)}
                   // @ts-ignore
 
                   onChange={(newContent) => {}}
@@ -640,7 +640,7 @@ const MainContent: React.FC<MainContentProps> = ({
                   ref={editor}
                   value={content}
                   config={config2}
-                  onBlur={(newContent: any) => setContent(newContent)}
+                  onBlur={(newContent) => setContent(newContent)}
                   // @ts-ignore
 
                   onChange={(newContent) => {}}
@@ -766,7 +766,8 @@ const MainContent: React.FC<MainContentProps> = ({
     }
   };
   return (
-    <div className=" w-full flex-grow p-4 bg-gradient-to-b from-primary-200 to-white-100 custom__height--jd">
+    // <div className=" w-full flex-grow p-4 bg-gradient-to-b from-primary-200 to-white-100 custom__height--jd">
+    <div className=" w-full flex-grow px-2 custom__height--jd">
       {renderContent()}
     </div>
   );

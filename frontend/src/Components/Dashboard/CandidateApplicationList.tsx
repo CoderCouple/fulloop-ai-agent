@@ -11,15 +11,11 @@ import {
   MenuItem,
   FormControl,
 } from "@mui/material";
-  // @ts-ignore
+// @ts-ignore
 
 import {
-  // @ts-ignore
-
   CheckBadgeIcon,
   // @ts-ignore
-  // @ts-ignore
-
   ChevronDownIcon,
   BoltIcon,
   HandThumbDownIcon,
@@ -32,11 +28,13 @@ import {
   FolderArrowDownIcon,
   MagnifyingGlassIcon,
   // @ts-ignore
-
   NoSymbolIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
+  // @ts-ignore
+
+import ResumeTab from "./ResumeTab";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -234,6 +232,12 @@ const CandidateApplicationList: React.FC<
       overallScore: 7,
       status: "Applied",
       resumePath: "/assets/resume/Abhishek Gautam.pdf",
+      jDScore: 9,
+      education: 8,
+      workExperienceScore: 4,
+      certifications: 4,
+      workExperience: "4 years",
+      highestDegree: "B.A",
     },
     {
       id: 2,
@@ -245,21 +249,14 @@ const CandidateApplicationList: React.FC<
       preScreenScore: 9,
       interviewScore: 8,
       overallScore: 9,
-      status: "Shortlisted",
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aayush Bagrecha.pdf",
-    },
-    {
-      id: 3,
-      name: "Emily Johnson",
-      email: "emily.johnson@gmail.com",
-      userImage: "/assets/users/user4.webp",
-      jobTitle: "UX Designer",
-      resumeScore: 9,
-      preScreenScore: 5,
-      interviewScore: 3,
-      overallScore: 4,
-      status: "Interviewed",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 9,
+      education: 9,
+      workExperienceScore: 7,
+      certifications: 8,
+      workExperience: "4 years",
+      highestDegree: "B.A",
     },
     {
       id: 4,
@@ -271,8 +268,14 @@ const CandidateApplicationList: React.FC<
       preScreenScore: 6,
       interviewScore: 8,
       overallScore: 7,
-      status: "Interviewed",
+      status: "Coding",
       resumePath: "/assets/resume/Prakhyat Kulkarni.pdf",
+      jDScore: 7,
+      education: 6,
+      workExperienceScore: 5,
+      certifications: 8,
+      workExperience: "4 years",
+      highestDegree: "B.A",
     },
     {
       id: 5,
@@ -284,8 +287,14 @@ const CandidateApplicationList: React.FC<
       preScreenScore: 9,
       interviewScore: 6,
       overallScore: 8,
-      status: "Shortlisted",
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 9,
+      education: 7,
+      workExperienceScore: 8,
+      certifications: 6,
+      workExperience: "2 years",
+      highestDegree: "M.Sc",
     },
     {
       id: 6,
@@ -297,134 +306,105 @@ const CandidateApplicationList: React.FC<
       preScreenScore: 4,
       interviewScore: 5,
       overallScore: 5,
-      status: "Applied",
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
-    },
-    {
-      id: 7,
-      name: "Laura Martinez",
-      email: "laura.martinez@gmail.com",
-      userImage: "/assets/users/user3.webp",
-      jobTitle: "Product Manager",
-      resumeScore: 10,
-      preScreenScore: 9,
-      interviewScore: 8,
-      overallScore: 9,
-      status: "Interviewed",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 7,
+      education: 8,
+      workExperienceScore: 2,
+      certifications: 8,
+      workExperience: "3 years",
+      highestDegree: "B.Tech",
     },
     {
       id: 8,
-      name: "James Anderson",
-      email: "james.anderson@gmail.com",
-      userImage: "/assets/users/user7.webp",
-      jobTitle: "Backend Developer",
-      resumeScore: 6,
-      preScreenScore: 5,
-      interviewScore: 7,
-      overallScore: 6,
-      status: "Rejected",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
-    },
-    {
-      id: 9,
-      name: "Mary Taylor",
-      email: "mary.taylor@gmail.com",
-      userImage: "/assets/users/user4.webp",
+      name: "Bob Smith",
+      email: "bob.smith@gmail.com",
+      userImage: "",
       jobTitle: "Frontend Developer",
       resumeScore: 7,
-      preScreenScore: 8,
+      preScreenScore: 6,
       interviewScore: 6,
-      overallScore: 7,
-      status: "Applied",
+      overallScore: 6,
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 8,
+      education: 7,
+      workExperienceScore: 5,
+      certifications: 5,
+      workExperience: "3 years",
+      highestDegree: "B.Sc. Information Technology",
     },
     {
       id: 10,
-      name: "Robert Harris",
-      email: "robert.harris@gmail.com",
+      name: "Dave Brown",
+      email: "dave.brown@gmail.com",
       userImage: "",
-      jobTitle: "QA Engineer",
-      resumeScore: 5,
-      preScreenScore: 4,
+      jobTitle: "DevOps Engineer",
+      resumeScore: 6,
+      preScreenScore: 5,
       interviewScore: 5,
       overallScore: 5,
-      status: "Rejected",
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 7,
+      education: 6,
+      workExperienceScore: 4,
+      certifications: 6,
+      workExperience: "2 years",
+      highestDegree: "B.Tech",
     },
     {
       id: 11,
-      name: "Linda Clark",
-      email: "linda.clark@gmail.com",
+      name: "Eve Davis",
+      email: "eve.davis@gmail.com",
       userImage: "",
-      jobTitle: "Database Administrator",
-      resumeScore: 8,
+      jobTitle: "Data Scientist",
+      resumeScore: 10,
       preScreenScore: 9,
       interviewScore: 10,
-      overallScore: 9,
-      status: "Shortlisted",
+      overallScore: 10,
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 10,
+      education: 10,
+      workExperienceScore: 10,
+      certifications: 9,
+      workExperience: "6 years",
+      highestDegree: "Ph.D. Data Science",
     },
     {
       id: 12,
-      name: "Christopher Lewis",
-      email: "christopher.lewis@gmail.com",
+      name: "Frank Miller",
+      email: "frank.miller@gmail.com",
       userImage: "",
-      jobTitle: "Cybersecurity Specialist",
-      resumeScore: 4,
-      preScreenScore: 6,
-      interviewScore: 5,
-      overallScore: 5,
-      status: "Applied",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
-    },
-    {
-      id: 13,
-      name: "Karen Walker",
-      email: "karen.walker@gmail.com",
-      userImage: "/assets/users/user3.webp",
-      jobTitle: "Marketing Manager",
+      jobTitle: "Security Analyst",
       resumeScore: 7,
-      preScreenScore: 8,
-      interviewScore: 6,
+      preScreenScore: 6,
+      interviewScore: 7,
       overallScore: 7,
-      status: "Interviewed",
+      status: "Resume_Reviewed",
       resumePath: "/assets/resume/Aman Gupta.pdf",
-    },
-    {
-      id: 14,
-      name: "Brian King",
-      email: "brian.king@gmail.com",
-      userImage: "/assets/users/user2.webp",
-      jobTitle: "Systems Analyst",
-      resumeScore: 6,
-      preScreenScore: 5,
-      interviewScore: 4,
-      overallScore: 5,
-      status: "Rejected",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
-    },
-    {
-      id: 15,
-      name: "Megan Lopez",
-      email: "megan.lopez@gmail.com",
-      userImage: "",
-      jobTitle: "HR Specialist",
-      resumeScore: 8,
-      preScreenScore: 7,
-      interviewScore: 9,
-      overallScore: 8,
-      status: "Shortlisted",
-      resumePath: "/assets/resume/Aman Gupta.pdf",
+      jDScore: 8,
+      education: 7,
+      workExperienceScore: 6,
+      certifications: 8,
+      workExperience: "4 years",
+      highestDegree: "M.Sc. Cyber Security",
     },
   ];
 
   const [users, setUsers] = useState(usersData);
+  // @ts-ignore
 
   const [openModal, setOpenModal] = useState(false);
+  // @ts-ignore
 
   const [currentPage, setCurrentPage] = useState(1);
+  // @ts-ignore
+
   const itemsPerPage = 10;
+  // @ts-ignore
+
   const totalPages = Math.ceil(users.length / itemsPerPage);
 
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -432,10 +412,16 @@ const CandidateApplicationList: React.FC<
   // @ts-ignore
 
   const currentPageData = usersData.slice(startIndex, endIndex);
+  // @ts-ignore
+
   const [selectedScoreType, setSelectedScoreType] =
     useState<SortableKeys>("resumeScore");
+  // @ts-ignore
+
 
   const [activeTab, setActiveTab] = useState("Overall");
+  // @ts-ignore
+
 
   const handleOpenModal = (scoreType: SortableKeys) => {
     setSelectedScoreType(scoreType);
@@ -444,8 +430,8 @@ const CandidateApplicationList: React.FC<
   const tabs = [
     { label: "Overall", value: "Overall" },
     { label: "Resume", value: "Resume" },
-    { label: "Prescreening", value: "Prescreening" },
-    { label: "Coding", value: "Coding" },
+    // { label: "Prescreening", value: "Prescreening" },
+    // { label: "Coding", value: "Coding" },
   ];
   // @ts-ignore
 
@@ -557,64 +543,78 @@ const CandidateApplicationList: React.FC<
 
     setOpenModal(false);
   };
+  // @ts-ignore
+
 
   const handleDeleteUser = (userId: number) => {
+  // @ts-ignore
+
     const updatedUsers = users.filter((user) => user.id !== userId);
     setUsers(updatedUsers);
   };
+  // @ts-ignore
+
 
   const paginatedUsers = users.slice(
+  // @ts-ignore
+
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
   const renderScore = (score: number) => {
-    const formattedScore = score < 10 ? score.toString().padStart(2, '0') : score.toString();
+    const formattedScore =
+      score < 10 ? score.toString().padStart(2, "0") : score.toString();
     if (score < 5)
       return (
         <span className="text-red-500">
           {/* <HandThumbDownIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg">{formattedScore}</span>
+          <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
     if (score <= 8)
       return (
         <span className="text-yellow-500">
           {/* <HandThumbUpIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg">{formattedScore}</span>
+          <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
     return (
       <span className="text-green-500 flex items-center">
         {/* <img className="w-7 h-7" src="/assets/thumbsUp.png" alt="" />{" "} */}
-        <span className="ml-1 text-lg">{formattedScore}</span>
+        <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
       </span>
     );
   };
+  // @ts-ignore
+
   const overallScore = (score: number) => {
-    const formattedScore = score < 10 ? score.toString().padStart(2, '0') : score.toString();
+    const formattedScore =
+      score < 10 ? score.toString().padStart(2, "0") : score.toString();
 
     if (score < 5)
       return (
         <span className="text-red-500">
           {/* <NoSymbolIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg">{formattedScore}</span>
+          <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
     if (score <= 8)
       return (
         <span className="text-yellow-500">
           {/* <BoltIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg">{formattedScore}</span>
+          <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
     return (
       <span className="text-green-500 flex items-center">
         {/* <CheckBadgeIcon className="w-6 h-6 inline mr-1" />{" "} */}
-        <span className="text-lg ml-1">{formattedScore}</span>
+        <span className="text-lg font-semibold ml-1">{formattedScore}</span>
       </span>
     );
   };
+  // @ts-ignore
+
 
   const renderStatus = (status: string) => {
     let bgColor, textColor;
@@ -623,13 +623,15 @@ const CandidateApplicationList: React.FC<
         bgColor = "bg-green-100";
         textColor = "text-green-500";
         break;
-      case "Shortlisted":
-        bgColor = "bg-yellow-100";
-        textColor = "text-yellow-500";
+      case "Resume_eviewed":
+        bgColor = "bg-pruple-100";
+        textColor = "text-pruple-500";
         break;
-      case "Interviewed":
-        bgColor = "bg-purple-100";
-        textColor = "text-purple-500";
+      case "Coding":
+      case "Prescreen":
+      case "In Progress":
+        bgColor = "bg-blue-300";
+        textColor = "text-white-50";
         break;
       case "Rejected":
         bgColor = "bg-red-100";
@@ -650,22 +652,29 @@ const CandidateApplicationList: React.FC<
       </div>
     );
   };
+  // @ts-ignore
 
-  const statusOptions: Record<UserStatus, string[]> = {
-    Applied: ["Interviewed", "Shortlisted", "Rejected"],
-    Interviewed: ["Shortlisted", "Rejected"],
-    Shortlisted: ["Rejected"],
+
+  const statusOptions: Record<string, string[]> = {
+    Applied: ["Resume_Reviewed", "Rejected"],
+    Resume_Reviewed: ["Prescreen", "Coding", "Rejected"],
+    Prescreen: ["Coding", "Rejected"],
+    Coding: ["Rejected"],
     Rejected: [],
   };
+  // @ts-ignore
+
 
   const getStatusStyles = (status: any) => {
     switch (status) {
       case "Applied":
         return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
-      case "Interviewed":
+      case "Resume_Reviewed":
         return "bg-purple-100 text-purple-500 cursor-pointer outline-none w-full";
-      case "Shortlisted":
-        return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
+      case "Prescreen":
+      case "Coding":
+      case "In Progress":
+        return "bg-blue-200 text-blue-500 cursor-pointer outline-none w-full";
       case "Rejected":
         return "bg-red-100 text-red-500 cursor-pointer outline-none w-full";
       default:
@@ -674,6 +683,12 @@ const CandidateApplicationList: React.FC<
   };
 
   const handleStatusChange = (userId: any, newStatus: any) => {
+  // @ts-ignore
+
+    let updatedStatus = newStatus;
+    if (newStatus === "Prescreen" || newStatus === "Coding") {
+      updatedStatus = "In Progress";
+    }
     setUsers(
       users.map((user) =>
         user.id === userId ? { ...user, status: newStatus } : user
@@ -682,14 +697,13 @@ const CandidateApplicationList: React.FC<
   };
   return (
     <div>
-      <div className="mt-6">
+      {/* <div className="mt-6">
         <div className="flex justify-center items-center">
           <h1 className="font-semibold text-4xl ml-1 flex justify-center">
-            Applicant Summary
           </h1>
         </div>
-      </div>
-      <div className="bg-white-50 rounded-md p-4 mt-14">
+      </div> */}
+      <div className="bg-white-50 rounded-md p-4 mt-2">
         {/* Tabs */}
         <div className="flex space-x-8 mb-4">
           {tabs.map((tab) => (
@@ -731,6 +745,11 @@ const CandidateApplicationList: React.FC<
               <option>UX Designer</option>
             </select>
           </div>
+          {activeTab === 'Resume' && <div>
+            <button className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300">
+              Generate Scores
+            </button>
+          </div>}
           {/* toggle icon */}
 
           {/* <div className="flex space-x-2 border rounded-md p-2">
@@ -784,9 +803,7 @@ const CandidateApplicationList: React.FC<
                   onClick={() => handleOpenModal("overallScore")}
                 />
               </div>
-              <div className="flex items-center w-1/4 ml-4">
-                Status
-              </div>
+              <div className="flex items-center w-1/4 ml-4">Status</div>
               <div className="flex items-center w-1/6 justify-center">
                 Action
               </div>
@@ -839,36 +856,49 @@ const CandidateApplicationList: React.FC<
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"
                     onClick={() => window.open(user.resumePath, "_blank")}
                   />
-                  {/* <TrashIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
-                    onClick={() => handleDeleteUser(user.id)}
-                  /> */}
                 </div>
               </div>
             ))}
           </div>
         )}
 
+        {/* {activeTab === "Resume" && <ResumeTab jobId={"123"}/>} */}
+
         {activeTab === "Resume" && (
-          <div>
-            {/* Table Header */}
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center">
-                <input type="checkbox" className="mr-2" />
-                Name
+          <div className="flex flex-col">
+            <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
+              <div className="flex items-center w-1/4">
+                <input type="checkbox" className="mr-2" /> Name
               </div>
-              <div className="flex items-center">Job Title</div>
-              <div className="flex items-center">Resume</div>
-              <div className="flex items-center">Status</div>
-              <div className="flex items-center">Action</div>
+              <div className="flex items-center w-1/6 justify-center">
+                Relevance to JD
+              </div>
+              <div className="flex items-center w-1/6 justify-center">
+                Education
+              </div>
+              <div className="flex items-center w-1/6 justify-center">
+                Work Experience
+              </div>
+              <div className="flex items-center w-1/6 justify-center">
+                Certifications
+              </div>
+              <div className="flex items-center w-1/6 justify-center">
+                Overall Score
+              </div>
+              <div className="flex items-center w-1/5 justify-center">
+                Status
+              </div>
+              <div className="flex items-center w-1/5 justify-center">
+                Action
+              </div>
             </div>
-            {/* Table Rows */}
-            {paginatedUsers.map((user) => (
+
+            {users.map((user) => (
               <div
                 key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 items-center py-2 border-b"
+                className="flex gap-4 items-center py-2 border-b"
               >
-                <div className="flex items-center">
+                <div className="flex items-center w-1/4">
                   <input type="checkbox" className="mr-2" />
                   {user.userImage === "" ? (
                     <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
@@ -890,34 +920,45 @@ const CandidateApplicationList: React.FC<
                     <span className="text-gray-500 text-sm">{user.email}</span>
                   </div>
                 </div>
-                <div>{user.jobTitle}</div>
-                <div>{renderScore(user.resumeScore)}</div>
-                <div>
+                <div className="flex items-center w-1/6 justify-center">
+                  {renderScore(user.jDScore)}
+                </div>
+                <div className="flex items-center w-1/6 justify-center">
+                  {renderScore(user.education)}
+                </div>
+                <div className="flex items-center w-1/6 justify-center">
+                  {renderScore(user.workExperienceScore)}
+                </div>
+                <div className="flex items-center w-1/6 justify-center">
+                  {renderScore(user.certifications)}
+                </div>
+                <div className="flex items-center w-1/6 justify-center">
+                  {renderScore(user.overallScore)}
+                </div>
+                <div className="flex items-center w-1/5 justify-center">
                   <select
                     value={user.status}
                     onChange={(e) =>
-                      handleStatusChange(user.id, e.target.value as UserStatus)
+                      handleStatusChange(user.id, e.target.value)
                     }
-                    className={`p-2 rounded-md ${getStatusStyles(
-                      user.status as UserStatus
-                    )}`}
+                    className={`p-2 rounded-md ${getStatusStyles(user.status)}`}
+                    disabled={
+                      user.status === "In Progress" ||
+                      user.status === "Rejected"
+                    }
                   >
                     <option value={user.status}>{user.status}</option>
-                    {statusOptions[user.status as UserStatus].map((status) => (
+                    {statusOptions[user.status]?.map((status) => (
                       <option key={status} value={status}>
                         {status}
                       </option>
                     ))}
                   </select>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex items-center space-x-2 w-1/5 justify-center">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
                     onClick={() => window.open(user.resumePath, "_blank")}
-                  />
-                  <TrashIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
-                    onClick={() => handleDeleteUser(user.id)}
                   />
                 </div>
               </div>
