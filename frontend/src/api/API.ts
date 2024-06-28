@@ -1,7 +1,8 @@
 import axios from "axios";
+// @ts-ignore
+import { useEffect, useState } from "react";
 
 export const API_BASE_URL = "https://judge0-ce.p.rapidapi.com";
-export const BACKEND_API_BASE_URL = "http://localhost:8080/v1";
 export const RAPIDAPI_KEY = import.meta.env.VITE_JUDGE0_KEY;
 export const RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com";
 export const CONTENT_TYPE = "application/json";
@@ -301,22 +302,41 @@ export const decode = (bytes: string | null | undefined): string => {
   }
 };
 
-
 /* =========================== [POST] Answer API ======================================= */
 
 export interface AnswerPostRequest {
   candidateId: string;
-  isFollowUpQuestion: boolean;
+  parentQuestionId: string;
   questionId: string;
   question: string;
   answer: string;
   jobId: string;
 }
 
-export const postAnswer = async (answerPostRequest: AnswerPostRequest): Promise<void> => {
+export interface postAnswerResponse {
+  data: {
+    result: { questionId: string; question: string };
+    statusCode: number;
+  };
+}
+
+export const postAnswer = async (
+  answerPostRequest: AnswerPostRequest
+): Promise<postAnswerResponse> => {
+  // return {
+  //   data: {
+  //     result: {
+  //       questionId: `question_${Date.now()}`,
+  //       question: "This is the Follow-up Question",
+  //     },
+  //     statusCode: [200, 204, 200][Math.round(Math.random() * 2)],
+  //   },
+  // };
+
+  // COMMENT FOLLOWING BEFORE COMMIT
   const options = {
     method: "POST",
-    url: "http://localhost:8080/api/v1/question/answer",
+    url: "http://13.57.54.224:8080/v1/question/answer",
     headers: {
       "Content-Type": CONTENT_TYPE,
     },
@@ -324,10 +344,81 @@ export const postAnswer = async (answerPostRequest: AnswerPostRequest): Promise<
   };
 
   try {
-    await axios.request(options);
+    return await axios.request(options);
     console.log("Answer submitted successfully.");
   } catch (error) {
     console.error("Error submitting answer:", error);
     throw error;
   }
 };
+
+type getQuestionResponse = {
+  data: {
+    result: {
+      questions: {
+        questionId: string;
+        question: string;
+      }[];
+    };
+    statusCode: number;
+  };
+};
+
+export const getQuestionsApi = async (
+  candidateId: string,
+  jobId: string
+): Promise<getQuestionResponse> => {
+  // return {
+  //   data: {
+  //     result: {
+  //       questions: [
+  //         {
+  //           questionId: "1",
+  //           question: "This is a question",
+  //         },
+  //       ],
+  //     },
+  //     statusCode: 200,
+  //   },
+  // };
+  try {
+    // const response = await axios.get(
+    //   `${API_BASE_URL}/v1/question/preScreenQuestions`,
+    //   { params: { candidateId, jobId } }
+    // );
+    // COMMENT FOLLOWING BEFORE COMMIT
+    const response = await axios.get(
+      "http://13.57.54.224:8080/v1/question/preScreenQuestions",
+      { params: { candidateId, jobId } }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error fetching data:", error);
+    throw error;
+  }
+};
+
+// export interface QuestionGetRequest {
+//   candidateId: string;
+//   jobId: string;
+// }
+// export const getQuestionsApi = async (
+//   getQuestionRequest: QuestionGetRequest
+// ): Promise<void> => {
+//   const options = {
+//     method: "GET",
+//     url: "http://13.57.54.224:8080/api/v1/preScreenQuestions",
+//     headers: {
+//       "Content-Type": CONTENT_TYPE,
+//     },
+//     data: getQuestionRequest,
+//   };
+
+//   try {
+//     await axios.request(options);
+//     console.log("Questions retrieved");
+//   } catch (error) {
+//     console.error("Error submitting question:", error);
+//     throw error;
+//   }
+// };
