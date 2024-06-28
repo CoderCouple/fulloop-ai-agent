@@ -2,16 +2,6 @@ import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Route, Routes } from "react-router-dom";
 import LandingPage from "../LandingPage/LandingPage";
 import SignInChoice from "../SignInChoice/SignInChoice";
-<<<<<<< HEAD
-  // @ts-ignore
-
-import store from "@src/app/store";
-  // @ts-ignore
-
-import { Provider } from "react-redux";
-=======
-
->>>>>>> 34132d97ba9ee4116445d986d00925ae698f69ee
 
 
 
