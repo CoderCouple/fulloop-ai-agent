@@ -16,6 +16,19 @@ initialize_app(cred)
 # Firestore client
 db = firestore.client()
 
+def application(environ, start_response):
+  if environ['REQUEST_METHOD'] == 'OPTIONS':
+    start_response(
+      '200 OK',
+      [
+        ('Content-Type', 'application/json'),
+        ('Access-Control-Allow-Origin', '*'),
+        ('Access-Control-Allow-Headers', 'Authorization, Content-Type'),
+        ('Access-Control-Allow-Methods', 'POST'),
+      ]
+    )
+    return ''
+
 async def FormatExample(usr_id: str) -> str:
     interview_collection = db.collection("SessionState")
     query = interview_collection.where("userId", "==", usr_id)
@@ -126,11 +139,20 @@ async def EvaluateCoding(usr_id: str) -> str:
     
     return json.dumps(llm_response)
 
+async def DemoData():
+    users = ["user_2eqSTiMbspYFCPaXOVlZypErEgQ","user_2fQdfgppRFJXwee8xPaMFUyeSzr","user_2fRHdYswiyANe1f7szk8oqV0cLU","user_2fRF3acOTOLnGXu9LrkMDZgO87P"]
+    requested_data = []
+    for usr in users:
+        requested_data.append(json.loads(await EvaluateCoding(usr)))
+    
+    return json.dumps(requested_data)
 
-@app1.get("/codingEvaluation")
-async def get_coding_evaluation(usr_id: str):
+
+@app1.get("/evaluation")
+async def get_coding_evaluation():
     try:
-        result = await EvaluateCoding(usr_id)
+        result = await DemoData()
+        print(result)
         return json.loads(result)
     except HTTPException as e:
         raise e
