@@ -1,11 +1,11 @@
 // src/b2b/store.ts
 import { configureStore } from "@reduxjs/toolkit";
-import jobApplicationReducer from './jobApplicationSlice';
+import candidateSummaryReducer from './candidateSummarySlice';
 // Import other reducers if needed...
 
 const b2bStore = configureStore({
   reducer: {
-    jobApplication: jobApplicationReducer,
+    candidateSummary: candidateSummaryReducer,
     // Add other reducers here...
   },
 });
