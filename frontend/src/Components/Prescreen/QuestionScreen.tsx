@@ -1,5 +1,5 @@
 import Button from "@src/Shared/Button/Button";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { STEP } from "./PrescreenConst";
 import Timer from "@src/Components/Prescreen/Timer";
 import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
@@ -26,7 +26,7 @@ const preScreenQuestion = [
   },
 ];
 
-const expiry = 60;
+const expiry = 30;
 
 const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   useEffect(() => {
@@ -133,6 +133,11 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     callSaveAnswerApi();
   }, [answer, transcript]);
 
+  const onExpireRef = useRef(onExpire);
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
+
   const onRestart = useCallback(() => {
     setSeconds(expiry);
   }, []);
@@ -146,14 +151,14 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
         }
         const newSeconds = prevSeconds - 1;
         if (newSeconds === 0) {
-          onExpire();
+          onExpireRef.current();
         }
         return newSeconds;
       });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [answer, transcript]);
+  }, []);
 
   const TimeText = useCallback((time: number) => {
     const timeString = String(time);
