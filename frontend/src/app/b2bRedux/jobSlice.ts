@@ -1,0 +1,224 @@
+// src/features/jobSlice.ts
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { State } from "../b2bStore";
+
+export interface JobDetails {
+  id: string;
+  jobTitle: string;
+  status: string;
+  jobSummary: string;
+  employmentType: string;
+  requiredSkills: string[];
+  workplaceType: string;
+  role: string;
+  workLevel: string;
+  location: string;
+  salary: number;
+  frequency: string;
+  applied: number;
+  shortlisted: number;
+  interviewed: number;
+  rejected: number;
+  yearsOfExperience: number;
+  postTime: number;
+  requirements: string[];
+}
+
+export interface JobState extends State {
+  jobDetails: JobDetails[];
+}
+
+const initialJobState: JobState = {
+  stateName: "JobState",
+  jobDetails: [
+    {
+      id: "123",
+      jobTitle: "Senior iOS Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Senior Software Engineer - iOS (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of new features for the eBay iOS application by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    {
+      id: "1",
+      jobTitle: "Android Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Software Engineer - Android (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations by developing new features for the eBay Android application. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 130000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay Android app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    {
+      id: "2",
+      jobTitle: "Staff Fullstack Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Senior Software Engineer - iOS (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of new features for the eBay iOS application by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    {
+      id: "123",
+      jobTitle: "Full Stack Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Senior Software Engineer - iOS (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of new features for the eBay iOS application by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    {
+      id: "123",
+      jobTitle: "Senior iOS Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Senior Software Engineer - iOS (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of new features for the eBay iOS application by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    {
+      id: "123",
+      jobTitle: "Senior iOS Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Senior Software Engineer - iOS (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of new features for the eBay iOS application by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub.",
+      employmentType: "Full-Time",
+      requiredSkills: ["JavaScript", "React", "Node.js"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
+    // Add more job details here...
+  ],
+};
+
+export const jobSlice = createSlice({
+  name: "job",
+  initialState: initialJobState,
+  reducers: {
+    setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
+      state.jobDetails = action.payload;
+    },
+  },
+});
+
+export const { setJobDetails } = jobSlice.actions;
+export default jobSlice.reducer;
+export { initialJobState };

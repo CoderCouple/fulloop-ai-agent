@@ -12,7 +12,6 @@ import {
   FormControl,
 } from "@mui/material";
 // @ts-ignore
-
 import {
   CheckBadgeIcon,
   // @ts-ignore
@@ -21,6 +20,8 @@ import {
   HandThumbDownIcon,
   HandThumbUpIcon,
 } from "@heroicons/react/20/solid";
+import { CandidateSummary } from "@src/app/b2bRedux/candidateSummarySlice";
+
 import {
   Bars3Icon,
   // @ts-ignore
@@ -35,6 +36,10 @@ import React, { useEffect, useState } from "react";
   // @ts-ignore
 
 import ResumeTab from "./ResumeTab";
+//import CandidateSummarySlice from "@src/app/b2bRedux/candidateSummarySlice";
+import { useSelector } from "react-redux";
+
+import { B2BRootState } from "@src/app/b2bStore";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -392,6 +397,13 @@ const CandidateApplicationList: React.FC<
       highestDegree: "M.Sc. Cyber Security",
     },
   ];
+  const client_redux = useSelector((state: B2BRootState) => state.client);
+
+  const [candidatesData, setCandidatesData] = useState<CandidateSummary[]>([]);
+
+  useEffect(() => {
+    setCandidatesData(client_redux.candidateSummaries);
+  }, [client_redux]);
 
   const [users, setUsers] = useState(usersData);
   // @ts-ignore
@@ -562,33 +574,42 @@ const CandidateApplicationList: React.FC<
     currentPage * itemsPerPage
   );
 
-  const renderScore = (score: number) => {
+  const renderScore = (score: number | null) => {
+    if (score === null || score === undefined) {
+      return <span className="text-gray-500">-</span>;
+    }
+  
     const formattedScore =
       score < 10 ? score.toString().padStart(2, "0") : score.toString();
-    if (score < 5)
+    
+    if (score < 5) {
       return (
         <span className="text-red-500">
-          {/* <HandThumbDownIcon className="w-6 h-6 inline mr-1" />{" "} */}
           <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
-    if (score <= 8)
+    }
+    
+    if (score <= 8) {
       return (
         <span className="text-yellow-500">
-          {/* <HandThumbUpIcon className="w-6 h-6 inline mr-1" />{" "} */}
           <span className="text-lg font-semibold">{formattedScore}</span>
         </span>
       );
+    }
+  
     return (
       <span className="text-green-500 flex items-center">
-        {/* <img className="w-7 h-7" src="/assets/thumbsUp.png" alt="" />{" "} */}
         <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
       </span>
     );
   };
   // @ts-ignore
 
-  const overallScore = (score: number) => {
+  const overallScore = (score: number | null) => {
+    if (score === null || score === undefined) {
+      return <span className="text-gray-500">-</span>;
+    }
     const formattedScore =
       score < 10 ? score.toString().padStart(2, "0") : score.toString();
 
@@ -810,51 +831,45 @@ const CandidateApplicationList: React.FC<
             </div>
 
             {/* Table Rows */}
-            {paginatedUsers.map((user) => (
+            {candidatesData.map((user) => (
               <div
-                key={user.id}
+                key={user.candidateDetails.candidateId}
                 className="flex gap-4 items-center py-2 border-b"
               >
                 <div className="flex items-center w-2/5">
                   <input type="checkbox" className="mr-2" />
-                  {user.userImage === "" ? (
+                  
                     <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
                       <p className="flex justify-center items-center align-middle">
-                        {user.name[0]}
+                        {user.candidateDetails.name && user.candidateDetails.name[0]}
                       </p>
                     </div>
-                  ) : (
-                    <div className="rounded-full flex justify-center items-center">
-                      <img
-                        src={user.userImage}
-                        alt={user.name}
-                        className="w-10 h-10 rounded-full mr-2"
-                      />
-                    </div>
-                  )}
+                  
+                    
+                  
                   <div className="flex flex-col ml-2">
-                    <span>{user.name}</span>
-                    <span className="text-gray-500 text-sm">{user.email}</span>
+                    <span>{user.candidateDetails.name}</span>
+                    <span className="text-gray-500 text-sm">{user.candidateDetails.email}</span>
                   </div>
                 </div>
-                <div className="w-1/5">{user.jobTitle}</div>
+                <div className="w-1/5">Software Engineer</div>
                 <div className="w-1/6 flex justify-center">
-                  {renderScore(user.resumeScore)}
+                  {renderScore(user.evaluationScores.resumeScores.overall)}
                 </div>
                 <div className="w-1/6 flex justify-center">
-                  {renderScore(user.preScreenScore)}
+                  {renderScore(user.evaluationScores.preScreeningScores?.overall ?? null)}
                 </div>
                 <div className="w-1/6 flex justify-center">
-                  {renderScore(user.interviewScore)}
+                  {renderScore(user.evaluationScores.codingInterviewScores?.overall ?? null)}
                 </div>
                 <div className="w-1/6 flex justify-center">
-                  {overallScore(user.overallScore)}
+                  {overallScore(user.evaluationScores.overallScore)}
                 </div>
-                <div className="w-1/4">{renderStatus(user.status)}</div>
+                <div className="w-1/4">{renderStatus(user.candidateDetails.status)}</div>
                 <div className="flex space-x-2 w-1/6 justify-center">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => window.open(user.resumePath, "_blank")}
+                    onClick={() => window.open("_blank")}
                   />
                 </div>
               </div>
@@ -965,7 +980,6 @@ const CandidateApplicationList: React.FC<
             ))}
           </div>
         )}
-
         {activeTab === "Prescreening" && (
           <div>
             {/* Table Header */}
