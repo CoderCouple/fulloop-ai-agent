@@ -24,7 +24,10 @@ import {
 import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { postBulkUpload } from "@src/api/B2BAPI";
+import { B2BRootState } from "@src/app/b2bStore";
+import { JobDetails } from "@src/app/b2bRedux/jobSlice";
 import { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -32,202 +35,25 @@ interface JobListProps {
 }
 
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
-  const initialJobsData = [
-    {
-      id: "123",
-      jobTitle: "Software Engineer",
-      status: "Published",
-      jobSummary:
-        "Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months.",
-      employmentType: "Full-Time",
-      requiredSkills: ["JavaScript", "React", "Node.js"],
-      workplaceType: "Hybrid",
-      role: "Full Stack",
-      workLevel: "Mid Level",
-      location: "California, USA",
-      salary: 120000,
-      frequency: "Yearly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 3,
-      postTime: 4,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Strong communication and Analytical skills.",
-      ],
-    },
-    {
-      id: "1",
-      jobTitle: "Backend Developer",
-      status: "Draft",
-      jobSummary:
-        "Work on server-side logic and database management. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology.",
-      employmentType: "Full-Time",
-      requiredSkills: ["Python", "Django", "PostgreSQL"],
-      workplaceType: "Remote",
-      role: "Backend",
-      workLevel: "Senior",
-      location: "California, USA",
-      salary: 140000,
-      frequency: "Yearly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 5,
-      postTime: 6,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-      ],
-    },
-    {
-      id: "2",
-      jobTitle: "Frontend Developer",
-      status: "Published",
-      jobSummary:
-        "Create and optimize UI components. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology.",
-      employmentType: "Contract",
-      requiredSkills: ["HTML", "CSS", "JavaScript"],
-      workplaceType: "On-Site",
-      role: "Frontend",
-      workLevel: "Junior",
-      location: "California, USA",
-      salary: 60000,
-      frequency: "Yearly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 1,
-      postTime: 2,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-      ],
-    },
-    {
-      id: "3",
-      jobTitle: "DevOps Engineer",
-      status: "Published",
-      jobSummary:
-        "Manage infrastructure and CI/CD pipelines. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology.",
-      employmentType: "Full-Time",
-      requiredSkills: ["AWS", "Docker", "Kubernetes"],
-      workplaceType: "Hybrid",
-      role: "Backend",
-      workLevel: "Mid Level",
-      location: "California, USA",
-      salary: 130000,
-      frequency: "Yearly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 3,
-      postTime: 4,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-      ],
-    },
-    {
-      id: "4",
-      jobTitle: "Data Scientist",
-      status: "Draft",
-      jobSummary:
-        "Analyze and interpret complex data. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology.",
-      employmentType: "Internship",
-      requiredSkills: ["Python", "R", "SQL"],
-      workplaceType: "Remote",
-      role: "Backend",
-      workLevel: "Junior",
-      location: "California, USA",
-      salary: 3000,
-      frequency: "Monthly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 1,
-      postTime: 1,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-      ],
-    },
-    {
-      id: "5",
-      jobTitle: "Full Stack Developer",
-      status: "Published",
-      jobSummary:
-        "Build and maintain both frontend and backend of applications. Develop and maintain web applications. We will start with 20 hours per week and we might extend to full time after 2-3 months. We will start with 20 hours per week and we might extend to full time after 2-3 months. First project is on financial instruments with blockchain as backend technology.",
-      employmentType: "Part-Time",
-      requiredSkills: ["JavaScript", "Node.js", "React"],
-      workplaceType: "On-Site",
-      role: "Full Stack",
-      workLevel: "Mid Level",
-      location: "California, USA",
-      salary: 70000,
-      frequency: "Yearly",
-      applied: 0,
-      shortlisted: 0,
-      interviewed: 0,
-      rejected: 0,
-      yearsOfExperience: 3,
-      postTime: 3,
-      requirements: [
-        "Strong communication and Analytical skills.",
-        "Ability to work in team in diverse/multiple stakeholder environment.",
-        "Experience and desire to work in a Global delivery environment.",
-        "Work with Client lead and other team members in development of very key application.",
-        "Collaborate with cross-functional teams to define, design and deliver new features.",
-        "Unit-testing of code for robustness, including edge cases and usability.",
-        "Experience and desire to work in a Global delivery environment.",
-      ],
-    },
-  ];
+  
   // @ts-ignore
 
-  const [activeJobs, setActiveJobs] = useState(initialJobsData.length);
   // @ts-ignore
   const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
-  const [jobs, setJobs] = useState(initialJobsData);
+  const client_redux = useSelector((state: B2BRootState) => state.client);
+  console.log(client_redux);
+
+  //@ts-ignore
+  const [jobsData, setJobsData] = useState<JobDetails[]>([]);
+
+  // useEffect(() => {
+  //   setJobsData(jobDetails);
+  // }, [jobDetails]);
+  //console.log(jobDetails);
+  const [jobs, setJobs] = useState(client_redux.jobDetails);
+  //@ts-ignore
+  const [activeJobs, setActiveJobs] = useState(jobs.length);
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -249,15 +75,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
     try {
       const response = await postBulkUpload(bulkUploadJobId, files);
-      console.log(response)
+      console.log(response);
       if (response.result === "success") {
         alert("Files have been successfully uploaded");
         updateJobAppliedCount(bulkUploadJobId, files.length);
       }
     } catch (error) {
-      console.log("Error", error)
-      alert(error)
-
+      console.log("Error", error);
+      alert(error);
     } finally {
       // Reset state after upload
       setBulkUploadJobId(null);
@@ -272,11 +97,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const updateJobAppliedCount = (jobId: string, count: number) => {
     setJobs((prevJobs) =>
       prevJobs.map((job) =>
-        job.id === jobId ? { ...job, applied: (Number(job.applied) + count) } : job
+        job.id === jobId
+          ? { ...job, applied: Number(job.applied) + count }
+          : job
       )
     );
   };
-
 
   const handleResumeBulkUploadClick = () => {
     if (fileInputRef.current) {
@@ -292,7 +118,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   // @ts-ignore
 
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
-
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -420,7 +245,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     <div>
                       <div className="font-bold text-lg">{job.jobTitle}</div>
                       <div className="flex gap-2 items-baseline">
-                        <div className="text-md">Prepto</div>
+                        <div className="text-md">eBay</div>
                         <div
                           className={`text-xs py-1  rounded-md ${
                             job.status === "Published"

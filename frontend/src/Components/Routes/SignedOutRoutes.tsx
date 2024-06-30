@@ -5,7 +5,6 @@ import SignInChoice from "../SignInChoice/SignInChoice";
 
 
 
-
 const SignedOutRoutes = () => {
   return (
     <>
