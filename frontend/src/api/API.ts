@@ -6,6 +6,8 @@ export const API_BASE_URL = "https://judge0-ce.p.rapidapi.com";
 export const RAPIDAPI_KEY = import.meta.env.VITE_JUDGE0_KEY;
 export const RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com";
 export const CONTENT_TYPE = "application/json";
+// export const LOCALHOST_URL = "http://localhost:8080";
+export const LOCALHOST_URL = "http://13.57.54.224:8080";
 
 //https://jojozhuang.github.io/tutorial/online-judge-building-web-app-with-mean-stack
 //https://jojozhuang.github.io/tutorial/online-judge-building-web-app-with-mean-stack/
@@ -336,7 +338,7 @@ export const postAnswer = async (
   // COMMENT FOLLOWING BEFORE COMMIT
   const options = {
     method: "POST",
-    url: "http://13.57.54.224:8080/v1/question/answer",
+    url: `${LOCALHOST_URL}/v1/question/answer`,
     headers: {
       "Content-Type": CONTENT_TYPE,
     },
@@ -388,7 +390,7 @@ export const getQuestionsApi = async (
     // );
     // COMMENT FOLLOWING BEFORE COMMIT
     const response = await axios.get(
-      "http://13.57.54.224:8080/v1/question/preScreenQuestions",
+      `${LOCALHOST_URL}/v1/question/preScreenQuestions`,
       { params: { candidateId, jobId } }
     );
     return response;
