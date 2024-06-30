@@ -24,7 +24,10 @@ import {
 import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { postBulkUpload } from "@src/api/B2BAPI";
+import { B2BRootState } from "@src/app/B2B Redux/b2bStore";
+import { JobDetails } from "@src/app/B2B Redux/jobSlice";
 import { useEffect, useRef, useState } from "react";
+import { useSelector } from 'react-redux';
 
 interface JobListProps {
   selectedIcon?: number;
@@ -227,6 +230,15 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeJobs, setActiveJobs] = useState(initialJobsData.length);
   // @ts-ignore
   const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
+  const jobDetails = useSelector((state: B2BRootState) => state.client.client_name);
+  console.log(jobDetails)
+
+  const [jobsData, setJobsData] = useState<JobDetails[]>([]);
+
+  // useEffect(() => {
+  //   setJobsData(jobDetails);
+  // }, [jobDetails]);
+  console.log(jobDetails)
   const [jobs, setJobs] = useState(initialJobsData);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
