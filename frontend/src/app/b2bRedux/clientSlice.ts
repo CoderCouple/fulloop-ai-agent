@@ -1,10 +1,10 @@
 // src/features/clientSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { initialJobState } from './jobSlice';
-import { initialCandidateSummaryState } from './candidateSummarySlice';
-import { State } from "../store";
-import { JobDetails } from './jobSlice';
-import { CandidateSummary } from './candidateSummarySlice';
+import { initialJobState } from "./jobSlice";
+import { initialCandidateSummaryState } from "./candidateSummarySlice";
+import { JobDetails } from "./jobSlice";
+import { CandidateSummary } from "./candidateSummarySlice";
+import { State } from "../b2bStore";
 
 export interface Client extends State {
   client_id: string;
@@ -35,11 +35,15 @@ export const clientSlice = createSlice({
     setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
       state.jobDetails = action.payload;
     },
-    setCandidateSummaries: (state, action: PayloadAction<CandidateSummary[]>) => {
+    setCandidateSummaries: (
+      state,
+      action: PayloadAction<CandidateSummary[]>
+    ) => {
       state.candidateSummaries = action.payload;
     },
   },
 });
 
-export const { setClientDetails, setJobDetails, setCandidateSummaries } = clientSlice.actions;
+export const { setClientDetails, setJobDetails, setCandidateSummaries } =
+  clientSlice.actions;
 export default clientSlice.reducer;

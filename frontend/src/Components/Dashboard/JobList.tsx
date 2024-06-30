@@ -24,10 +24,10 @@ import {
 import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { postBulkUpload } from "@src/api/B2BAPI";
-import { B2BRootState } from "@src/app/B2B Redux/b2bStore";
-import { JobDetails } from "@src/app/B2B Redux/jobSlice";
+import { B2BRootState } from "@src/app/b2bStore";
+import { JobDetails } from "@src/app/b2bRedux/jobSlice";
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from 'react-redux';
+import { useSelector } from "react-redux";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -230,16 +230,16 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeJobs, setActiveJobs] = useState(initialJobsData.length);
   // @ts-ignore
   const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
-  const jobDetails = useSelector((state: B2BRootState) => state.client.client_name);
-  console.log(jobDetails)
+  const client_redux = useSelector((state: B2BRootState) => state.client);
+  console.log(client_redux);
 
   const [jobsData, setJobsData] = useState<JobDetails[]>([]);
 
   // useEffect(() => {
   //   setJobsData(jobDetails);
   // }, [jobDetails]);
-  console.log(jobDetails)
-  const [jobs, setJobs] = useState(initialJobsData);
+  //console.log(jobDetails);
+  const [jobs, setJobs] = useState(client_redux.jobDetails);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -261,15 +261,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
     try {
       const response = await postBulkUpload(bulkUploadJobId, files);
-      console.log(response)
+      console.log(response);
       if (response.result === "success") {
         alert("Files have been successfully uploaded");
         updateJobAppliedCount(bulkUploadJobId, files.length);
       }
     } catch (error) {
-      console.log("Error", error)
-      alert(error)
-
+      console.log("Error", error);
+      alert(error);
     } finally {
       // Reset state after upload
       setBulkUploadJobId(null);
@@ -284,11 +283,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const updateJobAppliedCount = (jobId: string, count: number) => {
     setJobs((prevJobs) =>
       prevJobs.map((job) =>
-        job.id === jobId ? { ...job, applied: (Number(job.applied) + count) } : job
+        job.id === jobId
+          ? { ...job, applied: Number(job.applied) + count }
+          : job
       )
     );
   };
-
 
   const handleResumeBulkUploadClick = () => {
     if (fileInputRef.current) {
@@ -304,7 +304,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   // @ts-ignore
 
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
-
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

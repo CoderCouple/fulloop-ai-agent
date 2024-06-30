@@ -1,5 +1,5 @@
 import axios from "axios";
-import { B2BAppDispatch } from "@src/app/B2B Redux/b2bStore";
+import { B2BAppDispatch } from "@src/app/b2bStore";
 // import { setJobApplications } from "@src/app/B2B Redux/jobApplicationSlice";
 
 export const BACKEND_API_BASE_URL = "http://localhost:8080/v1";

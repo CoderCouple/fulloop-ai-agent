@@ -1,7 +1,7 @@
 // src/features/candidateSummarySlice.ts
 // src/features/candidateSummarySlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { State } from "../store";
+import { State } from "../b2bStore";
 
 export interface CandidateDetails {
   candidateId: string;
@@ -69,7 +69,10 @@ export const candidateSummarySlice = createSlice({
   name: "candidateSummary",
   initialState: initialCandidateSummaryState,
   reducers: {
-    setCandidateSummaries: (state, action: PayloadAction<CandidateSummary[]>) => {
+    setCandidateSummaries: (
+      state,
+      action: PayloadAction<CandidateSummary[]>
+    ) => {
       return action.payload;
     },
   },
@@ -78,11 +81,6 @@ export const candidateSummarySlice = createSlice({
 export const { setCandidateSummaries } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };
-
-
-
-
-
 
 // // src/b2b/features/candidateSummarySlice.ts
 // import { createSlice, PayloadAction } from "@reduxjs/toolkit";

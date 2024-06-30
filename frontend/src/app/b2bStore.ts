@@ -1,14 +1,12 @@
 // src/b2b/store.ts
 import { configureStore } from "@reduxjs/toolkit";
-import candidateSummaryReducer from './candidateSummarySlice';
-import jobReducer from './jobSlice';
-import clientReducer from './clientSlice';
-import stateMiddleware from "../stateMiddleware";
-import modeMiddleware from "../modeMiddleware";
+import candidateSummaryReducer from "./b2bRedux/candidateSummarySlice";
+import jobReducer from "./b2bRedux/jobSlice";
+import clientReducer from "./b2bRedux/clientSlice";
 // Import other reducers if needed...
 
 export interface State {
-  stateName: string
+  stateName: string;
 }
 
 const b2bStore = configureStore({
@@ -18,9 +16,6 @@ const b2bStore = configureStore({
     candidateSummary: candidateSummaryReducer,
     // Add other reducers here...
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware()
-  .concat(stateMiddleware)
-  .concat(modeMiddleware)
 });
 
 export default b2bStore;

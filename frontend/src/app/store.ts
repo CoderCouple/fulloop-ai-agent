@@ -11,14 +11,16 @@ import modeMiddleware from "./modeMiddleware";
 // Import other reducers...
 
 export interface State {
-  stateName: string
+  stateName: string;
 }
 
 export interface ExtendedState<T extends State> {
-  state: T;  
+  state: T;
   userId: string;
   sessionId: string;
 }
+
+//const old = 1;
 
 const store = configureStore({
   reducer: {
@@ -30,11 +32,9 @@ const store = configureStore({
     userType: userTypeReducer,
     // Add other reducers here...
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware()
-  .concat(stateMiddleware)
-  .concat(modeMiddleware)
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(stateMiddleware).concat(modeMiddleware),
 });
-
 
 export default store;
 export type IRootState = ReturnType<typeof store.getState>;

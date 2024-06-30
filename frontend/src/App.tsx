@@ -7,10 +7,12 @@ import {
   SignedOut,
 } from "@clerk/clerk-react";
 import SignedOutRoutes from "@src/Components/Routes/SignedOutRoutes";
-import SignedInRoutes from "./Components/Routes/SignedInRoutes";
+import CandidateSignedInRoutes from "./Components/Routes/CandidateSignedInRoutes";
+
 import store from "@src/app/store";
 import { Provider } from "react-redux";
-import b2bStore from "./app/B2B Redux/b2bStore";
+import b2bStore from "./app/b2bStore";
+import ClientSignedInRoutes from "./Components/Routes/clientSignedInRoutes";
 
 //const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const PUBLISHABLE_KEY = import.meta.env.VITE_PUBLISHABLE_KEY as string;
@@ -28,30 +30,52 @@ if (!PUBLISHABLE_KEY) {
 
 function App() {
   const storedUserType = localStorage.getItem("userType");
-  const selectedStore = storedUserType === "candidate" ? store : b2bStore;
-  
-  return (
-    <BrowserRouter>
-      <ClerkProvider
-        publishableKey={PUBLISHABLE_KEY}
-        // isSatellite={IS_SATELLITE}
-        // domain={DOMAIN}
-        // signInUrl={SIGNIN_URL}
-      >
-        <ClerkLoaded>
-        <Provider store={selectedStore as any}>
-
-          <SignedIn>
-            <SignedInRoutes />
-          </SignedIn>
-          <SignedOut>
-            <SignedOutRoutes />
-          </SignedOut>
-        </Provider>
-        </ClerkLoaded>
-      </ClerkProvider>
-    </BrowserRouter>
-  );
+  console.log(storedUserType);
+  if (storedUserType === "candidate") {
+    return (
+      <BrowserRouter>
+        <ClerkProvider
+          publishableKey={PUBLISHABLE_KEY}
+          // isSatellite={IS_SATELLITE}
+          // domain={DOMAIN}
+          // signInUrl={SIGNIN_URL}
+        >
+          <ClerkLoaded>
+            <Provider store={store}>
+              <SignedIn>
+                <CandidateSignedInRoutes />
+              </SignedIn>
+              <SignedOut>
+                <SignedOutRoutes />
+              </SignedOut>
+            </Provider>
+          </ClerkLoaded>
+        </ClerkProvider>
+      </BrowserRouter>
+    );
+  } else {
+    return (
+      <BrowserRouter>
+        <ClerkProvider
+          publishableKey={PUBLISHABLE_KEY}
+          // isSatellite={IS_SATELLITE}
+          // domain={DOMAIN}
+          // signInUrl={SIGNIN_URL}
+        >
+          <ClerkLoaded>
+            <Provider store={b2bStore}>
+              <SignedIn>
+                <ClientSignedInRoutes />
+              </SignedIn>
+              <SignedOut>
+                <SignedOutRoutes />
+              </SignedOut>
+            </Provider>
+          </ClerkLoaded>
+        </ClerkProvider>
+      </BrowserRouter>
+    );
+  }
 }
 
 export default App;
