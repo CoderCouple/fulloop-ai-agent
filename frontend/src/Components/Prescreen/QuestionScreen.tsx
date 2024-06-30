@@ -17,14 +17,10 @@ interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
 }
 
-const candidateId = "Can1112";
-const jobId = "Job1112";
-const preScreenQuestion = [
-  {
-    questionId: "1",
-    question: "Question",
-  },
-];
+const candidateId = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
+const jobId = "job_3";
+
+const preScreenQuestion = [{ question: "", questionId: "" }];
 
 const expiry = 30;
 
@@ -57,6 +53,11 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   const [followUpAnswers, setFollowUpAnswers] = useState<{
     [key: string]: string;
   }>({});
+
+  const [currentFollowUpQuestion, setCurrentFollowUpQuestion] =
+    useState(String);
+  const [currentFollowUpQuestionId, setCurrentFollowUpQuestionId] =
+    useState(String);
 
   const hasFollowUpQuestions = followUpQuestions.length > 0;
 
@@ -104,6 +105,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   };
 
   const nextQuestion = async () => {
+    setIsNextDisabled(true);
     const response = await getQuestionsApi(candidateId, jobId);
     let nextQuestion = null;
     let nextQuestionId = null;
@@ -130,7 +132,11 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     setTimerOver(true);
     setMicrophoneActive(false);
     stopVoiceRecognition();
-    callSaveAnswerApi();
+    if (isFollowUpQuestion) {
+      sendMessage(currentFollowUpQuestionId, currentFollowUpQuestion);
+    } else {
+      sendMessage();
+    }
   }, [answer, transcript]);
 
   const onExpireRef = useRef(onExpire);
@@ -195,34 +201,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     callSaveAnswerApi(questionId, question);
   };
 
-  //   CHECK - callSaveAnswerApi()
-  //       REQUEST JSON - {
-  //     "candidateId":"Can1112",
-  //     "parentQuestionId":"ques2220",
-  // prev follow question
-  //     "questionId":"ques2220",
-  //     "question" :"Experience in React",
-  //     "answer":"I have 1 year of Experience",
-  //     "jobId":"Job1112"
-  // }
-
-  // RESPONSE INCASE FOLLOW-UP QUESTION IS ASKED - {
-  //     "result": {
-  //         "questionId": "question_95b44ca5-8717-46a7-ad89-c09506d6e0d2",
-  //         "question": "This is the Follow-up Question"
-  //     },
-  //     "statusCode": 200 (has follow up question)
-  // }
-
-  // RESPONSE INCASE NO FOLLOW-UP QUESTION- {
-  //     "result": {
-  //         "questionId": "question_c48ec033-c8ee-4c20-843f-2ee9980c2620",
-  //         "question": ""
-  //     },
-  //     "statusCode": 204 (answered saved but no followup)
-  // }
-
-  // follow up question
+  // follow up question and save answer
   const callSaveAnswerApi = async (questionId?: string, question?: string) => {
     const currentpreScreenQuestion = preScreenQuestion[currentQuestion];
     let postAns = answer + transcript;
@@ -230,7 +209,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     let ques = currentpreScreenQuestion.question;
 
     if (isFollowUpQuestion && questionId && question) {
-      postAns = followUpAnswers[questionId];
+      postAns = followUpAnswers[questionId] + transcript;
       qId = questionId;
       ques = question;
     }
@@ -251,6 +230,8 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
         response.data.result.question == "" ||
         response.data.result.question == null
       ) {
+        setCurrentFollowUpQuestion("");
+        setCurrentFollowUpQuestionId(response.data.result.questionId);
         setIsNextDisabled(false);
         setFollowUpQuestions((prevQuestions) => {
           const len = prevQuestions.length;
@@ -263,6 +244,8 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
           return prevQuestions;
         });
       } else if (response.data.result.question) {
+        setCurrentFollowUpQuestion(response.data.result.question);
+        setCurrentFollowUpQuestionId(response.data.result.questionId);
         setFollowUpQuestions((prevQuestions) => {
           const len = prevQuestions.length;
           if (len > 0) {
@@ -386,7 +369,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
                   : answer
               }
               onChange={(e) => setAnswer(e.target.value)}
-              disabled={timerOver || microphoneActive}
+              disabled={timerOver}
             />
             <div>
               <Button
@@ -425,7 +408,6 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
                       logEvents(event, sessionId);
                     }}
                   >
-                    {/* CHECK - AI should speak the new follow- up question and mic button should work on new follow - up question */}
                     <MicrophoneIcon
                       className={clsx(
                         "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
@@ -449,7 +431,6 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
                       handleFollowUpAnswerChange(questionId, e.target.value)
                     }
                     disabled={isFollowUpQuestionAnswered}
-                    // CHECK - disable the text area on each follow-up question after send button is clicked
                   />
                   <div>
                     <Button
@@ -457,7 +438,6 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
                       className="rounded-full ms-2 pe-0"
                       onClick={() => sendMessage(questionId, question)}
                       disabled={isFollowUpQuestionAnswered}
-                      // CHECK - disable the button on each follow-up question after send button is clicked
                     />
                   </div>
                 </div>
