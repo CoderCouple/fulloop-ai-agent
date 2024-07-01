@@ -22,7 +22,7 @@ main_app.add_middleware(
 # Mount app1 and app2
 main_app.mount("/coding", app1)
 main_app.mount("/resume", app2)
-main_app.mount("/prescreen", app3)
+main_app.mount("/preScreen", app3)
 
 # Run the application
 if __name__ == "__main__":
