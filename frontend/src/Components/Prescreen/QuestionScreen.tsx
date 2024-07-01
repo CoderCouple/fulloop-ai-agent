@@ -128,7 +128,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     }
   };
 
-  const onExpire = useCallback(async () => {
+  const onExpire = () => {
     setTimerOver(true);
     setMicrophoneActive(false);
     stopVoiceRecognition();
@@ -137,7 +137,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     } else {
       sendMessage();
     }
-  }, [answer, transcript]);
+  };
 
   const onExpireRef = useRef(onExpire);
   useEffect(() => {
