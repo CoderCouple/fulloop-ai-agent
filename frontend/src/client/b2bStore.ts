@@ -1,8 +1,8 @@
 // src/b2b/store.ts
 import { configureStore } from "@reduxjs/toolkit";
-import candidateSummaryReducer from "./b2bRedux/candidateSummarySlice";
-import jobReducer from "./b2bRedux/jobSlice";
-import clientReducer from "./b2bRedux/clientSlice";
+import candidateSummaryReducer from "./redux/candidateSummarySlice";
+import jobReducer from "./redux/jobSlice";
+import clientReducer from "./redux/clientSlice";
 // Import other reducers if needed...
 
 export interface State {

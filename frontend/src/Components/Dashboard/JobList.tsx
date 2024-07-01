@@ -1,31 +1,20 @@
 import {
   ChevronRightIcon,
   EllipsisHorizontalIcon,
-  // @ts-ignore
-  EllipsisVerticalIcon,
   UsersIcon,
 } from "@heroicons/react/20/solid";
 
 import {
   CurrencyDollarIcon,
   DocumentDuplicateIcon,
-  // @ts-ignore
-  MapIcon,
   MapPinIcon,
   PlusCircleIcon,
-  // @ts-ignore
-  UserMinusIcon,
-  // @ts-ignore
-  UserIcon,
-  // @ts-ignore
-  FlagIcon,
   BriefcaseIcon,
 } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
-import { postBulkUpload } from "@src/api/B2BAPI";
-import { B2BRootState } from "@src/app/b2bStore";
-import { JobDetails } from "@src/app/b2bRedux/jobSlice";
+import { postBulkUpload } from "@src/client/api/b2bApi";
+import { B2BRootState } from "@src/client/b2bStore";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -35,7 +24,6 @@ interface JobListProps {
 }
 
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
-  
   // @ts-ignore
 
   // @ts-ignore
@@ -115,8 +103,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeTab, setActiveTab] = useState("active");
 
   const [activeJobId, setActiveJobId] = useState("123");
-  // @ts-ignore
 
+  // @ts-ignore
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
 
   useEffect(() => {
