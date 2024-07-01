@@ -16,18 +16,6 @@ initialize_app(cred)
 # Firestore client
 db = firestore.client()
 
-def application(environ, start_response):
-  if environ['REQUEST_METHOD'] == 'OPTIONS':
-    start_response(
-      '200 OK',
-      [
-        ('Content-Type', 'application/json'),
-        ('Access-Control-Allow-Origin', '*'),
-        ('Access-Control-Allow-Headers', 'Authorization, Content-Type'),
-        ('Access-Control-Allow-Methods', 'POST'),
-      ]
-    )
-    return ''
 
 async def FormatExample(usr_id: str) -> str:
     interview_collection = db.collection("SessionState")
@@ -80,7 +68,7 @@ async def EvaluateCoding(usr_id: str) -> str:
         api_key=os.getenv('OPENAI_API_KEY'),
     )
 
-    user_instruction = "Here is the input which  JSON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
+    user_instruction = "Here is the input which  JS ON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
 
     output_format = """The output JSON format is as follows:
     {
