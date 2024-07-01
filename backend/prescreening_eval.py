@@ -5,7 +5,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
-from evaluation_constants import RequestBody, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format
+from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format
 
 
 
@@ -19,7 +19,7 @@ async def EvaluatePrescreen(chain:RunnableSequence, userData:dict):
     return json.loads(response)
 
 
-async def EvaluatePrescreeningBulk(ansList:RequestBody):
+async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
     response = {}
     result = {"evaluations":[]}
     # get data and process initially
@@ -63,13 +63,14 @@ async def EvaluatePrescreeningBulk(ansList:RequestBody):
         result["evaluations"].append(evaluation)
     
     response["result"] = result
-    return json.dumps(response)
+    return response
 
-@app3.get("/evaluation")
-async def get_coding_evaluation(request:RequestBody):
+@app3.post("/evaluate")
+async def get_coding_evaluation(request:EvaluatePrescreenRequest):
     try:
         result = await EvaluatePrescreeningBulk(request)
-        return json.loads(result)
+        result["statusCode"] = 200
+        return json.loads(json.dumps(result))
     except HTTPException as e:
         raise e
     except Exception as e:

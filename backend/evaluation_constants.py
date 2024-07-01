@@ -14,7 +14,7 @@ class JobDetails(BaseModel):
     jobDescription: str
     topSkill: str
 
-class RequestBody(BaseModel):
+class EvaluatePrescreenRequest(BaseModel):
     jobDetails: JobDetails
     s3Bucket: str
     s3FilePath: str
