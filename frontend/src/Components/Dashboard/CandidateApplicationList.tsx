@@ -1,3 +1,4 @@
+import { generateScores } from "../../client/api/b2bApi";
 import { SelectChangeEvent } from "@mui/material/Select";
 import {
   Modal,
@@ -29,6 +30,9 @@ import React, { useEffect, useState } from "react";
 import ResumeTab from "./ResumeTab";
 import { useSelector } from "react-redux";
 import { B2BRootState } from "@src/client/b2bStore";
+import { PATHS } from "@src/Shared/const.ts";
+import { useNavigate } from "react-router-dom";
+
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -43,7 +47,6 @@ interface FilterModalProps {
 }
 type UserStatus = "Applied" | "Interviewed" | "Shortlisted" | "Rejected";
 // @ts-ignore
-
 interface User {
   id: number;
   name: string;
@@ -213,6 +216,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
 > = ({}) => {
+  const navigate = useNavigate();
   const usersData = [
     {
       id: 1,
@@ -685,6 +689,14 @@ const CandidateApplicationList: React.FC<
     }
   };
 
+  const handleGenerateScores = async () => {
+    try {
+      const response = await generateScores();
+      console.log("Scores generated successfully:", response);
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
   const handleStatusChange = (userId: any, newStatus: any) => {
     // @ts-ignore
 
@@ -698,6 +710,10 @@ const CandidateApplicationList: React.FC<
       )
     );
   };
+
+  // const navigateToCandidatePage = () => {
+  //   navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+  // };
   return (
     <div>
       {/* <div className="mt-6">
@@ -750,7 +766,10 @@ const CandidateApplicationList: React.FC<
           </div>
           {activeTab === "Resume" && (
             <div>
-              <button className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300">
+              <button
+                onClick={handleGenerateScores}
+                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+              >
                 Generate Scores
               </button>
             </div>
@@ -830,8 +849,14 @@ const CandidateApplicationList: React.FC<
                     </p>
                   </div>
 
-                  <div className="flex flex-col ml-2">
-                    <span>{user.candidateDetails.name}</span>
+                  <div className="flex flex-col ml-2 cursor-pointer">
+                    <span
+                      onClick={() => {
+                        navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+                      }}
+                    >
+                      {user.candidateDetails.name}
+                    </span>
                     <span className="text-gray-500 text-sm">
                       {user.candidateDetails.email}
                     </span>
@@ -904,7 +929,12 @@ const CandidateApplicationList: React.FC<
                 key={user.id}
                 className="flex gap-4 items-center py-2 border-b"
               >
-                <div className="flex items-center w-1/4">
+                <div
+                  className="flex items-center w-1/4 cursor-pointer"
+                  onClick={() => {
+                    navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+                  }}
+                >
                   <input type="checkbox" className="mr-2" />
                   {user.userImage === "" ? (
                     <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
@@ -918,7 +948,7 @@ const CandidateApplicationList: React.FC<
                         src={user.userImage}
                         alt={user.name}
                         className="w-10 h-10 rounded-full mr-2"
-                      />
+                      />{" "}
                     </div>
                   )}
                   <div className="flex flex-col ml-2">

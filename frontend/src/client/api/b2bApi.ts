@@ -61,3 +61,15 @@ export const fetchJobApplications =
       console.error("Error fetching job applications", error);
     }
   };
+
+  export const generateScores = async () => {
+    // const API_URL = 'http://13.57.54.224:8080/v1/resume';
+  
+    try {
+      const response = await axios.post(`${BACKEND_API_BASE_URL}/resume/job_test/evaluate`);
+      return response.data;
+    } catch (error) {
+      // @ts-ignore
+      throw new Error(`Failed to generate scores: ${error.message}`);
+    }
+  };
