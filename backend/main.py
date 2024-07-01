@@ -5,6 +5,7 @@ import uvicorn
 # Import app1 and app2
 from coding_interview_controller import app1
 from resume_controller import app2
+from prescreening_eval import app3
 
 # Create the main FastAPI application
 main_app = FastAPI()
@@ -21,6 +22,7 @@ main_app.add_middleware(
 # Mount app1 and app2
 main_app.mount("/coding", app1)
 main_app.mount("/resume", app2)
+main_app.mount("/preScreen", app3)
 
 # Run the application
 if __name__ == "__main__":

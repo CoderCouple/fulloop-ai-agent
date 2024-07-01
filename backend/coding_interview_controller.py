@@ -16,18 +16,6 @@ initialize_app(cred)
 # Firestore client
 db = firestore.client()
 
-def application(environ, start_response):
-  if environ['REQUEST_METHOD'] == 'OPTIONS':
-    start_response(
-      '200 OK',
-      [
-        ('Content-Type', 'application/json'),
-        ('Access-Control-Allow-Origin', '*'),
-        ('Access-Control-Allow-Headers', 'Authorization, Content-Type'),
-        ('Access-Control-Allow-Methods', 'POST'),
-      ]
-    )
-    return ''
 
 async def FormatExample(usr_id: str) -> str:
     interview_collection = db.collection("SessionState")
