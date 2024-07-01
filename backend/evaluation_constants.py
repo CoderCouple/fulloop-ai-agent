@@ -7,7 +7,7 @@ class InterviewQuestion(BaseModel):
     answer: str
 
 class Interview(BaseModel):
-    userId: str
+    candidateId: str
     interview: List[InterviewQuestion]
 
 class JobDetails(BaseModel):
@@ -193,7 +193,7 @@ prescreen_example2 ={
     "s3FilePath": "file/path",    
     "interviews": [
         {
-            "userId": "USER_1",
+            "candidateId": "USER_1",
             "interview": [
                 {
                     "question": "How have you utilized version control systems in your previous positions?",
