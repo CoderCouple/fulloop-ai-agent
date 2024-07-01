@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import JobDescription from "../Dashboard/JobDescription";
-import b2bStore from "@src/app/b2bStore";
+import b2bStore from "@src/client/b2bStore";
 
 const ClientSignedInRoutes = () => {
   const { signOut } = useAuth();
