@@ -49,7 +49,7 @@ async def EvaluatePrescreeningBulk(ansList:RequestBody):
     for user in data:
         userData = {}
         # need to get resume
-        Id = user.userId
+        Id = user.candidateId
         userData["primarySkill"] = ansList.jobDetails.topSkill
         userData["interview"] = []
         for i in user.interview:
