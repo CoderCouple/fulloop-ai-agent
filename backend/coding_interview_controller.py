@@ -68,7 +68,7 @@ async def EvaluateCoding(usr_id: str) -> str:
         api_key=os.getenv('OPENAI_API_KEY'),
     )
 
-    user_instruction = "Here is the input which  JS ON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
+    user_instruction = "Here is the input which  JSON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
 
     output_format = """The output JSON format is as follows:
     {
