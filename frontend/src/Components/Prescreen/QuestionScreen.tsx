@@ -131,7 +131,6 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   const onExpire = () => {
     setTimerOver(true);
     setMicrophoneActive(false);
-    stopVoiceRecognition();
     if (isFollowUpQuestion) {
       sendMessage(currentFollowUpQuestionId, currentFollowUpQuestion);
     } else {
