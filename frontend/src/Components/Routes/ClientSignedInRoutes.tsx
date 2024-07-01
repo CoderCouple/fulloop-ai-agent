@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import JobDescription from "../Dashboard/JobDescription";
 import b2bStore from "@src/client/b2bStore";
+import IndividualCandidateSummary from "../Dashboard/IndividualCandidateSummary";
 
 const ClientSignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -22,6 +23,15 @@ const ClientSignedInRoutes = () => {
           element={
             <>
               <JobDescription />
+            </>
+          }
+        />
+
+        <Route
+          path="/candidate-page"
+          element={
+            <>
+              <IndividualCandidateSummary />
             </>
           }
         />

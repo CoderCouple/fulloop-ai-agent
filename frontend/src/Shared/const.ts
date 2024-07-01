@@ -8,7 +8,8 @@ export enum PATHS {
   HOME = "/interview",
   FEEDBACK = "/feedback",
   QUESTION = "/prescreen",
-  SIGN_IN_CHOICE = "/sign-in-choice"
+  SIGN_IN_CHOICE = "/sign-in-choice",
+  INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page"
 }
 
 export type StatusToProgress = {
