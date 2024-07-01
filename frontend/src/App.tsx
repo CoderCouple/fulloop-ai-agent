@@ -11,8 +11,8 @@ import CandidateSignedInRoutes from "./Components/Routes/CandidateSignedInRoutes
 
 import store from "@src/app/store";
 import { Provider } from "react-redux";
-import b2bStore from "./app/b2bStore";
 import ClientSignedInRoutes from "./Components/Routes/ClientSignedInRoutes";
+import b2bStore from "./client/b2bStore";
 
 //const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const PUBLISHABLE_KEY = import.meta.env.VITE_PUBLISHABLE_KEY as string;

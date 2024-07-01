@@ -11,16 +11,7 @@ import {
   MenuItem,
   FormControl,
 } from "@mui/material";
-// @ts-ignore
-import {
-  CheckBadgeIcon,
-  // @ts-ignore
-  ChevronDownIcon,
-  BoltIcon,
-  HandThumbDownIcon,
-  HandThumbUpIcon,
-} from "@heroicons/react/20/solid";
-import { CandidateSummary } from "@src/app/b2bRedux/candidateSummarySlice";
+import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
 
 import {
   Bars3Icon,
@@ -33,13 +24,11 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
-  // @ts-ignore
+// @ts-ignore
 
 import ResumeTab from "./ResumeTab";
-//import CandidateSummarySlice from "@src/app/b2bRedux/candidateSummarySlice";
 import { useSelector } from "react-redux";
-
-import { B2BRootState } from "@src/app/b2bStore";
+import { B2BRootState } from "@src/client/b2bStore";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -430,10 +419,8 @@ const CandidateApplicationList: React.FC<
     useState<SortableKeys>("resumeScore");
   // @ts-ignore
 
-
   const [activeTab, setActiveTab] = useState("Overall");
   // @ts-ignore
-
 
   const handleOpenModal = (scoreType: SortableKeys) => {
     setSelectedScoreType(scoreType);
@@ -557,18 +544,16 @@ const CandidateApplicationList: React.FC<
   };
   // @ts-ignore
 
-
   const handleDeleteUser = (userId: number) => {
-  // @ts-ignore
+    // @ts-ignore
 
     const updatedUsers = users.filter((user) => user.id !== userId);
     setUsers(updatedUsers);
   };
   // @ts-ignore
 
-
   const paginatedUsers = users.slice(
-  // @ts-ignore
+    // @ts-ignore
 
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
@@ -578,10 +563,10 @@ const CandidateApplicationList: React.FC<
     if (score === null || score === undefined) {
       return <span className="text-gray-500">-</span>;
     }
-  
+
     const formattedScore =
       score < 10 ? score.toString().padStart(2, "0") : score.toString();
-    
+
     if (score < 5) {
       return (
         <span className="text-red-500">
@@ -589,7 +574,7 @@ const CandidateApplicationList: React.FC<
         </span>
       );
     }
-    
+
     if (score <= 8) {
       return (
         <span className="text-yellow-500">
@@ -597,7 +582,7 @@ const CandidateApplicationList: React.FC<
         </span>
       );
     }
-  
+
     return (
       <span className="text-green-500 flex items-center">
         <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
@@ -635,7 +620,6 @@ const CandidateApplicationList: React.FC<
     );
   };
   // @ts-ignore
-
 
   const renderStatus = (status: string) => {
     let bgColor, textColor;
@@ -675,7 +659,6 @@ const CandidateApplicationList: React.FC<
   };
   // @ts-ignore
 
-
   const statusOptions: Record<string, string[]> = {
     Applied: ["Resume_Reviewed", "Rejected"],
     Resume_Reviewed: ["Prescreen", "Coding", "Rejected"],
@@ -684,7 +667,6 @@ const CandidateApplicationList: React.FC<
     Rejected: [],
   };
   // @ts-ignore
-
 
   const getStatusStyles = (status: any) => {
     switch (status) {
@@ -704,7 +686,7 @@ const CandidateApplicationList: React.FC<
   };
 
   const handleStatusChange = (userId: any, newStatus: any) => {
-  // @ts-ignore
+    // @ts-ignore
 
     let updatedStatus = newStatus;
     if (newStatus === "Prescreen" || newStatus === "Coding") {
@@ -766,11 +748,13 @@ const CandidateApplicationList: React.FC<
               <option>UX Designer</option>
             </select>
           </div>
-          {activeTab === 'Resume' && <div>
-            <button className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300">
-              Generate Scores
-            </button>
-          </div>}
+          {activeTab === "Resume" && (
+            <div>
+              <button className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300">
+                Generate Scores
+              </button>
+            </div>
+          )}
           {/* toggle icon */}
 
           {/* <div className="flex space-x-2 border rounded-md p-2">
@@ -838,18 +822,19 @@ const CandidateApplicationList: React.FC<
               >
                 <div className="flex items-center w-2/5">
                   <input type="checkbox" className="mr-2" />
-                  
-                    <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
-                      <p className="flex justify-center items-center align-middle">
-                        {user.candidateDetails.name && user.candidateDetails.name[0]}
-                      </p>
-                    </div>
-                  
-                    
-                  
+
+                  <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
+                    <p className="flex justify-center items-center align-middle">
+                      {user.candidateDetails.name &&
+                        user.candidateDetails.name[0]}
+                    </p>
+                  </div>
+
                   <div className="flex flex-col ml-2">
                     <span>{user.candidateDetails.name}</span>
-                    <span className="text-gray-500 text-sm">{user.candidateDetails.email}</span>
+                    <span className="text-gray-500 text-sm">
+                      {user.candidateDetails.email}
+                    </span>
                   </div>
                 </div>
                 <div className="w-1/5">Software Engineer</div>
@@ -857,15 +842,21 @@ const CandidateApplicationList: React.FC<
                   {renderScore(user.evaluationScores.resumeScores.overall)}
                 </div>
                 <div className="w-1/6 flex justify-center">
-                  {renderScore(user.evaluationScores.preScreeningScores?.overall ?? null)}
+                  {renderScore(
+                    user.evaluationScores.preScreeningScores?.overall ?? null
+                  )}
                 </div>
                 <div className="w-1/6 flex justify-center">
-                  {renderScore(user.evaluationScores.codingInterviewScores?.overall ?? null)}
+                  {renderScore(
+                    user.evaluationScores.codingInterviewScores?.overall ?? null
+                  )}
                 </div>
                 <div className="w-1/6 flex justify-center">
                   {overallScore(user.evaluationScores.overallScore)}
                 </div>
-                <div className="w-1/4">{renderStatus(user.candidateDetails.status)}</div>
+                <div className="w-1/4">
+                  {renderStatus(user.candidateDetails.status)}
+                </div>
                 <div className="flex space-x-2 w-1/6 justify-center">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"

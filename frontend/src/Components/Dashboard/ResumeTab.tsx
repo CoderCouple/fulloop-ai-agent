@@ -2,15 +2,13 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getStatusStyles, statusOptions } from "./utils";
 import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
-import { fetchJobApplications } from "@src/api/B2BAPI";
-import { B2BAppDispatch, B2BRootState } from "@src/app/b2bStore";
+import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
+import { fetchJobApplications } from "@src/client/api/b2bApi";
 
 const ResumeTab = ({ jobId }: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
   const jobApplications =
-    useSelector(
-      (state: B2BRootState) => state.candidateSummary.candidateSummaries
-    ) || [];
+    useSelector((state: B2BRootState) => state.client.candidateSummaries) || [];
 
   const renderScore = (score: number | null) => {
     if (score === null || score === undefined) {
