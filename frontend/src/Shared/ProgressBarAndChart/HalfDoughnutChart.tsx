@@ -11,8 +11,8 @@ interface HalfDoughnutChartProps {
 }
 // const mainColor = colors["main-color"][800];
 const HalfDoughnutChart: React.FC<HalfDoughnutChartProps> = ({
-  value,
-  max,
+  value = 0,
+  max = 0,
   circumference,
 }) => {
   const data = {

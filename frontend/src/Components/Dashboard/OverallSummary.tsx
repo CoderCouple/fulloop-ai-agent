@@ -1,96 +1,11 @@
 import FeedbackCard from "@src/Shared/FeedbackCard/FeedbackCard";
+import { B2BRootState } from "@src/client/b2bStore";
+import { useSelector } from "react-redux";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 
-const maxScore = 10;
-const preScreenScore = 78;
-const codingScore = 82;
-const resumeScore = 90;
-
-const preScreenProgressBarData = [
-  {
-    title: "AI Questions",
-    value: 8,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "Normal Question",
-    value: 7,
-    max: maxScore,
-    color: "#C22B20",
-    backgroundColor: "#F9EAE9",
-  },
-];
-
-const codingProgressBarData = [
-  {
-    title: "Problem solving",
-    value: 8,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "Optimization",
-    value: 7,
-    max: maxScore,
-    color: "#C22B20",
-    backgroundColor: "#F9EAE9",
-  },
-  {
-    title: "Code Quality",
-    value: 8,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "Debugging",
-    value: 7,
-    max: maxScore,
-    color: "#C22B20",
-    backgroundColor: "#F9EAE9",
-  },
-  {
-    title: "Coding",
-    value: 8,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-];
-
-const resumeProgressBarData = [
-  {
-    title: "Job relevance",
-    value: 9,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "Skills",
-    value: 8,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "Work Experience",
-    value: 9,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-  {
-    title: "University",
-    value: 9,
-    max: maxScore,
-    color: "#34A853",
-    backgroundColor: "#EBF7EE",
-  },
-];
+// const preScreenScore = 78;
+// const codingScore = 82;
+// const resumeScore = 90;
 
 const menuItems = [
   { label: "Option 1", href: "#option1_link" },
@@ -99,6 +14,134 @@ const menuItems = [
 ];
 
 export default function OverallSummary() {
+  const candidate = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.filter(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId ===
+          "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
+      )[0]
+  );
+
+  const resumeScore = candidate.evaluationScores.resumeScores.overall ?? 0;
+  const preScreenScore =
+    candidate.evaluationScores.preScreeningScores?.overall ?? 0;
+  const codingScore =
+    candidate.evaluationScores.codingInterviewScores?.overall ?? 0;
+
+  const resumeScoreData = candidate.evaluationScores.resumeScores;
+  const preScreenScoreData = candidate.evaluationScores.preScreeningScores;
+  const codingScoreData = candidate.evaluationScores.codingInterviewScores;
+
+  const maxScore = 10;
+
+  const preScreenProgressBarData = [
+    {
+      title: "Communication",
+      value: preScreenScoreData?.communication ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Concept Clarity",
+      value: preScreenScoreData?.conceptClarity ?? 0,
+      max: maxScore,
+      color: "#C22B20",
+      backgroundColor: "#F9EAE9",
+    },
+    {
+      title: "Primary Skill Level",
+      value: preScreenScoreData?.primarySkillLevel ?? 0,
+      max: maxScore,
+      color: "#C22B20",
+      backgroundColor: "#F9EAE9",
+    },
+    {
+      title: "Resume Authenticity",
+      value: preScreenScoreData?.resumeAuthenticity ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Subject Matter Expertise",
+      value: preScreenScoreData?.subjectMatterExpertise ?? 0,
+      max: maxScore,
+      color: "#C22B20",
+      backgroundColor: "#F9EAE9",
+    },
+  ];
+
+  const codingProgressBarData = [
+    {
+      title: "Problem Solving",
+      value: codingScoreData?.problemSolving ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Communication",
+      value: codingScoreData?.communication ?? 0,
+      max: maxScore,
+      color: "#C22B20",
+      backgroundColor: "#F9EAE9",
+    },
+    {
+      title: "Debugging",
+      value: codingScoreData?.debugging ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Optimization",
+      value: codingScoreData?.optimization ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Time Management",
+      value: codingScoreData?.timeManagement ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+  ];
+
+  const resumeProgressBarData = [
+    {
+      title: "Job relevance",
+      value: resumeScoreData.relevanceToJD ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Education",
+      value: resumeScoreData.education ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Work Experience",
+      value: resumeScoreData.workExperience ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+    {
+      title: "Certifications",
+      value: resumeScoreData.certifications ?? 0,
+      max: maxScore,
+      color: "#34A853",
+      backgroundColor: "#EBF7EE",
+    },
+  ];
+
   return (
     <>
       <div className="flex max-w-max space-x-4">
@@ -107,8 +150,8 @@ export default function OverallSummary() {
             title="Pre Screen interview"
             progressBarData={preScreenProgressBarData}
             menuItems={menuItems}
-            score={8}
-            maxScore={10}
+            score={preScreenScore}
+            maxScore={maxScore}
           />
         </div>
         <div className="flex">
@@ -116,8 +159,8 @@ export default function OverallSummary() {
             title="Coding interview"
             progressBarData={codingProgressBarData}
             menuItems={menuItems}
-            score={8}
-            maxScore={10}
+            score={codingScore}
+            maxScore={maxScore}
           />
         </div>
         <div className="flex ">
@@ -125,8 +168,8 @@ export default function OverallSummary() {
             title="Resume"
             progressBarData={resumeProgressBarData}
             menuItems={menuItems}
-            score={9}
-            maxScore={10}
+            score={resumeScore}
+            maxScore={maxScore}
           />
         </div>
       </div>
@@ -161,8 +204,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={preScreenScore}
-                text={`${preScreenScore}%`}
+                value={preScreenScore * 10}
+                text={`${preScreenScore * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",
@@ -203,8 +246,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={codingScore}
-                text={`${codingScore}%`}
+                value={codingScore * 10}
+                text={`${codingScore * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",
@@ -243,8 +286,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={resumeScore}
-                text={`${resumeScore}%`}
+                value={resumeScore * 10}
+                text={`${resumeScore * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",
