@@ -9,7 +9,7 @@ export enum PATHS {
   FEEDBACK = "/feedback",
   QUESTION = "/prescreen",
   SIGN_IN_CHOICE = "/sign-in-choice",
-  INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page"
+  INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page",
 }
 
 export type StatusToProgress = {
@@ -50,3 +50,6 @@ export enum InterviewTypes {
   MOCK_INTERVIEW = "MOCK INTERVIEW",
   SCREENING_INTERVIEW = "PREPTO INTERN INTERVIEW",
 }
+
+export const BASE_URL_PYTHON = "http://13.57.54.224:8001";
+export const TEMP_HARDCODED_USER = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";

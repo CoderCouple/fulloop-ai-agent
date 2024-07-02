@@ -1,9 +1,15 @@
 import { useUser } from "@clerk/clerk-react";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
-import { MessagesMock } from "../MockData";
+interface TranscriptTabProps {
+  messages: {
+    value: string;
+    role: string;
+    time: string;
+  }[];
+}
 
-const TranscriptTab = () => {
-  const messages = MessagesMock;
+const TranscriptTab = ({ messages }: TranscriptTabProps) => {
+  // const messages = MessagesMock;
   const clerkUser = useUser();
   return (
     <div className="flex w-full">
@@ -16,7 +22,7 @@ const TranscriptTab = () => {
                   text={message.value}
                   isAIAgent={true}
                   time={message.time}
-                  type={message.type}
+                  type="Text"
                 />
               </div>
             ) : message.role === "user" ? (
@@ -25,7 +31,7 @@ const TranscriptTab = () => {
                   text={message.value}
                   isAIAgent={false}
                   time={message.time}
-                  type={message.type}
+                  type="Text"
                   userName={
                     clerkUser.user?.firstName || clerkUser.user?.username
                   }
