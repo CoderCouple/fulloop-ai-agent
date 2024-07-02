@@ -6,44 +6,16 @@ from langchain_core.runnables import RunnableSequence
 from langchain.chains import create_structured_output_runnable
 from dotenv import load_dotenv
 import os
-<<<<<<< HEAD
-<<<<<<< HEAD
 from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format_1
-=======
-from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format
-from utils import LLMInvalidFormatException
 
-
->>>>>>> 0682ce0 (added llm format failure support and changed prescreen, coding evaluation prompts)
-=======
-from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format_1
->>>>>>> 8aafa92 (using structured llm to directly recieve json. Not dealing with json as string from llm anymore)
 
 app3 = FastAPI()
 
 async def EvaluatePrescreen(chain:RunnableSequence, userData:dict):
     # load input data to suitable format
     user_input = json.dumps(userData)
-<<<<<<< HEAD
-<<<<<<< HEAD
     llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "user_instruction":user_input})
     return llm_response
-=======
-    for i in range(2):
-        try:
-            llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "output_format":prescreen_eval_output_format, "user_instruction":user_input})
-            response = llm_response.content[llm_response.content.find('{'):llm_response.content.rfind('}')+1]
-            response_dict = json.loads(response)
-            return response_dict
-        except:
-            if i==0: pass
-            raise LLMInvalidFormatException
->>>>>>> 0682ce0 (added llm format failure support and changed prescreen, coding evaluation prompts)
-=======
-    llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "user_instruction":user_input})
-    return llm_response
->>>>>>> 8aafa92 (using structured llm to directly recieve json. Not dealing with json as string from llm anymore)
-
 
 async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
     response = {}
