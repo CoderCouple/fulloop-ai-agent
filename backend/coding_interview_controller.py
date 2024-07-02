@@ -27,8 +27,7 @@ async def FormatExample(usr_id: str) -> str:
     doc = None
     for sdoc in results:
         doc = sdoc
-        if doc.get("state.interviewType") == "PREPTO INTERN INTERVIEW":
-            break
+        break
 
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
