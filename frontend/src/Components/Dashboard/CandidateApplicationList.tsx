@@ -14,11 +14,10 @@ import {
 } from "@mui/material";
 import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
 
-import {
-  MagnifyingGlassIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
 import ResumeTab from "./ResumeTab";
+
 import { useSelector } from "react-redux";
 import { B2BRootState } from "@src/client/b2bStore";
 import OverallTab from "./OverallTab";
@@ -35,21 +34,6 @@ interface FilterModalProps {
   onApply: (filterConfig: FilterConfig) => void;
   onClear: () => void;
   scoreType: SortableKeys;
-}
-type UserStatus = "Applied" | "Interviewed" | "Shortlisted" | "Rejected";
-// @ts-ignore
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  userImage: string;
-  jobTitle: string;
-  resumeScore: number;
-  preScreenScore: number;
-  interviewScore: number;
-  overallScore: number;
-  status: UserStatus;
-  resumePath: string;
 }
 
 type SortableKeys =
@@ -738,15 +722,13 @@ const CandidateApplicationList: React.FC<
           />
         }
 
-        
         {activeTab === "Overall" && <OverallTab />}
 
-        {activeTab === "Resume" && <ResumeTab jobId={"123"}/>}
+        {activeTab === "Resume" && <ResumeTab jobId={"123"} />}
         {activeTab === "Prescreening" && <PrescreeningTab />}
         {activeTab === "Coding" && <CodingTab />}
 
-        
-                {/* <div className="flex items-center w-1/5 justify-center">
+        {/* <div className="flex items-center w-1/5 justify-center">
                   <select
                     value={user.status}
                     onChange={(e) =>
@@ -766,23 +748,25 @@ const CandidateApplicationList: React.FC<
                     ))}
                   </select>
                 </div> */}
-        
+
         {/* Pagination */}
-        {totalPages > 1 && <div className="mt-4 flex">
-          {Array.from({ length: totalPages }, (_, index) => (
-            <button
-              key={index + 1}
-              className={`px-4 py-2 mx-1 rounded-md cursor-pointer ${
-                currentPage === index + 1
-                  ? "bg-primary-700 text-white-50 hover:bg-primary-500 transition-all duration-300"
-                  : "bg-gray-200 hover:bg-primary-500 hover:text-white-50 transition-all duration-300"
-              }`}
-              onClick={() => setCurrentPage(index + 1)}
-            >
-              {index + 1}
-            </button>
-          ))}
-        </div>}
+        {totalPages > 1 && (
+          <div className="mt-4 flex">
+            {Array.from({ length: totalPages }, (_, index) => (
+              <button
+                key={index + 1}
+                className={`px-4 py-2 mx-1 rounded-md cursor-pointer ${
+                  currentPage === index + 1
+                    ? "bg-primary-700 text-white-50 hover:bg-primary-500 transition-all duration-300"
+                    : "bg-gray-200 hover:bg-primary-500 hover:text-white-50 transition-all duration-300"
+                }`}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

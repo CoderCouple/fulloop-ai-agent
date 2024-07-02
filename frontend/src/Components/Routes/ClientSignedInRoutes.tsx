@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import JobDescription from "../Dashboard/JobDescription";
 import b2bStore from "@src/client/b2bStore";
-import IndividualCandidateSummary from "../Dashboard/IndividualCandidateSummary";
+import IndividualCandidateSummary from "../CandidatePage/IndividualCandidateSummary";
 
 const ClientSignedInRoutes = () => {
   const { signOut } = useAuth();

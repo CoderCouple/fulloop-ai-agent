@@ -1,10 +1,10 @@
 import { useState } from "react";
-
-import TopBar from "./TopBar";
 import SideBar from "../../Shared/SideBar/SideBar";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import IndividualCandidatePreScreen from "./IndividualCandidatePreScreen";
+import TopBar from "../Dashboard/TopBar";
+import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -19,6 +19,11 @@ const comparisonTabs = [
   { name: "Coding", value: "Coding" },
   { name: "Resume", value: "Resume" },
 ];
+
+enum TABS {
+  RESUME = "Resume",
+  CODING = "Coding",
+}
 
 const IndividualCandidateSummary = () => {
   const percentageValue = 75;
@@ -229,7 +234,7 @@ const IndividualCandidateSummary = () => {
               </div>
 
               {/* Resume Metric Section */}
-              {activeTab === "Resume" && (
+              {activeTab === TABS.RESUME && (
                 <div>
                   <div className="bg-white-50 p-4 rounded-lg">
                     <h3 className="text-xl font-semibold mb-4">
@@ -262,6 +267,7 @@ const IndividualCandidateSummary = () => {
                   </div>
                 </div>
               )}
+              {activeTab === TABS.CODING && <IndividualCandidateCoding />}
               {activeTab === "Pre Screen" && <IndividualCandidatePreScreen />}
             </div>
           </div>
@@ -271,5 +277,4 @@ const IndividualCandidateSummary = () => {
   );
 };
 
-// Exporting IndividualCandidateSummary as default
 export default IndividualCandidateSummary;
