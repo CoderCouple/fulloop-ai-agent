@@ -8,22 +8,14 @@ import {
 } from "./utils";
 import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
-import { fetchJobApplications } from "@src/client/api/b2bApi";
 import {
   CandidateSummary,
+  ResumeScores,
   updateCandidateStatus,
 } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
-
-export interface ResumeScores {
-  overall: number | null;
-  relevanceToJD: number | null;
-  education: number | null;
-  workExperience: number | null;
-  certifications: number | null;
-}
 
 const ResumeTab = ({ jobId }: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
@@ -44,7 +36,7 @@ const ResumeTab = ({ jobId }: { jobId: string }) => {
   };
 
   useEffect(() => {
-    dispatch(fetchJobApplications(jobId));
+    //dispatch(fetchJobApplications(jobId));
   }, [dispatch, jobId]);
 
   useEffect(() => {

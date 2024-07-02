@@ -1,8 +1,6 @@
 import axios from "axios";
-//@ts-ignore
-import { B2BAppDispatch } from "@src/app/b2bStore";
 
-export const BACKEND_API_BASE_URL = "http://localhost:8080/v1";
+export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
 
 export interface SubmissionPostRequest {
   jobId: string;
@@ -41,9 +39,7 @@ export const postBulkUpload = async (
   }
 };
 
-export const fetchJobApplications =
-  //@ts-ignore
-  (jobId: string) => async (dispatch: B2BAppDispatch) => {
+export const fetchCandidateSummary = async(jobId: string) => {
     try {
       const response = await axios.get(
         `${BACKEND_API_BASE_URL}/jobApplication/summary`,
@@ -53,7 +49,8 @@ export const fetchJobApplications =
       );
       console.log(response);
       if (response.status === 200) {
-        //dispatch(setJobApplications(response.data.result.summary));
+        console.log(response.data.result.summary)
+        return response.data.result.summary;
       } else {
         console.error("Failed to fetch job applications", response.status);
       }
