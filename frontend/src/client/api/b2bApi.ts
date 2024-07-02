@@ -2,6 +2,49 @@ import axios from "axios";
 
 export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
 
+// Type definitions
+export interface PreScreeningScores {
+  overall: number;
+  subjectMatterExpertise: number;
+  primarySkillLevel: number;
+  resumeAuthenticity: number;
+  communication: number;
+  conceptClarity: number;
+}
+
+export interface PreScreeningFeedback {
+  positives: string[];
+  negatives: string[];
+  overall: string;
+  subjectMatterExpertise: string;
+  primarySkillLevel: string;
+  resumeAuthenticity: string;
+  communication: string;
+  conceptClarity: string;
+}
+
+export interface Evaluation {
+  preScreeningScores: PreScreeningScores;
+  preScreeningFeedback: PreScreeningFeedback;
+}
+
+export interface Interview {
+  question: string;
+  answer: string;
+}
+
+export interface PreScreenDetails {
+  evaluation: Evaluation;
+  interview: Interview[];
+}
+
+export interface PreScreenDetailsResponse {
+  result: {
+    preScreenDetails: PreScreenDetails;
+  };
+  statusCode: number;
+}
+
 export interface SubmissionPostRequest {
   jobId: string;
   files: FileList;
@@ -12,6 +55,29 @@ export interface SubmissionPostResponse {
   statusCode: number;
 }
 
+// Fetch Pre-Screen Details
+export const fetchPreScreenDetails = async (
+  jobId: string,
+  candidateId: string
+): Promise<PreScreenDetailsResponse> => {
+  try {
+    const response = await axios.get<PreScreenDetailsResponse>(
+      `${BACKEND_API_BASE_URL}/preScreen/details`,
+      {
+        params: { jobId, candidateId },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching pre-screen details", error);
+    throw error;
+  }
+};
+
+export const jobId = "job_3";
+export const candidateId = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
+
+// Post Bulk Upload
 export const postBulkUpload = async (
   jobId: string,
   files: FileList

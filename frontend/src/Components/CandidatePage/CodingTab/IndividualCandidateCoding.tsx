@@ -1,9 +1,10 @@
 import CodingMetric from "./CodingMetric";
-import { CodingMetricsMock } from "../MockData";
 import CodingWindow from "./CodingWindow";
 import TranscriptTab from "./TranscriptTab";
 import Splitter from "@src/Shared/Splitter/Splitter";
 import { CodingTabDataType } from "../API";
+import { B2BRootState } from "@src/client/b2bStore";
+import { useSelector } from "react-redux";
 
 interface IndividualCandidateCodingProps {
   CodingTabData: CodingTabDataType;
@@ -12,11 +13,45 @@ interface IndividualCandidateCodingProps {
 const IndividualCandidateCoding = ({
   CodingTabData,
 }: IndividualCandidateCodingProps) => {
+  const codingScores = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.filter(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId ===
+          "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
+      )[0].evaluationScores.codingInterviewScores
+  );
+
+  const CodingMetricsData = [
+    {
+      title: "Problem Solving",
+      idealScore: 7,
+      score: codingScores?.problemSolving ?? 0,
+    },
+    { title: "Coding", idealScore: 7, score: codingScores?.coding ?? 0 },
+    { title: "Debugging", idealScore: 6, score: codingScores?.debugging ?? 0 },
+    {
+      title: "Optimization",
+      idealScore: 7,
+      score: codingScores?.optimization ?? 0,
+    },
+    {
+      title: "Communication",
+      idealScore: 7,
+      score: codingScores?.communication ?? 0,
+    },
+    {
+      title: "Time Management",
+      idealScore: 7,
+      score: codingScores?.timeManagement ?? 0,
+    },
+  ];
+
   return (
     <>
       <div>
         <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
-          {CodingMetricsMock.map((metric) => (
+          {CodingMetricsData.map((metric) => (
             <CodingMetric
               title={metric.title}
               idealScore={metric.idealScore}

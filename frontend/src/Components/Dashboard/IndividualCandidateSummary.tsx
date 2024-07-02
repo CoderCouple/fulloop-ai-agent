@@ -1,0 +1,334 @@
+// import { useState, useEffect } from "react";
+// import "@react-pdf-viewer/core/lib/styles/index.css";
+// import "@react-pdf-viewer/default-layout/lib/styles/index.css";
+// import TopBar from "./TopBar";
+// import SideBar from "../../Shared/SideBar/SideBar";
+// import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
+// import "react-circular-progressbar/dist/styles.css";
+// import IndividualCandidatePreScreen, {
+//   FeedbackText,
+// } from "./IndividualCandidatePreScreen";
+// import {
+//   jobId,
+//   candidateId,
+//   PreScreenDetails,
+//   fetchPreScreenDetails,
+// } from "../../client/api/b2bApi";
+// import IndividualCandidateCoding from "../CandidatePage/CodingTab/IndividualCandidateCoding";
+
+// const tabs = [
+//   { name: "Overall", value: "Overall" },
+//   { name: "Pre Screen", value: "Pre Screen" },
+//   { name: "Coding", value: "Coding" },
+//   { name: "Resume", value: "Resume" },
+// ];
+
+// const comparisonTabs = [
+//   { name: "Overall", value: "Overall" },
+//   { name: "Pre Screen", value: "Pre Screen" },
+//   { name: "Coding", value: "Coding" },
+//   { name: "Resume", value: "Resume" },
+// ];
+
+// enum TABS {
+//   RESUME = "Resume",
+//   CODING = "Coding",
+// }
+
+// const IndividualCandidateSummary = () => {
+//   const percentageValue = 75;
+//   const [selectedIcon, setSelectedIcon] = useState(1);
+//   const [activeTab, setActiveTab] = useState("Overall");
+//   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
+
+//   const [preScreenDetails, setPreScreenDetails] =
+//     useState<PreScreenDetails | null>(null);
+
+//   useEffect(() => {
+//     const getPreScreenDetails = async () => {
+//       try {
+//         const data = await fetchPreScreenDetails(jobId, candidateId);
+//         setPreScreenDetails(data.result.preScreenDetails);
+//       } catch (error) {
+//         console.error("Error fetching pre-screen details", error);
+//       }
+//     };
+
+//     getPreScreenDetails();
+//   }, []);
+
+//   const evaluation = preScreenDetails ? preScreenDetails.evaluation : null;
+//   const [codingTabData, setCodingTabData] = useState({
+//     code: "",
+//     conversation: [
+//       {
+//         value: "",
+//         time: "",
+//         role: "user",
+//       },
+//     ],
+//   });
+
+//   return (
+//     <div className="min-h-screen bg-gray-100">
+//       <TopBar />
+//       <div className="flex">
+//         <SideBar
+//           selectedIcon={selectedIcon}
+//           setSelectedIcon={setSelectedIcon}
+//         />
+//         <div className="container mx-auto p-4 flex-1">
+//           <div className="flex space-x-4">
+//             <div className="h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] w-[17em]">
+//               <img
+//                 loading="lazy"
+//                 srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                 className="self-center max-w-full aspect-square w-[100px]"
+//               />
+//               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
+//                 <div>Payal Fofadiya</div>
+//                 <button>
+//                   <img
+//                     loading="lazy"
+//                     src="https://cdn.builder.io/api/v1/image/assets/TEMP/2dcb46bc0fb7c1d926251c182d204d6aaaf281f3ddf7d198f6384c3765a790a7?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                     className="shrink-0 my-auto w-4 aspect-square"
+//                   />
+//                 </button>
+//               </div>
+//               <div className="mt-2.5 text-sm text-center text-slate-500">
+//                 Senior Android Engineer
+//               </div>
+
+//               {/* Circular Rating Component */}
+//               <div className="flex justify-center my-4">
+//                 <div style={{ width: 100, height: 100 }}>
+//                   <CircularProgressbar
+//                     value={percentageValue} // replace with your actual value
+//                     text={`${percentageValue}%`} // replace with your actual value
+//                     styles={buildStyles({
+//                       pathColor: "green",
+//                       textColor: "green",
+//                       trailColor: "#d6d6d6",
+//                       textSize: "16px",
+//                     })}
+//                   />
+//                 </div>
+//               </div>
+
+//               <div className="flex gap-2.5 mt-6 text- font-semibold text-gray-900 whitespace-nowrap">
+//                 <img
+//                   loading="lazy"
+//                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/c93ce699d5723e994761801e43c07c60f4d2e523f098e3a2708e696f4793b7af?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                   className="shrink-0 self-start w-5 aspect-square"
+//                 />
+//                 <div className="flex-1">fofadiyapayal@gmail.com</div>
+//               </div>
+//               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900 whitespace-nowrap">
+//                 <img
+//                   loading="lazy"
+//                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/0db57233c848b54081873b07a594a8082b94c914381d11110124f6880eb3b8a2?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                   className="shrink-0 self-start w-5 aspect-square"
+//                 />
+//                 <div className="flex-1">(+1) 650-847-8203</div>
+//               </div>
+//               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900">
+//                 <img
+//                   loading="lazy"
+//                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/d32c266cd647d8faee11f1eb56b00694b8cc7c9b686213920d40ddf60c04050f?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                   className="shrink-0 self-start w-5 aspect-square"
+//                 />
+//                 <div className="flex-1">GMT -07:00</div>
+//               </div>
+//               <div className="shrink-0 mt-6 h-px bg-gray-100" />
+//               <div className="flex gap-2.5 mt-6 whitespace-nowrap">
+//                 <div className="flex flex-col flex-1 justify-center">
+//                   <div className="text-xs text-slate-500">Department</div>
+//                   <div className="mt-1 text-sm font-semibold text-gray-900">
+//                     Payments
+//                   </div>
+//                 </div>
+//                 <button>
+//                   <img
+//                     loading="lazy"
+//                     src="https://cdn.builder.io/api/v1/image/assets/TEMP/11c441bf0f61b4a1132e0e986d6ba521ecba188d72dd7584c3b0e510c02d41da?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                     className="shrink-0 my-auto w-4 aspect-square"
+//                   />
+//                 </button>
+//               </div>
+//               <div className="flex gap-2.5 mt-4">
+//                 <div className="flex flex-col flex-1 justify-center">
+//                   <div className="text-xs text-slate-500">Office</div>
+//                   <div className="mt-1 text-sm font-semibold text-gray-900">
+//                     San Jose
+//                   </div>
+//                 </div>
+//                 <button>
+//                   <img
+//                     loading="lazy"
+//                     src="https://cdn.builder.io/api/v1/image/assets/TEMP/11c441bf0f61b4a1132e0e986d6ba521ecba188d72dd7584c3b0e510c02d41da?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                     className="shrink-0 my-auto w-4 aspect-square"
+//                   />
+//                 </button>
+//               </div>
+//             </div>
+
+//             {/* Main Content */}
+//             <div className="flex-1 space-y-4">
+//               <div className="flex space-x-4">
+//                 <div className="w-3/4 bg-white-50 p-4 rounded-lg">
+//                   <div className="flex space-x-8 mb-4">
+//                     {tabs.map((tab) => (
+//                       <div
+//                         key={tab.value}
+//                         className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
+//                           activeTab === tab.value
+//                             ? "text-primary-700"
+//                             : "hover:text-primary-700"
+//                         }`}
+//                         onClick={() => {
+//                           setActiveTab(tab.value);
+//                           setActiveComparisonTab(tab.value);
+//                         }}
+//                       >
+//                         <span>{tab.name}</span>
+//                         {activeTab === tab.value && (
+//                           <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700 "></span>
+//                         )}
+//                       </div>
+//                     ))}
+//                   </div>
+
+//                   {activeTab === "Resume" && (
+//                     <div>
+//                       <div className="mb-4">
+//                         <h3 className="mt-4 text-xl font-semibold">
+//                           Overall Feedback 70%
+//                         </h3>
+//                         <p className="text-gray-600">
+//                           Your performance in the interview was unfortunately
+//                           not up to the mark. You were unable to provide a
+//                           solution to the problem and did not demonstrate a
+//                           clear understanding of the problem.
+//                         </p>
+//                       </div>
+//                       <div className="space-y-4">
+//                         <div className="bg-white p-4 rounded-lg border">
+//                           <h4 className="font-semibold">Strengths</h4>
+//                           <p className="text-gray-600">
+//                             Extensive experience in leading engineering teams
+//                             and delivering impactful mobile applications for
+//                             high-profile companies like Uber, Snap, and
+//                             Facebook.
+//                           </p>
+//                         </div>
+//                         <div className="bg-white p-4 rounded-lg border">
+//                           <h4 className="font-semibold">Weaknesses</h4>
+//                           <p className="text-gray-600">
+//                             Take some time before the interview to understand
+//                             the problem and plan your approach. Take some time
+//                             before the interview to understand the problem and
+//                             plan your approach.
+//                           </p>
+//                         </div>
+//                       </div>
+//                     </div>
+//                   )}
+
+//                   {activeTab === "Pre Screen" && evaluation && (
+//                     <FeedbackText evaluation={evaluation} />
+//                   )}
+//                 </div>
+
+//                 {/* Overall Comparison */}
+//                 <div className="flex flex-col pt-3.5 bg-white-50 rounded-lg max-w-[375px]">
+//                   <div className="flex flex-col px-4 pb-6 w-full">
+//                     <div className="text-lg font-semibold leading-7 text-gray-900">
+//                       Overall Comparison
+//                     </div>
+//                     <div className="flex gap-0 mt-4 text-sm font-semibold leading-5 rounded-lg border border-gray-300 border-solid text-slate-700">
+//                       {comparisonTabs.map((tab) => (
+//                         <button
+//                           key={tab.value}
+//                           className={`justify-center px-4 py-2.5 whitespace-nowrap bg-white ${
+//                             activeComparisonTab === tab.value
+//                               ? "text-indigo-700 bg-indigo-700 bg-opacity-10"
+//                               : "border-r border-gray-300 border-solid"
+//                           } ${
+//                             tab.value === "Resume" ? "flex-1 rounded-r-lg" : ""
+//                           }`}
+//                           onClick={() => setActiveComparisonTab(tab.value)}
+//                         >
+//                           {tab.name}
+//                         </button>
+//                       ))}
+//                     </div>
+//                     <div className="flex gap-2 py-0.5 mt-6">
+//                       <div className="text-xs leading-5 text-right text-slate-700">
+//                         10
+//                       </div>
+//                       <div className="flex flex-col flex-1 justify-center my-auto">
+//                         <div className="shrink-0 h-px bg-gray-100 border border-gray-100 border-solid" />
+//                       </div>
+//                     </div>
+//                     <img
+//                       loading="lazy"
+//                       srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+//                       className="z-10 w-full rounded-xl aspect-[2.17]"
+//                     />
+//                   </div>
+//                 </div>
+//               </div>
+
+//               {/* Resume Metric Section */}
+//               {activeTab === "Resume" && (
+//                 <div>
+//                   <div className="bg-white-50 p-4 rounded-lg">
+//                     <h3 className="text-xl font-semibold mb-4">
+//                       Resume Metric
+//                     </h3>
+//                     <div className="grid grid-cols-2 gap-4 text-gray-600">
+//                       <div className="font-semibold text-gray-500">
+//                         Work Experience
+//                       </div>
+//                       <div>3+ years experience in Kotlin and Java</div>
+//                       <div className="font-semibold text-gray-500">
+//                         Education
+//                       </div>
+//                       <div>MS/PhD in Computer Science</div>
+//                       <div className="font-semibold text-gray-500">Skills</div>
+//                       <div>
+//                         Java, Kotlin, Object-Oriented Programming (OOP),
+//                         Analytical Skills, Backend Development
+//                       </div>
+//                       <div className="font-semibold text-gray-500">
+//                         Strengths
+//                       </div>
+//                       <div>Building mobile platform/sdk/dev</div>
+//                     </div>
+//                   </div>
+
+//                   {/* Resume Viewer Section */}
+//                   <div className="bg-white-50 p-4 rounded-lg mt-5">
+//                     <h3 className="text-xl font-semibold mb-4">Resume </h3>
+//                   </div>
+//                 </div>
+//               )}
+//               {activeTab === "Pre Screen" && (
+//                 <IndividualCandidatePreScreen
+//                   jobId={jobId}
+//                   candidateId={candidateId}
+//                   activeTab={"Pre Screen"}
+//                 />
+//               )}
+//               {activeTab === TABS.CODING && (
+//                 <IndividualCandidateCoding CodingTabData={codingTabData} />
+//               )}
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default IndividualCandidateSummary;
