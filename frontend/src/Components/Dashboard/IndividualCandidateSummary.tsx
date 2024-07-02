@@ -1,6 +1,5 @@
 import { useState } from "react";
-import "@react-pdf-viewer/core/lib/styles/index.css";
-import "@react-pdf-viewer/default-layout/lib/styles/index.css";
+
 import TopBar from "./TopBar";
 import SideBar from "../../Shared/SideBar/SideBar";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";

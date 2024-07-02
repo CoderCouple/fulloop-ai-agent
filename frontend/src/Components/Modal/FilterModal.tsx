@@ -1,28 +1,24 @@
-// @ts-ignore
-
-import React, { useState, ChangeEvent, MouseEvent } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SelectChangeEvent } from "@mui/material/Select";
 import { Modal, Box, Button, TextField, RadioGroup, FormControlLabel, Radio, Select, MenuItem, FormControl } from '@mui/material';
 
 interface FilterModalProps {
   open: boolean;
   onClose: () => void;
-  onApply: (filterConfig: FilterConfig) => void;
-  onClear: () => void;
+  onApply: (filteredData: number[]) => void;
+  data: number[];
 }
 
-interface FilterConfig {
-  condition: string;
-  conditionValue: string;
-  conditionValue2: string;
-  sortOrder: string;
-}
-
-const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, onClear }) => {
+const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, data }) => {
   const [condition, setCondition] = useState<string>('No Condition');
   const [conditionValue, setConditionValue] = useState<string>('');
   const [conditionValue2, setConditionValue2] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('ascending');
+  const [filteredData, setFilteredData] = useState<number[]>(data);
+
+  useEffect(() => {
+    applyFilterAndSort();
+  }, [condition, conditionValue, conditionValue2, sortOrder, data]);
 
   const handleConditionChange = (event: SelectChangeEvent<string>) => {
     setCondition(event.target.value as string);
@@ -31,7 +27,8 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, onCle
   };
 
   const handleApply = () => {
-    onApply({ condition, conditionValue, conditionValue2, sortOrder });
+    onApply(filteredData);
+    onClose();
   };
 
   const handleClear = () => {
@@ -39,7 +36,30 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, onCle
     setConditionValue('');
     setConditionValue2('');
     setSortOrder('ascending');
-    onClear();
+    setFilteredData(data);
+  };
+
+  const applyFilterAndSort = () => {
+    let tempData = [...data];
+
+    if (condition !== 'No Condition') {
+      tempData = tempData.filter(score => {
+        switch (condition) {
+          case '==': return score === parseFloat(conditionValue);
+          case '!=': return score !== parseFloat(conditionValue);
+          case '>': return score > parseFloat(conditionValue);
+          case '>=': return score >= parseFloat(conditionValue);
+          case '<': return score < parseFloat(conditionValue);
+          case '<=': return score <= parseFloat(conditionValue);
+          case 'between': return score >= parseFloat(conditionValue) && score <= parseFloat(conditionValue2);
+          default: return true;
+        }
+      });
+    }
+
+    tempData.sort((a, b) => (sortOrder === 'ascending' ? a - b : b - a));
+
+    setFilteredData(tempData);
   };
 
   return (
@@ -54,7 +74,7 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, onCle
             <MenuItem value="!=">!= not equal to</MenuItem>
             <MenuItem value=">">{'>'} greater than</MenuItem>
             <MenuItem value=">=">{'>='} greater than or equal to</MenuItem>
-            <MenuItem value="<">{'<'}less than</MenuItem>
+            <MenuItem value="<">{'<'} less than</MenuItem>
             <MenuItem value="<=">{'<='} less than or equal to</MenuItem>
             <MenuItem value="between">between</MenuItem>
           </Select>

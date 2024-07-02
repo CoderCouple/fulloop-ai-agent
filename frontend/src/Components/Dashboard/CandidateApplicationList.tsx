@@ -15,24 +15,15 @@ import {
 import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
 
 import {
-  Bars3Icon,
-  // @ts-ignore
-  ChevronUpIcon,
-  FolderArrowDownIcon,
   MagnifyingGlassIcon,
-  // @ts-ignore
-  NoSymbolIcon,
-  TrashIcon,
 } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
-// @ts-ignore
-
 import ResumeTab from "./ResumeTab";
 import { useSelector } from "react-redux";
 import { B2BRootState } from "@src/client/b2bStore";
-import { PATHS } from "@src/Shared/const.ts";
-import { useNavigate } from "react-router-dom";
-
+import OverallTab from "./OverallTab";
+import PrescreeningTab from "./PrescreeningTab";
+import CodingTab from "./CodingTab";
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -216,7 +207,6 @@ const FilterModal: React.FC<FilterModalProps> = ({
 const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
 > = ({}) => {
-  const navigate = useNavigate();
   const usersData = [
     {
       id: 1,
@@ -391,7 +381,7 @@ const CandidateApplicationList: React.FC<
     },
   ];
   const client_redux = useSelector((state: B2BRootState) => state.client);
-
+  // @ts-ignore
   const [candidatesData, setCandidatesData] = useState<CandidateSummary[]>([]);
 
   useEffect(() => {
@@ -433,8 +423,8 @@ const CandidateApplicationList: React.FC<
   const tabs = [
     { label: "Overall", value: "Overall" },
     { label: "Resume", value: "Resume" },
-    // { label: "Prescreening", value: "Prescreening" },
-    // { label: "Coding", value: "Coding" },
+    { label: "Prescreening", value: "Prescreening" },
+    { label: "Coding", value: "Coding" },
   ];
   // @ts-ignore
 
@@ -563,36 +553,6 @@ const CandidateApplicationList: React.FC<
     currentPage * itemsPerPage
   );
 
-  const renderScore = (score: number | null) => {
-    if (score === null || score === undefined) {
-      return <span className="text-gray-500">-</span>;
-    }
-
-    const formattedScore =
-      score < 10 ? score.toString().padStart(2, "0") : score.toString();
-
-    if (score < 5) {
-      return (
-        <span className="text-red-500">
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    }
-
-    if (score <= 8) {
-      return (
-        <span className="text-yellow-500">
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    }
-
-    return (
-      <span className="text-green-500 flex items-center">
-        <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
-      </span>
-    );
-  };
   // @ts-ignore
 
   const overallScore = (score: number | null) => {
@@ -697,19 +657,6 @@ const CandidateApplicationList: React.FC<
       console.error("Error generating scores:", error);
     }
   };
-  const handleStatusChange = (userId: any, newStatus: any) => {
-    // @ts-ignore
-
-    let updatedStatus = newStatus;
-    if (newStatus === "Prescreen" || newStatus === "Coding") {
-      updatedStatus = "In Progress";
-    }
-    setUsers(
-      users.map((user) =>
-        user.id === userId ? { ...user, status: newStatus } : user
-      )
-    );
-  };
 
   // const navigateToCandidatePage = () => {
   //   navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
@@ -791,187 +738,15 @@ const CandidateApplicationList: React.FC<
           />
         }
 
-        {activeTab === "Overall" && (
-          <div>
-            {/* Table Header */}
-            <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center w-2/5">
-                <input type="checkbox" className="mr-2" /> Name
-              </div>
-              <div className="flex items-center w-1/5">Job Title</div>
-              <div className="flex items-center w-1/6 justify-center">
-                Resume
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("resumeScore")}
-                />
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Pre Screen
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("preScreenScore")}
-                />
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Interview
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("interviewScore")}
-                />
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Overall
-                <Bars3Icon
-                  className="w-6 h-6 ml-2 cursor-pointer hover:text-primary-500 transition-all duration-300"
-                  onClick={() => handleOpenModal("overallScore")}
-                />
-              </div>
-              <div className="flex items-center w-1/4 ml-4">Status</div>
-              <div className="flex items-center w-1/6 justify-center">
-                Action
-              </div>
-            </div>
+        
+        {activeTab === "Overall" && <OverallTab />}
 
-            {/* Table Rows */}
-            {candidatesData.map((user) => (
-              <div
-                key={user.candidateDetails.candidateId}
-                className="flex gap-4 items-center py-2 border-b"
-              >
-                <div className="flex items-center w-2/5">
-                  <input type="checkbox" className="mr-2" />
+        {activeTab === "Resume" && <ResumeTab jobId={"123"}/>}
+        {activeTab === "Prescreening" && <PrescreeningTab />}
+        {activeTab === "Coding" && <CodingTab />}
 
-                  <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
-                    <p className="flex justify-center items-center align-middle">
-                      {user.candidateDetails.name &&
-                        user.candidateDetails.name[0]}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col ml-2 cursor-pointer">
-                    <span
-                      onClick={() => {
-                        navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                      }}
-                    >
-                      {user.candidateDetails.name}
-                    </span>
-                    <span className="text-gray-500 text-sm">
-                      {user.candidateDetails.email}
-                    </span>
-                  </div>
-                </div>
-                <div className="w-1/5">Software Engineer</div>
-                <div className="w-1/6 flex justify-center">
-                  {renderScore(user.evaluationScores.resumeScores.overall)}
-                </div>
-                <div className="w-1/6 flex justify-center">
-                  {renderScore(
-                    user.evaluationScores.preScreeningScores?.overall ?? null
-                  )}
-                </div>
-                <div className="w-1/6 flex justify-center">
-                  {renderScore(
-                    user.evaluationScores.codingInterviewScores?.overall ?? null
-                  )}
-                </div>
-                <div className="w-1/6 flex justify-center">
-                  {overallScore(user.evaluationScores.overallScore)}
-                </div>
-                <div className="w-1/4">
-                  {renderStatus(user.candidateDetails.status)}
-                </div>
-                <div className="flex space-x-2 w-1/6 justify-center">
-                  <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700 transition-all duration-300"
-                    onClick={() => window.open("_blank")}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* {activeTab === "Resume" && <ResumeTab jobId={"123"}/>} */}
-
-        {activeTab === "Resume" && (
-          <div className="flex flex-col">
-            <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center w-1/4">
-                <input type="checkbox" className="mr-2" /> Name
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Relevance to JD
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Education
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Work Experience
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Certifications
-              </div>
-              <div className="flex items-center w-1/6 justify-center">
-                Overall Score
-              </div>
-              <div className="flex items-center w-1/5 justify-center">
-                Status
-              </div>
-              <div className="flex items-center w-1/5 justify-center">
-                Action
-              </div>
-            </div>
-
-            {users.map((user) => (
-              <div
-                key={user.id}
-                className="flex gap-4 items-center py-2 border-b"
-              >
-                <div
-                  className="flex items-center w-1/4 cursor-pointer"
-                  onClick={() => {
-                    navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                  }}
-                >
-                  <input type="checkbox" className="mr-2" />
-                  {user.userImage === "" ? (
-                    <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
-                      <p className="flex justify-center items-center align-middle">
-                        {user.name[0]}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="rounded-full flex justify-center items-center">
-                      <img
-                        src={user.userImage}
-                        alt={user.name}
-                        className="w-10 h-10 rounded-full mr-2"
-                      />{" "}
-                    </div>
-                  )}
-                  <div className="flex flex-col ml-2">
-                    <span>{user.name}</span>
-                    <span className="text-gray-500 text-sm">{user.email}</span>
-                  </div>
-                </div>
-                <div className="flex items-center w-1/6 justify-center">
-                  {renderScore(user.jDScore)}
-                </div>
-                <div className="flex items-center w-1/6 justify-center">
-                  {renderScore(user.education)}
-                </div>
-                <div className="flex items-center w-1/6 justify-center">
-                  {renderScore(user.workExperienceScore)}
-                </div>
-                <div className="flex items-center w-1/6 justify-center">
-                  {renderScore(user.certifications)}
-                </div>
-                <div className="flex items-center w-1/6 justify-center">
-                  {renderScore(user.overallScore)}
-                </div>
-                <div className="flex items-center w-1/5 justify-center">
+        
+                {/* <div className="flex items-center w-1/5 justify-center">
                   <select
                     value={user.status}
                     onChange={(e) =>
@@ -990,186 +765,10 @@ const CandidateApplicationList: React.FC<
                       </option>
                     ))}
                   </select>
-                </div>
-                <div className="flex items-center space-x-2 w-1/5 justify-center">
-                  <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                    onClick={() => window.open(user.resumePath, "_blank")}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {activeTab === "Prescreening" && (
-          <div>
-            {/* Table Header */}
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center">
-                <input type="checkbox" className="mr-2" />
-                Name
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">
-                Job Title
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">
-                Pre Screen
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">
-                Status
-                {/* Add sorting icons and logic here if needed */}
-              </div>
-              <div className="flex items-center">Action</div>
-            </div>
-            {/* Table Rows */}
-            {paginatedUsers.map((user) => (
-              <div
-                key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.8fr_1fr] gap-4 items-center py-2 border-b"
-              >
-                <div className="flex items-center">
-                  <input type="checkbox" className="mr-2" />
-                  {user.userImage === "" ? (
-                    <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
-                      <p className="flex justify-center items-center align-middle">
-                        {user.name[0]}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="rounded-full flex justify-center items-center">
-                      <img
-                        src={user.userImage}
-                        alt={user.name}
-                        className="w-10 h-10 rounded-full mr-2"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-col ml-2">
-                    <span>{user.name}</span>
-                    <span className="text-gray-500 text-sm">{user.email}</span>
-                  </div>
-                </div>
-                <div>{user.jobTitle}</div>
-                <div>{renderScore(user.preScreenScore)}</div>
-                <div>
-                  <select
-                    value={user.status}
-                    onChange={(e) =>
-                      handleStatusChange(user.id, e.target.value as UserStatus)
-                    }
-                    className={`p-2 rounded-md ${getStatusStyles(
-                      user.status as UserStatus
-                    )}`}
-                  >
-                    <option value={user.status}>{user.status}</option>
-                    {statusOptions[user.status as UserStatus].map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex space-x-2">
-                  <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                    onClick={() => window.open(user.resumePath, "_blank")}
-                  />
-                  <TrashIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
-                    onClick={() => handleDeleteUser(user.id)}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {activeTab === "Coding" && (
-          <div>
-            {/* Table Header */}
-
-            <div className="grid grid-cols-[2.5fr_2fr_1.1fr_1.1fr_1fr_1fr_1.4fr_1fr] gap-4 bg-gray-100 p-2 rounded-md mb-2">
-              <div className="flex items-center">
-                <input type="checkbox" className="mr-2" /> Name
-              </div>
-              <div className="flex items-center">Job Title</div>
-              <div className="flex items-center">Resume</div>
-              <div className="flex items-center">Pre Screen</div>
-              <div className="flex items-center">Interview</div>
-              <div className="flex items-center">Overall</div>
-              <div className="flex items-center">Status</div>
-              <div className="flex items-center">Action</div>
-            </div>
-
-            {/* Table Rows */}
-            {paginatedUsers.map((user) => (
-              <div
-                key={user.id}
-                className="grid grid-cols-[2.5fr_2fr_1fr_1fr_0.9fr_0.9fr_1.4fr_1fr] gap-4 items-center py-2 border-b"
-              >
-                <div className="flex items-center">
-                  <input type="checkbox" className="mr-2" />
-                  {user.userImage === "" ? (
-                    <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
-                      <p className="flex justify-center items-center align-middle">
-                        {user.name[0]}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="rounded-full flex justify-center items-center">
-                      <img
-                        src={user.userImage}
-                        alt={user.name}
-                        className="w-10 h-10 rounded-full mr-2"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-col ml-2">
-                    <span>{user.name}</span>
-                    <span className="text-gray-500 text-sm">{user.email}</span>
-                  </div>
-                </div>
-                <div>{user.jobTitle}</div>
-                <div>{renderScore(user.resumeScore)}</div>
-                <div>{renderScore(user.preScreenScore)}</div>
-                <div>{renderScore(user.interviewScore)}</div>
-                <div>{overallScore(user.overallScore)}</div>
-                <div className="w-1/5">
-                  <select
-                    value={user.status}
-                    onChange={(e) =>
-                      handleStatusChange(user.id, e.target.value as UserStatus)
-                    }
-                    className={`p-2 rounded-md ${getStatusStyles(user.status)}`}
-                  >
-                    <option value={user.status}>{user.status}</option>
-                    {(statusOptions[user.status as UserStatus] ?? []).map(
-                      (status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-                <div className="flex space-x-2">
-                  <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                    onClick={() => window.open(user.resumePath, "_blank")}
-                  />
-                  <TrashIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500"
-                    onClick={() => handleDeleteUser(user.id)}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+                </div> */}
+        
         {/* Pagination */}
-        <div className="mt-4 flex">
+        {totalPages > 1 && <div className="mt-4 flex">
           {Array.from({ length: totalPages }, (_, index) => (
             <button
               key={index + 1}
@@ -1183,7 +782,7 @@ const CandidateApplicationList: React.FC<
               {index + 1}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </div>
   );
