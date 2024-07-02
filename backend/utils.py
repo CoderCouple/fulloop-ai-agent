@@ -1,0 +1,2 @@
+class LLMInvalidFormatException(Exception):
+    pass
