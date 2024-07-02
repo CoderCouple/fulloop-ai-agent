@@ -1,4 +1,4 @@
-import Button from "@src/Shared/Button/Button";
+// import Button from "@src/Shared/Button/Button";
 import WelcomeToPrepto from "./WelcomeToPrepto";
 import QuickStart from "./QuickStart";
 import PreptorIntros from "./PreptorIntros";
@@ -7,12 +7,12 @@ import DemoVideos from "./DemoVideos";
 import Testimonials from "./Testimonials";
 import Stats from "./Stats";
 import { useEffect, useState } from "react";
-import { PATHS } from "@src/Shared/const";
-import { useNavigate } from "react-router-dom";
+// import { PATHS } from "@src/Shared/const";
+// import { useNavigate } from "react-router-dom";
 
 const LandingPage = () => {
   const [width, setWidth] = useState(window.innerWidth);
-  const navigate = useNavigate()
+  // const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
@@ -45,7 +45,7 @@ const LandingPage = () => {
             </a>
           </div>
           <div className="flex flex-1 justify-end">
-              <Button title="Sign in" onClick={() => navigate(PATHS.SIGN_IN_CHOICE)}/>
+            {/* <Button title="Sign in" onClick={() => navigate(PATHS.SIGN_IN_CHOICE)}/> */}
             {/* <a href="/sign-in">
               <Button title="Sign in" />
             </a> */}

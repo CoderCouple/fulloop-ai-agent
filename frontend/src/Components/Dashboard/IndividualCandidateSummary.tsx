@@ -200,7 +200,7 @@ const IndividualCandidateSummary = () => {
                           key={tab.value}
                           className={`justify-center px-4 py-2.5 whitespace-nowrap bg-white ${
                             activeComparisonTab === tab.value
-                              ? "text-indigo-700 bg-indigo-700 bg-opacity-10"
+                              ? "text-primary-700 bg-primary-700 bg-opacity-10"
                               : "border-r border-gray-300 border-solid"
                           } ${
                             tab.value === "Resume" ? "flex-1 rounded-r-lg" : ""

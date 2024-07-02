@@ -22,7 +22,7 @@
 }
 
 *{
-  @apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700 font-sans
+  @apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-main-color-800 font-sans
 }
 
 .custom__height {
