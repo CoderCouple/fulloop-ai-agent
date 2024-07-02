@@ -1,4 +1,4 @@
-import { fetchCandidateSummary, generateScores } from "../../client/api/b2bApi";
+import { fetchCandidateSummary, generateCodingScores, generatePreScreenScores, generateResumeScores } from "../../client/api/b2bApi";
 import { SelectChangeEvent } from "@mui/material/Select";
 import {
   Modal,
@@ -365,6 +365,7 @@ const CandidateApplicationList: React.FC<
     },
   ];
   const client_redux = useSelector((state: B2BRootState) => state.client);
+  const job_id = useSelector((state: B2BRootState) => state.candidateSummary.jobId);
   const dispatch = useDispatch()
 
   useEffect(() => {
@@ -634,7 +635,7 @@ const CandidateApplicationList: React.FC<
 
   const refreshScores = async () => {
     try {
-      const summaries = await fetchCandidateSummary("job_test");
+      const summaries = await fetchCandidateSummary(job_id);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries))
       console.log(client_redux)
@@ -643,9 +644,27 @@ const CandidateApplicationList: React.FC<
     }
   };
 
-  const handleGenerateScores = async () => {
+  const handleGenerateResumeScores = async () => {
     try {
-      const response = await generateScores();
+      const response = await generateResumeScores(job_id);
+      console.log("Scores generated successfully:", response);
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
+
+  const handleGeneratePrescreenScores = async () => {
+    try {
+      const response = await generatePreScreenScores(job_id);
+      console.log("Scores generated successfully:", response);
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
+
+  const handleGenerateCodingScores = async () => {
+    try {
+      const response = await generateCodingScores(job_id);
       console.log("Scores generated successfully:", response);
     } catch (error) {
       console.error("Error generating scores:", error);
@@ -705,14 +724,33 @@ const CandidateApplicationList: React.FC<
               <option>UX Designer</option>
             </select>
           </div>
+
+          <div className = "space-x-2">
           {activeTab === "Resume" && (
-            <div>
               <button
-                onClick={handleGenerateScores}
+                onClick={handleGenerateResumeScores}
                 className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
               >
                 Generate Scores
               </button>
+          )}
+          {activeTab === "Prescreening" && (
+              <button
+                onClick={handleGeneratePrescreenScores}
+                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+              >
+                Generate Scores
+              </button>
+          )}
+          {activeTab === "Coding" && (
+              <button
+                onClick={handleGenerateCodingScores}
+                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+              >
+                Generate Scores
+              </button>
+          
+           )}
             <button
               onClick={refreshScores}
               className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
@@ -720,7 +758,7 @@ const CandidateApplicationList: React.FC<
               Refresh
             </button>
           </div>
-          )}
+         
           {/* toggle icon */}
 
           {/* <div className="flex space-x-2 border rounded-md p-2">
@@ -740,7 +778,7 @@ const CandidateApplicationList: React.FC<
 
         {activeTab === "Overall" && <OverallTab />}
 
-        {activeTab === "Resume" && <ResumeTab jobId={"123"} />}
+        {activeTab === "Resume" && <ResumeTab jobId={job_id} />}
         {activeTab === "Prescreening" && <PrescreeningTab />}
         {activeTab === "Coding" && <CodingTab />}
 
