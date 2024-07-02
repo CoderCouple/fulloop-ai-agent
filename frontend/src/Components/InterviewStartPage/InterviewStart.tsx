@@ -7,7 +7,7 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/20/solid";
 import Button from "@src/Shared/Button/Button";
-import { applyCode, validateCode } from "../../firebase/service/PromoService";
+import { validateCode } from "../../firebase/service/PromoService";
 import { useUser, useSession, useAuth } from "@clerk/clerk-react";
 import usePreptor from "../Preptor/Preptor2";
 import { useNavigate } from "react-router-dom";
@@ -91,14 +91,16 @@ const InterviewStart = () => {
   const onStartClick = async () => {
     setLoading(true);
     let interviewType: string | null = null;
-    if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
+    if (/*currentTab === InterviewTypes.SCREENING_INTERVIEW  && */ user.user?.id) {
       dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
       interviewType = InterviewTypes.SCREENING_INTERVIEW;
-      applyCode(interviewCode, user.user?.id);
-    } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
+      //applyCode(interviewCode, user.user?.id);
+    } 
+    /* else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
       dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
       interviewType = InterviewTypes.MOCK_INTERVIEW;
     }
+    */
     await startInterview(interviewType);
     currentTab === InterviewTypes.SCREENING_INTERVIEW ? navigate(PATHS.QUESTION) : navigate(PATHS.HOME)
     
