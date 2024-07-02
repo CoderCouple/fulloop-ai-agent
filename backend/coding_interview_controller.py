@@ -4,7 +4,6 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
-import asyncio
 import os 
 from evaluation_constants import coding_eval_output_format, coding_eval_input_format, coding_system_prompt
 
@@ -109,5 +108,3 @@ async def get_coding_evaluation():
         raise e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-#asyncio.run(DemoData())
