@@ -18,7 +18,7 @@
   /* display: flex;
   justify-content: center;
   align-items: center; */
-  background-color: #EAEAEA;
+  background-color: #eaeaea;
 }
 
 *{
@@ -26,15 +26,15 @@
 }
 
 .custom__height {
-  @apply sm:h-[90vh] h-[95vh]
+  @apply sm:h-[90vh] h-[95vh];
 }
 
 .custom__height--jd {
-  @apply h-[30vh]
+  @apply h-[30vh];
 }
 
 .custom__width {
-  @apply w-[89vw]
+  @apply w-[89vw];
 }
 
 .input-field {
@@ -57,34 +57,34 @@
 }
 
 .input-field-options:hover {
-  background-color: #f1f5f9; 
+  background-color: #f1f5f9;
 }
 
 .input-field:focus {
-  outline: none; 
-  border-color: transparent; 
-  border-bottom: 2px solid #9d92f2; 
-  box-shadow: none; 
+  outline: none;
+  border-color: transparent;
+  border-bottom: 2px solid #9d92f2;
+  box-shadow: none;
 }
 
 .input-field:hover {
-  background-color: #f1f5f9; 
+  background-color: #f1f5f9;
   cursor: pointer;
 }
 .input-field-options:focus {
-  outline: none; 
-  border-color: transparent; 
-  border-bottom: 2px solid #9d92f2; 
-  box-shadow: none; 
+  outline: none;
+  border-color: transparent;
+  border-bottom: 2px solid #9d92f2;
+  box-shadow: none;
 }
 
 .input-field-options:hover {
-  background-color: #f1f5f9; 
+  background-color: #f1f5f9;
   cursor: pointer;
 }
 
 .no-job {
-  @apply h-[60vh] w-[120%] ml-0
+  @apply h-[60vh] w-[120%] ml-0;
 }
 
 .custom-bullet {
@@ -93,7 +93,7 @@
 }
 
 .custom-bullet::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 0.45em;
@@ -104,7 +104,7 @@
 }
 
 .custom-bullet::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0.15em;
   top: 0.6em;
@@ -114,3 +114,7 @@
   border-radius: 50%;
 }
 
+.min-w-feedback-card {
+  min-width: 23rem;
+  /* min-width: 120%; */
+}

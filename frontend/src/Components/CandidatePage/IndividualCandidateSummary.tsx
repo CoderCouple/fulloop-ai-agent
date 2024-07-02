@@ -7,6 +7,7 @@ import TopBar from "../Dashboard/TopBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import { getCodingTabData } from "./API";
 import { TEMP_HARDCODED_USER } from "@src/Shared/const";
+import OverallSummary from "../Dashboard/OverallSummary";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -292,6 +293,7 @@ const IndividualCandidateSummary = () => {
                 <IndividualCandidateCoding CodingTabData={codingTabData} />
               )}
               {activeTab === "Pre Screen" && <IndividualCandidatePreScreen />}
+              {activeTab === "Overall" && <OverallSummary />}
             </div>
           </div>
         </div>
