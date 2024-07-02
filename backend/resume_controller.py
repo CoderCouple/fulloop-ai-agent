@@ -24,10 +24,10 @@ async def process_resumes(request: ResumeProcessingRequest):
 
     s3 = boto3.client(
         's3',
-        region_name=aws_region,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        aws_session_token=aws_session_token
+        region_name=aws_region
+        # aws_access_key_id=aws_access_key_id,
+        # aws_secret_access_key=aws_secret_access_key,
+        # aws_session_token=aws_session_token
     )
 
     # Fetch list of PDF files from S3 based on the directory prefix
