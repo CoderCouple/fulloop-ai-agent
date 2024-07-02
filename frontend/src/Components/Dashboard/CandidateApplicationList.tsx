@@ -1,4 +1,4 @@
-import { generateScores } from "../../client/api/b2bApi";
+import { fetchCandidateSummary, generateScores } from "../../client/api/b2bApi";
 import { SelectChangeEvent } from "@mui/material/Select";
 import {
   Modal,
@@ -12,17 +12,17 @@ import {
   MenuItem,
   FormControl,
 } from "@mui/material";
-import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
+import { setCandidateSummaries } from "@src/client/redux/candidateSummarySlice";
 
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
 import ResumeTab from "./ResumeTab";
-
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { B2BRootState } from "@src/client/b2bStore";
 import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
+
 interface CandidateApplicationListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
@@ -365,11 +365,10 @@ const CandidateApplicationList: React.FC<
     },
   ];
   const client_redux = useSelector((state: B2BRootState) => state.client);
-  // @ts-ignore
-  const [candidatesData, setCandidatesData] = useState<CandidateSummary[]>([]);
+  const dispatch = useDispatch()
 
   useEffect(() => {
-    setCandidatesData(client_redux.candidateSummaries);
+    setCandidateSummaries(client_redux.candidateSummaries);
   }, [client_redux]);
 
   const [users, setUsers] = useState(usersData);
@@ -633,6 +632,17 @@ const CandidateApplicationList: React.FC<
     }
   };
 
+  const refreshScores = async () => {
+    try {
+      const summaries = await fetchCandidateSummary("job_test");
+      console.log("Scores fetched successfully:", summaries);
+      dispatch(setCandidateSummaries(summaries))
+      console.log(client_redux)
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
+
   const handleGenerateScores = async () => {
     try {
       const response = await generateScores();
@@ -703,7 +713,13 @@ const CandidateApplicationList: React.FC<
               >
                 Generate Scores
               </button>
-            </div>
+            <button
+              onClick={refreshScores}
+              className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+            >
+              Refresh
+            </button>
+          </div>
           )}
           {/* toggle icon */}
 
