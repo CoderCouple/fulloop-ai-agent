@@ -44,49 +44,36 @@ prescreen_system_prompt = """You are an expert at evaluating pre-screening inter
  Finally also provide a summary, a list of positives and negatives of the candidate and an overall score."""
 
 
-prescreen_eval_output_format_1 ="""{
-    "result": {
-        "evaluations": [
-            {
-                "candidateId": "CANDIDATE_1",
-                "positives": ["positive 1", "positive 2"],
-		        "negatives": ["negative 1", "negative 2"],
-                "evaluation": {
-			        "overall": {
-				        "score": 7.0,
-				        "feedback": ""
-                    },
-                    "subjectMatterExpertise": {
-				        "score": 10.0,
-				        "feedback": ""
-                    },
-                    "primarySkillLevel": {
-				        "score": 7.0,
-				        "feedback": ""
-                    },
-                    "resumeStrength": {
-                        "score": 7.0,
-				        "feedback": ""
-                    },
-                    "communication": {
-                        "score": 7.0,
-				        "feedback": ""
-                    },
-                    "conceptClarity": {
-                        "score": <number>,
-				        "feedback": <text>
-                    }
-                }
-            },
-	     ...
-        ]
+prescreen_eval_output_format_1 ={
+    "evaluation": {
+        "subjectMatterExpertise": {
+            "score": "<number>",
+            "feedback": "<text>"
+        },
+        "primarySkillLevel": {
+            "score": "<number>",
+            "feedback": "<text>"
+        },
+        "resumeAuthenticity": {
+            "score": "<number>",
+            "feedback": "<text>"
+        },
+        "communication": {
+            "score": "<number>",
+            "feedback": "<text>"
+        },
+        "conceptClarity": {
+            "score": "<number>",
+            "feedback": "<text>"
+        }
     },
-
-    "statusCode": 200
+    "positives": ["<text>", "<text>", ...],
+    "negatives": ["<text>", "<text>", ...],
+    "summary": "<text>",
+    "overallScore": "<number>"
 }
-"""
 
-prescreen_eval_output_format = """The outoput JSON format is as follows:
+prescreen_eval_output_format = """The output JSON format is as follows:
 {
     "evaluation": {
         "subjectMatterExpertise": {

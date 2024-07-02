@@ -3,20 +3,18 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableSequence
+from langchain.chains import create_structured_output_runnable
 from dotenv import load_dotenv
 import os
-from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format
-
-
+from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format_1
 
 app3 = FastAPI()
 
 async def EvaluatePrescreen(chain:RunnableSequence, userData:dict):
     # load input data to suitable format
     user_input = json.dumps(userData)
-    llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "output_format":prescreen_eval_output_format, "user_instruction":user_input})
-    response = llm_response.content[llm_response.content.find('{'):llm_response.content.rfind('}')+1]
-    return json.loads(response)
+    llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "user_instruction":user_input})
+    return llm_response
 
 
 async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
@@ -32,14 +30,15 @@ async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
             max_tokens=None,
             timeout=None,
             max_retries=2,
-            api_key=os.getenv('OPENAI_API_KEY'),
-        )
+            api_key=os.getenv('OPENAI_API_KEY')
+        ).with_structured_output(prescreen_eval_output_format_1, method="json_mode")
+    
+    
 
     # setup template object
     template = ChatPromptTemplate.from_messages([
             ("system", "{prescreen_prompt}"),
             ("system","{input_format}"),
-            ("system", "{output_format}"),
         ("user", "{user_instruction}")
         ])
     
@@ -77,3 +76,5 @@ async def get_coding_evaluation(request:EvaluatePrescreenRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+#prescreen_example2 = EvaluatePrescreenRequest(**prescreen_example2)
+#print(asyncio.run(EvaluatePrescreeningBulk(prescreen_example2)))
