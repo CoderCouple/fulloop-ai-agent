@@ -101,7 +101,7 @@ const initialCandidateSummaryState: JobApplication = {
   candidateSummaries: [
     {
       candidateDetails: {
-        candidateId: "candidate_1",
+        candidateId: "user_2eqSTiMbspYFCPaXOVlZypErEgQ",
         name: "Payal Fofadiya",
         email: "fofadiyapayal@gmail.com",
         contact: "650-847-8211",
@@ -111,36 +111,36 @@ const initialCandidateSummaryState: JobApplication = {
         status: "RESUME_REVIEWED",
       },
       evaluationScores: {
-        overallScore: null,
+        overallScore: 8,
         resumeScores: {
-          overall: null,
-          relevanceToJD: null,
-          education: null,
-          workExperience: null,
-          certifications: null,
+          overall: 9,
+          relevanceToJD: 9,
+          education: 8,
+          workExperience: 9,
+          certifications: 7,
         },
         preScreeningScores: {
-          overall: null,
-          subjectMatterExpertise: null,
-          primarySkillLevel: null,
-          resumeAuthenticity: null,
-          communication: null,
-          conceptClarity: null,
+          overall: 7,
+          subjectMatterExpertise: 8,
+          primarySkillLevel: 7,
+          resumeAuthenticity: 8,
+          communication: 7,
+          conceptClarity: 7,
         },
         codingInterviewScores: {
-          overall: null,
-          problemSolving: null,
-          coding: null,
-          timeManagement: null,
-          debugging: null,
-          optimization: null,
-          communication: null,
+          overall: 8,
+          problemSolving: 9,
+          coding: 9,
+          timeManagement: 8,
+          debugging: 8,
+          optimization: 8,
+          communication: 8,
         },
       },
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
-          overall: "",
+          overall: "8",
           relevanceToJD: "",
           education: "",
           workExperience: "",
@@ -149,7 +149,7 @@ const initialCandidateSummaryState: JobApplication = {
         preScreeningFeedback: {
           positives: ["positive 1"],
           negatives: ["negative 1"],
-          overall: "",
+          overall: "7",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
           resumeAuthenticity: "",
@@ -159,7 +159,7 @@ const initialCandidateSummaryState: JobApplication = {
         codingFeedback: {
           positives: ["positive 1"],
           negatives: ["negative 1"],
-          overall: "",
+          overall: "8",
           problemSolving: "",
           coding: "",
           timeManagement: "",
@@ -204,7 +204,7 @@ const initialCandidateSummaryState: JobApplication = {
           timeManagement: null,
           debugging: null,
           optimization: null,
-          communication:null,
+          communication: null,
         },
       },
       evaluationFeedbacks: {
@@ -469,36 +469,73 @@ export const candidateSummarySlice = createSlice({
         candidate.candidateDetails.status = status;
       }
     },
-    setCandidateSummaries: (state, action: PayloadAction<CandidateSummary[]>) => {
-      state.candidateSummaries = action.payload
+    setCandidateSummaries: (
+      state,
+      action: PayloadAction<CandidateSummary[]>
+    ) => {
+      state.candidateSummaries = action.payload;
     },
-    updateCandidateDetails: (state, action: PayloadAction<{ candidateId: string; details: Partial<CandidateDetails> }>) => {
+    updateCandidateDetails: (
+      state,
+      action: PayloadAction<{
+        candidateId: string;
+        details: Partial<CandidateDetails>;
+      }>
+    ) => {
       const { candidateId, details } = action.payload;
-      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      const candidate = state.candidateSummaries.find(
+        (c) => c.candidateDetails.candidateId === candidateId
+      );
       if (candidate) {
-        candidate.candidateDetails = { ...candidate.candidateDetails, ...details };
+        candidate.candidateDetails = {
+          ...candidate.candidateDetails,
+          ...details,
+        };
       }
     },
-    updateEvaluationScores: (state, action: PayloadAction<{ candidateId: string; scores: Partial<EvaluationScores> }>) => {
+    updateEvaluationScores: (
+      state,
+      action: PayloadAction<{
+        candidateId: string;
+        scores: Partial<EvaluationScores>;
+      }>
+    ) => {
       const { candidateId, scores } = action.payload;
-      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      const candidate = state.candidateSummaries.find(
+        (c) => c.candidateDetails.candidateId === candidateId
+      );
       if (candidate) {
-        candidate.evaluationScores = { ...candidate.evaluationScores, ...scores };
+        candidate.evaluationScores = {
+          ...candidate.evaluationScores,
+          ...scores,
+        };
       }
     },
-    updateEvaluationFeedbacks: (state, action: PayloadAction<{ candidateId: string; feedbacks: Partial<EvaluationFeedbacks> }>) => {
+    updateEvaluationFeedbacks: (
+      state,
+      action: PayloadAction<{
+        candidateId: string;
+        feedbacks: Partial<EvaluationFeedbacks>;
+      }>
+    ) => {
       const { candidateId, feedbacks } = action.payload;
-      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      const candidate = state.candidateSummaries.find(
+        (c) => c.candidateDetails.candidateId === candidateId
+      );
       if (candidate) {
-        candidate.evaluationFeedbacks = { ...candidate.evaluationFeedbacks, ...feedbacks };
+        candidate.evaluationFeedbacks = {
+          ...candidate.evaluationFeedbacks,
+          ...feedbacks,
+        };
       }
     },
     setJobId: (state, action: PayloadAction<string>) => {
-      state.jobId = action.payload
-    }
+      state.jobId = action.payload;
+    },
   },
 });
 
-export const { setCandidateSummaries, setJobId, updateCandidateStatus } = candidateSummarySlice.actions;
+export const { setCandidateSummaries, setJobId, updateCandidateStatus } =
+  candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };
