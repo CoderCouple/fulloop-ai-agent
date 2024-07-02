@@ -1,68 +1,96 @@
 // src/utils.ts
 
-export const renderScore = (score: number): JSX.Element => {
-    if (score < 5)
-      return (
-        <span className="text-red-500">
-          <span className="text-lg">{score < 10 ? `0${score}` : score}</span>
-        </span>
-      );
-    if (score <= 8)
-      return (
-        <span className="text-yellow-400">
-          <span className="text-lg">{score < 10 ? `0${score}` : score}</span>
-        </span>
-      );
+export const renderScore = (score: number | null) => {
+  if (score === null || score === undefined) {
+    return <span className="text-red-500 text-4xl">-</span>;
+  }
+  const formattedScore = score < 10 ? score.toString().padStart(2, "0") : score.toString();
+  if (score < 5) {
     return (
-      <span className="text-green-500 flex items-center">
-        <span className="ml-1 text-lg">{score < 10 ? `0${score}` : score}</span>
+      <span className="text-red-500">
+        <span className="text-lg font-semibold">{formattedScore}</span>
       </span>
     );
-  };
+  }
+  if (score <= 8) {
+    return (
+      <span className="text-yellow-500">
+        <span className="text-lg font-semibold">{formattedScore}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="text-green-500 flex items-center">
+      <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
+    </span>
+  );
+};
   
   export const renderStatus = (status: string): JSX.Element => {
-    let bgColor, textColor;
-    switch (status) {
-      case "Applied":
-        bgColor = "bg-green-100";
-        textColor = "text-green-500";
-        break;
-      case "Shortlisted":
-        bgColor = "bg-yellow-100";
-        textColor = "text-yellow-500";
-        break;
-      case "Interviewed":
-        bgColor = "bg-purple-100";
-        textColor = "text-purple-500";
-        break;
-      case "Rejected":
-        bgColor = "bg-primary-100";
-        textColor = "text-primary-500";
-        break;
-      default:
-        bgColor = "bg-gray-100";
-        textColor = "text-gray-500";
-    }
-    return (
-      <div className="flex items-center">
-        <span
-          className={`${bgColor} ${textColor} px-5 py-1.5 rounded-md flex items-center w-4/5`}
-        >
-          {status}
-        </span>
-      </div>
-    );
-  };
+  let bgColor, textColor;
+  switch (status) {
+    case "APPLIED":
+      bgColor = "bg-green-100";
+      textColor = "text-green-500";
+      break;
+    case "RESUME_REVIEWED":
+      bgColor = "bg-blue-100";
+      textColor = "text-blue-500";
+      break;
+    case "PRE_SCREEN_REQUESTED":
+      bgColor = "bg-orange-100";
+      textColor = "text-orange-500";
+      break;
+    case "PRE_SCREEN_COMPLETED":
+      bgColor = "bg-green-100";
+      textColor = "text-green-500";
+      break;
+    case "CODING_INTERVIEW_REQUESTED":
+      bgColor = "bg-purple-100";
+      textColor = "text-purple-500";
+      break;
+    case "CODING_INTERVIEW_COMPLETED":
+      bgColor = "bg-yellow-100";
+      textColor = "text-yellow-500";
+      break;
+    case "HIRED":
+      bgColor = "bg-green-100";
+      textColor = "text-green-500";
+      break;
+    case "REJECTED":
+      bgColor = "bg-red-100";
+      textColor = "text-red-500";
+      break;
+    default:
+      bgColor = "bg-gray-100";
+      textColor = "text-gray-500";
+  }
+  return (
+    <div className="flex items-center">
+      <span
+        className={`${bgColor} ${textColor} py-1.5 px-1 rounded-md flex justify-center items-center w-full`}
+      >
+        {formatStatusDisplay(status)}
+      </span>
+    </div>
+  );
+};
   
   export const getStatusStyles = (status: string): string => {
     switch (status) {
-      case "Applied":
+      case "RESUME_REVIEWED":
+        return "bg-blue-100 text-blue-500 cursor-pointer outline-none w-full";
+      case "PRE_SCREEN_REQUESTED":
+        return "bg-orange-100 text-orange-500 cursor-pointer outline-none w-full";
+      case "PRE_SCREEN_COMPLETED":
         return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
-      case "Interviewed":
+      case "CODING_INTERVIEW_REQUESTED":
         return "bg-purple-100 text-purple-500 cursor-pointer outline-none w-full";
-      case "Shortlisted":
+      case "CODING_INTERVIEW_COMPLETED":
         return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
-      case "Rejected":
+      case "HIRED":
+        return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
+      case "REJECTED":
         return "bg-red-100 text-red-500 cursor-pointer outline-none w-full";
       default:
         return "bg-gray-100 text-gray-500 cursor-pointer outline-none w-full";
@@ -70,10 +98,32 @@ export const renderScore = (score: number): JSX.Element => {
   };
   
   export const statusOptions: Record<string, string[]> = {
-    Applied: ["Resume_Reviewed", "Pre_Screen", "Coding", "Rejected"],
-    Resume_Reviewed: ["Pre_Screen", "Coding", "Rejected"],
-    Pre_Screen: ["Coding", "Rejected"],
-    Coding: ["Rejected"],
-    Rejected: [],
+    RESUME_REVIEWED: ["PRE_SCREEN_REQUESTED", "REJECTED"],
+    PRE_SCREEN_COMPLETED: ["CODING_INTERVIEW_REQUESTED", "REJECTED"],
+    CODING_INTERVIEW_COMPLETED: ["HIRED", "REJECTED"], 
+    REJECTED: [],
+  };
+  
+  export const formatStatusDisplay = (status: string): string => {
+    switch (status) {
+      case "APPLIED":
+        return "Applied";
+      case "RESUME_REVIEWED":
+        return "Resume Reviewed";
+      case "PRE_SCREEN_REQUESTED":
+        return "In Progress";
+      case "PRE_SCREEN_COMPLETED":
+        return "Pre-Screen Completed";
+      case "CODING_INTERVIEW_REQUESTED":
+        return "In Progress";
+      case "CODING_INTERVIEW_COMPLETED":
+        return "Coding Interview Completed";
+      case "HIRED":
+        return "Hired";
+      case "REJECTED":
+        return "Rejected";
+      default:
+        return status;
+    }
   };
   

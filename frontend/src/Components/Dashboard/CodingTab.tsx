@@ -1,0 +1,222 @@
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { getStatusStyles, statusOptions, formatStatusDisplay, renderScore } from "./utils";
+import { Bars3Icon } from "@heroicons/react/24/outline";
+import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
+import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
+import FilterModal from "../Modal/FilterModal";
+
+export interface CodingScores {
+  problemSolving: number | null;
+  coding: number | null;
+  timeManagement: number | null;
+  debugging: number | null;
+  optimization: number | null;
+  communication: number | null;
+  overall: number | null;
+}
+
+const CodingTab = () => {
+  const dispatch = useDispatch<B2BAppDispatch>();
+  const jobApplications = useSelector((state: B2BRootState) => state.candidateSummary.candidateSummaries) || [];
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedScores, setSelectedScores] = useState<number[]>([]);
+  const [filteredData, setFilteredData] = useState<CandidateSummary[]>(jobApplications);
+  const [currentScoreType, setCurrentScoreType] = useState<keyof CodingScores>('problemSolving');
+
+  const handleStatusChange = (candidateId: string, status: string) => {
+    dispatch(updateCandidateStatus({ candidateId, status }));
+  };
+
+  useEffect(() => {
+    setFilteredData(jobApplications); // Update filteredData when jobApplications change
+  }, [jobApplications]);
+
+  const handleSortClick = (scoreType: keyof CodingScores, scores: (number | null)[], applications: CandidateSummary[]) => {
+    if (scores) {
+      const filteredScores = scores.filter((score): score is number => score !== null);
+      setSelectedScores(filteredScores);
+      setCurrentScoreType(scoreType); // Set the current score type
+      setFilteredData(applications); // Save applications for further use
+      setIsModalOpen(true);
+    }
+  };
+
+  const handleApplyFilter = (filteredScores: number[]) => {
+    // Map filtered scores back to full candidate objects using the current score type
+    const newFilteredData: CandidateSummary[] = filteredScores
+      .map(score => filteredData.find(app => app?.evaluationScores.codingInterviewScores![currentScoreType] === score))
+      .filter((app): app is CandidateSummary => app !== undefined);
+    setFilteredData(newFilteredData); // Update filteredData with filtered results
+  };
+
+  const getCodingScores = (key: keyof CodingScores) => {
+    return jobApplications
+      .map((app) => app.evaluationScores.codingInterviewScores?.[key])
+      .filter((score): score is number | null => score !== undefined);
+  };
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="min-w-full bg-white">
+        <thead className="bg-gray-100">
+          <tr>
+            <th className="p-2 text-left">
+              <input type="checkbox" className="mr-2" /> Name
+            </th>
+            <th className="p-2 text-center relative">
+              Problem Solving{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("problemSolving", getCodingScores("problemSolving"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Coding{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("coding", getCodingScores("coding"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Time Management{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("timeManagement", getCodingScores("timeManagement"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Debugging{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("debugging", getCodingScores("debugging"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Optimization{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("optimization", getCodingScores("optimization"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Communication{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("communication", getCodingScores("communication"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Overall Score{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() => handleSortClick("overall", getCodingScores("overall"), jobApplications)}
+              />
+            </th>
+            <th className="p-2 text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredData
+            .filter(
+              (application) =>
+                application.candidateDetails.status === "CODING_INTERVIEW_COMPLETED" ||
+                application.candidateDetails.status === "HIRE" ||
+                application.candidateDetails.status === "REJECTED"
+            )
+            .map((application) => (
+              <tr key={application.candidateDetails.candidateId} className="border-b">
+                <td className="p-2 flex items-center">
+                  <input type="checkbox" className="mr-2" />
+                  <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
+                    <p className="flex justify-center items-center align-middle">
+                      {application.candidateDetails.name && application.candidateDetails.name[0]}
+                    </p>
+                  </div>
+                  <div className="flex flex-col ml-2">
+                    <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
+                    <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.problemSolving ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.coding ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.timeManagement ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.debugging ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.optimization ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.communication ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(application.evaluationScores.codingInterviewScores?.overall ?? null) ?? (
+                      <span className="text-gray-400 text-4xl">-</span>
+                    )}
+                  </div>
+                </td>
+                <td className="p-2 text-center">
+                  <select
+                    value={application.candidateDetails.status}
+                    onChange={(e) => handleStatusChange(application.candidateDetails.candidateId, e.target.value)}
+                    className={`p-2 rounded-md ${getStatusStyles(application.candidateDetails.status)}`}
+                    disabled={application.candidateDetails.status === "HIRED" || application.candidateDetails.status === "REJECTED"}
+                  >
+                    <option value={application.candidateDetails.status}>
+                      {formatStatusDisplay(application.candidateDetails.status)}
+                    </option>
+                    {statusOptions[application.candidateDetails.status]?.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      <FilterModal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onApply={handleApplyFilter}
+        data={selectedScores} // Pass the selectedScores array instead of jobApplications
+      />
+    </div>
+  );
+};
+
+export default CodingTab;

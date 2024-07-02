@@ -1,143 +1,300 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getStatusStyles, statusOptions } from "./utils";
-import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
+import {
+  getStatusStyles,
+  statusOptions,
+  formatStatusDisplay,
+  renderScore,
+} from "./utils";
+import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
 import { fetchJobApplications } from "@src/client/api/b2bApi";
+import {
+  CandidateSummary,
+  updateCandidateStatus,
+} from "@src/client/redux/candidateSummarySlice";
+import FilterModal from "../Modal/FilterModal";
+import { PATHS } from "@src/Shared/const.ts";
+import { useNavigate } from "react-router-dom";
+
+export interface ResumeScores {
+  overall: number | null;
+  relevanceToJD: number | null;
+  education: number | null;
+  workExperience: number | null;
+  certifications: number | null;
+}
 
 const ResumeTab = ({ jobId }: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
   const jobApplications =
-    useSelector((state: B2BRootState) => state.client.candidateSummaries) || [];
+    useSelector(
+      (state: B2BRootState) => state.candidateSummary.candidateSummaries
+    ) || [];
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedScores, setSelectedScores] = useState<number[]>([]);
+  const [filteredData, setFilteredData] =
+    useState<CandidateSummary[]>(jobApplications);
+  const [currentScoreType, setCurrentScoreType] =
+    useState<keyof ResumeScores>("relevanceToJD"); // Use keyof ResumeScores
+  const navigate = useNavigate();
 
-  const renderScore = (score: number | null) => {
-    if (score === null || score === undefined) {
-      return <span className="text-gray-500">-</span>;
-    }
-
-    const formattedScore =
-      score < 10 ? score.toString().padStart(2, "0") : score.toString();
-
-    if (score < 5) {
-      return (
-        <span className="text-red-500">
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    }
-
-    if (score <= 8) {
-      return (
-        <span className="text-yellow-500">
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    }
-
-    return (
-      <span className="text-green-500 flex items-center">
-        <span className="ml-1 text-lg font-semibold">{formattedScore}</span>
-      </span>
-    );
+  const handleStatusChange = (candidateId: string, status: string) => {
+    dispatch(updateCandidateStatus({ candidateId, status }));
   };
 
   useEffect(() => {
     dispatch(fetchJobApplications(jobId));
   }, [dispatch, jobId]);
 
-  return (
-    <div className="flex flex-col">
-      {/* Header */}
-      <div className="flex gap-4 bg-gray-100 p-2 rounded-md mb-2">
-        <div className="flex items-center w-1/4">
-          <input type="checkbox" className="mr-2" /> Name
-        </div>
-        <div className="flex items-center w-1/6 justify-center">
-          Relevance to JD
-        </div>
-        <div className="flex items-center w-1/6 justify-center">Education</div>
-        <div className="flex items-center w-1/6 justify-center">
-          Work Experience
-        </div>
-        <div className="flex items-center w-1/6 justify-center">
-          Certifications
-        </div>
-        <div className="flex items-center w-1/6 justify-center">
-          Overall Score
-        </div>
-        <div className="flex items-center w-1/5 justify-center">Status</div>
-        <div className="flex items-center w-1/5 justify-center">Action</div>
-      </div>
+  useEffect(() => {
+    setFilteredData(jobApplications); // Update filteredData when jobApplications change
+  }, [jobApplications]);
 
-      {/* User Rows */}
-      {jobApplications.map((application) => (
-        <div
-          key={application.candidateDetails.candidateId}
-          className="flex gap-4 items-center py-2 border-b"
-        >
-          <div className="flex items-center w-1/4">
-            <input type="checkbox" className="mr-2" />
-            <div className="flex flex-col ml-2">
-              <span>{application.candidateDetails.name ?? "-"}</span>
-              <span className="text-gray-500 text-sm">
-                {application.candidateDetails.email ?? "-"}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center w-1/6 justify-center">
-            {renderScore(application.evaluationScores.resumeScores.overall) ??
-              "-"}
-          </div>
-          <div className="flex items-center w-1/6 justify-center">
-            {renderScore(application.evaluationScores.resumeScores.education) ??
-              "-"}
-          </div>
-          <div className="flex items-center w-1/6 justify-center">
-            {renderScore(
-              application.evaluationScores.resumeScores.workExperience
-            ) ?? "-"}
-          </div>
-          <div className="flex items-center w-1/6 justify-center">
-            {renderScore(
-              application.evaluationScores.resumeScores.certifications
-            ) ?? "-"}
-          </div>
-          <div className="flex items-center w-1/6 justify-center">
-            {renderScore(application.evaluationScores.resumeScores.overall) ??
-              "-"}
-          </div>
-          <div className="flex items-center w-1/5 justify-center">
-            <select
-              value={application.candidateDetails.status}
-              //   onChange={(e) => handleStatusChange(application.candidateDetails.candidateId, e.target.value)}
-              className={`p-2 rounded-md ${getStatusStyles(
-                application.candidateDetails.status
-              )}`}
-              disabled={
-                application.candidateDetails.status === "In Progress" ||
-                application.candidateDetails.status === "Rejected"
-              }
-            >
-              <option value={application.candidateDetails.status}>
-                {application.candidateDetails.status}
-              </option>
-              {statusOptions[application.candidateDetails.status]?.map(
-                (status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-          <div className="flex items-center space-x-2 w-1/5 justify-center">
-            <FolderArrowDownIcon
-              className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-              //   onClick={() => window.open(application.candidateDetails.resumePath, "_blank")} //ask Prakhiyat about resume link
-            />
-          </div>
-        </div>
-      ))}
+  const handleSortClick = (
+    scoreType: keyof ResumeScores,
+    scores: (number | null)[],
+    applications: CandidateSummary[]
+  ) => {
+    if (scores) {
+      const filteredScores = scores.filter(
+        (score): score is number => score !== null
+      );
+      setSelectedScores(filteredScores);
+      setCurrentScoreType(scoreType); // Set the current score type
+      setFilteredData(applications); // Save applications for further use
+      setIsModalOpen(true);
+    }
+  };
+
+  const handleApplyFilter = (filteredScores: number[]) => {
+    // Map filtered scores back to full candidate objects using the current score type
+    const newFilteredData: CandidateSummary[] = filteredScores
+      .map((score) =>
+        filteredData.find(
+          (app) =>
+            app?.evaluationScores.resumeScores[
+              currentScoreType as keyof ResumeScores
+            ] === score
+        )
+      )
+      .filter((app): app is CandidateSummary => app !== undefined);
+    setFilteredData(newFilteredData); // Update filteredData with filtered results
+  };
+
+  const handlePick = () => {
+    const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
+    window.open(pdfPath, "_blank");
+  };
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="min-w-full bg-white">
+        <thead className="bg-gray-100">
+          <tr>
+            <th className="p-2 text-left">
+              <input type="checkbox" className="mr-2" /> Name
+            </th>
+            <th className="p-2 text-center relative">
+              Relevance to JD{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "relevanceToJD",
+                    jobApplications.map(
+                      (app) => app.evaluationScores.resumeScores.relevanceToJD
+                    ),
+                    jobApplications
+                  )
+                }
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Education{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "education",
+                    jobApplications.map(
+                      (app) => app.evaluationScores.resumeScores.education
+                    ),
+                    jobApplications
+                  )
+                }
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Work Experience{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "workExperience",
+                    jobApplications.map(
+                      (app) => app.evaluationScores.resumeScores.workExperience
+                    ),
+                    jobApplications
+                  )
+                }
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Certifications{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "certifications",
+                    jobApplications.map(
+                      (app) => app.evaluationScores.resumeScores.certifications
+                    ),
+                    jobApplications
+                  )
+                }
+              />
+            </th>
+            <th className="p-2 text-center relative">
+              Overall Score{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "overall",
+                    jobApplications.map(
+                      (app) => app.evaluationScores.resumeScores.overall
+                    ),
+                    jobApplications
+                  )
+                }
+              />
+            </th>
+            <th className="p-2 text-center">Status</th>
+            <th className="p-2 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredData
+            .filter(
+              (application) =>
+                application.candidateDetails.status === "RESUME_REVIEWED" ||
+                application.candidateDetails.status ===
+                  "PRE_SCREEN_REQUESTED" ||
+                application.candidateDetails.status === "REJECTED"
+            )
+            .map((application) => (
+              <tr
+                key={application.candidateDetails.candidateId}
+                className="border-b"
+              >
+                <td className="p-2 flex items-center">
+                  <input type="checkbox" className="mr-2" />
+                  <div
+                    onClick={() => {
+                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+                    }}
+                    className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer"
+                  >
+                    <p className="flex justify-center items-center align-middle">
+                      {application.candidateDetails.name &&
+                        application.candidateDetails.name[0]}
+                    </p>
+                  </div>
+                  <div
+                    onClick={() => {
+                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+                    }}
+                    className="flex flex-col ml-2 cursor-pointer"
+                  >
+                    <span className="whitespace-nowrap">
+                      {application.candidateDetails.name ?? "-"}
+                    </span>
+                    <span className="text-gray-500 text-sm">
+                      {application.candidateDetails.email ?? "-"}
+                    </span>
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(
+                      application.evaluationScores.resumeScores.relevanceToJD
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    {renderScore(
+                      application.evaluationScores.resumeScores.education
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                  </div>
+                </td>
+                <td className="p-2 text-center">
+                  <div className="flex justify-center items-center">
+                    {renderScore(
+                      application.evaluationScores.resumeScores.workExperience
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                  </div>
+                </td>
+                <td className="p-2 text-center">
+                  <div className="flex justify-center items-center">
+                    {renderScore(
+                      application.evaluationScores.resumeScores.certifications
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                  </div>
+                </td>
+                <td className="p-2 text-center">
+                  <div className="flex justify-center items-center">
+                    {renderScore(
+                      application.evaluationScores.resumeScores.overall
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                  </div>
+                </td>
+                <td className="p-2 text-center">
+                  <select
+                    value={application.candidateDetails.status}
+                    onChange={(e) =>
+                      handleStatusChange(
+                        application.candidateDetails.candidateId,
+                        e.target.value
+                      )
+                    }
+                    className={`p-2 rounded-md ${getStatusStyles(
+                      application.candidateDetails.status
+                    )}`}
+                    disabled={
+                      application.candidateDetails.status === "In Progress" ||
+                      application.candidateDetails.status === "REJECTED"
+                    }
+                  >
+                    <option value={application.candidateDetails.status}>
+                      {formatStatusDisplay(application.candidateDetails.status)}
+                    </option>
+                    {statusOptions[application.candidateDetails.status]?.map(
+                      (status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </td>
+                <td className="p-2 text-center flex justify-center items-center">
+                  <FolderArrowDownIcon
+                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
+                    onClick={handlePick}
+                  />
+                </td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      <FilterModal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onApply={handleApplyFilter}
+        data={selectedScores} // Pass the selectedScores array instead of jobApplications
+      />
     </div>
   );
 };
