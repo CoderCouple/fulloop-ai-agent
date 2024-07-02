@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SideBar from "../../Shared/SideBar/SideBar";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import IndividualCandidatePreScreen from "./IndividualCandidatePreScreen";
 import TopBar from "../Dashboard/TopBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
+import { getCodingTabData } from "./API";
+import { TEMP_HARDCODED_USER } from "@src/Shared/const";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -30,6 +32,25 @@ const IndividualCandidateSummary = () => {
   const [selectedIcon, setSelectedIcon] = useState(1);
   const [activeTab, setActiveTab] = useState("Overall");
   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
+  const [codingTabData, setCodingTabData] = useState({
+    code: "",
+    conversation: [
+      {
+        value: "",
+        time: "",
+        role: "user",
+      },
+    ],
+  });
+
+  useEffect(() => {
+    (async () => {
+      const codingTabAPIRes = await getCodingTabData(TEMP_HARDCODED_USER);
+      if (codingTabAPIRes) {
+        setCodingTabData(codingTabAPIRes);
+      }
+    })();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -267,7 +288,9 @@ const IndividualCandidateSummary = () => {
                   </div>
                 </div>
               )}
-              {activeTab === TABS.CODING && <IndividualCandidateCoding />}
+              {activeTab === TABS.CODING && (
+                <IndividualCandidateCoding CodingTabData={codingTabData} />
+              )}
               {activeTab === "Pre Screen" && <IndividualCandidatePreScreen />}
             </div>
           </div>
