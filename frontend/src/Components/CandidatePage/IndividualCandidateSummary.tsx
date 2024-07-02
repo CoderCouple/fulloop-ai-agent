@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import SideBar from "../../Shared/SideBar/SideBar";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
@@ -7,6 +8,9 @@ import TopBar from "../Dashboard/TopBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import { getCodingTabData } from "./API";
 import { TEMP_HARDCODED_USER } from "@src/Shared/const";
+import { candidateId, jobId } from "@src/client/api/b2bApi";
+import CodingMetric from "./CodingTab/CodingMetric";
+import { B2BRootState } from "@src/client/b2bStore";
 import OverallSummary from "../Dashboard/OverallSummary";
 
 const tabs = [
@@ -29,10 +33,40 @@ enum TABS {
 }
 
 const IndividualCandidateSummary = () => {
+  const candidate = useSelector((state: B2BRootState) =>
+    state.candidateSummary.candidateSummaries.filter(
+      (candidateSummary) =>
+        candidateSummary.candidateDetails.candidateId ===
+        "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
+    )
+  );
+
   const percentageValue = 75;
   const [selectedIcon, setSelectedIcon] = useState(1);
   const [activeTab, setActiveTab] = useState("Overall");
   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
+  const ResumeMetricsMock = [
+    {
+      title: "Relevance to JD",
+      idealScore: 7,
+      score: candidate[0].evaluationScores.resumeScores.relevanceToJD,
+    },
+    {
+      title: "Education",
+      idealScore: 7,
+      score: candidate[0].evaluationScores.resumeScores.education,
+    },
+    {
+      title: "Work Experience",
+      idealScore: 6,
+      score: candidate[0].evaluationScores.resumeScores.workExperience,
+    },
+    {
+      title: "Certifications",
+      idealScore: 7,
+      score: candidate[0].evaluationScores.resumeScores.certifications,
+    },
+  ];
   const [codingTabData, setCodingTabData] = useState({
     code: "",
     conversation: [
@@ -70,7 +104,7 @@ const IndividualCandidateSummary = () => {
                 className="self-center max-w-full aspect-square w-[100px]"
               />
               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
-                <div>Pristia Candra</div>
+                <div>{candidate[0].candidateDetails.name}</div>
                 <button>
                   <img
                     loading="lazy"
@@ -80,23 +114,26 @@ const IndividualCandidateSummary = () => {
                 </button>
               </div>
               <div className="mt-2.5 text-sm text-center text-slate-500">
-                UI/UX Designer
+                Senior Android Engineer
               </div>
 
               {/* Circular Rating Component */}
-              <div className="flex justify-center my-4">
+              <div className="flex justify-center my-4 font-bold text-center">
                 <div style={{ width: 100, height: 100 }}>
                   <CircularProgressbar
                     value={percentageValue} // replace with your actual value
-                    text={`${percentageValue}%`} // replace with your actual value
+                    text={` ${percentageValue}% `} // replace with your actual value
                     styles={buildStyles({
                       pathColor: "green",
                       textColor: "green",
                       trailColor: "#d6d6d6",
-                      textSize: "16px",
+                      textSize: "25px",
                     })}
                   />
                 </div>
+              </div>
+              <div className="text-[#249c24] font-bold text-center text-xl">
+                Strong Hire
               </div>
 
               <div className="flex gap-2.5 mt-6 text- font-semibold text-gray-900 whitespace-nowrap">
@@ -105,7 +142,9 @@ const IndividualCandidateSummary = () => {
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/c93ce699d5723e994761801e43c07c60f4d2e523f098e3a2708e696f4793b7af?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                   className="shrink-0 self-start w-5 aspect-square"
                 />
-                <div className="flex-1">Pristia@gmail.com</div>
+                <div className="flex-1">
+                  {candidate[0].candidateDetails.contact}
+                </div>
               </div>
               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900 whitespace-nowrap">
                 <img
@@ -113,7 +152,9 @@ const IndividualCandidateSummary = () => {
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/0db57233c848b54081873b07a594a8082b94c914381d11110124f6880eb3b8a2?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                   className="shrink-0 self-start w-5 aspect-square"
                 />
-                <div className="flex-1">089318298493</div>
+                <div className="flex-1">
+                  {candidate[0].candidateDetails.contact}
+                </div>
               </div>
               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900">
                 <img
@@ -121,14 +162,14 @@ const IndividualCandidateSummary = () => {
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/d32c266cd647d8faee11f1eb56b00694b8cc7c9b686213920d40ddf60c04050f?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                   className="shrink-0 self-start w-5 aspect-square"
                 />
-                <div className="flex-1">GMT +07:00</div>
+                <div className="flex-1">GMT -07:00</div>
               </div>
               <div className="shrink-0 mt-6 h-px bg-gray-100" />
               <div className="flex gap-2.5 mt-6 whitespace-nowrap">
                 <div className="flex flex-col flex-1 justify-center">
                   <div className="text-xs text-slate-500">Department</div>
                   <div className="mt-1 text-sm font-semibold text-gray-900">
-                    Designer
+                    Payments
                   </div>
                 </div>
                 <button>
@@ -143,7 +184,7 @@ const IndividualCandidateSummary = () => {
                 <div className="flex flex-col flex-1 justify-center">
                   <div className="text-xs text-slate-500">Office</div>
                   <div className="mt-1 text-sm font-semibold text-gray-900">
-                    Unpixel Studio
+                    San Jose
                   </div>
                 </div>
                 <button>
@@ -181,35 +222,37 @@ const IndividualCandidateSummary = () => {
                       </div>
                     ))}
                   </div>
-
+                  (activeTab === "Resume" | "Overall" | "Coding")
                   <div className="mb-4">
                     <h3 className="mt-4 text-xl font-semibold">
-                      Overall Feedback 70%
+                      Overall Feedback
                     </h3>
                     <p className="text-gray-600">
-                      Your performance in the interview was unfortunately not up
-                      to the mark. You were unable to provide a solution to the
-                      problem and did not demonstrate a clear understanding of
-                      the problem.
+                      The resume effectively highlights significant leadership
+                      roles and technical expertise in Android development,
+                      making it well-suited for a Senior Android Engineer
+                      position. However, it could be more concise and focused on
+                      specific Android achievements to enhance clarity and
+                      impact.
                     </p>
                   </div>
                   <div className="space-y-4">
                     <div className="bg-white p-4 rounded-lg border">
                       <h4 className="font-semibold">Strengths</h4>
                       <p className="text-gray-600">
-                        Take some time before the interview to understand the
-                        problem and plan your approach. Take some time before
-                        the interview to understand the problem and plan your
-                        approach.
+                        Extensive experience in leading engineering teams and
+                        delivering impactful mobile applications for
+                        high-profile companies like Uber, Snap, and Facebook.
                       </p>
                     </div>
                     <div className="bg-white p-4 rounded-lg border">
                       <h4 className="font-semibold">Weaknesses</h4>
                       <p className="text-gray-600">
-                        Take some time before the interview to understand the
-                        problem and plan your approach. Take some time before
-                        the interview to understand the problem and plan your
-                        approach.
+                        No clear emphasis on specific Android development
+                        achievements and metrics, and some sections, such as the
+                        skills and tools, could be more concise to improve
+                        readability and focus on the most relevant experience
+                        for the Senior Android Engineer role.
                       </p>
                     </div>
                   </div>
@@ -257,42 +300,70 @@ const IndividualCandidateSummary = () => {
 
               {/* Resume Metric Section */}
               {activeTab === TABS.RESUME && (
-                <div>
-                  <div className="bg-white-50 p-4 rounded-lg">
-                    <h3 className="text-xl font-semibold mb-4">
-                      Resume Metric
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4 text-gray-600">
-                      <div className="font-semibold text-gray-500">
-                        Work Experience
-                      </div>
-                      <div>3+ years experience in Kotlin and Java</div>
-                      <div className="font-semibold text-gray-500">
-                        Education
-                      </div>
-                      <div>MS/PhD in Computer Science</div>
-                      <div className="font-semibold text-gray-500">Skills</div>
-                      <div>
-                        Java, Kotlin, Object-Oriented Programming (OOP),
-                        Analytical Skills, Backend Development
-                      </div>
-                      <div className="font-semibold text-gray-500">
-                        Strengths
-                      </div>
-                      <div>Building mobile platform/sdk/dev</div>
+                <>
+                  <div>
+                    <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
+                      {ResumeMetricsMock.map((metric) => (
+                        <CodingMetric
+                          title={metric.title}
+                          idealScore={metric.idealScore}
+                          score={metric.score}
+                        />
+                      ))}
                     </div>
                   </div>
+                  <div>
+                    <div className="bg-white-50 p-4 rounded-lg">
+                      <h3 className="text-xl font-semibold mb-4">
+                        Resume Metric
+                      </h3>
+                      <div className="grid grid-cols-2 gap-4 text-gray-600">
+                        <div className="font-semibold text-gray-500">
+                          Work Experience
+                        </div>
+                        <div>
+                          10+ years experience in Data Engineering, Software
+                          Engineering and Android Development
+                        </div>
+                        <div className="font-semibold text-gray-500">
+                          Education
+                        </div>
+                        <div>BS/MS in Computer Science</div>
+                        <div className="font-semibold text-gray-500">
+                          Skills
+                        </div>
+                        <div>
+                          Java, Kotlin, Object-Oriented Programming (OOP),
+                          Analytical Skills, Systrace, Espresso, Roboelectric,
+                          JUnit, Dagger, Rx Java, AB testing, MVVM, Sql Lite,
+                          etc
+                        </div>
+                        <div className="font-semibold text-gray-500">
+                          Strengths
+                        </div>
+                        <div>Building mobile platforms, Data Engineering</div>
+                      </div>
+                    </div>
 
-                  {/* Resume Viewer Section */}
-                  <div className="bg-white-50 p-4 rounded-lg mt-5">
-                    <h3 className="text-xl font-semibold mb-4">Resume </h3>
+                    {/* Resume Scores Section */}
+
+                    {/* Resume Viewer Section */}
+                    <div className="bg-white-50 p-4 rounded-lg mt-5">
+                      <h3 className="text-xl font-semibold mb-4">Resume </h3>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
               {activeTab === TABS.CODING && (
                 <IndividualCandidateCoding CodingTabData={codingTabData} />
               )}
-              {activeTab === "Pre Screen" && <IndividualCandidatePreScreen />}
+              {activeTab === "Pre Screen" && (
+                <IndividualCandidatePreScreen
+                  jobId={jobId}
+                  candidateId={candidateId}
+                  activeTab={"Pre Screen"}
+                />
+              )}
               {activeTab === "Overall" && <OverallSummary />}
             </div>
           </div>

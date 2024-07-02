@@ -3,13 +3,14 @@ import clsx from "clsx";
 interface CodingMetricProps {
   title: string;
   idealScore: number;
-  score: number;
+  score: number | null;
 }
 
 const CodingMetric = ({ title, idealScore, score }: CodingMetricProps) => {
-  const isScoreMoreThanIdeal = score > idealScore;
-  const isScoreLessThanIdeal = score < idealScore;
-  const absoluteScoreDiff = Math.abs(score - idealScore);
+  const currentScore = score ?? 0;
+  const isScoreMoreThanIdeal = currentScore > idealScore;
+  const isScoreLessThanIdeal = currentScore < idealScore;
+  const absoluteScoreDiff = Math.abs(currentScore - idealScore);
   const percentVsIdeal = Math.floor((absoluteScoreDiff / idealScore) * 100);
 
   return (
