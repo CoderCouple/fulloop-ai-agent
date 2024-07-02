@@ -15,8 +15,9 @@ import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { postBulkUpload } from "@src/client/api/b2bApi";
 import { B2BRootState } from "@src/client/b2bStore";
+import { setJobId } from "@src/client/redux/candidateSummarySlice";
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -33,6 +34,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   //@ts-ignore
   const [jobsData, setJobsData] = useState<JobDetails[]>([]);
+  const dispatch = useDispatch()
 
   // useEffect(() => {
   //   setJobsData(jobDetails);
@@ -128,6 +130,13 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const formatSalary = (salary: number) => {
     return salary.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
+  const jobIdCheck = useSelector((state: B2BRootState) => state.candidateSummary)
+
+  const handleJobClick = (jobId: string)=> {
+      dispatch(setJobId(jobId));
+      setSelectedIcon(2);
+      console.log(jobIdCheck.jobId)
+  }
 
   return (
     <div className="">
@@ -422,7 +431,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex justify-between items-center mb-4">
                   <div
                     className="gap-2 border rounded-md bg-green-100 p-2 flex justify-center items-center cursor-pointer hover:bg-green-300 transition-all duration-300"
-                    onClick={() => setSelectedIcon(2)}
+                    onClick={() => handleJobClick(jobClicked.id)}
                   >
                     <div className="border bg-white-50 rounded-md p-2">
                       <UsersIcon className="w-6 h-6 text-green-600" />
@@ -439,7 +448,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     iconSrc="/assets/shortlisted_users_icon.svg"
                     count={jobClicked.shortlisted}
                     label="Shortlisted"
-                    onClick={() => setSelectedIcon(2)}
+                    onClick={() => handleJobClick(jobClicked.id)}
                   />
                   <StatusCard
                     bgColor="bg-purple-100"
@@ -447,7 +456,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     iconSrc="/assets/interviewed_users_icon.png"
                     count={jobClicked.interviewed}
                     label="Interviewed"
-                    onClick={() => setSelectedIcon(2)}
+                    onClick={() => handleJobClick(jobClicked.id)}
                   />
                   <StatusCard
                     bgColor="bg-red-100"
@@ -455,7 +464,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     iconSrc="/assets/rejected_users_icon.svg"
                     count={jobClicked.rejected}
                     label="Rejected"
-                    onClick={() => setSelectedIcon(2)}
+                    onClick={() => handleJobClick(jobClicked.id)}
                   />
                 </div>
               </div>
