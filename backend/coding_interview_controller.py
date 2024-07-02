@@ -42,6 +42,7 @@ async def FormatExample(usr_id: str) -> str:
     output["space complexity"] = data["code"]["spaceComplexity"]
     output["time complexity"] = data["code"]["timeComplexity"]
     output["output"] = data["code"]["output"]
+    output["language"] = data["language"]["name"]
 
     return json.dumps(output)
 
