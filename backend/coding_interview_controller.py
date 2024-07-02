@@ -4,6 +4,7 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
+import asyncio
 import os 
 
 
@@ -72,7 +73,7 @@ async def EvaluateCoding(usr_id: str) -> str:
 
     output_format = """The output JSON format is as follows:
     {
-    'problem_solving': {
+    'problemSolving': {
         'score': <number>,
         'feedback': <text>
     },
@@ -80,7 +81,7 @@ async def EvaluateCoding(usr_id: str) -> str:
         'score': <number>,
         'feedback': <text>
     },
-    'time management': {
+    'timeManagement': {
         'score': <number>,
         'feedback': <text>
     },
@@ -95,8 +96,11 @@ async def EvaluateCoding(usr_id: str) -> str:
     'communication': {
         'score': <number>,
         'feedback': <text>
-    }
-    'summary': <text>
+    },
+    'positives':[<text>,...],
+    'negatives':[<text>,...],
+    'summary': <text>,
+    'overallScore': <number>
     }"""
 
     input_format = """The input JSON format is as follows (if any input field is empty, ignore it):
@@ -114,7 +118,7 @@ async def EvaluateCoding(usr_id: str) -> str:
 
 
     template = ChatPromptTemplate.from_messages([
-        ("system", "You are an assistant that evaluates coding interview performance. Given the candidate's code, conversation, encountered error, time and space complexity and output provide a score out of 10 and feedback for the following measures: problem solving, coding, time management, debugging, optimization and communication. Finally also provide a summary. Conversation comes with timestamps."),
+        ("system", "You are an assistant that evaluates coding interview performance. Given the candidate's code, conversation, encountered error, time and space complexity and output provide a score out of 10 and feedback for the following measures: problem solving, coding, time management, debugging, optimization and communication. Give a list of positive and negatives about the candidate Finally also provide a summary and an overall score. Conversation comes with timestamps."),
         ("system","{input_format}"),
         ("system", "{output_format}"),
     ("user", "{user_instruction}")
@@ -125,15 +129,19 @@ async def EvaluateCoding(usr_id: str) -> str:
     response = chain.invoke(input= {"output_format":output_format,"input_format":input_format,"user_instruction":user_instruction})
     llm_response = response.content[response.content.find('{'):response.content.rfind('}')+1]
     
-    return json.dumps(llm_response)
+    return json.loads(llm_response)
 
 async def DemoData():
+    result = {}
     users = ["user_2eqSTiMbspYFCPaXOVlZypErEgQ","user_2fQdfgppRFJXwee8xPaMFUyeSzr","user_2fRHdYswiyANe1f7szk8oqV0cLU","user_2fRF3acOTOLnGXu9LrkMDZgO87P"]
-    requested_data = []
+    evaluations = []
     for usr in users:
-        requested_data.append(json.loads(await EvaluateCoding(usr)))
+        evaluation = await EvaluateCoding(usr)
+        evaluation["candidateId"] = usr
+        evaluations.append(evaluation)
+    result["result"] = {"evaluations":evaluations}
     
-    return json.dumps(requested_data)
+    return result
 
 
 @app1.get("/evaluation")
@@ -141,8 +149,11 @@ async def get_coding_evaluation():
     try:
         result = await DemoData()
         print(result)
-        return json.loads(result)
+        result["statusCode"] = 200
+        return json.loads(json.dumps(result))
     except HTTPException as e:
         raise e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+#asyncio.run(DemoData())
