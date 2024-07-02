@@ -4,8 +4,8 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
+import asyncio
 import os 
-from evaluation_constants import coding_eval_output_format, coding_eval_input_format, coding_system_prompt
 
 
 app1 = FastAPI()
@@ -41,7 +41,6 @@ async def FormatExample(usr_id: str) -> str:
     output["space complexity"] = data["code"]["spaceComplexity"]
     output["time complexity"] = data["code"]["timeComplexity"]
     output["output"] = data["code"]["output"]
-    output["language"] = data["language"]["name"]
 
     return json.dumps(output)
 
@@ -56,7 +55,7 @@ async def get_format_example(usr_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-async def EvaluateCoding(usr_id: str):
+async def EvaluateCoding(usr_id: str) -> str:
     interview_data = await FormatExample(usr_id)
     data_json = json.loads(interview_data)
 
@@ -68,22 +67,69 @@ async def EvaluateCoding(usr_id: str):
         timeout=None,
         max_retries=2,
         api_key=os.getenv('OPENAI_API_KEY'),
-    ).with_structured_output(coding_eval_output_format,method="json_mode")
+    )
 
     user_instruction = "Here is the input which  JSON: {input_json}. Please process it and provide a response in JSON format.".format(input_json=data_json)
 
+    output_format = """The output JSON format is as follows:
+    {
+    'problemSolving': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'coding': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'timeManagement': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'debugging': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'optimization': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'communication': {
+        'score': <number>,
+        'feedback': <text>
+    },
+    'positives':[<text>,...],
+    'negatives':[<text>,...],
+    'summary': <text>,
+    'overallScore': <number>
+    }"""
+
+    input_format = """The input JSON format is as follows (if any input field is empty, ignore it):
+    {
+    'code': <code as text>,
+    'conversation': [
+        {'value':<text>,
+        'time':<time>,
+        'role':<assistant(interviewer)/user(candidate)>},
+        ...],
+    'error': <error as text>,
+    'space complexity': <text>,
+    'time complexity': <text>,
+    'output': <text>}"""
+
 
     template = ChatPromptTemplate.from_messages([
-        ("system", "{system_prompt}"),
+        ("system", "You are an expert at evaluating a given candidate's coding interview performance. Given the candidate's code, conversation, encountered error, time and space complexity and output provide a score out of 10 and feedback for the following measures: problem solving, coding, time management, debugging, optimization and communication. Give a list of positive and negatives about the candidate Finally also provide a summary and an overall score. Conversation comes with timestamps."),
         ("system","{input_format}"),
-        ("user", "{user_instruction}")
+        ("system", "{output_format}"),
+    ("user", "{user_instruction}")
     ])
 
     chain = template | llm
 
-    response = chain.invoke(input= {"system_prompt":coding_system_prompt,"input_format":coding_eval_input_format,"user_instruction":user_instruction})
+    response = chain.invoke(input= {"output_format":output_format,"input_format":input_format,"user_instruction":user_instruction})
+    llm_response = response.content[response.content.find('{'):response.content.rfind('}')+1]
     
-    return response
+    return json.loads(llm_response)
 
 async def DemoData():
     result = {}
@@ -102,9 +148,12 @@ async def DemoData():
 async def get_coding_evaluation():
     try:
         result = await DemoData()
+        print(result)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
         raise e
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+#asyncio.run(DemoData())
