@@ -34,9 +34,9 @@ const WelcomeToPrepto = ({ width }: WelcomeToPreptoProps) => {
             quick hiring decisions.
           </div>
           <div className="flex gap-4 mt-6">
-            <a href="/sign-in">
+            {/* <a href="/sign-in">
               <Button title="Try now" className="text-xl rounded-full z-5" />
-            </a>
+            </a> */}
             <a href="https://docs.google.com/forms/d/e/1FAIpQLSdhmurU8QsUl1M_qq7bwISNUxpIUvsbnngRhmcbgB_jvuh5aw/viewform?usp=sf_link">
               <Button
                 title="Schedule Demo"

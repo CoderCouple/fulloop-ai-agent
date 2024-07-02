@@ -5,7 +5,7 @@ import Button from "@src/Shared/Button/Button";
 import { useEffect, useState } from "react";
 
 export default function TopBar() {
-// @ts-ignore
+  // @ts-ignore
 
   const user = useUser();
   const [placeholder, setPlaceholder] = useState("Search Job Title");
@@ -26,15 +26,15 @@ export default function TopBar() {
 
   return (
     <div className="bg-white-50 px-4 py-2 sm:px-8 sm:py-4 md:px-12 md:py-4">
-      <div className="flex justify-between items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
-          <img
+      <div className="flex justify-between items-center gap-2 sm:gap-4 ">
+        <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 ml-8">
+          {/* <img
             className="w-4 h-4 sm:w-5 sm:h-5 md:w-8 md:h-8 cursor-pointer"
             src="/assets/dashboard_topbar_arrow.svg"
             alt="Double Arrow"
-          />
+          /> */}
           <img
-            src="/assets/prepto_logo2.jpeg"
+            src="/assets/prepto_logo.png"
             alt="Prepto Logo"
             className="w-28 sm:w-36 md:w-40"
           />
@@ -46,14 +46,14 @@ export default function TopBar() {
               alt="Dashboard Search"
               className="w-3 sm:w-5 md:w-6"
             /> */}
-            <MagnifyingGlassIcon className="text-primary-500 w-3 sm:w-5 md:w-6"/>
+            <MagnifyingGlassIcon className="text-primary-500 w-3 sm:w-5 md:w-6" />
             <input
               type="text"
               placeholder={placeholder}
               className="ml-2 bg-transparent focus:outline-none text-gray-400 text-xs sm:text-sm md:text-base placeholder-gray-400 sm:max-w-36 md:max-w-40 max-w-12"
             />
           </div>
-          <BellIcon className="w-4 sm:w-5 md:w-6 mx-1 sm:mx-2 cursor-pointer text-primary-500"/>
+          <BellIcon className="w-4 sm:w-5 md:w-6 mx-1 sm:mx-2 cursor-pointer text-primary-500" />
           {/* <button className="flex items-center bg-primary-700 rounded-md px-2 py-1 sm:px-4 sm:py-2 gap-1 sm:gap-2">
             <img
               src="/assets/dashboard_topbar_flash.svg"
@@ -64,7 +64,11 @@ export default function TopBar() {
               Upgrade
             </p>
           </button> */}
-          <Button title="Upgrade" StartIcon={BoltIcon} className="bg-primary-700 hover:bg-primary-500"/>
+          <Button
+            title="Upgrade"
+            StartIcon={BoltIcon}
+            className="bg-primary-700 hover:bg-primary-500"
+          />
           {/* <div className="flex rounded-full justify-center items-center">
             {user.user?.imageUrl ? (
               <img
