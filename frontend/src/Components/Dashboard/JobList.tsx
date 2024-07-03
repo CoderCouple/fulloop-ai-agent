@@ -104,7 +104,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [archivedJobs, setArchivedJobs] = useState(0);
   const [activeTab, setActiveTab] = useState("active");
 
-  const [activeJobId, setActiveJobId] = useState("123");
+  const [activeJobId, setActiveJobId] = useState("job_1");
 
   // @ts-ignore
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
@@ -224,7 +224,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               <div
                 key={index}
                 className={`p-4 mb-4 bg-white border rounded-lg shadow-md cursor-pointer hover:bg-gray-100 transition-all duration-300 ${
-                  Number(activeJobId) === index
+                  Number(activeJobId[4]) === (index+1)
                     ? "border-primary-500"
                     : "hover:shadow-lg"
                 }`}
