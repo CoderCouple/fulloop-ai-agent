@@ -3,6 +3,7 @@ import { BoltIcon } from "@heroicons/react/20/solid";
 import { BellIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import Button from "@src/Shared/Button/Button";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function TopBar() {
   // @ts-ignore
@@ -23,6 +24,7 @@ export default function TopBar() {
     window.addEventListener("resize", updatePlaceholder);
     return () => window.removeEventListener("resize", updatePlaceholder);
   }, []);
+  const navigate = useNavigate()
 
   return (
     <div className="bg-white-50 px-4 py-2 sm:px-8 sm:py-4 md:px-12 md:py-4">
@@ -36,7 +38,8 @@ export default function TopBar() {
           <img
             src="/assets/prepto_logo.png"
             alt="Prepto Logo"
-            className="w-28 sm:w-36 md:w-40"
+            className="w-28 sm:w-36 md:w-40 cursor-pointer"
+            onClick={() => navigate("/")}
           />
         </div>
         <div className="flex items-center gap-2 sm:gap-3 md:gap-4">

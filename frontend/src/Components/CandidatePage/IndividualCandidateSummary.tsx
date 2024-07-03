@@ -49,7 +49,7 @@ const IndividualCandidateSummary = () => {
   );
 
   const percentageValue = 75;
-  const [selectedIcon, setSelectedIcon] = useState(1);
+  const [selectedIcon, setSelectedIcon] = useState(2);
   const [activeTab, setActiveTab] = useState("Overall");
   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
 
