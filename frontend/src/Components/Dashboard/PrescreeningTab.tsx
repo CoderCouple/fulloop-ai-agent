@@ -10,6 +10,7 @@ import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
 import {
   CandidateSummary,
+  setSelectedCandidateId,
   updateCandidateStatus,
 } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
@@ -86,9 +87,11 @@ const PrescreeningTab = () => {
 
   const navigate = useNavigate();
 
-  const checkCandidateDetails = () => {
+  const checkCandidateDetails = (candidateId: string) => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+      dispatch(setSelectedCandidateId(candidateId))
+
       
     }
   }
@@ -200,7 +203,7 @@ const PrescreeningTab = () => {
                 <td className="p-2 flex items-center">
                   <input type="checkbox" className="mr-2" />
                   <div
-                    onClick={checkCandidateDetails}
+                    onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)}
                     className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer"
                   >
                     <p className="flex justify-center items-center align-middle">
@@ -209,7 +212,7 @@ const PrescreeningTab = () => {
                     </p>
                   </div>
                   <div
-                    onClick={checkCandidateDetails}
+                    onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)}
                     className="flex flex-col ml-2 cursor-pointer"
                   >
                     <span className="whitespace-nowrap">
