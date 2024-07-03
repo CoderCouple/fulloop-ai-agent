@@ -7,6 +7,7 @@ import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
+import HoverModal from "../Modal/FeedbackModal";
 
 export interface OverallScores {
   resumeOverall: number | null;
@@ -53,7 +54,7 @@ const OverallTab = () => {
           case 'preScreenOverall':
             return filteredData.find(app => app.evaluationScores.preScreeningScores?.overall === score);
           case 'codingOverall':
-            return filteredData.find(app => app.evaluationScores.codingInterviewScores?.overall === score);
+            return filteredData.find(app => app.evaluationScores.codingScores?.overall === score);
           case 'overallScore':
             return filteredData.find(app => app.evaluationScores.overallScore === score);
         }
@@ -71,7 +72,7 @@ const OverallTab = () => {
           case 'preScreenOverall':
             return app.evaluationScores.preScreeningScores?.overall;
           case 'codingOverall':
-            return app.evaluationScores.codingInterviewScores?.overall;
+            return app.evaluationScores.codingScores?.overall;
           case 'overallScore':
             return app.evaluationScores.overallScore;
         }
@@ -144,30 +145,42 @@ const OverallTab = () => {
               </td>
               <td className="p-2 text-center align-middle">
                 <div className="flex justify-center items-center">
+                <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.overall}>
+
                   {renderScore(application.evaluationScores.resumeScores.overall) ?? (
                     <span className="text-gray-400 text-4xl">-</span>
                   )}
+                  </HoverModal>
                 </div>
               </td>
               <td className="p-2 text-center align-middle">
                 <div className="flex justify-center items-center">
+                <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.overall}>
+
                   {renderScore(application.evaluationScores.preScreeningScores?.overall ?? null) ?? (
                     <span className="text-gray-400 text-4xl">-</span>
                   )}
+                  </HoverModal>
                 </div>
               </td>
               <td className="p-2 text-center">
                 <div className="flex justify-center items-center">
-                  {renderScore(application.evaluationScores.codingInterviewScores?.overall ?? null) ?? (
+                <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.overall}>
+
+                  {renderScore(application.evaluationScores.codingScores?.overall ?? null) ?? (
                     <span className="text-gray-400 text-4xl">-</span>
                   )}
+                  </HoverModal>
                 </div>
               </td>
               <td className="p-2 text-center">
                 <div className="flex justify-center items-center">
+                <HoverModal feedback={application.evaluationFeedbacks.overallFeedback}>
+
                   {renderScore(application.evaluationScores.overallScore) ?? (
                     <span className="text-gray-400 text-4xl">-</span>
                   )}
+                  </HoverModal>
                 </div>
               </td>
               <td className="p-2 text-center">{renderStatus(application.candidateDetails.status)}</td>
