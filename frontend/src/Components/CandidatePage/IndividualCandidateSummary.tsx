@@ -43,15 +43,38 @@ const IndividualCandidateSummary = () => {
   const selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
-  const candidate = useSelector((state: B2BRootState) =>
-    state.candidateSummary.candidateSummaries.filter(
-      (candidateSummary) =>
-        candidateSummary.candidateDetails.candidateId ===
-      selectedCandidateId
-    )[0]
+  const candidate = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.filter(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
+      )[0]
   );
 
-  const percentageValue = 75;
+  const selectedJobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
+  );
+  const job = useSelector((state: B2BRootState) =>
+    state.job.jobDetails.find((jobSummary) => jobSummary.id === selectedJobId)
+  );
+
+  const currentCandidate = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.filter(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
+      )[0]
+  );
+
+  const resumeScore =
+    currentCandidate?.evaluationScores?.resumeScores.overall ?? 0;
+  const preScreenScore =
+    currentCandidate?.evaluationScores.preScreeningScores?.overall ?? 0;
+  const codingScore =
+    currentCandidate?.evaluationScores.codingScores?.overall ?? 0;
+
+  const percentageValue =
+    ((resumeScore + preScreenScore + codingScore) / 3) * 10;
   const [selectedIcon, setSelectedIcon] = useState(2);
   const [activeTab, setActiveTab] = useState("Overall");
   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
@@ -117,6 +140,84 @@ const IndividualCandidateSummary = () => {
     })();
   }, []);
 
+  let hire = "";
+  if (percentageValue < 25) {
+    hire = "No Hire";
+  } else if (percentageValue > 25 && percentageValue < 50) {
+    hire = "Weak Hire";
+  } else if (percentageValue > 50 && percentageValue < 75) {
+    hire = "Hire";
+  } else if (percentageValue > 75) {
+    hire = "Strong Hire";
+  }
+
+  const formatStatusDisplay = (status: string): string => {
+    switch (status) {
+      case "No Hire":
+        return "No Hire";
+      case "Weak Hire":
+        return "Weak Hire";
+      case "Hire":
+        return "Hire";
+      case "Strong Hire":
+        return "Strong Hire";
+      default:
+        return status;
+    }
+  };
+
+  const circularRating = (status: string): JSX.Element => {
+    let textColor, circularRatingPathColor, circularRatingTextColor;
+    switch (status) {
+      case "No Hire":
+        textColor = "text-red-600";
+        circularRatingPathColor = "#dc2626";
+        circularRatingTextColor = "#dc2626";
+        break;
+      case "Weak Hire":
+        textColor = "text-orange-400";
+        circularRatingPathColor = "#fb923c";
+        circularRatingTextColor = "#fb923c";
+        break;
+      case "Hire":
+        textColor = "text-green-400";
+        circularRatingPathColor = "#4ade80";
+        circularRatingTextColor = "#4ade80";
+        break;
+      case "Strong Hire":
+        textColor = "text-green-600";
+        circularRatingPathColor = "#16a34a";
+        circularRatingTextColor = "#16a34a";
+        break;
+      default:
+        textColor = "text-gray-500";
+        circularRatingPathColor = "gray";
+        circularRatingTextColor = "gray";
+        break;
+    }
+    return (
+      <>
+        <div className="flex justify-center my-4 font-bold text-center">
+          <div style={{ width: 100, height: 100 }}>
+            <CircularProgressbar
+              value={percentageValue} // replace with your actual value
+              text={` ${percentageValue}% `} // replace with your actual value
+              styles={buildStyles({
+                pathColor: circularRatingPathColor,
+                textColor: circularRatingTextColor,
+                trailColor: "#d6d6d6",
+                textSize: "25px",
+              })}
+            />
+          </div>
+        </div>
+        <div className="font-bold text-center text-xl">
+          <span className={`${textColor}`}>{formatStatusDisplay(status)}</span>
+        </div>
+      </>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-100">
       <TopBar />
@@ -130,7 +231,8 @@ const IndividualCandidateSummary = () => {
             <div className="h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] w-[17em]">
               <img
                 loading="lazy"
-                srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
+                src="/assets/canidatePfp.jpg"
+                // srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                 className="self-center max-w-full aspect-square w-[100px]"
               />
               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
@@ -144,27 +246,11 @@ const IndividualCandidateSummary = () => {
                 </button>
               </div>
               <div className="mt-2.5 text-sm text-center text-slate-500">
-                Senior Android Engineer
+                {job?.jobTitle}
               </div>
 
               {/* Circular Rating Component */}
-              <div className="flex justify-center my-4 font-bold text-center">
-                <div style={{ width: 100, height: 100 }}>
-                  <CircularProgressbar
-                    value={percentageValue} // replace with your actual value
-                    text={` ${percentageValue}% `} // replace with your actual value
-                    styles={buildStyles({
-                      pathColor: "green",
-                      textColor: "green",
-                      trailColor: "#d6d6d6",
-                      textSize: "25px",
-                    })}
-                  />
-                </div>
-              </div>
-              <div className="text-[#249c24] font-bold text-center text-xl">
-                Strong Hire
-              </div>
+              <div>{circularRating(hire)}</div>
 
               <div className="flex gap-2.5 mt-6 text- font-semibold text-gray-900 whitespace-nowrap">
                 <img
@@ -349,8 +435,8 @@ const IndividualCandidateSummary = () => {
                         </h4>
                         <p className="text-gray-600">
                           {
-                            candidate?.evaluationFeedbacks
-                              .preScreeningFeedback.overall
+                            candidate?.evaluationFeedbacks.preScreeningFeedback
+                              .overall
                           }
                         </p>
                         <h4 className="font-semibold mt-2">
