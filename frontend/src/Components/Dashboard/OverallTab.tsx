@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 import { renderScore, renderStatus } from "./utils";
 import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
-import { B2BRootState } from "@src/client/b2bStore";
-import { CandidateSummary } from "@src/client/redux/candidateSummarySlice";
+import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
+import { CandidateSummary, setSelectedCandidateId } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
 import HoverModal from "../Modal/FeedbackModal";
+import { useDispatch, useSelector } from "react-redux";
+
 
 export interface OverallScores {
   resumeOverall: number | null;
@@ -23,6 +24,8 @@ const OverallTab = () => {
   const [filteredData, setFilteredData] = useState<CandidateSummary[]>(jobApplications);
   const [currentScoreType, setCurrentScoreType] = useState<keyof OverallScores>('resumeOverall');
   const navigate = useNavigate();
+  const dispatch = useDispatch<B2BAppDispatch>();
+  
 
 
   const handlePick = () => {
@@ -80,9 +83,10 @@ const OverallTab = () => {
       .filter((score): score is number | null => score !== undefined);
   };
 
-  const checkCandidateDetails = () => {
+  const checkCandidateDetails = (candidateId: string) => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+      dispatch(setSelectedCandidateId(candidateId))
     }
   }
 
@@ -132,12 +136,12 @@ const OverallTab = () => {
             <tr key={application.candidateDetails.candidateId} className="border-b">
               <td className="p-2 flex items-center">
                 <input type="checkbox" className="mr-2" />
-                <div onClick={checkCandidateDetails} className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer">
+                <div onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)} className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer">
                   <p className="flex justify-center items-center align-middle">
                     {application.candidateDetails.name && application.candidateDetails.name[0]}
                   </p>
                 </div>
-                <div onClick={checkCandidateDetails} className="flex flex-col ml-2 cursor-pointer">
+                <div onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)} className="flex flex-col ml-2 cursor-pointer">
                   <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
                   <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
                 </div>
