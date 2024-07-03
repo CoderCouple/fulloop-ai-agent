@@ -19,7 +19,7 @@ const IndividualCandidateCoding = ({
         (candidateSummary) =>
           candidateSummary.candidateDetails.candidateId ===
           "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
-      )[0].evaluationScores.codingInterviewScores
+      )[0].evaluationScores.codingScores
   );
 
   const CodingMetricsData = [

@@ -5,6 +5,7 @@ import { Bars3Icon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
 import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
+import HoverModal from "../Modal/FeedbackModal";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -45,14 +46,14 @@ const CodingTab = () => {
   const handleApplyFilter = (filteredScores: number[]) => {
     // Map filtered scores back to full candidate objects using the current score type
     const newFilteredData: CandidateSummary[] = filteredScores
-      .map(score => filteredData.find(app => app?.evaluationScores.codingInterviewScores![currentScoreType] === score))
+      .map(score => filteredData.find(app => app?.evaluationScores.codingScores![currentScoreType] === score))
       .filter((app): app is CandidateSummary => app !== undefined);
     setFilteredData(newFilteredData); // Update filteredData with filtered results
   };
 
   const getCodingScores = (key: keyof CodingScores) => {
     return jobApplications
-      .map((app) => app.evaluationScores.codingInterviewScores?.[key])
+      .map((app) => app.evaluationScores.codingScores?.[key])
       .filter((score): score is number | null => score !== undefined);
   };
 
@@ -140,51 +141,73 @@ const CodingTab = () => {
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.problemSolving ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.problemSolving}>
+
+
+                    {renderScore(application.evaluationScores.codingScores?.problemSolving ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.coding ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.coding}>
+
+                    {renderScore(application.evaluationScores.codingScores?.coding ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.timeManagement ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.timeManagement}>
+
+                    {renderScore(application.evaluationScores.codingScores?.timeManagement ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.debugging ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.debugging}>
+
+                    {renderScore(application.evaluationScores.codingScores?.debugging ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.optimization ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.optimization}>
+
+                    {renderScore(application.evaluationScores.codingScores?.optimization ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.communication ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.communication}>
+
+                    {renderScore(application.evaluationScores.codingScores?.communication ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.codingInterviewScores?.overall ?? null) ?? (
+                  <HoverModal feedback={application.evaluationFeedbacks.codingFeedback.overall}>
+
+                    {renderScore(application.evaluationScores.codingScores?.overall ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center">
