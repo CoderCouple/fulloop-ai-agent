@@ -80,6 +80,12 @@ const OverallTab = () => {
       .filter((score): score is number | null => score !== undefined);
   };
 
+  const checkCandidateDetails = () => {
+    if (jobApplications.length > 0) {
+      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+    }
+  }
+
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full bg-white">
@@ -126,16 +132,12 @@ const OverallTab = () => {
             <tr key={application.candidateDetails.candidateId} className="border-b">
               <td className="p-2 flex items-center">
                 <input type="checkbox" className="mr-2" />
-                <div onClick={() => {
-                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                    }} className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer">
+                <div onClick={checkCandidateDetails} className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer">
                   <p className="flex justify-center items-center align-middle">
                     {application.candidateDetails.name && application.candidateDetails.name[0]}
                   </p>
                 </div>
-                <div onClick={() => {
-                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                    }} className="flex flex-col ml-2 cursor-pointer">
+                <div onClick={checkCandidateDetails} className="flex flex-col ml-2 cursor-pointer">
                   <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
                   <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
                 </div>

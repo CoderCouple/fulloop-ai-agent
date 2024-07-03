@@ -1,12 +1,14 @@
 // @ts-ignore
 
 import { UsersIcon } from "@heroicons/react/24/outline";
+import { useNavigate } from "react-router-dom";
 
 interface SideBarProps {
   selectedIcon: number;
   setSelectedIcon: (iconId: number) => void;
 }
 const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
+  const navigate = useNavigate()
   const topIcons = [
     {
       id: 1,
@@ -35,13 +37,20 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
     { id: 6, src: "/assets/Sidebar_Icon6.svg", alt: "Icon 6" },
   ];
 
+  const iconSelected = (iconId: number) => {
+    if (iconId === 1) {
+      navigate("/")
+    }
+    setSelectedIcon(iconId)
+  }
+
   return (
     <div className="flex flex-col h-[94vh] 3xl:h-[100vh] 4xl:h-[110vh] justify-between bg-white-50 p-4 ">
       <div className="flex flex-col gap-2">
         {topIcons.map((icon) => (
           <button
             key={icon.id}
-            onClick={() => setSelectedIcon(icon.id)}
+            onClick={() => iconSelected(icon.id)}
             className={`flex justify-center items-center rounded-md p-3 ${
               selectedIcon === icon.id
                 ? "bg-primary-700 hover:bg-primary-700"
