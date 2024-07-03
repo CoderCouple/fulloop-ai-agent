@@ -179,7 +179,7 @@ export default function OverallSummary() {
         <div className="flex justify-between items-start mb-2 ">
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">
-              Pre Screen Summary
+              Pre Screen
             </p>
             <div className="font-normal text-gray-700 py-2">
               {candidate?.evaluationFeedbacks.preScreeningFeedback.overall}
@@ -220,9 +220,7 @@ export default function OverallSummary() {
       <div className="bg-white-50 rounded-lg p-4 mb-4 ">
         <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-lg text-gray-900 py-2">
-              Coding Summary
-            </p>
+            <p className="font-semibold text-lg text-gray-900 py-2">Coding</p>
             <div className="font-normal text-gray-700 py-2">
               {candidate?.evaluationFeedbacks.codingFeedback.overall}
             </div>
@@ -262,9 +260,7 @@ export default function OverallSummary() {
       <div className="bg-white-50 rounded-lg p-4 mb-4 ">
         <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-lg text-gray-900 py-2">
-              Resume Summary
-            </p>
+            <p className="font-semibold text-lg text-gray-900 py-2">Resume</p>
             <div className="font-normal text-gray-700 py-2">
               {candidate?.evaluationFeedbacks.resumeFeedback.overall}
             </div>
