@@ -43,7 +43,7 @@ export interface EvaluationScores {
   overallScore: number | null;
   resumeScores: ResumeScores;
   preScreeningScores?: PreScreeningScores;
-  codingInterviewScores?: CodingScores;
+  codingScores?: CodingScores;
 }
 
 export interface ResumeFeedback {
@@ -127,7 +127,7 @@ const initialCandidateSummaryState: JobApplication = {
           communication: 7,
           conceptClarity: 7,
         },
-        codingInterviewScores: {
+        codingScores: {
           overall: 8,
           problemSolving: 9,
           coding: 9,
@@ -197,7 +197,7 @@ const initialCandidateSummaryState: JobApplication = {
           communication: null,
           conceptClarity: null,
         },
-        codingInterviewScores: {
+        codingScores: {
           overall: null,
           problemSolving: null,
           coding: null,
@@ -267,7 +267,7 @@ const initialCandidateSummaryState: JobApplication = {
           communication: null,
           conceptClarity: null,
         },
-        codingInterviewScores: {
+        codingScores: {
           overall: null,
           problemSolving: null,
           coding: null,
@@ -337,7 +337,7 @@ const initialCandidateSummaryState: JobApplication = {
           communication: null,
           conceptClarity: null,
         },
-        codingInterviewScores: {
+        codingScores: {
           overall: null,
           problemSolving: null,
           coding: null,
@@ -407,7 +407,7 @@ const initialCandidateSummaryState: JobApplication = {
           communication: null,
           conceptClarity: null,
         },
-        codingInterviewScores: {
+        codingScores: {
           overall: null,
           problemSolving: null,
           coding: null,

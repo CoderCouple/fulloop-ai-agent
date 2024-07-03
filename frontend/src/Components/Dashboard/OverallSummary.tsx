@@ -27,11 +27,11 @@ export default function OverallSummary() {
   const preScreenScore =
     candidate.evaluationScores.preScreeningScores?.overall ?? 0;
   const codingScore =
-    candidate.evaluationScores.codingInterviewScores?.overall ?? 0;
+    candidate.evaluationScores.codingScores?.overall ?? 0;
 
   const resumeScoreData = candidate.evaluationScores.resumeScores;
   const preScreenScoreData = candidate.evaluationScores.preScreeningScores;
-  const codingScoreData = candidate.evaluationScores.codingInterviewScores;
+  const codingScoreData = candidate.evaluationScores.codingScores;
 
   const maxScore = 10;
 
