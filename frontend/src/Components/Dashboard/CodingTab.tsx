@@ -6,6 +6,8 @@ import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
 import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import HoverModal from "../Modal/FeedbackModal";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -24,6 +26,7 @@ const CodingTab = () => {
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] = useState<CandidateSummary[]>(jobApplications);
   const [currentScoreType, setCurrentScoreType] = useState<keyof CodingScores>('problemSolving');
+  const navigate = useNavigate();
 
   const handleStatusChange = (candidateId: string, status: string) => {
     dispatch(updateCandidateStatus({ candidateId, status }));
@@ -56,6 +59,13 @@ const CodingTab = () => {
       .map((app) => app.evaluationScores.codingScores?.[key])
       .filter((score): score is number | null => score !== undefined);
   };
+
+  const checkCandidateDetails = () => {
+    if (jobApplications.length > 0) {
+      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+      
+    }
+  }
 
   return (
     <div className="overflow-x-auto">
@@ -129,12 +139,12 @@ const CodingTab = () => {
               <tr key={application.candidateDetails.candidateId} className="border-b">
                 <td className="p-2 flex items-center">
                   <input type="checkbox" className="mr-2" />
-                  <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
+                  <div onClick={checkCandidateDetails} className="bg-green-100 rounded-full w-10 h-10 flex justify-center cursor-pointer items-center">
                     <p className="flex justify-center items-center align-middle">
                       {application.candidateDetails.name && application.candidateDetails.name[0]}
                     </p>
                   </div>
-                  <div className="flex flex-col ml-2">
+                  <div onClick={checkCandidateDetails} className="flex flex-col ml-2 cursor-pointer">
                     <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
                     <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
                   </div>

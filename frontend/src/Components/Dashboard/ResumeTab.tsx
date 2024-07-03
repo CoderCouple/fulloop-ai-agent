@@ -80,6 +80,12 @@ const ResumeTab = ({ jobId }: { jobId: string }) => {
     window.open(pdfPath, "_blank");
   };
 
+  const checkCandidateDetails = () => {
+    if (jobApplications.length > 0) {
+      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+    }
+  }
+
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full bg-white">
@@ -184,9 +190,7 @@ const ResumeTab = ({ jobId }: { jobId: string }) => {
                 <td className="p-2 flex items-center">
                   <input type="checkbox" className="mr-2" />
                   <div
-                    onClick={() => {
-                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                    }}
+                    onClick={checkCandidateDetails}
                     className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer"
                   >
                     <p className="flex justify-center items-center align-middle">
@@ -195,9 +199,7 @@ const ResumeTab = ({ jobId }: { jobId: string }) => {
                     </p>
                   </div>
                   <div
-                    onClick={() => {
-                      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-                    }}
+                    onClick={checkCandidateDetails}
                     className="flex flex-col ml-2 cursor-pointer"
                   >
                     <span className="whitespace-nowrap">
