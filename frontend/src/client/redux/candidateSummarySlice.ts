@@ -47,6 +47,8 @@ export interface EvaluationScores {
 }
 
 export interface ResumeFeedback {
+  positives: string[];
+  negatives: string[];
   overall: string;
   relevanceToJD: string;
   education: string;
@@ -140,16 +142,25 @@ const initialCandidateSummaryState: JobApplication = {
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
-          overall: "8",
+          positives: [
+            "Extensive experience in leading engineering teams and delivering impactful mobile applications for high-profile companies like Uber, Snap, and Facebook.",
+            "positive 2",
+          ],
+          negatives: [
+            "No clear emphasis on specific Android development achievements and metrics, and some sections, such as the skills and tools, could be more concise to improve readability and focus on the most relevant experience for the Senior Android Engineer role.",
+            "negative 2",
+          ],
+          overall:
+            "The resume effectively highlights significant leadership roles and technical expertise in Android development, making it well-suited for a Senior Android Engineer position. However, it could be more concise and focused on specific Android achievements to enhance clarity and impact.",
           relevanceToJD: "",
           education: "",
           workExperience: "",
           certifications: "",
         },
         preScreeningFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
-          overall: "7",
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
+          overall: "Pre-screening overall feedback will be displayed here",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
           resumeAuthenticity: "",
@@ -157,9 +168,9 @@ const initialCandidateSummaryState: JobApplication = {
           conceptClarity: "",
         },
         codingFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
-          overall: "8",
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
+          overall: "Coding overall feedback will be displayed here",
           problemSolving: "",
           coding: "",
           timeManagement: "",
@@ -210,6 +221,8 @@ const initialCandidateSummaryState: JobApplication = {
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           relevanceToJD: "",
           education: "",
@@ -217,8 +230,8 @@ const initialCandidateSummaryState: JobApplication = {
           certifications: "",
         },
         preScreeningFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
@@ -227,8 +240,8 @@ const initialCandidateSummaryState: JobApplication = {
           conceptClarity: "",
         },
         codingFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           problemSolving: "",
           coding: "",
@@ -280,6 +293,8 @@ const initialCandidateSummaryState: JobApplication = {
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           relevanceToJD: "",
           education: "",
@@ -287,8 +302,8 @@ const initialCandidateSummaryState: JobApplication = {
           certifications: "",
         },
         preScreeningFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
@@ -297,8 +312,8 @@ const initialCandidateSummaryState: JobApplication = {
           conceptClarity: "",
         },
         codingFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           problemSolving: "",
           coding: "",
@@ -350,6 +365,8 @@ const initialCandidateSummaryState: JobApplication = {
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           relevanceToJD: "",
           education: "",
@@ -357,8 +374,8 @@ const initialCandidateSummaryState: JobApplication = {
           certifications: "",
         },
         preScreeningFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
@@ -367,8 +384,8 @@ const initialCandidateSummaryState: JobApplication = {
           conceptClarity: "",
         },
         codingFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           problemSolving: "",
           coding: "",
@@ -420,6 +437,8 @@ const initialCandidateSummaryState: JobApplication = {
       evaluationFeedbacks: {
         overallFeedback: "Overall feedback",
         resumeFeedback: {
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           relevanceToJD: "",
           education: "",
@@ -427,8 +446,8 @@ const initialCandidateSummaryState: JobApplication = {
           certifications: "",
         },
         preScreeningFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           subjectMatterExpertise: "",
           primarySkillLevel: "",
@@ -437,8 +456,8 @@ const initialCandidateSummaryState: JobApplication = {
           conceptClarity: "",
         },
         codingFeedback: {
-          positives: ["positive 1"],
-          negatives: ["negative 1"],
+          positives: ["positive 1", "positive 2"],
+          negatives: ["negative 1", "negative 2"],
           overall: "",
           problemSolving: "",
           coding: "",
