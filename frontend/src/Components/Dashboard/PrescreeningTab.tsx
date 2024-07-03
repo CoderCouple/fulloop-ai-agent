@@ -5,6 +5,7 @@ import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
 import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
+import HoverModal from "../Modal/FeedbackModal";
 
 export interface PreScreeningScores {
   subjectMatterExpertise: number | null;
@@ -132,37 +133,52 @@ const PrescreeningTab = () => {
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.subjectMatterExpertise}>
+
                     {renderScore(application.evaluationScores.preScreeningScores?.subjectMatterExpertise ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.primarySkillLevel}>
+
                     {renderScore(application.evaluationScores.preScreeningScores?.primarySkillLevel ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.resumeAuthenticity}>
+
                     {renderScore(application.evaluationScores.preScreeningScores?.resumeAuthenticity ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.communication}>
+
                     {renderScore(application.evaluationScores.preScreeningScores?.communication ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.conceptClarity}>
+                    
                     {renderScore(application.evaluationScores.preScreeningScores?.conceptClarity ?? null) ?? (
                       <span className="text-gray-400 text-4xl">-</span>
                     )}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">

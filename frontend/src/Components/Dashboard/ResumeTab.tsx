@@ -16,6 +16,7 @@ import {
 import FilterModal from "../Modal/FilterModal";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
+import HoverModal from "../Modal/FeedbackModal";
 
 const ResumeTab = ({ jobId }: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
@@ -208,38 +209,53 @@ const ResumeTab = ({ jobId }: { jobId: string }) => {
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
+
                   <div className="flex justify-center items-center">
+                    <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.relevanceToJD}>
                     {renderScore(
                       application.evaluationScores.resumeScores.relevanceToJD
                     ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.education}>
+
                     {renderScore(
                       application.evaluationScores.resumeScores.education
                     ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.workExperience}>
+
                     {renderScore(
                       application.evaluationScores.resumeScores.workExperience
                     ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.certifications}>
+
                     {renderScore(
                       application.evaluationScores.resumeScores.certifications
                     ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center">
                   <div className="flex justify-center items-center">
+                  <HoverModal feedback={application.evaluationFeedbacks.resumeFeedback.overall}>
+
                     {renderScore(
                       application.evaluationScores.resumeScores.overall
                     ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center">
