@@ -30,6 +30,7 @@ const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
   candidateId: string;
   activeTab: string; // Assuming activeTab is passed as a prop
+  //@ts-ignore
 }> = ({ jobId, candidateId, activeTab }) => {
   const prescreening = useSelector((state: B2BRootState) =>
     state.candidateSummary.candidateSummaries.find(
@@ -152,7 +153,6 @@ const IndividualCandidatePreScreen: React.FC<{
             </div>
           </div>
         ))}
-        {/* {activeTab === "Pre Screen" && <FeedbackText evaluation={evaluation} />} */}
       </div>
     </>
   );
