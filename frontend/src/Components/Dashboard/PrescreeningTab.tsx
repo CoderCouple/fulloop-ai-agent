@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getStatusStyles, statusOptions, formatStatusDisplay, renderScore } from "./utils";
+import {
+  getStatusStyles,
+  statusOptions,
+  formatStatusDisplay,
+  renderScore,
+} from "./utils";
 import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
-import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
+import {
+  CandidateSummary,
+  updateCandidateStatus,
+} from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import HoverModal from "../Modal/FeedbackModal";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 export interface PreScreeningScores {
   subjectMatterExpertise: number | null;
@@ -18,11 +28,17 @@ export interface PreScreeningScores {
 
 const PrescreeningTab = () => {
   const dispatch = useDispatch<B2BAppDispatch>();
-  const jobApplications = useSelector((state: B2BRootState) => state.candidateSummary.candidateSummaries) || [];
+  const jobApplications =
+    useSelector(
+      (state: B2BRootState) => state.candidateSummary.candidateSummaries
+    ) || [];
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  const [filteredData, setFilteredData] = useState<CandidateSummary[]>(jobApplications);
-  const [currentScoreType, setCurrentScoreType] = useState<keyof PreScreeningScores>('subjectMatterExpertise');
+  const [filteredData, setFilteredData] =
+    useState<CandidateSummary[]>(jobApplications);
+  const [currentScoreType, setCurrentScoreType] = useState<
+    keyof PreScreeningScores
+  >("subjectMatterExpertise");
 
   const handleStatusChange = (candidateId: string, status: string) => {
     dispatch(updateCandidateStatus({ candidateId, status }));
@@ -32,9 +48,15 @@ const PrescreeningTab = () => {
     setFilteredData(jobApplications); // Update filteredData when jobApplications change
   }, [jobApplications]);
 
-  const handleSortClick = (scoreType: keyof PreScreeningScores, scores: (number | null)[], applications: CandidateSummary[]) => {
+  const handleSortClick = (
+    scoreType: keyof PreScreeningScores,
+    scores: (number | null)[],
+    applications: CandidateSummary[]
+  ) => {
     if (scores) {
-      const filteredScores = scores.filter((score): score is number => score !== null);
+      const filteredScores = scores.filter(
+        (score): score is number => score !== null
+      );
       setSelectedScores(filteredScores);
       setCurrentScoreType(scoreType); // Set the current score type
       setFilteredData(applications); // Save applications for further use
@@ -45,7 +67,13 @@ const PrescreeningTab = () => {
   const handleApplyFilter = (filteredScores: number[]) => {
     // Map filtered scores back to full candidate objects using the current score type
     const newFilteredData: CandidateSummary[] = filteredScores
-      .map(score => filteredData.find(app => app?.evaluationScores.preScreeningScores![currentScoreType] === score))
+      .map((score) =>
+        filteredData.find(
+          (app) =>
+            app?.evaluationScores.preScreeningScores![currentScoreType] ===
+            score
+        )
+      )
       .filter((app): app is CandidateSummary => app !== undefined);
     setFilteredData(newFilteredData); // Update filteredData with filtered results
   };
@@ -55,6 +83,15 @@ const PrescreeningTab = () => {
       .map((app) => app.evaluationScores.preScreeningScores?.[key])
       .filter((score): score is number | null => score !== undefined);
   };
+
+  const navigate = useNavigate();
+
+  const checkCandidateDetails = () => {
+    if (jobApplications.length > 0) {
+      navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
+      
+    }
+  }
 
   return (
     <div className="overflow-x-auto">
@@ -68,42 +105,78 @@ const PrescreeningTab = () => {
               Subject Matter{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("subjectMatterExpertise", getPreScreeningScores("subjectMatterExpertise"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "subjectMatterExpertise",
+                    getPreScreeningScores("subjectMatterExpertise"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center relative">
               Primary Skill{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("primarySkillLevel", getPreScreeningScores("primarySkillLevel"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "primarySkillLevel",
+                    getPreScreeningScores("primarySkillLevel"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center relative">
               Resume Authenticity{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("resumeAuthenticity", getPreScreeningScores("resumeAuthenticity"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "resumeAuthenticity",
+                    getPreScreeningScores("resumeAuthenticity"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center relative">
               Communication{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("communication", getPreScreeningScores("communication"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "communication",
+                    getPreScreeningScores("communication"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center relative">
               Concept{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("conceptClarity", getPreScreeningScores("conceptClarity"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "conceptClarity",
+                    getPreScreeningScores("conceptClarity"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center relative">
               Overall Score{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() => handleSortClick("overall", getPreScreeningScores("overall"), jobApplications)}
+                onClick={() =>
+                  handleSortClick(
+                    "overall",
+                    getPreScreeningScores("overall"),
+                    jobApplications
+                  )
+                }
               />
             </th>
             <th className="p-2 text-center">Status</th>
@@ -114,95 +187,149 @@ const PrescreeningTab = () => {
           {filteredData
             .filter(
               (application) =>
-                application.candidateDetails.status === "PRE_SCREEN_COMPLETED" ||
-                application.candidateDetails.status === "CODING_INTERVIEW_REQUESTED"
+                application.candidateDetails.status ===
+                  "PRE_SCREEN_COMPLETED" ||
+                application.candidateDetails.status ===
+                  "CODING_INTERVIEW_REQUESTED"
             )
             .map((application) => (
-              <tr key={application.candidateDetails.candidateId} className="border-b">
+              <tr
+                key={application.candidateDetails.candidateId}
+                className="border-b"
+              >
                 <td className="p-2 flex items-center">
                   <input type="checkbox" className="mr-2" />
-                  <div className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center">
+                  <div
+                    onClick={checkCandidateDetails}
+                    className="bg-green-100 rounded-full w-10 h-10 flex justify-center items-center cursor-pointer"
+                  >
                     <p className="flex justify-center items-center align-middle">
-                      {application.candidateDetails.name && application.candidateDetails.name[0]}
+                      {application.candidateDetails.name &&
+                        application.candidateDetails.name[0]}
                     </p>
                   </div>
-                  <div className="flex flex-col ml-2">
-                    <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
-                    <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
+                  <div
+                    onClick={checkCandidateDetails}
+                    className="flex flex-col ml-2 cursor-pointer"
+                  >
+                    <span className="whitespace-nowrap">
+                      {application.candidateDetails.name ?? "-"}
+                    </span>
+                    <span className="text-gray-500 text-sm">
+                      {application.candidateDetails.email ?? "-"}
+                    </span>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.subjectMatterExpertise}>
-
-                    {renderScore(application.evaluationScores.preScreeningScores?.subjectMatterExpertise ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .subjectMatterExpertise
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.subjectMatterExpertise ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.primarySkillLevel}>
-
-                    {renderScore(application.evaluationScores.preScreeningScores?.primarySkillLevel ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .primarySkillLevel
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.primarySkillLevel ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.resumeAuthenticity}>
-
-                    {renderScore(application.evaluationScores.preScreeningScores?.resumeAuthenticity ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .resumeAuthenticity
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.resumeAuthenticity ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.communication}>
-
-                    {renderScore(application.evaluationScores.preScreeningScores?.communication ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .communication
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.communication ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                  <HoverModal feedback={application.evaluationFeedbacks.preScreeningFeedback.conceptClarity}>
-                    
-                    {renderScore(application.evaluationScores.preScreeningScores?.conceptClarity ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .conceptClarity
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.conceptClarity ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
-                    {renderScore(application.evaluationScores.preScreeningScores?.overall ?? null) ?? (
-                      <span className="text-gray-400 text-4xl">-</span>
-                    )}
+                    {renderScore(
+                      application.evaluationScores.preScreeningScores
+                        ?.overall ?? null
+                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
                   </div>
                 </td>
                 <td className="p-2 text-center">
                   <select
                     value={application.candidateDetails.status}
-                    onChange={(e) => handleStatusChange(application.candidateDetails.candidateId, e.target.value)}
-                    className={`p-2 rounded-md ${getStatusStyles(application.candidateDetails.status)}`}
-                    disabled={application.candidateDetails.status === "IN_PROGRESS" || application.candidateDetails.status === "REJECTED"}
+                    onChange={(e) =>
+                      handleStatusChange(
+                        application.candidateDetails.candidateId,
+                        e.target.value
+                      )
+                    }
+                    className={`p-2 rounded-md ${getStatusStyles(
+                      application.candidateDetails.status
+                    )}`}
+                    disabled={
+                      application.candidateDetails.status === "IN_PROGRESS" ||
+                      application.candidateDetails.status === "REJECTED"
+                    }
                   >
                     <option value={application.candidateDetails.status}>
                       {formatStatusDisplay(application.candidateDetails.status)}
                     </option>
-                    {statusOptions[application.candidateDetails.status]?.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
+                    {statusOptions[application.candidateDetails.status]?.map(
+                      (status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      )
+                    )}
                   </select>
                 </td>
                 <td className="p-2 text-center flex justify-center items-center">

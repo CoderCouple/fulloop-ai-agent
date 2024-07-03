@@ -25,7 +25,7 @@ import CodingTab from "./CodingTab";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
-  setSelectedIcon: (iconId: number) => void;
+  setSelectedIcon?: (iconId: number) => void;
 }
 
 interface FilterModalProps {
