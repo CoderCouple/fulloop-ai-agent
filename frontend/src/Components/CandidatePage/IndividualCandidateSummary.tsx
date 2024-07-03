@@ -3,12 +3,19 @@ import { useSelector } from "react-redux";
 import SideBar from "../../Shared/SideBar/SideBar";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
-import IndividualCandidatePreScreen from "./IndividualCandidatePreScreen";
+import IndividualCandidatePreScreen, {
+  FeedbackText,
+} from "./IndividualCandidatePreScreen";
 import TopBar from "../Dashboard/TopBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import { getCodingTabData } from "./API";
 import { TEMP_HARDCODED_USER } from "@src/Shared/const";
-import { candidateId, jobId } from "@src/client/api/b2bApi";
+import {
+  candidateId,
+  jobId,
+  PreScreenDetails,
+  fetchPreScreenDetails,
+} from "@src/client/api/b2bApi";
 import CodingMetric from "./CodingTab/CodingMetric";
 import { B2BRootState } from "@src/client/b2bStore";
 import OverallSummary from "../Dashboard/OverallSummary";
@@ -45,6 +52,26 @@ const IndividualCandidateSummary = () => {
   const [selectedIcon, setSelectedIcon] = useState(1);
   const [activeTab, setActiveTab] = useState("Overall");
   const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
+
+  const [preScreenDetails, setPreScreenDetails] =
+    useState<PreScreenDetails | null>(null);
+
+  useEffect(() => {
+    const getPreScreenDetails = async () => {
+      try {
+        const preScreenData = await fetchPreScreenDetails(jobId, candidateId);
+        setPreScreenDetails(preScreenData.result.preScreenDetails);
+      } catch (error) {
+        console.log("Erro fetching pre-screen details", error);
+      }
+    };
+    getPreScreenDetails();
+  }, []);
+
+  const preScreenEvaluation = preScreenDetails
+    ? preScreenDetails.evaluation
+    : null;
+
   const ResumeMetricsMock = [
     {
       title: "Relevance to JD",
@@ -222,40 +249,119 @@ const IndividualCandidateSummary = () => {
                       </div>
                     ))}
                   </div>
-                  (activeTab === "Resume" | "Overall" | "Coding")
-                  <div className="mb-4">
-                    <h3 className="mt-4 text-xl font-semibold">
-                      Overall Feedback
-                    </h3>
-                    <p className="text-gray-600">
-                      The resume effectively highlights significant leadership
-                      roles and technical expertise in Android development,
-                      making it well-suited for a Senior Android Engineer
-                      position. However, it could be more concise and focused on
-                      specific Android achievements to enhance clarity and
-                      impact.
-                    </p>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="bg-white p-4 rounded-lg border">
-                      <h4 className="font-semibold">Strengths</h4>
-                      <p className="text-gray-600">
-                        Extensive experience in leading engineering teams and
-                        delivering impactful mobile applications for
-                        high-profile companies like Uber, Snap, and Facebook.
-                      </p>
+                  {activeTab === "Resume" && (
+                    <div className="bg-white-50 rounded-lg">
+                      <div className="mb-4">
+                        <h3 className="mt-4 text-xl font-semibold">
+                          Overall Feedback
+                        </h3>
+                        <p className="text-gray-600">
+                          {
+                            candidate[0].evaluationFeedbacks.resumeFeedback
+                              .overall
+                          }
+                        </p>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="bg-white p-4 rounded-lg border">
+                          <h4 className="font-semibold">Strengths</h4>
+                          <ul className="text-gray-600 list-disc pl-5">
+                            {candidate[0].evaluationFeedbacks.resumeFeedback.positives.map(
+                              (positive: string, idx: number) => (
+                                <li key={idx}>{positive}</li>
+                              )
+                            )}
+                          </ul>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg border">
+                          <h4 className="font-semibold">Weaknesses</h4>
+                          <ul className="text-gray-600 list-disc pl-5">
+                            {candidate[0].evaluationFeedbacks.resumeFeedback.negatives.map(
+                              (negative: string, idx: number) => (
+                                <li key={idx}>{negative}</li>
+                              )
+                            )}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
-                    <div className="bg-white p-4 rounded-lg border">
-                      <h4 className="font-semibold">Weaknesses</h4>
-                      <p className="text-gray-600">
-                        No clear emphasis on specific Android development
-                        achievements and metrics, and some sections, such as the
-                        skills and tools, could be more concise to improve
-                        readability and focus on the most relevant experience
-                        for the Senior Android Engineer role.
-                      </p>
+                  )}
+                  {activeTab === "Pre Screen" && preScreenEvaluation && (
+                    <FeedbackText evaluation={preScreenEvaluation} />
+                  )}
+                  {activeTab === "Coding" && (
+                    <div className="bg-white-50 rounded-lg">
+                      <div className="mb-4">
+                        <h3 className="mt-4 text-xl font-semibold">
+                          Overall Feedback
+                        </h3>
+                        <p className="text-gray-600">
+                          {
+                            candidate[0].evaluationFeedbacks.codingFeedback
+                              .overall
+                          }
+                        </p>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="bg-white p-4 rounded-lg border">
+                          <h4 className="font-semibold">Strengths</h4>
+                          <ul className="text-gray-600 list-disc pl-5">
+                            {candidate[0].evaluationFeedbacks.codingFeedback.positives.map(
+                              (positive: string, idx: number) => (
+                                <li key={idx}>{positive}</li>
+                              )
+                            )}
+                          </ul>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg border">
+                          <h4 className="font-semibold">Weaknesses</h4>
+                          <ul className="text-gray-600 list-disc pl-5">
+                            {candidate[0].evaluationFeedbacks.codingFeedback.negatives.map(
+                              (negative: string, idx: number) => (
+                                <li key={idx}>{negative}</li>
+                              )
+                            )}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
+                  {activeTab === "Overall" && (
+                    <div className="bg-white-50 rounded-lg">
+                      <div className="mb-4">
+                        <h3 className="mt-4 text-xl font-semibold">
+                          Overall Feedback
+                        </h3>
+                        <h4 className="font-semibold mt-2">
+                          Resume Feedback:{" "}
+                        </h4>
+                        <p className="text-gray-600">
+                          {
+                            candidate[0].evaluationFeedbacks.resumeFeedback
+                              .overall
+                          }
+                        </p>
+                        <h4 className="font-semibold mt-2">
+                          Pre Screen Feedback:{" "}
+                        </h4>
+                        <p className="text-gray-600">
+                          {
+                            candidate[0].evaluationFeedbacks
+                              .preScreeningFeedback.overall
+                          }
+                        </p>
+                        <h4 className="font-semibold mt-2">
+                          Coding Feedback:{" "}
+                        </h4>
+                        <p className="text-gray-600">
+                          {
+                            candidate[0].evaluationFeedbacks.codingFeedback
+                              .overall
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Overall Comparison */}
