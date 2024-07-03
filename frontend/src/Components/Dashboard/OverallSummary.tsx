@@ -26,8 +26,6 @@ export default function OverallSummary() {
       )[0]
   );
 
-  console.log(selectedCandidateId);
-
   const resumeScore = candidate?.evaluationScores?.resumeScores.overall ?? 0;
   const preScreenScore =
     candidate?.evaluationScores.preScreeningScores?.overall ?? 0;
@@ -181,12 +179,10 @@ export default function OverallSummary() {
         <div className="flex justify-between items-start mb-2 ">
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">
-              Pre Screen Score
+              Pre Screen
             </p>
             <div className="font-normal text-gray-700 py-2">
-              your performance in the interview was unfortunately not up to the
-              mark. You were unable to provide a solution to the problem and did
-              not demonstrate a clear understanding of the problem.
+              {candidate?.evaluationFeedbacks.preScreeningFeedback.overall}
             </div>
             <div className="space-x-5 py-2">
               {preScreenProgressBarData.map((data, index) => (
@@ -226,9 +222,7 @@ export default function OverallSummary() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">Coding</p>
             <div className="font-normal text-gray-700 py-2">
-              your performance in the interview was unfortunately not up to the
-              mark. You were unable to provide a solution to the problem and did
-              not demonstrate a clear understanding of the problem.
+              {candidate?.evaluationFeedbacks.codingFeedback.overall}
             </div>
             <div className="space-x-5 py-2">
               {codingProgressBarData.map((data, index) => (
@@ -268,7 +262,7 @@ export default function OverallSummary() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">Resume</p>
             <div className="font-normal text-gray-700 py-2">
-              Work Experience 5 year
+              {candidate?.evaluationFeedbacks.resumeFeedback.overall}
             </div>
             <div className="space-x-5 py-2">
               {resumeProgressBarData.map((data, index) => (
