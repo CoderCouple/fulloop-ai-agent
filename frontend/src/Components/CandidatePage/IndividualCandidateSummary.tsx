@@ -40,12 +40,15 @@ enum TABS {
 }
 
 const IndividualCandidateSummary = () => {
+  const selectedCandidateId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
+  );
   const candidate = useSelector((state: B2BRootState) =>
     state.candidateSummary.candidateSummaries.filter(
       (candidateSummary) =>
         candidateSummary.candidateDetails.candidateId ===
-        "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
-    )
+      selectedCandidateId
+    )[0]
   );
 
   const percentageValue = 75;
@@ -76,22 +79,22 @@ const IndividualCandidateSummary = () => {
     {
       title: "Relevance to JD",
       idealScore: 7,
-      score: candidate[0].evaluationScores.resumeScores.relevanceToJD,
+      score: candidate?.evaluationScores.resumeScores.relevanceToJD,
     },
     {
       title: "Education",
       idealScore: 7,
-      score: candidate[0].evaluationScores.resumeScores.education,
+      score: candidate?.evaluationScores.resumeScores.education,
     },
     {
       title: "Work Experience",
       idealScore: 6,
-      score: candidate[0].evaluationScores.resumeScores.workExperience,
+      score: candidate?.evaluationScores.resumeScores.workExperience,
     },
     {
       title: "Certifications",
       idealScore: 7,
-      score: candidate[0].evaluationScores.resumeScores.certifications,
+      score: candidate?.evaluationScores.resumeScores.certifications,
     },
   ];
   const [codingTabData, setCodingTabData] = useState({
@@ -131,7 +134,7 @@ const IndividualCandidateSummary = () => {
                 className="self-center max-w-full aspect-square w-[100px]"
               />
               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
-                <div>{candidate[0].candidateDetails.name}</div>
+                <div>{candidate?.candidateDetails.name}</div>
                 <button>
                   <img
                     loading="lazy"
@@ -170,7 +173,7 @@ const IndividualCandidateSummary = () => {
                   className="shrink-0 self-start w-5 aspect-square"
                 />
                 <div className="flex-1">
-                  {candidate[0].candidateDetails.contact}
+                  {candidate?.candidateDetails.contact}
                 </div>
               </div>
               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900 whitespace-nowrap">
@@ -180,7 +183,7 @@ const IndividualCandidateSummary = () => {
                   className="shrink-0 self-start w-5 aspect-square"
                 />
                 <div className="flex-1">
-                  {candidate[0].candidateDetails.contact}
+                  {candidate?.candidateDetails.contact}
                 </div>
               </div>
               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900">
@@ -257,7 +260,7 @@ const IndividualCandidateSummary = () => {
                         </h3>
                         <p className="text-gray-600">
                           {
-                            candidate[0].evaluationFeedbacks.resumeFeedback
+                            candidate?.evaluationFeedbacks.resumeFeedback
                               .overall
                           }
                         </p>
@@ -266,7 +269,7 @@ const IndividualCandidateSummary = () => {
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Strengths</h4>
                           <ul className="text-gray-600 list-disc pl-5">
-                            {candidate[0].evaluationFeedbacks.resumeFeedback.positives.map(
+                            {candidate?.evaluationFeedbacks.resumeFeedback.positives.map(
                               (positive: string, idx: number) => (
                                 <li key={idx}>{positive}</li>
                               )
@@ -276,7 +279,7 @@ const IndividualCandidateSummary = () => {
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Weaknesses</h4>
                           <ul className="text-gray-600 list-disc pl-5">
-                            {candidate[0].evaluationFeedbacks.resumeFeedback.negatives.map(
+                            {candidate?.evaluationFeedbacks.resumeFeedback.negatives.map(
                               (negative: string, idx: number) => (
                                 <li key={idx}>{negative}</li>
                               )
@@ -297,7 +300,7 @@ const IndividualCandidateSummary = () => {
                         </h3>
                         <p className="text-gray-600">
                           {
-                            candidate[0].evaluationFeedbacks.codingFeedback
+                            candidate?.evaluationFeedbacks.codingFeedback
                               .overall
                           }
                         </p>
@@ -306,7 +309,7 @@ const IndividualCandidateSummary = () => {
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Strengths</h4>
                           <ul className="text-gray-600 list-disc pl-5">
-                            {candidate[0].evaluationFeedbacks.codingFeedback.positives.map(
+                            {candidate?.evaluationFeedbacks.codingFeedback.positives.map(
                               (positive: string, idx: number) => (
                                 <li key={idx}>{positive}</li>
                               )
@@ -316,7 +319,7 @@ const IndividualCandidateSummary = () => {
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Weaknesses</h4>
                           <ul className="text-gray-600 list-disc pl-5">
-                            {candidate[0].evaluationFeedbacks.codingFeedback.negatives.map(
+                            {candidate?.evaluationFeedbacks.codingFeedback.negatives.map(
                               (negative: string, idx: number) => (
                                 <li key={idx}>{negative}</li>
                               )
@@ -337,7 +340,7 @@ const IndividualCandidateSummary = () => {
                         </h4>
                         <p className="text-gray-600">
                           {
-                            candidate[0].evaluationFeedbacks.resumeFeedback
+                            candidate?.evaluationFeedbacks.resumeFeedback
                               .overall
                           }
                         </p>
@@ -346,7 +349,7 @@ const IndividualCandidateSummary = () => {
                         </h4>
                         <p className="text-gray-600">
                           {
-                            candidate[0].evaluationFeedbacks
+                            candidate?.evaluationFeedbacks
                               .preScreeningFeedback.overall
                           }
                         </p>
@@ -355,7 +358,7 @@ const IndividualCandidateSummary = () => {
                         </h4>
                         <p className="text-gray-600">
                           {
-                            candidate[0].evaluationFeedbacks.codingFeedback
+                            candidate?.evaluationFeedbacks.codingFeedback
                               .overall
                           }
                         </p>

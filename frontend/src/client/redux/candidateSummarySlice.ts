@@ -94,12 +94,14 @@ export interface CandidateSummary {
 
 export interface JobApplication extends State {
   jobId: string;
+  selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
 }
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
   jobId: "job_1",
+  selectedCandidateId: "candidate_1",
   candidateSummaries: [
     {
       candidateDetails: {
@@ -551,10 +553,13 @@ export const candidateSummarySlice = createSlice({
     setJobId: (state, action: PayloadAction<string>) => {
       state.jobId = action.payload;
     },
+    setSelectedCandidateId: (state, action: PayloadAction<string>) => {
+      state.selectedCandidateId = action.payload;
+    },
   },
 });
 
-export const { setCandidateSummaries, setJobId, updateCandidateStatus } =
+export const { setCandidateSummaries, setJobId, updateCandidateStatus, setSelectedCandidateId } =
   candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };
