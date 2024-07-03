@@ -34,8 +34,8 @@ export default function FeedbackCard({
   maxScore,
 }: FeedbackCardProps) {
   return (
-    <div className="bg-white-50 rounded-lg px-4 py-5 sm:px-6 min-w-feedback-card">
-      <div className="flex space-x-3">
+    <div className="bg-white-50 rounded-lg px-4 py-5 sm:px-6 min-w-[300px] flex-1">
+      <div className="flex justify-between space-x-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-lg text-gray-900">{title}</p>
         </div>

@@ -152,7 +152,7 @@ const IndividualCandidatePreScreen: React.FC<{
             </div>
           </div>
         ))}
-        {activeTab === "Pre Screen" && <FeedbackText evaluation={evaluation} />}
+        {/* {activeTab === "Pre Screen" && <FeedbackText evaluation={evaluation} />} */}
       </div>
     </>
   );
@@ -162,7 +162,7 @@ const FeedbackText: React.FC<{
   evaluation: PreScreenDetails["evaluation"];
 }> = ({ evaluation }) => {
   return (
-    <div className="bg-white-50 rounded-lg p-4 mb-4">
+    <div className="bg-white-50 rounded-lg">
       <div className="mb-4">
         <h3 className="mt-4 text-xl font-semibold">Overall Feedback</h3>
         <p className="text-gray-600">

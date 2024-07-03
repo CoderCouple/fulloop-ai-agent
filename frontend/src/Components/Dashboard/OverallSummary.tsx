@@ -144,8 +144,8 @@ export default function OverallSummary() {
 
   return (
     <>
-      <div className="flex max-w-max space-x-4">
-        <div className="flex">
+      <div className="flex flex-col lg:flex-row w-full space-y-4 lg:space-y-0 lg:space-x-4">
+        <div className="flex flex-1">
           <FeedbackCard
             title="Pre Screen interview"
             progressBarData={preScreenProgressBarData}
@@ -154,7 +154,7 @@ export default function OverallSummary() {
             maxScore={maxScore}
           />
         </div>
-        <div className="flex">
+        <div className="flex flex-1">
           <FeedbackCard
             title="Coding interview"
             progressBarData={codingProgressBarData}
@@ -163,7 +163,7 @@ export default function OverallSummary() {
             maxScore={maxScore}
           />
         </div>
-        <div className="flex ">
+        <div className="flex flex-1 ">
           <FeedbackCard
             title="Resume"
             progressBarData={resumeProgressBarData}
@@ -201,7 +201,7 @@ export default function OverallSummary() {
               ))}
             </div>
           </div>
-          <div className="flex justify-center my-4">
+          <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
                 value={preScreenScore * 10}
@@ -218,7 +218,7 @@ export default function OverallSummary() {
         </div>
       </div>
       <div className="bg-white-50 rounded-lg p-4 mb-4 ">
-        <div className="flex justify-between items-start mb-2 ">
+        <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">Coding</p>
             <div className="font-normal text-gray-700 py-2">
@@ -243,7 +243,7 @@ export default function OverallSummary() {
               ))}
             </div>
           </div>
-          <div className="flex justify-center my-4">
+          <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
                 value={codingScore * 10}
@@ -260,7 +260,7 @@ export default function OverallSummary() {
         </div>
       </div>
       <div className="bg-white-50 rounded-lg p-4 mb-4 ">
-        <div className="flex justify-between items-start mb-2 ">
+        <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-lg text-gray-900 py-2">Resume</p>
             <div className="font-normal text-gray-700 py-2">
@@ -283,7 +283,7 @@ export default function OverallSummary() {
               ))}
             </div>
           </div>
-          <div className="flex justify-center my-4">
+          <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
                 value={resumeScore * 10}
