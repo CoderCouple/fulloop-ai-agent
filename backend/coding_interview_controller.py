@@ -9,6 +9,7 @@ from evaluation_constants import coding_eval_output_format, coding_eval_input_fo
 import asyncio
 
 app1 = FastAPI()
+app1 = FastAPI()
 
 # Initialize Firebase
 cred = credentials.Certificate('serviceAccountKey_Prod.json')
