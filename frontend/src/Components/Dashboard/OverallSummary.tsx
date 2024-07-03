@@ -12,26 +12,30 @@ const menuItems = [
   { label: "Option 2", href: "#option2_link" },
   { label: "Option 3", href: "#option3_link" },
 ];
+// const selectedCandidateId = useSelector((state: B2BRootState) => state.candidateSummary.selectedCandidateId)
 
 export default function OverallSummary() {
+  const selectedCandidateId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
+  );
   const candidate = useSelector(
     (state: B2BRootState) =>
       state.candidateSummary.candidateSummaries.filter(
         (candidateSummary) =>
-          candidateSummary.candidateDetails.candidateId ===
-          "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
       )[0]
   );
 
-  const resumeScore = candidate.evaluationScores.resumeScores.overall ?? 0;
-  const preScreenScore =
-    candidate.evaluationScores.preScreeningScores?.overall ?? 0;
-  const codingScore =
-    candidate.evaluationScores.codingScores?.overall ?? 0;
+  console.log(selectedCandidateId);
 
-  const resumeScoreData = candidate.evaluationScores.resumeScores;
-  const preScreenScoreData = candidate.evaluationScores.preScreeningScores;
-  const codingScoreData = candidate.evaluationScores.codingScores;
+  const resumeScore = candidate?.evaluationScores?.resumeScores.overall ?? 0;
+  const preScreenScore =
+    candidate?.evaluationScores.preScreeningScores?.overall ?? 0;
+  const codingScore = candidate?.evaluationScores.codingScores?.overall ?? 0;
+
+  const resumeScoreData = candidate?.evaluationScores.resumeScores;
+  const preScreenScoreData = candidate?.evaluationScores.preScreeningScores;
+  const codingScoreData = candidate?.evaluationScores.codingScores;
 
   const maxScore = 10;
 
@@ -114,28 +118,28 @@ export default function OverallSummary() {
   const resumeProgressBarData = [
     {
       title: "Job relevance",
-      value: resumeScoreData.relevanceToJD ?? 0,
+      value: resumeScoreData?.relevanceToJD ?? 0,
       max: maxScore,
       color: "#34A853",
       backgroundColor: "#EBF7EE",
     },
     {
       title: "Education",
-      value: resumeScoreData.education ?? 0,
+      value: resumeScoreData?.education ?? 0,
       max: maxScore,
       color: "#34A853",
       backgroundColor: "#EBF7EE",
     },
     {
       title: "Work Experience",
-      value: resumeScoreData.workExperience ?? 0,
+      value: resumeScoreData?.workExperience ?? 0,
       max: maxScore,
       color: "#34A853",
       backgroundColor: "#EBF7EE",
     },
     {
       title: "Certifications",
-      value: resumeScoreData.certifications ?? 0,
+      value: resumeScoreData?.certifications ?? 0,
       max: maxScore,
       color: "#34A853",
       backgroundColor: "#EBF7EE",

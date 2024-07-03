@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getStatusStyles, statusOptions, formatStatusDisplay, renderScore } from "./utils";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 import { B2BAppDispatch, B2BRootState } from "@src/client/b2bStore";
-import { CandidateSummary, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
+import { CandidateSummary, setSelectedCandidateId, updateCandidateStatus } from "@src/client/redux/candidateSummarySlice";
 import FilterModal from "../Modal/FilterModal";
 import HoverModal from "../Modal/FeedbackModal";
 import { useNavigate } from "react-router-dom";
@@ -60,10 +60,10 @@ const CodingTab = () => {
       .filter((score): score is number | null => score !== undefined);
   };
 
-  const checkCandidateDetails = () => {
+  const checkCandidateDetails = (candidateId: string) => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-      
+      dispatch(setSelectedCandidateId(candidateId))
     }
   }
 
@@ -139,12 +139,12 @@ const CodingTab = () => {
               <tr key={application.candidateDetails.candidateId} className="border-b">
                 <td className="p-2 flex items-center">
                   <input type="checkbox" className="mr-2" />
-                  <div onClick={checkCandidateDetails} className="bg-green-100 rounded-full w-10 h-10 flex justify-center cursor-pointer items-center">
+                  <div onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)} className="bg-green-100 rounded-full w-10 h-10 flex justify-center cursor-pointer items-center">
                     <p className="flex justify-center items-center align-middle">
                       {application.candidateDetails.name && application.candidateDetails.name[0]}
                     </p>
                   </div>
-                  <div onClick={checkCandidateDetails} className="flex flex-col ml-2 cursor-pointer">
+                  <div onClick={() => checkCandidateDetails(application.candidateDetails.candidateId)} className="flex flex-col ml-2 cursor-pointer">
                     <span className="whitespace-nowrap">{application.candidateDetails.name ?? "-"}</span>
                     <span className="text-gray-500 text-sm">{application.candidateDetails.email ?? "-"}</span>
                   </div>

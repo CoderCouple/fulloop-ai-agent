@@ -13,12 +13,15 @@ interface IndividualCandidateCodingProps {
 const IndividualCandidateCoding = ({
   CodingTabData,
 }: IndividualCandidateCodingProps) => {
+  const selectedCandidateId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
+  );
   const codingScores = useSelector(
     (state: B2BRootState) =>
       state.candidateSummary.candidateSummaries.filter(
         (candidateSummary) =>
           candidateSummary.candidateDetails.candidateId ===
-          "user_2eqSTiMbspYFCPaXOVlZypErEgQ"
+        selectedCandidateId
       )[0].evaluationScores.codingScores
   );
 
