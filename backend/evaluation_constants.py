@@ -1,5 +1,6 @@
+from langchain_core.pydantic_v1 import BaseModel as BaseModel_v1, Field
 from pydantic import BaseModel
-from typing import List
+from typing import List, Dict
 
 
 class InterviewQuestion(BaseModel):
@@ -19,6 +20,42 @@ class EvaluatePrescreenRequest(BaseModel):
     s3Bucket: str
     s3FilePath: str
     interviews: List[Interview]
+
+
+# Prescreen LLM output structure
+class Evaluation(BaseModel):
+    score: float
+    feedback: str 
+
+class PrescreenEvaluation(BaseModel):
+    subjectMatterExpertise: Evaluation 
+    primarySkillLevel: Evaluation 
+    resumeAuthenticity: Evaluation 
+    communication: Evaluation 
+    conceptClarity: Evaluation
+
+class PrescreenEvaluation2(BaseModel):
+    evaluation: PrescreenEvaluation
+
+class PrescreenLLMOutput(BaseModel):
+    evaluation: PrescreenEvaluation #= Field(description="Make 'evaluation' a key to an object containing the inner elements")
+    positives: List[str]
+    negatives: List[str]
+    summary: str
+    overallScore: float
+
+# Coding LLM output structure
+class CodingLLMOutput(BaseModel):
+    problemSolving: Evaluation
+    coding: Evaluation
+    timeManagement: Evaluation
+    debugging: Evaluation
+    optimaization: Evaluation
+    communication: Evaluation
+    positives: List[str]
+    negatives: List[str]
+    summary: str 
+    overallScore: float
 
 prescreen_eval_input_format = """The input JSON format is as follows:
 {
@@ -41,7 +78,7 @@ prescreen_system_prompt = """You are an expert at evaluating pre-screening inter
  has been asked questions relating to the job description to gauge their fitness for the job. Given the job description,
  questions and the candidate's responses provide a score out of 10 and feedback for the following
  measures: subject matter expertise, primary skill level, resume authenticity, communication and concept clarity.
- Finally also provide a summary, a list of positives and negatives of the candidate and an overall score."""
+ Also provide a list of positives and negatives of the candidate and a summary. Finally, provide an overall score."""
 
 
 prescreen_eval_output_format_1 ={
@@ -69,7 +106,7 @@ prescreen_eval_output_format_1 ={
     },
     "positives": ["<text>", "<text>", ...],
     "negatives": ["<text>", "<text>", ...],
-    "summary": "<text>",
+    "summary": "summary of the information provided. This field is completely separate from positives and negatives",
     "overallScore": "<number>"
 }
 
@@ -206,3 +243,49 @@ prescreen_example2 ={
         }
     ]
 }
+
+coding_eval_output_format = """The output format must be as such: {
+    'problemSolving': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'coding': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'timeManagement': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'debugging': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'optimization': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'communication': {
+        'score': "<number>",
+        'feedback': "<text>"
+    },
+    'positives':["<text>",...],
+    'negatives':["<text>",...],
+    'summary': "<text>",
+    'overallScore': "<number>"
+    }"""
+
+coding_eval_input_format = """The input JSON format is as follows (if any input field is empty, ignore it):
+    {
+    'code': <code as text>,
+    'conversation': [
+        {'value':<text>,
+        'time':<time>,
+        'role':<assistant(interviewer)/user(candidate)>},
+        ...],
+    'error': <error as text>,
+    'space complexity': <text>,
+    'time complexity': <text>,
+    'output': <text>}"""
+
+coding_system_prompt = "You are an expert at evaluating a given candidate's coding interview performance. Given the candidate's code, conversation, encountered error, time and space complexity and output provide a score out of 10 and feedback for the following measures: problem solving, coding, time management, debugging, optimization and communication. Give a list of positive and negatives about the candidate Finally also provide a summary and an overall score. Conversation comes with timestamps."

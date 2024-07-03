@@ -6,16 +6,19 @@ from langchain_core.runnables import RunnableSequence
 from langchain.chains import create_structured_output_runnable
 from dotenv import load_dotenv
 import os
-from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format_1
+from evaluation_constants import EvaluatePrescreenRequest, prescreen_eval_input_format, prescreen_system_prompt, prescreen_eval_output_format, PrescreenLLMOutput, prescreen_example2
+#import asyncio 
 
 app3 = FastAPI()
 
 async def EvaluatePrescreen(chain:RunnableSequence, userData:dict):
+    outer_keys = ["summary","positives","negatives","overallScore"]
+    response = {}
     # load input data to suitable format
     user_input = json.dumps(userData)
-    llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "user_instruction":user_input})
+    llm_response = chain.invoke(input={"prescreen_prompt":prescreen_system_prompt, "input_format":prescreen_eval_input_format, "output_format":prescreen_eval_output_format , "user_instruction":user_input})
+    
     return llm_response
-
 
 async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
     response = {}
@@ -31,7 +34,7 @@ async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
             timeout=None,
             max_retries=2,
             api_key=os.getenv('OPENAI_API_KEY')
-        ).with_structured_output(prescreen_eval_output_format_1, method="json_mode")
+        ).with_structured_output(PrescreenLLMOutput, method="json_mode")
     
     
 
@@ -39,6 +42,7 @@ async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
     template = ChatPromptTemplate.from_messages([
             ("system", "{prescreen_prompt}"),
             ("system","{input_format}"),
+            ("system", "{output_format}"),
         ("user", "{user_instruction}")
         ])
     
