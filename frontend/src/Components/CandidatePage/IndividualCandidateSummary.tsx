@@ -11,8 +11,6 @@ import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import { getCodingTabData } from "./API";
 import { TEMP_HARDCODED_USER } from "@src/Shared/const";
 import {
-  candidateId,
-  jobId,
   PreScreenDetails,
   fetchPreScreenDetails,
 } from "@src/client/api/b2bApi";
@@ -85,7 +83,10 @@ const IndividualCandidateSummary = () => {
   useEffect(() => {
     const getPreScreenDetails = async () => {
       try {
-        const preScreenData = await fetchPreScreenDetails(jobId, candidateId);
+        const preScreenData = await fetchPreScreenDetails(
+          selectedJobId,
+          selectedCandidateId
+        );
         setPreScreenDetails(preScreenData.result.preScreenDetails);
       } catch (error) {
         console.log("Erro fetching pre-screen details", error);
@@ -554,8 +555,8 @@ const IndividualCandidateSummary = () => {
               )}
               {activeTab === "Pre Screen" && (
                 <IndividualCandidatePreScreen
-                  jobId={jobId}
-                  candidateId={candidateId}
+                  jobId={selectedJobId}
+                  candidateId={selectedCandidateId}
                   activeTab={"Pre Screen"}
                 />
               )}
