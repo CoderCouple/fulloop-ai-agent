@@ -74,8 +74,8 @@ export const fetchPreScreenDetails = async (
   }
 };
 
-export const jobId = "job_3";
-export const candidateId = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
+// export const jobId = "job_3";
+// export const candidateId = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
 
 // Post Bulk Upload
 export const postBulkUpload = async (
@@ -105,58 +105,64 @@ export const postBulkUpload = async (
   }
 };
 
-export const fetchCandidateSummary = async(jobId: string) => {
-    try {
-      const response = await axios.get(
-        `${BACKEND_API_BASE_URL}/jobApplication/summary`,
-        {
-          params: { jobId },
-        }
-      );
-      console.log(response);
-      if (response.status === 200) {
-        console.log(response.data.result.summary)
-        return response.data.result.summary;
-      } else {
-        console.error("Failed to fetch job applications", response.status);
+export const fetchCandidateSummary = async (jobId: string) => {
+  try {
+    const response = await axios.get(
+      `${BACKEND_API_BASE_URL}/jobApplication/summary`,
+      {
+        params: { jobId },
       }
-    } catch (error) {
-      console.error("Error fetching job applications", error);
+    );
+    console.log(response);
+    if (response.status === 200) {
+      console.log(response.data.result.summary);
+      return response.data.result.summary;
+    } else {
+      console.error("Failed to fetch job applications", response.status);
     }
-  };
+  } catch (error) {
+    console.error("Error fetching job applications", error);
+  }
+};
 
-  export const generateResumeScores = async (jobId: string) => {
-    // const API_URL = 'http://13.57.54.224:8080/v1/resume';
-  
-    try {
-      const response = await axios.post(`${BACKEND_API_BASE_URL}/resume/${jobId}/evaluate`);
-      return response.data;
-    } catch (error) {
-      // @ts-ignore
-      throw new Error(`Failed to generate scores: ${error.message}`);
-    }
-  };
+export const generateResumeScores = async (jobId: string) => {
+  // const API_URL = 'http://13.57.54.224:8080/v1/resume';
 
-  export const generatePreScreenScores = async (jobId: string) => {
-    // const API_URL = 'http://13.57.54.224:8080/v1/resume';
-  
-    try {
-      const response = await axios.post(`${BACKEND_API_BASE_URL}/preScreen/${jobId}/evaluate`);
-      return response.data;
-    } catch (error) {
-      // @ts-ignore
-      throw new Error(`Failed to generate scores: ${error.message}`);
-    }
-  };
+  try {
+    const response = await axios.post(
+      `${BACKEND_API_BASE_URL}/resume/${jobId}/evaluate`
+    );
+    return response.data;
+  } catch (error) {
+    // @ts-ignore
+    throw new Error(`Failed to generate scores: ${error.message}`);
+  }
+};
 
-  export const generateCodingScores = async (jobId: string) => {
-    // const API_URL = 'http://13.57.54.224:8080/v1/resume';
-  
-    try {
-      const response = await axios.post(`${BACKEND_API_BASE_URL}/coding/${jobId}/evaluate`);
-      return response.data;
-    } catch (error) {
-      // @ts-ignore
-      throw new Error(`Failed to generate scores: ${error.message}`);
-    }
-  };
+export const generatePreScreenScores = async (jobId: string) => {
+  // const API_URL = 'http://13.57.54.224:8080/v1/resume';
+
+  try {
+    const response = await axios.post(
+      `${BACKEND_API_BASE_URL}/preScreen/${jobId}/evaluate`
+    );
+    return response.data;
+  } catch (error) {
+    // @ts-ignore
+    throw new Error(`Failed to generate scores: ${error.message}`);
+  }
+};
+
+export const generateCodingScores = async (jobId: string) => {
+  // const API_URL = 'http://13.57.54.224:8080/v1/resume';
+
+  try {
+    const response = await axios.post(
+      `${BACKEND_API_BASE_URL}/coding/${jobId}/evaluate`
+    );
+    return response.data;
+  } catch (error) {
+    // @ts-ignore
+    throw new Error(`Failed to generate scores: ${error.message}`);
+  }
+};
