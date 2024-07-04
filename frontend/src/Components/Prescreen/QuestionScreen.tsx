@@ -191,6 +191,10 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     }
   };
 
+  const onExitInterview = () => {
+    setPage(STEP.END_PAGE);
+  };
+
   // For follow-up question answers pass questionId and question.
   // For main question answer empty function is needed
   const sendMessage = async (questionId?: string, question?: string) => {
@@ -328,6 +332,9 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
           }}
         />
         <Timer seconds={SECONDS} minutes={MINUTES} />
+        <div className="justify-end mt-4">
+          <Button title="EXIT INTERVIEW" onClick={onExitInterview} />
+        </div>
       </div>
       <div className="overflow-hidden rounded-lg bg-white-50 shadow">
         <div className="px-4 py-5">
