@@ -1,4 +1,6 @@
-import { useUser } from "@clerk/clerk-react";
+// import { useUser } from "@clerk/clerk-react";
+import { B2BRootState } from "@src/client/b2bStore";
+import { useSelector } from "react-redux";
 import ChatMessage from "@src/Shared/ChatMessage/ChatMessage";
 interface TranscriptTabProps {
   messages: {
@@ -10,7 +12,17 @@ interface TranscriptTabProps {
 
 const TranscriptTab = ({ messages }: TranscriptTabProps) => {
   // const messages = MessagesMock;
-  const clerkUser = useUser();
+  const selectedCandidateId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
+  );
+  const candidate = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.filter(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
+      )[0]
+  );
+  // const clerkUser = useUser();
   return (
     <div className="flex w-full">
       <div className="flex-col w-full rounded-md border border-solid justify-between flex bg-main-color-50 overflow-scroll p-4 h-[55vh]">
@@ -32,9 +44,7 @@ const TranscriptTab = ({ messages }: TranscriptTabProps) => {
                   isAIAgent={false}
                   time={message.time}
                   type="Text"
-                  userName={
-                    clerkUser.user?.firstName || clerkUser.user?.username
-                  }
+                  userName={candidate?.candidateDetails.name}
                 />
               </div>
             ) : (
