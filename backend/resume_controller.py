@@ -17,15 +17,15 @@ class ResumeProcessingRequest(BaseModel):
 @app2.post("/evaluate")
 async def process_resumes(request: ResumeProcessingRequest):
     # Fetch AWS credentials from environment variables
-    # aws_access_key_id = os.getenv('AWS_ACCESS_KEY_ID',"***REMOVED***")
-    # aws_secret_access_key = os.getenv('AWS_SECRET_ACCESS_KEY',"***REMOVED***")
-    # aws_session_token = os.getenv('AWS_SESSION_TOKEN',"IQoJb3JpZ2luX2VjENP//////////wEaCXVzLWVhc3QtMiJGMEQCIFqNJf71+iJZzAaDYebRr2Zfmccg2fzCNQDuvbYkLSJUAiAJGkpBHGlWCkKEtpkGt3AaoU+b0rDZV/M+z2qg8pyhyCqJAwiM//////////8BEAAaDDA1ODI2NDM4ODQwMSIMRDgkcPC4AA4v9Pz3Kt0Ck43uuNsAjS378gpjjuAQXBwbQr49lgvQ3hfvNwDUEX8/l3OLzCOInRbtAfos+whumCeopvlZO36WerYL4IhsylQR1tgdowOGGasdZbH1Aj5aJmlOWKvjDdvFp3UB96Q2lo8lzm34hQfPMx+SQ5vjAaz64qDXN/9iHF5U1DaNIMJ/9dOYQ3Ug5gg3f8pg5D9ww53JIQPDdUccxXi8mr5Rwww4hMuht+X5aMSttSERmzph8l8wFmD8/td7Givf7dHmFbyaOS/LBR4vKLdxqyxBtY+Tt0X9Cw6PH2M4eOxdx57mo9mTEcF5Gdt3I3JQb7SiO4Q4fIaowQhXXex+8hPfO/DLuCEVoMx/Cr0k3zLPZO15HnlBk5lOiu02S3JvjJ5H6Pr8liYdQA710tXuE9TjPsDXAhDxRjQItlv4ft5nSKV+ZlOpuJUw3wPGpV5mk3j8l/YHoxsG07TMeDtCwjDM2ZS0BjqnAVDprIj+oOFi99Kz5SjADoIeAthXiAVI8RykqbXnsWyLmp+uI6BiAnbWuX6JWZ6bggIqBGnEeOhtbw9Z3/Fe/Zfd28wG8yf8kd7ZMymjNAVCAnsVH8OlaUermqvNwEimawtswxNMGF36R3oJK5+tyLL0xfjJdiffXNVJJvvJIGTKzmrvRIjYa6QZsY0dkqiSbe4vktctwyek7sSSoh9oIVhfU7RA70Cz")
+    aws_access_key_id = os.getenv('AWS_ACCESS_KEY_ID',"***REMOVED***")
+    aws_secret_access_key = os.getenv('AWS_SECRET_ACCESS_KEY',"***REMOVED***")
+    aws_session_token = os.getenv('AWS_SESSION_TOKEN',"***REMOVED***")
     aws_region = os.getenv('AWS_REGION', 'us-west-1')
 
     # Initialize S3 client
     s3 = boto3.client(
         's3',
-        region_name=aws_region
+        region_name=aws_region,
         # aws_access_key_id=aws_access_key_id,
         # aws_secret_access_key=aws_secret_access_key,
         # aws_session_token=aws_session_token
@@ -46,15 +46,17 @@ async def process_resumes(request: ResumeProcessingRequest):
             with BytesIO(obj['Body'].read()) as pdf_file:
                 resume_text = extract_text_from_pdf(pdf_file)
                 if resume_text:
-                    api_key = os.getenv("OPENAI_API_KEY","***REMOVED***")
+                    api_key = "***REMOVED***"
                     endpoint = os.getenv("OPENAI_ENDPOINT", "https://api.openai.com/v1/chat/completions")
-                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, remove_prefix_suffix(item['Key'], request.filePath + "/"))
+                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, 
+                    remove_prefix_suffix(item['Key'], request.filePath + "/"))
                     final_output = send_to_another_function(process_result, request.jobDescription)
                     results.append(final_output)
                 else:
                     results.append({"error": "Failed to extract text", "fileName": item['Key']})
 
-    return {"result": {"evaluations": results}, "statusCode": 200}
+    return {"result": {"evaluations": results}}
+     
 
 def extract_text_from_pdf(pdf_file):
     """Extracts text from a PDF file stream."""
@@ -76,7 +78,7 @@ def remove_prefix_suffix(filename, prefix):
         filename = filename[len(prefix):]
 
     dot_index = filename.rfind('.')
-    if (dot_index != -1):
+    if dot_index != -1:
         filename = filename[:dot_index]
 
     return filename
@@ -101,8 +103,7 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             response.raise_for_status()
             api_result = response.json()
 
-            print(api_result)
-
+           
             content = api_result['choices'][0]['message']['content'].strip()
 
             if content:
@@ -130,6 +131,8 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
     }
 
     return processed_data
+    
+
 
 def generate_prompts():
     return {
@@ -628,131 +631,188 @@ def generate_prompts():
   """
     }
 
-def send_to_another_function(data, job_description):
+# def send_to_another_function(data, job_description):
     """This function takes the processed data and returns the output from another function."""
     # Construct the prompt using the provided template
-    prompt = f"""
+    prompt = '''
     You are an experienced hiring manager responsible for evaluating software engineering resumes. Provide concise, direct, objective feedback on strengths, weaknesses, and overall fit for the role. Offer a relative score for each resume based on suitability for the role. When provided with JSON input, fill in the overall score and overall feedback based on your analysis and return the complete JSON with these fields filled out, including detailed analysis and feedback. The job description for this role is as follows: {job_description}. 
     The JSON structure should include:
-        {{
-        "result": {{
-            
-            "evaluations": [
-            {{
-                "fileName": "filename",
-                "resumeDetails": {{
-                "name": "name",
-                "email": "email",
-                "contact": "contact",
-                "university": "university",
-                "highestDegree": "highestDegree",
-                "course": [
-                    "course1",
-                    "course2"
-                ],
-                "workExperience": [
-                    {{
-                    "company": "company",
-                    "dates": "dates",
-                    "jobTitle": "jobTitle",
-                    "responsibilities": [
-                        "responsibility1",
-                        "responsibility2"
-                    ]
-                    }}
-                ],
-                "topSkills": [
-                    "skill1",
-                    "skill2"
-                ],
-                "certifications": []
-                }},
-                "resumeScores": {{
-                "workExperience": 8.5,
-                "certifications": [],
-                "relevanceToJD": 8.25
-                }},
-                "resumeFeedbacks": {{
-                "positives": [
-                    "positive feedback"
-                ],
-                "negatives": [
-                    "negative feedback"
-                ],
-                "overall": "",
-                "relevanceToJD": "",
-                "education": "",
-                "workExperience": "",
-                "certifications": ""
-                }}
-            }}
-            ]
-        }}
-        }}
 
-        1 example JSON output is as follows:
+    {
+    "result": {
+    "evaluations": [
+      {
+        "fileName": "filename",
+        "resumeDetails": {
+          "name": "name",
+          "email": "email",
+          "contact": "contact",
+          "university": "university",
+          "highestDegree": "highestDegree",
+          "course": [
+            "course1",
+            "course2"
+          ],
+          "workExperience": [
+            {
+              "company": "company",
+              "dates": "dates",
+              "jobTitle": "jobTitle",
+              "responsibilities": [
+                "responsibility1",
+                "responsibility2"
+              ]
+            }
+          ],
+          "topSkills": [
+            "skill1",
+            "skill2"
+          ],
+          "certifications": []
+        },
+        "resumeScores": {
+          "workExperience": 8.5,
+          "certifications": [],
+          "relevanceToJD": 8.25
+        },
+        "resumeFeedbacks": {
+          "positives": [
+            "positive feedback"
+          ],
+          "negatives": [
+            "negative feedback"
+          ],
+          "overall": "",
+          "relevanceToJD": "",
+          "education": "",
+          "workExperience": "",
+          "certifications": ""
+        }
+      }
+    ]
+  }
+}
 
-        {{
-        "result": {{
-            "evaluations": [
-            {{
-                "fileName": "filename",
-                "resumeDetails": {{
-                "name": "name",
-                "email": "email",
-                "contact": "contact",
-                "university": "university",
-                "highestDegree": "highestDegree",
-                "course": [
-                    "course1",
-                    "course2"
-                ],
-                "workExperience": [
-                    {{
-                    "company": "company",
-                    "dates": "dates",
-                    "jobTitle": "jobTitle",
-                    "responsibilities": [
-                        "responsibility1",
-                        "responsibility2"
-                    ]
-                    }}
-                ],
-                "topSkills": [
-                    "skill1",
-                    "skill2"
-                ],
-                "certifications": []
-                }},
-                "resumeScores": {{
-                "workExperience": 8.5,
-                "certifications": [],
-                "relevanceToJD": 8.25,
-                "overall": 8.5
-                }},
-                "resumeFeedbacks": {{
-                "positives": [
-                    "Strong educational background",
-                    "Progressive work experience with increasing responsibilities",
-                    "Expertise in multiple programming languages and frameworks",
-                    "Experience in mentoring and task management"
-                ],
-                "negatives": [
-                    "Lack of certifications",
-                    "No specific mention of React experience"
-                ],
-                "overall": "Prakhyat Kulkarni has a robust educational background and extensive work experience in software engineering. His roles at Gameskraft Technologies showcase progressive responsibility and leadership, indicating strong technical and managerial skills. The lack of certifications is noted but not detrimental considering the breadth of his practical experience.",
-                "relevanceToJD": "Highly relevant skills and experience for the job description.",
-                "education": "Strong educational background with relevant courses.",
-                "workExperience": "Extensive experience with progressive responsibilities.",
-                "certifications": "No certifications listed.",
-                "detailedAnalysis": "Prakhyat Kulkarni has a solid educational background with a Master of Computer Science degree from a reputable university. He possesses extensive work experience at Gameskraft Technologies, demonstrating growth from an intern to a senior software engineer. His work includes designing high-scale systems, implementing critical features, and mentoring junior developers, indicating strong technical and leadership skills. His top skills are highly relevant to the job description, making him a strong candidate for senior software engineering roles."
-                }}
-            }}
-            ]
-        }}
-        }}
-    """
+
+        
+1 example JSON output is as follows:
+
+  {
+  "result": {
+    "evaluations": [
+      {
+        "fileName": "filename1",
+        "resumeDetails": {
+          "name": "name1",
+          "email": "email1",
+          "contact": "contact1",
+          "university": "university1",
+          "highestDegree": "highestDegree1",
+          "course": [
+            "course1-1",
+            "course1-2"
+          ],
+          "workExperience": [
+            {
+              "company": "company1",
+              "dates": "dates1",
+              "jobTitle": "jobTitle1",
+              "responsibilities": [
+                "responsibility1-1",
+                "responsibility1-2"
+              ]
+            }
+          ],
+          "topSkills": [
+            "skill1-1",
+            "skill1-2"
+          ],
+          "certifications": []
+        },
+        "resumeScores": {
+          "workExperience": 8.5,
+          "certifications": [],
+          "relevanceToJD": 8.25,
+          "overall": 8.5
+        },
+        "resumeFeedbacks": {
+          "positives": [
+            "Strong educational background",
+            "Progressive work experience with increasing responsibilities",
+            "Expertise in multiple programming languages and frameworks",
+            "Experience in mentoring and task management"
+          ],
+          "negatives": [
+            "Lack of certifications",
+            "No specific mention of React experience"
+          ],
+          "overall": "Candidate 1 has a robust educational background and extensive work experience in software engineering. The roles showcase progressive responsibility and leadership, indicating strong technical and managerial skills. The lack of certifications is noted but not detrimental considering the breadth of practical experience.",
+          "relevanceToJD": "Highly relevant skills and experience for the job description.",
+          "education": "Strong educational background with relevant courses.",
+          "workExperience": "Extensive experience with progressive responsibilities.",
+          "certifications": "No certifications listed.",
+          "detailedAnalysis": "Candidate 1 has a solid educational background with a Master of Computer Science degree from a reputable university. Possesses extensive work experience, demonstrating growth from an intern to a senior software engineer. Work includes designing high-scale systems, implementing critical features, and mentoring junior developers, indicating strong technical and leadership skills. Top skills are highly relevant to the job description, making a strong candidate for senior software engineering roles."
+        }
+      },
+      {
+        "fileName": "filename2",
+        "resumeDetails": {
+          "name": "name2",
+          "email": "email2",
+          "contact": "contact2",
+          "university": "university2",
+          "highestDegree": "highestDegree2",
+          "course": [
+            "course2-1",
+            "course2-2"
+          ],
+          "workExperience": [
+            {
+              "company": "company2",
+              "dates": "dates2",
+              "jobTitle": "jobTitle2",
+              "responsibilities": [
+                "responsibility2-1",
+                "responsibility2-2"
+              ]
+            }
+          ],
+          "topSkills": [
+            "skill2-1",
+            "skill2-2"
+          ],
+          "certifications": []
+        },
+        "resumeScores": {
+          "workExperience": 8.0,
+          "certifications": [],
+          "relevanceToJD": 8.0,
+          "overall": 8.0
+        },
+        "resumeFeedbacks": {
+          "positives": [
+            "Strong educational background",
+            "Progressive work experience with increasing responsibilities",
+            "Expertise in multiple programming languages and frameworks",
+            "Experience in mentoring and task management"
+          ],
+          "negatives": [
+            "Lack of certifications",
+            "No specific mention of React experience"
+          ],
+          "overall": "Candidate 2 has a robust educational background and extensive work experience in software engineering. The roles showcase progressive responsibility and leadership, indicating strong technical and managerial skills. The lack of certifications is noted but not detrimental considering the breadth of practical experience.",
+          "relevanceToJD": "Highly relevant skills and experience for the job description.",
+          "education": "Strong educational background with relevant courses.",
+          "workExperience": "Extensive experience with progressive responsibilities.",
+          "certifications": "No certifications listed.",
+          "detailedAnalysis": "Candidate 2 has a solid educational background with a Master of Computer Science degree from a reputable university. Possesses extensive work experience, demonstrating growth from an intern to a senior software engineer. Work includes designing high-scale systems, implementing critical features, and mentoring junior developers, indicating strong technical and leadership skills. Top skills are highly relevant to the job description, making a strong candidate for senior software engineering roles."
+        }
+      }
+    ]
+  }
+}
+
+    '''.format(job_description)
 
     # Combine the data and prompt
     payload = {
@@ -775,6 +835,152 @@ def send_to_another_function(data, job_description):
         api_result = response.json()
 
         # Extract the content from the API result
+        content = api_result['choices'][0]['message']['content'].strip()
+        result_data = json.loads(content)
+        return result_data
+
+    except requests.exceptions.RequestException as e:
+        print(f"Error calling API: {e}")
+        return {"error": str(e)}
+    except json.JSONDecodeError as e:
+        print(f"JSON parsing error: {e}")
+        return {"error": "Invalid JSON response"}
+
+def send_to_another_function(data, job_description):
+    """This function takes the processed data and returns the output from another function."""
+    # Construct the prompt using the provided template
+    prompt = '''
+      You are an experienced hiring manager responsible for evaluating software engineering resumes. Provide concise, direct, objective feedback on strengths, weaknesses, and overall fit for the role. Offer a relative score for each resume based on suitability for the role. When provided with JSON input as provided in my previous message, fill in the overall score and overall feedback based on your analysis and return the complete JSON with these fields filled out, including detailed analysis and feedback. The job description for this role is as follows: + ''' + job_description + '''. 
+      The JSON structure should include:
+
+      {
+          "fileName": "filename",
+          "resumeDetails": {
+              "name": "name",
+              "email": "email",
+              "contact": "contact",
+              "university": "university",
+              "highestDegree": "highestDegree",
+              "course": [
+                  "course1",
+                  "course2"
+              ],
+              "workExperience": [
+                  {
+                      "company": "company",
+                      "dates": "dates",
+                      "jobTitle": "jobTitle",
+                      "responsibilities": [
+                          "responsibility1",
+                          "responsibility2"
+                      ]
+                  }
+              ],
+              "topSkills": [
+                  "skill1",
+                  "skill2"
+              ],
+              "certifications": []
+          },
+          "resumeScores": {
+              "relevanceToJD": "float",
+              "workExperience": "float",
+              "education": "float",
+              "certifications": "float"
+          },
+          "resumeFeedbacks": {
+              "positives": [
+                  "positive feedback"
+              ],
+              "negatives": [
+                  "negative feedback"
+              ],
+              "overall": "",
+              "relevanceToJD": "",
+              "education": "",
+              "workExperience": "",
+              "certifications": ""
+          }
+      }
+
+      1 example JSON output is as follows:
+
+      {
+          "fileName": "filename1",
+          "resumeDetails": {
+              "name": "name1",
+              "email": "email1",
+              "contact": "contact1",
+              "university": "university1",
+              "highestDegree": "highestDegree1",
+              "course": [
+                  "course1-1",
+                  "course1-2"
+              ],
+              "workExperience": [
+                  
+                      {
+                          "company": "company1",
+                          "dates": "dates1",
+                          "jobTitle": "jobTitle1",
+                          "responsibilities": [
+                              "responsibility1-1",
+                              "responsibility1-2"
+                          ]
+                      }
+                  
+              ],
+              "topSkills": [
+                  "skill1-1",
+                  "skill1-2"
+              ],
+              "certifications": []
+          },
+          "resumeScores": {
+              "workExperience": 8.5,
+              "certifications": 5.6,
+              "relevanceToJD": 8.25,
+              "overall": 8.5
+          },
+          "resumeFeedbacks": {
+              "positives": [
+                  "Strong educational background",
+                  "Progressive work experience with increasing responsibilities",
+                  "Expertise in multiple programming languages and frameworks",
+                  "Experience in mentoring and task management"
+              ],
+              "negatives": [
+                  "Lack of certifications",
+                  "No specific mention of React experience"
+              ],
+              "overall": "Candidate 1 has a robust educational background and extensive work experience in software engineering. The roles showcase progressive responsibility and leadership, indicating strong technical and managerial skills. The lack of certifications is noted but not detrimental considering the breadth of practical experience.",
+              "relevanceToJD": "Highly relevant skills and experience for the job description.",
+              "education": "Strong educational background with relevant courses.",
+              "workExperience": "Extensive experience with progressive responsibilities.",
+              "certifications": "No certifications listed.",
+              "detailedAnalysis": "Candidate 1 has a solid educational background with a Master of Computer Science degree from a reputable university. Possesses extensive work experience, demonstrating growth from an intern to a senior software engineer. Work includes designing high-scale systems, implementing critical features, and mentoring junior developers, indicating strong technical and leadership skills. Top skills are highly relevant to the job description, making a strong candidate for senior software engineering roles."
+          }
+      }
+      '''
+
+    payload = {
+        "model": "gpt-4-turbo",
+        "messages": [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": json.dumps(data)}
+        ],
+        "max_tokens": 1500
+    }
+
+    api_key = os.getenv("OPENAI_API_KEY","***REMOVED***")
+    endpoint = os.getenv("OPENAI_ENDPOINT", "https://api.openai.com/v1/chat/completions")
+    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
+
+    try:
+        response = requests.post(endpoint, headers=headers, json=payload)
+        response.raise_for_status()
+        api_result = response.json()
+        print(api_result)
         content = api_result['choices'][0]['message']['content'].strip()
         result_data = json.loads(content)
         return result_data
