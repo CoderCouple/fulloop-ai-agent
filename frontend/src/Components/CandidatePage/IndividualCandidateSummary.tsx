@@ -9,7 +9,6 @@ import IndividualCandidatePreScreen, {
 import TopBar from "../Dashboard/TopBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import { getCodingTabData } from "./API";
-import { TEMP_HARDCODED_USER } from "@src/Shared/const";
 import {
   PreScreenDetails,
   fetchPreScreenDetails,
@@ -134,7 +133,7 @@ const IndividualCandidateSummary = () => {
 
   useEffect(() => {
     (async () => {
-      const codingTabAPIRes = await getCodingTabData(TEMP_HARDCODED_USER);
+      const codingTabAPIRes = await getCodingTabData(selectedCandidateId);
       if (codingTabAPIRes) {
         setCodingTabData(codingTabAPIRes);
       }
