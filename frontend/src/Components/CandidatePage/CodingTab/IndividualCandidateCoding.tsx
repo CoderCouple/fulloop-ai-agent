@@ -20,9 +20,8 @@ const IndividualCandidateCoding = ({
     (state: B2BRootState) =>
       state.candidateSummary.candidateSummaries.filter(
         (candidateSummary) =>
-          candidateSummary.candidateDetails.candidateId ===
-        selectedCandidateId
-      )[0].evaluationScores.codingScores
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
+      )[0]?.evaluationScores.codingScores
   );
 
   const CodingMetricsData = [

@@ -52,4 +52,3 @@ export enum InterviewTypes {
 }
 
 export const BASE_URL_PYTHON = "http://13.57.54.224:8001";
-export const TEMP_HARDCODED_USER = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
