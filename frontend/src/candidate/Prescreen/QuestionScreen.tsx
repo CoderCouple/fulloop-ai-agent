@@ -1,7 +1,6 @@
 import Button from "@src/Shared/Button/Button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { STEP } from "./PrescreenConst";
-import Timer from "@src/Components/Prescreen/Timer";
 import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
 import { MicrophoneIcon, PaperAirplaneIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
@@ -9,9 +8,10 @@ import { logEvents } from "@src/firebase/service/TelemetryService";
 import { IRootState } from "@src/app/store";
 import { useSelector } from "react-redux";
 import { AnswerPostRequest, getQuestionsApi, postAnswer } from "@src/api/API";
-import AIAvatar from "../InterviewScreen/AIAvatar";
 import { useTTS } from "@src/app/features/preScreenTTS";
 import { NO_FOLLOW_UP_QUESTION_CODE } from "@src/app/Constant";
+import AIAvatar from "@src/Components/InterviewScreen/AIAvatar";
+import Timer from "./Timer";
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
