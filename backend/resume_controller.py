@@ -758,8 +758,8 @@ def final_ratings(data, job_description):
         "max_tokens": 1500
     }
 
-    api_key = os.getenv("OPENAI_API_KEY","***REMOVED***")
-    endpoint = os.getenv("OPENAI_ENDPOINT", "https://api.openai.com/v1/chat/completions")
+    api_key = os.getenv("OPENAI_API_KEY")
+    endpoint = os.getenv("OPENAI_ENDPOINT")
     headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
 
     try:
