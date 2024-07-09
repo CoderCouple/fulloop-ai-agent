@@ -2,7 +2,7 @@
 import { db } from "../Firebase";
 import { getDoc, setDoc, doc, updateDoc, arrayUnion } from "firebase/firestore";
 import { Session, Mode } from "../model/Session";
-import { ExtendedState, State } from "@src/app/store";
+import { ExtendedState, State } from "@src/store/store";
 import { v4 as uuidv4 } from "uuid";
 
 export function createDefaultSession(
