@@ -1,6 +1,6 @@
 import EndPage from "./EndPage";
 import InfoScreen from "./InfoScreen";
-import { STEP } from "./PrescreenConst";
+import { STEP } from "../PrescreenConst";
 import QuestionScreen from "./QuestionScreen";
 import { useState } from "react";
 

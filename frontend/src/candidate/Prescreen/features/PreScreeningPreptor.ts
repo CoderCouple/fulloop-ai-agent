@@ -1,5 +1,5 @@
 import axios from "axios";
-import { prescreen_assisstant_prompt } from "./PreScreeningAssistant";
+import { prescreen_assisstant_prompt } from "../PreScreeningAssistant";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
