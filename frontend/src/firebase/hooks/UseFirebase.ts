@@ -1,7 +1,6 @@
-// hooks/useFirebase.ts
 import { useUser, useAuth, useSession } from "@clerk/clerk-react";
 import { useSelector } from "react-redux";
-import { IRootState } from "@src/app/store";
+import { IRootState } from "@src/store/store";
 import {
   createSession,
   storeReduxState,
@@ -11,8 +10,6 @@ import {
 import { readCollectionFromFirestore } from "../service/FirebaseService";
 import { addNewUser, createUserObject } from "../service/UserService";
 import { getAuth, signInWithCustomToken } from "firebase/auth";
-// import { setSessionId } from "@src/app/features/sessionSlice.ts";
-// import { setUserId } from "@src/app/features/userSlice.ts";
 import { app } from "../Firebase.ts";
 import { logEvents } from "../service/TelemetryService.ts";
 import { Event, Mode } from "../model/Session.ts";
@@ -73,7 +70,10 @@ const useFirebase = () => {
     }
   };
 
-  const updatSessionMode = async (mode: Mode, sessionId: string = session?.id!) => {
+  const updatSessionMode = async (
+    mode: Mode,
+    sessionId: string = session?.id!
+  ) => {
     if (session?.id) {
       await updateMode(sessionId, mode);
       //console.log(`Session mode updated to ${mode.name}`);
@@ -119,11 +119,36 @@ const useFirebase = () => {
                 //addNewUser(userObj);
 
                 // Store various states in Redux
-                await storeReduxState(sessionState, clerkUser.user?.id!, session.id, "SaveState");
-                await storeReduxState(feedbackState, clerkUser.user?.id!, session.id, "SaveState");
-                await storeReduxState(questionState, clerkUser.user?.id!, session.id, "SaveState");
-                await storeReduxState(userState, clerkUser.user?.id!, session.id, "SaveState");
-                await storeReduxState(solutionState, clerkUser.user?.id!, session.id, "SaveState");
+                await storeReduxState(
+                  sessionState,
+                  clerkUser.user?.id!,
+                  session.id,
+                  "SaveState"
+                );
+                await storeReduxState(
+                  feedbackState,
+                  clerkUser.user?.id!,
+                  session.id,
+                  "SaveState"
+                );
+                await storeReduxState(
+                  questionState,
+                  clerkUser.user?.id!,
+                  session.id,
+                  "SaveState"
+                );
+                await storeReduxState(
+                  userState,
+                  clerkUser.user?.id!,
+                  session.id,
+                  "SaveState"
+                );
+                await storeReduxState(
+                  solutionState,
+                  clerkUser.user?.id!,
+                  session.id,
+                  "SaveState"
+                );
 
                 // Dispatch Redux actions if needed, assumed to be done elsewhere
                 // dispatch(setSessionId(session.id));

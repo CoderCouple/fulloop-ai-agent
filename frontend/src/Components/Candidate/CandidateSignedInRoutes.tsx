@@ -1,0 +1,65 @@
+import { Route, Routes } from "react-router-dom";
+import { Provider } from "react-redux";
+import { useEffect } from "react";
+import { useAuth } from "@clerk/clerk-react";
+import store from "@src/store/store";
+import TopBar from "./common/Navigation/TopBar";
+import InterviewStart from "./InterviewStartPage/InterviewStart";
+import InterviewScreen from "./InterviewScreen/InterviewScreen";
+import Feedback from "./FeedbackScreen/Feedback";
+import Prescreen from "./Prescreen/pages/Prescreen";
+
+const CandidateSignedInRoutes = () => {
+  const { signOut } = useAuth();
+
+  const storedUserType = localStorage.getItem("userType");
+  console.log(storedUserType);
+
+  useEffect(() => {
+    window.onpopstate = () => {
+      signOut();
+      window.location.assign("/");
+    };
+  }, []);
+  return (
+    <Provider store={store}>
+      <TopBar />
+      <Routes>
+        (
+        <>
+          <Route
+            path="/"
+            element={
+              <>
+                <InterviewStart />
+                {/* <ErrorMessage open={true} /> */}
+              </>
+            }
+          />
+          <Route
+            path="/interview"
+            element={
+              <>
+                <InterviewScreen />
+                {/* <ErrorMessage open={true} /> */}
+              </>
+            }
+          />
+          <Route
+            path="feedback"
+            element={
+              <>
+                <Feedback />
+                {/* <ErrorMessage open={true} /> */}
+              </>
+            }
+          />
+          <Route path="prescreen" element={<Prescreen />} />
+        </>
+        )
+      </Routes>
+    </Provider>
+  );
+};
+
+export default CandidateSignedInRoutes;
