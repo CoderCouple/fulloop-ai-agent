@@ -1,5 +1,5 @@
 import Button from "@src/Shared/Button/Button";
-import { STEP } from "./PrescreenConst";
+import { STEP } from "../PrescreenConst";
 import { useState } from "react";
 
 interface InfoScreenProps {
