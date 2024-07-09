@@ -7,7 +7,7 @@ import { Provider } from "react-redux";
 import InterviewStart from "../InterviewStartPage/InterviewStart";
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import Prescreen from "@src/candidate/Prescreen/Prescreen";
+import Prescreen from "@src/candidate/Prescreen/pages/Prescreen";
 // import Prescreen from "../Prescreen/Prescreen";
 
 const CandidateSignedInRoutes = () => {
