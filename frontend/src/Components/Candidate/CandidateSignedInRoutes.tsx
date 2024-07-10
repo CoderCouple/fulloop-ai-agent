@@ -5,8 +5,8 @@ import { useAuth } from "@clerk/clerk-react";
 import store from "@src/store/store";
 import TopBar from "./common/Navigation/TopBar";
 import InterviewStart from "./InterviewStartPage/InterviewStart";
-import InterviewScreen from "./InterviewScreen/InterviewScreen";
-import Feedback from "./FeedbackScreen/Feedback";
+import InterviewScreen from "./CodingInterview/InterviewScreen";
+import Feedback from "./CodingInterview/FeedbackScreen/Feedback";
 import Prescreen from "./Prescreen/Pages/Prescreen";
 
 const CandidateSignedInRoutes = () => {

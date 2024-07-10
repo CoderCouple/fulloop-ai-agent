@@ -1,6 +1,6 @@
-import FeedbackTab from "@src/Components/Candidate/FeedbackScreen/FeedbackTab/FeedbackTab";
-import Solution from "@src/Components/Candidate/FeedbackScreen/SolutionTab/Solution";
-import Transcript from "@src/Components/Candidate/FeedbackScreen/TranscriptTab/Transcript";
+import FeedbackTab from "@src/Components/Candidate/CodingInterview/FeedbackScreen/FeedbackTab/FeedbackTab";
+import Solution from "@src/Components/Candidate/CodingInterview/FeedbackScreen/SolutionTab/Solution";
+import Transcript from "@src/Components/Candidate/CodingInterview/FeedbackScreen/TranscriptTab/Transcript";
 import clsx from "clsx";
 import React, { ReactNode, useState, HTMLAttributes } from "react";
 

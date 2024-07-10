@@ -6,12 +6,14 @@ import IndividualCandidatePreScreen, {
   FeedbackText,
 } from "./IndividualCandidatePreScreen";
 import { B2BRootState } from "../b2bStore";
-// import { PreScreenDetails, fetchPreScreenDetails } from "../api/b2bApi";
-import { getCodingTabData } from "./API";
 import SideBar from "@src/Shared/SideBar/SideBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import OverallSummary from "../Dashboard/OverallSummary";
-import { PreScreenDetails, fetchPreScreenDetails } from "../api/API";
+import {
+  PreScreenDetails,
+  fetchPreScreenDetails,
+  getCodingTabData,
+} from "../api/API";
 import TopBar from "../Dashboard/TopBar";
 import CodingMetric from "./CodingTab/CodingMetric";
 
