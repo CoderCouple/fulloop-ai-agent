@@ -3,8 +3,8 @@ import { useSelector } from "react-redux";
 import CodingWindow from "./CodingWindow";
 import TranscriptTab from "./TranscriptTab";
 import { B2BRootState } from "../../b2bStore";
-import { CodingTabDataType } from "../API";
 import CodingMetric from "./CodingMetric";
+import { CodingTabDataType } from "../../api/API";
 
 interface IndividualCandidateCodingProps {
   CodingTabData: CodingTabDataType;
