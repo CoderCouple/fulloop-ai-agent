@@ -10,6 +10,7 @@ from schemas import CodingLLMOutput
 import asyncio
 
 app1 = FastAPI()
+app1 = FastAPI()
 
 # Initialize Firebase
 cred = credentials.Certificate('serviceAccountKey_Prod.json')
