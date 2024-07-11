@@ -112,6 +112,7 @@ const IndividualCandidatePreScreen: React.FC<{
               title={metric.title}
               idealScore={metric.idealScore}
               score={metric.score ?? null}
+              feedback={metric.title}
             />
           ))}
         </div>

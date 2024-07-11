@@ -58,6 +58,7 @@ const IndividualCandidateCoding = ({
               title={metric.title}
               idealScore={metric.idealScore}
               score={metric.score}
+              feedback={""}
             />
           ))}
         </div>
