@@ -5,6 +5,8 @@ import { useAuth } from "@clerk/clerk-react";
 import b2bStore from "./b2bStore";
 import JobDescription from "./Dashboard/JobDescription";
 import IndividualCandidateSummary from "./CandidatePage/IndividualCandidateSummary";
+import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInterviewerScreen";
+import TopBar from "./Dashboard/TopBar";
 
 const ClientSignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -32,6 +34,15 @@ const ClientSignedInRoutes = () => {
           element={
             <>
               <IndividualCandidateSummary />
+            </>
+          }
+        />
+        <Route
+          path="/prescreen-interview"
+          element={
+            <>
+              <TopBar />
+              <PreScreenInterviewerScreen />
             </>
           }
         />

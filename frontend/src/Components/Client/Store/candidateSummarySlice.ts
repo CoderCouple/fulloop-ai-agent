@@ -123,7 +123,7 @@ export interface JobApplication extends State {
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
   jobId: "job_1",
-  selectedCandidateId: "candidate_1",
+  selectedCandidateId: "user_2eqSTiMbspYFCPaXOVlZypErEgQ",
   candidateSummaries: [
     {
       candidateDetails: {
