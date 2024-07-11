@@ -7,7 +7,7 @@ import TopBar from "./common/Navigation/TopBar";
 import InterviewStart from "./InterviewStartPage/InterviewStart";
 import InterviewScreen from "./InterviewScreen/InterviewScreen";
 import Feedback from "./FeedbackScreen/Feedback";
-import Prescreen from "./Prescreen/pages/Prescreen";
+import Prescreen from "./Prescreen/Pages/Prescreen";
 
 const CandidateSignedInRoutes = () => {
   const { signOut } = useAuth();
