@@ -2,6 +2,28 @@ import axios from "axios";
 
 export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
 
+import { BASE_URL_PYTHON } from "@src/Shared/const";
+
+export interface CodingTabDataType {
+  code: string;
+  conversation: {
+    value: string;
+    time: string;
+    role: string;
+  }[];
+}
+
+export const getCodingTabData = async (user_id: string) => {
+  try {
+    const response = await axios.get<CodingTabDataType>(
+      `${BASE_URL_PYTHON}/coding/interview?usr_id=${user_id}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error(`unable to get coding tab data: ${error}`);
+  }
+};
+
 // Type definitions
 export interface PreScreeningScores {
   overall: number;
