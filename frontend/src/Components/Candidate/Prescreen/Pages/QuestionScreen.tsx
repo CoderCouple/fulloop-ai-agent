@@ -5,13 +5,12 @@ import { MicrophoneIcon, PaperAirplaneIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
 import { logEvents } from "@src/firebase/service/TelemetryService";
 import { useSelector } from "react-redux";
-import { AnswerPostRequest, getQuestionsApi, postAnswer } from "@src/api/API";
-import { STEP } from "../PrescreenConst";
+import { NO_FOLLOW_UP_QUESTION_CODE, STEP } from "../Const";
 import { IRootState } from "@src/store/store";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
-import { NO_FOLLOW_UP_QUESTION_CODE } from "@src/Shared/const";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import Timer from "@src/Components/Candidate/common/Timer/Timer";
+import { getQuestionsApi, AnswerPostRequest, postAnswer } from "../Api/Api";
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
