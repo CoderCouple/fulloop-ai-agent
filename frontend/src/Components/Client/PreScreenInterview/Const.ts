@@ -1,0 +1,4 @@
+export enum STEP {
+  INTERVIEWER_CODE = 1,
+  INTERVIEWER_SCREEN = 2,
+}
