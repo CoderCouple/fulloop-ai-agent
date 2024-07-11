@@ -15,7 +15,7 @@ import {
   getCodingTabData,
 } from "../api/API";
 import TopBar from "../Dashboard/TopBar";
-import CodingMetric from "./CodingTab/CodingMetric";
+import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -92,34 +92,12 @@ const IndividualCandidateSummary = () => {
       }
     };
     getPreScreenDetails();
-  }, []);
+  }, [selectedJobId, selectedCandidateId]);
 
   const preScreenEvaluation = preScreenDetails
     ? preScreenDetails.evaluation
     : null;
 
-  const ResumeMetricsMock = [
-    {
-      title: "Relevance to JD",
-      idealScore: 7,
-      score: candidate?.evaluationScores.resumeScores.relevanceToJD,
-    },
-    {
-      title: "Education",
-      idealScore: 7,
-      score: candidate?.evaluationScores.resumeScores.education,
-    },
-    {
-      title: "Work Experience",
-      idealScore: 6,
-      score: candidate?.evaluationScores.resumeScores.workExperience,
-    },
-    {
-      title: "Certifications",
-      idealScore: 7,
-      score: candidate?.evaluationScores.resumeScores.certifications,
-    },
-  ];
   const [codingTabData, setCodingTabData] = useState({
     code: "",
     conversation: [
@@ -138,7 +116,7 @@ const IndividualCandidateSummary = () => {
         setCodingTabData(codingTabAPIRes);
       }
     })();
-  }, []);
+  }, [selectedCandidateId]);
 
   let hire = "";
   if (percentageValue < 25) {
@@ -232,7 +210,6 @@ const IndividualCandidateSummary = () => {
               <img
                 loading="lazy"
                 src="/assets/canidatePfp.jpg"
-                // srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/24b8e4127ff27a27ed6df2a0d2df67f52cca9a7058c601f561155379cf1222d0?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                 className="self-center max-w-full aspect-square w-[100px]"
               />
               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
@@ -338,6 +315,7 @@ const IndividualCandidateSummary = () => {
                       </div>
                     ))}
                   </div>
+
                   {activeTab === "Resume" && (
                     <div className="bg-white-50 rounded-lg">
                       <div className="mb-4">
@@ -375,6 +353,7 @@ const IndividualCandidateSummary = () => {
                       </div>
                     </div>
                   )}
+
                   {activeTab === "Pre Screen" && preScreenEvaluation && (
                     <FeedbackText evaluation={preScreenEvaluation} />
                   )}
@@ -493,65 +472,12 @@ const IndividualCandidateSummary = () => {
                 </div>
               </div>
 
-              {/* Resume Metric Section */}
-              {activeTab === TABS.RESUME && (
-                <>
-                  <div>
-                    <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
-                      {ResumeMetricsMock.map((metric) => (
-                        <CodingMetric
-                          title={metric.title}
-                          idealScore={metric.idealScore}
-                          score={metric.score}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="bg-white-50 p-4 rounded-lg">
-                      <h3 className="text-xl font-semibold mb-4">
-                        Resume Metric
-                      </h3>
-                      <div className="grid grid-cols-2 gap-4 text-gray-600">
-                        <div className="font-semibold text-gray-500">
-                          Work Experience
-                        </div>
-                        <div>
-                          10+ years experience in Data Engineering, Software
-                          Engineering and Android Development
-                        </div>
-                        <div className="font-semibold text-gray-500">
-                          Education
-                        </div>
-                        <div>BS/MS in Computer Science</div>
-                        <div className="font-semibold text-gray-500">
-                          Skills
-                        </div>
-                        <div>
-                          Java, Kotlin, Object-Oriented Programming (OOP),
-                          Analytical Skills, Systrace, Espresso, Roboelectric,
-                          JUnit, Dagger, Rx Java, AB testing, MVVM, Sql Lite,
-                          etc
-                        </div>
-                        <div className="font-semibold text-gray-500">
-                          Strengths
-                        </div>
-                        <div>Building mobile platforms, Data Engineering</div>
-                      </div>
-                    </div>
+              {activeTab === TABS.RESUME && <IndividualResumeTab />}
 
-                    {/* Resume Scores Section */}
-
-                    {/* Resume Viewer Section */}
-                    <div className="bg-white-50 p-4 rounded-lg mt-5">
-                      <h3 className="text-xl font-semibold mb-4">Resume </h3>
-                    </div>
-                  </div>
-                </>
-              )}
               {activeTab === TABS.CODING && (
                 <IndividualCandidateCoding CodingTabData={codingTabData} />
               )}
+
               {activeTab === "Pre Screen" && (
                 <IndividualCandidatePreScreen
                   jobId={selectedJobId}

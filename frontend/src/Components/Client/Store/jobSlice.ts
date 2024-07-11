@@ -206,6 +206,35 @@ const initialJobState: JobState = {
       ],
     },
     
+    {
+      id: "job_7",
+      jobTitle: "Senior Fullstack Engineer",
+      status: "Published",
+      jobSummary:
+        "We are about to launch a brand-new engineering hub in Germany. Several new engineering teams within the area of payments will be created from scratch in our Dreilinden office close to Berlin. We are looking for a Staff Software Engineer, Full Stack (d/f/m) who will be part of one of these new teams and who can help us build exciting products for our financial services at eBay. You will be working on new experiences for millions of customers, such as supporting our sellers in understanding finances better and enabling seamless business operations. You will lead the development of modern Java/Spring Boot web applications by developing system designs, helping to define the technical roadmap, steering the team on all technical aspects, and implementing code. You will report to a Senior Manager of engineering, as well as work closely with the wider engineering team of the new engineering hub. It’s a unique opportunity to be part of a new team based on a collaborative, transparent and highly technical team culture.",
+      employmentType: "Full-Time",
+      requiredSkills: ["HTML", "CSS", "NodeJS"],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Kleinmachnow, Germany",
+      salary: 120000,
+      frequency: "Yearly",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 3,
+      postTime: 4,
+      requirements: [
+        "Understand requirements of new products and translate these requirements into a scalable software architecture.",
+        "Implement features for the eBay iOS app.",
+        "Assure delivery of high-quality software by setting up robust CI/CD pipelines, designing and writing tests, contributing to code reviews and code debugging, and by writing documentation.",
+        "Own major features from design phase to coding, testing, deployment and support.",
+        "Collaborate with cross-functional teams to define, design and deliver new features.",
+        "Become a domain expert of the highly complex ecosystem of payments within eBay.",
+      ],
+    },
     // Add more job details here...
   ],
 };

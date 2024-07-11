@@ -10,6 +10,28 @@ export interface CandidateDetails {
   workExperience: number | null;
   topSkillExperience: number | null;
   status: string;
+  resumeDetails: ResumeDetails;
+}
+
+export interface ResumeDetails {
+  name: string;
+  email: string;
+  contact: string;
+  university: string[];
+  highestDegree: string;
+  course: string[];
+  yearsOfWorkExperience: number | null
+  workExperience: WorkExperience[];
+  topSkills: string[];
+  certifications: string[];
+}
+
+
+export interface WorkExperience {
+  company: string;
+  dates: string;
+  jobTitle: string;
+  responsibilities: string[];
 }
 
 export interface ResumeScores {
@@ -113,6 +135,66 @@ const initialCandidateSummaryState: JobApplication = {
         workExperience: 10,
         topSkillExperience: 8,
         status: "RESUME_REVIEWED",
+        resumeDetails: {
+          name: "Animesh Uttekar",
+          email: "animeshuttekar98@gmail.com",
+          contact: "+1 631-974-9665",
+          university: [
+            "Stony Brook University",
+            "Savitribai Phule Pune University"
+          ],
+          highestDegree: "Masters of Science in Computer Engineering",
+          course: [
+            "Cloud Computing",
+            "Machine Learning",
+            "Network Security",
+            "Computer Vision",
+            "Data Structures and Algorithms",
+            "System Programming and Operating System",
+            "Artificial Intelligence"
+          ],
+          workExperience: [
+            {
+              company: "Accenture Solutions Pvt. Ltd.",
+              dates: "Jan 2021 - Jan 2023",
+              jobTitle: "Application Development Analyst",
+              responsibilities: [
+                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
+                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
+                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
+                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
+              ]
+            }
+          ],
+          topSkills: [
+            "Python",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "C#",
+            "C++",
+            "Kubernetes",
+            "AWS CloudFormation",
+            "Docker",
+            "Postman",
+            "TortoiseSVN",
+            "Git",
+            "Jira",
+            "OpenCV",
+            "Angular",
+            "React.js",
+            "Node.js",
+            "React Native",
+            "Android",
+            "Bootstrap",
+            "MYSQL",
+            "Firebase",
+            "MongoDB"
+          ],
+          certifications: [],
+          yearsOfWorkExperience: 10
+        }
       },
       evaluationScores: {
         overallScore: 8,
@@ -192,6 +274,66 @@ const initialCandidateSummaryState: JobApplication = {
         workExperience: 5,
         topSkillExperience: 6.4,
         status: "APPLIED",
+        resumeDetails: {
+          name: "Animesh Uttekar",
+          email: "animeshuttekar98@gmail.com",
+          contact: "+1 631-974-9665",
+          university: [
+            "Stony Brook University",
+            "Savitribai Phule Pune University"
+          ],
+          highestDegree: "Masters of Science in Computer Engineering",
+          course: [
+            "Cloud Computing",
+            "Machine Learning",
+            "Network Security",
+            "Computer Vision",
+            "Data Structures and Algorithms",
+            "System Programming and Operating System",
+            "Artificial Intelligence"
+          ],
+          workExperience: [
+            {
+              company: "Accenture Solutions Pvt. Ltd.",
+              dates: "Jan 2021 - Jan 2023",
+              jobTitle: "Application Development Analyst",
+              responsibilities: [
+                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
+                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
+                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
+                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
+              ]
+            }
+          ],
+          topSkills: [
+            "Python",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "C#",
+            "C++",
+            "Kubernetes",
+            "AWS CloudFormation",
+            "Docker",
+            "Postman",
+            "TortoiseSVN",
+            "Git",
+            "Jira",
+            "OpenCV",
+            "Angular",
+            "React.js",
+            "Node.js",
+            "React Native",
+            "Android",
+            "Bootstrap",
+            "MYSQL",
+            "Firebase",
+            "MongoDB"
+          ],
+          certifications: [],
+          yearsOfWorkExperience: 10
+        }
       },
       evaluationScores: {
         overallScore: null,
@@ -264,6 +406,66 @@ const initialCandidateSummaryState: JobApplication = {
         workExperience: 3,
         topSkillExperience: 2,
         status: "RESUME_REVIEWED",
+        resumeDetails: {
+          name: "Animesh Uttekar",
+          email: "animeshuttekar98@gmail.com",
+          contact: "+1 631-974-9665",
+          university: [
+            "Stony Brook University",
+            "Savitribai Phule Pune University"
+          ],
+          highestDegree: "Masters of Science in Computer Engineering",
+          course: [
+            "Cloud Computing",
+            "Machine Learning",
+            "Network Security",
+            "Computer Vision",
+            "Data Structures and Algorithms",
+            "System Programming and Operating System",
+            "Artificial Intelligence"
+          ],
+          workExperience: [
+            {
+              company: "Accenture Solutions Pvt. Ltd.",
+              dates: "Jan 2021 - Jan 2023",
+              jobTitle: "Application Development Analyst",
+              responsibilities: [
+                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
+                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
+                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
+                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
+              ]
+            }
+          ],
+          topSkills: [
+            "Python",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "C#",
+            "C++",
+            "Kubernetes",
+            "AWS CloudFormation",
+            "Docker",
+            "Postman",
+            "TortoiseSVN",
+            "Git",
+            "Jira",
+            "OpenCV",
+            "Angular",
+            "React.js",
+            "Node.js",
+            "React Native",
+            "Android",
+            "Bootstrap",
+            "MYSQL",
+            "Firebase",
+            "MongoDB"
+          ],
+          certifications: [],
+          yearsOfWorkExperience: 10
+        }
       },
       evaluationScores: {
         overallScore: null,
@@ -336,6 +538,66 @@ const initialCandidateSummaryState: JobApplication = {
         workExperience: 7,
         topSkillExperience: 5,
         status: "PRE_SCREEN_COMPLETED",
+        resumeDetails: {
+          name: "Animesh Uttekar",
+          email: "animeshuttekar98@gmail.com",
+          contact: "+1 631-974-9665",
+          university: [
+            "Stony Brook University",
+            "Savitribai Phule Pune University"
+          ],
+          highestDegree: "Masters of Science in Computer Engineering",
+          course: [
+            "Cloud Computing",
+            "Machine Learning",
+            "Network Security",
+            "Computer Vision",
+            "Data Structures and Algorithms",
+            "System Programming and Operating System",
+            "Artificial Intelligence"
+          ],
+          workExperience: [
+            {
+              company: "Accenture Solutions Pvt. Ltd.",
+              dates: "Jan 2021 - Jan 2023",
+              jobTitle: "Application Development Analyst",
+              responsibilities: [
+                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
+                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
+                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
+                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
+              ]
+            }
+          ],
+          topSkills: [
+            "Python",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "C#",
+            "C++",
+            "Kubernetes",
+            "AWS CloudFormation",
+            "Docker",
+            "Postman",
+            "TortoiseSVN",
+            "Git",
+            "Jira",
+            "OpenCV",
+            "Angular",
+            "React.js",
+            "Node.js",
+            "React Native",
+            "Android",
+            "Bootstrap",
+            "MYSQL",
+            "Firebase",
+            "MongoDB"
+          ],
+          certifications: [],
+          yearsOfWorkExperience: 10
+        }
       },
       evaluationScores: {
         overallScore: null,
@@ -408,6 +670,66 @@ const initialCandidateSummaryState: JobApplication = {
         workExperience: 10,
         topSkillExperience: 8,
         status: "CODING_INTERVIEW_COMPLETED",
+        resumeDetails: {
+          name: "Animesh Uttekar",
+          email: "animeshuttekar98@gmail.com",
+          contact: "+1 631-974-9665",
+          university: [
+            "Stony Brook University",
+            "Savitribai Phule Pune University"
+          ],
+          highestDegree: "Masters of Science in Computer Engineering",
+          course: [
+            "Cloud Computing",
+            "Machine Learning",
+            "Network Security",
+            "Computer Vision",
+            "Data Structures and Algorithms",
+            "System Programming and Operating System",
+            "Artificial Intelligence"
+          ],
+          workExperience: [
+            {
+              company: "Accenture Solutions Pvt. Ltd.",
+              dates: "Jan 2021 - Jan 2023",
+              jobTitle: "Application Development Analyst",
+              responsibilities: [
+                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
+                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
+                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
+                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
+              ]
+            }
+          ],
+          topSkills: [
+            "Python",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "C#",
+            "C++",
+            "Kubernetes",
+            "AWS CloudFormation",
+            "Docker",
+            "Postman",
+            "TortoiseSVN",
+            "Git",
+            "Jira",
+            "OpenCV",
+            "Angular",
+            "React.js",
+            "Node.js",
+            "React Native",
+            "Android",
+            "Bootstrap",
+            "MYSQL",
+            "Firebase",
+            "MongoDB"
+          ],
+          certifications: [],
+          yearsOfWorkExperience: 10
+        }
       },
       evaluationScores: {
         overallScore: null,
