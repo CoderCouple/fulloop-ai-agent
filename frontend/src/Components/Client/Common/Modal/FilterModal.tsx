@@ -1,24 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SelectChangeEvent } from "@mui/material/Select";
 import { Modal, Box, Button, TextField, RadioGroup, FormControlLabel, Radio, Select, MenuItem, FormControl } from '@mui/material';
 
 interface FilterModalProps {
   open: boolean;
   onClose: () => void;
-  onApply: (filteredData: number[]) => void;
-  data: number[];
+  onApply: (condition: string, conditionValue: string, conditionValue2: string, sortOrder: string) => void;
 }
 
-const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, data }) => {
+const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply }) => {
   const [condition, setCondition] = useState<string>('No Condition');
   const [conditionValue, setConditionValue] = useState<string>('');
   const [conditionValue2, setConditionValue2] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('ascending');
-  const [filteredData, setFilteredData] = useState<number[]>(data);
-
-  useEffect(() => {
-    applyFilterAndSort();
-  }, [condition, conditionValue, conditionValue2, sortOrder, data]);
 
   const handleConditionChange = (event: SelectChangeEvent<string>) => {
     setCondition(event.target.value as string);
@@ -27,7 +21,7 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, data 
   };
 
   const handleApply = () => {
-    onApply(filteredData);
+    onApply(condition, conditionValue, conditionValue2, sortOrder);
     onClose();
   };
 
@@ -36,30 +30,6 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, data 
     setConditionValue('');
     setConditionValue2('');
     setSortOrder('ascending');
-    setFilteredData(data);
-  };
-
-  const applyFilterAndSort = () => {
-    let tempData = [...data];
-
-    if (condition !== 'No Condition') {
-      tempData = tempData.filter(score => {
-        switch (condition) {
-          case '==': return score === parseFloat(conditionValue);
-          case '!=': return score !== parseFloat(conditionValue);
-          case '>': return score > parseFloat(conditionValue);
-          case '>=': return score >= parseFloat(conditionValue);
-          case '<': return score < parseFloat(conditionValue);
-          case '<=': return score <= parseFloat(conditionValue);
-          case 'between': return score >= parseFloat(conditionValue) && score <= parseFloat(conditionValue2);
-          default: return true;
-        }
-      });
-    }
-
-    tempData.sort((a, b) => (sortOrder === 'ascending' ? a - b : b - a));
-
-    setFilteredData(tempData);
   };
 
   return (
@@ -80,30 +50,12 @@ const FilterModal: React.FC<FilterModalProps> = ({ open, onClose, onApply, data 
           </Select>
         </FormControl>
         {condition !== 'No Condition' && condition !== 'between' && (
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Value"
-            value={conditionValue}
-            onChange={(e) => setConditionValue(e.target.value)}
-          />
+          <TextField fullWidth margin="normal" label="Value" value={conditionValue} onChange={(e) => setConditionValue(e.target.value)} />
         )}
         {condition === 'between' && (
           <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-            <TextField
-              fullWidth
-              margin="normal"
-              label="From"
-              value={conditionValue}
-              onChange={(e) => setConditionValue(e.target.value)}
-            />
-            <TextField
-              fullWidth
-              margin="normal"
-              label="To"
-              value={conditionValue2}
-              onChange={(e) => setConditionValue2(e.target.value)}
-            />
+            <TextField fullWidth margin="normal" label="From" value={conditionValue} onChange={(e) => setConditionValue(e.target.value)} />
+            <TextField fullWidth margin="normal" label="To" value={conditionValue2} onChange={(e) => setConditionValue2(e.target.value)} />
           </Box>
         )}
         <FormControl component="fieldset" margin="normal">

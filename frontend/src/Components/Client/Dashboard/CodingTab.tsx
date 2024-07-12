@@ -10,7 +10,7 @@ import {
   updateCandidateStatus,
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
-import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
+// import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 import {
   formatStatusDisplay,
   getStatusStyles,
@@ -34,10 +34,13 @@ const CodingTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
+    // @ts-ignore
   const [isModalOpen, setIsModalOpen] = useState(false);
+  //@ts-ignore
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] =
     useState<CandidateSummary[]>(jobApplications);
+    //@ts-ignore
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof CodingScores>("problemSolving");
   const navigate = useNavigate();
@@ -66,18 +69,18 @@ const CodingTab = () => {
     }
   };
 
-  const handleApplyFilter = (filteredScores: number[]) => {
-    // Map filtered scores back to full candidate objects using the current score type
-    const newFilteredData: CandidateSummary[] = filteredScores
-      .map((score) =>
-        filteredData.find(
-          (app) =>
-            app?.evaluationScores.codingScores![currentScoreType] === score
-        )
-      )
-      .filter((app): app is CandidateSummary => app !== undefined);
-    setFilteredData(newFilteredData); // Update filteredData with filtered results
-  };
+  // const handleApplyFilter = (filteredScores: number[]) => {
+  //   // Map filtered scores back to full candidate objects using the current score type
+  //   const newFilteredData: CandidateSummary[] = filteredScores
+  //     .map((score) =>
+  //       filteredData.find(
+  //         (app) =>
+  //           app?.evaluationScores.codingScores![currentScoreType] === score
+  //       )
+  //     )
+  //     .filter((app): app is CandidateSummary => app !== undefined);
+  //   setFilteredData(newFilteredData); // Update filteredData with filtered results
+  // };
 
   const getCodingScores = (key: keyof CodingScores) => {
     return jobApplications
@@ -374,12 +377,12 @@ const CodingTab = () => {
             ))}
         </tbody>
       </table>
-      <FilterModal
+      {/* <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApplyFilter}
         data={selectedScores} // Pass the selectedScores array instead of jobApplications
-      />
+      /> */}
     </div>
   );
 };

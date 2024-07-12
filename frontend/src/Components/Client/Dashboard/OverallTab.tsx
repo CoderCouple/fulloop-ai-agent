@@ -10,7 +10,7 @@ import {
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { renderScore, renderStatus } from "./utils";
-import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
+// import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 
 export interface OverallScores {
   resumeOverall: number | null;
@@ -24,10 +24,16 @@ const OverallTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
+    // @ts-ignore
+
   const [isModalOpen, setIsModalOpen] = useState(false);
+    // @ts-ignore
+
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] =
     useState<CandidateSummary[]>(jobApplications);
+    // @ts-ignore
+
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof OverallScores>("resumeOverall");
   const navigate = useNavigate();
@@ -58,33 +64,33 @@ const OverallTab = () => {
     }
   };
 
-  const handleApplyFilter = (filteredScores: number[]) => {
-    // Map filtered scores back to full candidate objects using the current score type
-    const newFilteredData: CandidateSummary[] = filteredScores
-      .map((score) => {
-        switch (currentScoreType) {
-          case "resumeOverall":
-            return filteredData.find(
-              (app) => app.evaluationScores.resumeScores.overall === score
-            );
-          case "preScreenOverall":
-            return filteredData.find(
-              (app) =>
-                app.evaluationScores.preScreeningScores?.overall === score
-            );
-          case "codingOverall":
-            return filteredData.find(
-              (app) => app.evaluationScores.codingScores?.overall === score
-            );
-          case "overallScore":
-            return filteredData.find(
-              (app) => app.evaluationScores.overallScore === score
-            );
-        }
-      })
-      .filter((app): app is CandidateSummary => app !== undefined);
-    setFilteredData(newFilteredData); // Update filteredData with filtered results
-  };
+  // const handleApplyFilter = (filteredScores: number[]) => {
+  //   // Map filtered scores back to full candidate objects using the current score type
+  //   const newFilteredData: CandidateSummary[] = filteredScores
+  //     .map((score) => {
+  //       switch (currentScoreType) {
+  //         case "resumeOverall":
+  //           return filteredData.find(
+  //             (app) => app.evaluationScores.resumeScores.overall === score
+  //           );
+  //         case "preScreenOverall":
+  //           return filteredData.find(
+  //             (app) =>
+  //               app.evaluationScores.preScreeningScores?.overall === score
+  //           );
+  //         case "codingOverall":
+  //           return filteredData.find(
+  //             (app) => app.evaluationScores.codingScores?.overall === score
+  //           );
+  //         case "overallScore":
+  //           return filteredData.find(
+  //             (app) => app.evaluationScores.overallScore === score
+  //           );
+  //       }
+  //     })
+  //     .filter((app): app is CandidateSummary => app !== undefined);
+  //   setFilteredData(newFilteredData); // Update filteredData with filtered results
+  // };
 
   const getOverallScores = (key: keyof OverallScores) => {
     return jobApplications
@@ -281,12 +287,12 @@ const OverallTab = () => {
           ))}
         </tbody>
       </table>
-      <FilterModal
+      {/* <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApplyFilter}
         data={selectedScores} // Pass the selectedScores array instead of jobApplications
-      />
+      /> */}
     </div>
   );
 };

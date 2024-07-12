@@ -112,6 +112,8 @@ export interface CandidateSummary {
   candidateDetails: CandidateDetails;
   evaluationScores: EvaluationScores;
   evaluationFeedbacks: EvaluationFeedbacks;
+  isVisible: boolean;
+  order: number;
 }
 
 export interface JobApplication extends State {
@@ -263,6 +265,8 @@ const initialCandidateSummaryState: JobApplication = {
           communication: "",
         },
       },
+      isVisible: true,
+      order: 0,
     },
     {
       candidateDetails: {
@@ -395,6 +399,8 @@ const initialCandidateSummaryState: JobApplication = {
           communication: "",
         },
       },
+      isVisible: true,
+      order: 1,
     },
     {
       candidateDetails: {
@@ -527,6 +533,8 @@ const initialCandidateSummaryState: JobApplication = {
           communication: "",
         },
       },
+      isVisible: true,
+      order: 2,
     },
     {
       candidateDetails: {
@@ -659,6 +667,8 @@ const initialCandidateSummaryState: JobApplication = {
           communication: "",
         },
       },
+      isVisible: true,
+      order: 3,
     },
     {
       candidateDetails: {
@@ -791,6 +801,8 @@ const initialCandidateSummaryState: JobApplication = {
           communication: "",
         },
       },
+      isVisible: true,
+      order: 4,
     },
     // Add more candidate summaries as needed...
   ],
@@ -816,7 +828,11 @@ export const candidateSummarySlice = createSlice({
       state,
       action: PayloadAction<CandidateSummary[]>
     ) => {
-      state.candidateSummaries = action.payload;
+      state.candidateSummaries = action.payload.map((candidate, index) => ({
+        ...candidate,
+        isVisible: candidate.candidateDetails.name !== null && Object.values(candidate.evaluationScores.resumeScores).some(score => score !== null),
+        order: index,
+      }));
     },
     updateCandidateDetails: (
       state,
@@ -878,10 +894,31 @@ export const candidateSummarySlice = createSlice({
     setSelectedCandidateId: (state, action: PayloadAction<string>) => {
       state.selectedCandidateId = action.payload;
     },
+
+    setCandidateVisibility: (state, action: PayloadAction<{ candidateId: string; isVisible: boolean }>) => {
+      const { candidateId, isVisible } = action.payload;
+      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      if (candidate) {
+        candidate.isVisible = isVisible;
+      }
+    },
+    setCandidateOrder: (state, action: PayloadAction<{ candidateId: string; order: number }>) => {
+      const { candidateId, order } = action.payload;
+      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      if (candidate) {
+        candidate.order = order;
+      }
+    },
   },
 });
 
-export const { setCandidateSummaries, setJobId, updateCandidateStatus, setSelectedCandidateId } =
-  candidateSummarySlice.actions;
+export const {
+  setCandidateSummaries,
+  setJobId,
+  updateCandidateStatus,
+  setSelectedCandidateId,
+  setCandidateVisibility,
+  setCandidateOrder,
+} = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };

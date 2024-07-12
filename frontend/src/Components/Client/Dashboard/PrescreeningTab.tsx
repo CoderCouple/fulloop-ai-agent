@@ -15,7 +15,7 @@ import {
   updateCandidateStatus,
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
-import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
+// import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
 
 export interface PreScreeningScores {
@@ -33,10 +33,15 @@ const PrescreeningTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
+    // @ts-ignore
   const [isModalOpen, setIsModalOpen] = useState(false);
+    // @ts-ignore
+
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] =
     useState<CandidateSummary[]>(jobApplications);
+    // @ts-ignore
+
   const [currentScoreType, setCurrentScoreType] = useState<
     keyof PreScreeningScores
   >("subjectMatterExpertise");
@@ -65,19 +70,19 @@ const PrescreeningTab = () => {
     }
   };
 
-  const handleApplyFilter = (filteredScores: number[]) => {
-    // Map filtered scores back to full candidate objects using the current score type
-    const newFilteredData: CandidateSummary[] = filteredScores
-      .map((score) =>
-        filteredData.find(
-          (app) =>
-            app?.evaluationScores.preScreeningScores![currentScoreType] ===
-            score
-        )
-      )
-      .filter((app): app is CandidateSummary => app !== undefined);
-    setFilteredData(newFilteredData); // Update filteredData with filtered results
-  };
+  // const handleApplyFilter = (filteredScores: number[]) => {
+  //   // Map filtered scores back to full candidate objects using the current score type
+  //   const newFilteredData: CandidateSummary[] = filteredScores
+  //     .map((score) =>
+  //       filteredData.find(
+  //         (app) =>
+  //           app?.evaluationScores.preScreeningScores![currentScoreType] ===
+  //           score
+  //       )
+  //     )
+  //     .filter((app): app is CandidateSummary => app !== undefined);
+  //   setFilteredData(newFilteredData); // Update filteredData with filtered results
+  // };
 
   const getPreScreeningScores = (key: keyof PreScreeningScores) => {
     return jobApplications
@@ -348,12 +353,12 @@ const PrescreeningTab = () => {
             ))}
         </tbody>
       </table>
-      <FilterModal
+      {/* <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApplyFilter}
         data={selectedScores} // Pass the selectedScores array instead of jobApplications
-      />
+      /> */}
     </div>
   );
 };

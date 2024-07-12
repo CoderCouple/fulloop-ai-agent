@@ -27,6 +27,7 @@ import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
 import { setCandidateSummaries } from "../Store/candidateSummarySlice";
+import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { useTabPermissions } from "./WhiteList/Permission";
 
 interface CandidateApplicationListProps {
@@ -377,10 +378,22 @@ const CandidateApplicationList: React.FC<
   const dispatch = useDispatch();
   const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
     useTabPermissions();
+  const initialTab = canViewOverall ? "Overall" : "Resume";
+  const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
     setCandidateSummaries(client_redux.candidateSummaries);
-  }, [client_redux]);
+    filterAndSortCandidates(
+      dispatch,
+      client_redux.candidateSummaries,
+      "relevanceToJD",
+      "No Condition",
+      "",
+      "",
+      "ascending"
+    );
+    refreshScores();
+  }, [client_redux, activeTab]);
 
   const [users, setUsers] = useState(usersData);
   // @ts-ignore
@@ -407,8 +420,6 @@ const CandidateApplicationList: React.FC<
     useState<SortableKeys>("resumeScore");
   // @ts-ignore
 
-  const initialTab = canViewOverall ? "Overall" : "Resume";
-  const [activeTab, setActiveTab] = useState(initialTab);
   // @ts-ignore
 
   const handleOpenModal = (scoreType: SortableKeys) => {
@@ -651,6 +662,15 @@ const CandidateApplicationList: React.FC<
       const summaries = await fetchCandidateSummary(job_id);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
+      filterAndSortCandidates(
+        dispatch,
+        client_redux.candidateSummaries,
+        "relevanceToJD",
+        "No Condition",
+        "",
+        "",
+        "ascending"
+      );
       console.log(client_redux);
     } catch (error) {
       console.error("Error generating scores:", error);
