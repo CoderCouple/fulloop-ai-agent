@@ -5,17 +5,18 @@ import questionReducer from "./features/questionSlice";
 import solutionReducer from "./features/solutionSlice";
 import userReducer from "./features/userSlice";
 import userTypeReducer from "./features/userTypeSlice";
+import candidateInterviewDetailReducer from "../Components/Candidate/Prescreen/Redux/candidateInterviewDetailSlice";
 import stateMiddleware from "./stateMiddleware";
 import modeMiddleware from "./modeMiddleware";
 
 // Import other reducers...
 
 export interface State {
-  stateName: string
+  stateName: string;
 }
 
 export interface ExtendedState<T extends State> {
-  state: T;  
+  state: T;
   userId: string;
   sessionId: string;
 }
@@ -28,13 +29,12 @@ const store = configureStore({
     solution: solutionReducer,
     user: userReducer,
     userType: userTypeReducer,
+    candidateInterviewDetail: candidateInterviewDetailReducer,
     // Add other reducers here...
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware()
-  .concat(stateMiddleware)
-  .concat(modeMiddleware)
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(stateMiddleware).concat(modeMiddleware),
 });
-
 
 export default store;
 export type IRootState = ReturnType<typeof store.getState>;
