@@ -27,6 +27,7 @@ import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
 import { setCandidateSummaries } from "../Store/candidateSummarySlice";
+import { useTabPermissions } from "./WhiteList/Permission";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -374,6 +375,8 @@ const CandidateApplicationList: React.FC<
     (state: B2BRootState) => state.candidateSummary.jobId
   );
   const dispatch = useDispatch();
+  const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
+    useTabPermissions();
 
   useEffect(() => {
     setCandidateSummaries(client_redux.candidateSummaries);
@@ -404,7 +407,8 @@ const CandidateApplicationList: React.FC<
     useState<SortableKeys>("resumeScore");
   // @ts-ignore
 
-  const [activeTab, setActiveTab] = useState("Overall");
+  const initialTab = canViewOverall ? "Overall" : "Resume";
+  const [activeTab, setActiveTab] = useState(initialTab);
   // @ts-ignore
 
   const handleOpenModal = (scoreType: SortableKeys) => {
@@ -412,11 +416,13 @@ const CandidateApplicationList: React.FC<
     setOpenModal(true);
   };
   const tabs = [
-    { label: "Overall", value: "Overall" },
-    { label: "Resume", value: "Resume" },
-    { label: "Prescreening", value: "Prescreening" },
-    { label: "Coding", value: "Coding" },
+    { label: "Overall", value: "Overall", canView: canViewOverall },
+    { label: "Resume", value: "Resume", canView: canViewResume },
+    { label: "Prescreening", value: "Prescreening", canView: canViewPrescreen },
+    { label: "Coding", value: "Coding", canView: canViewCoding },
   ];
+
+  const filteredTabs = tabs.filter((tab) => tab.canView);
   // @ts-ignore
 
   const sortUsers = (key: SortableKeys) => {
@@ -692,7 +698,7 @@ const CandidateApplicationList: React.FC<
       <div className="bg-white-50 rounded-md p-4 mt-2">
         {/* Tabs */}
         <div className="flex space-x-8 mb-4">
-          {tabs.map((tab) => (
+          {filteredTabs.map((tab) => (
             <div
               key={tab.value}
               className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
@@ -782,11 +788,14 @@ const CandidateApplicationList: React.FC<
           />
         }
 
-        {activeTab === "Overall" && <OverallTab />}
-
-        {activeTab === "Resume" && <ResumeTab jobId={job_id} />}
-        {activeTab === "Prescreening" && <PrescreeningTab />}
-        {activeTab === "Coding" && <CodingTab />}
+        {canViewOverall && activeTab === "Overall" && <OverallTab />}
+        {canViewResume && activeTab === "Resume" && (
+          <ResumeTab jobId={job_id} />
+        )}
+        {canViewPrescreen && activeTab === "Prescreening" && (
+          <PrescreeningTab />
+        )}
+        {canViewCoding && activeTab === "Coding" && <CodingTab />}
 
         {/* <div className="flex items-center w-1/5 justify-center">
                   <select
