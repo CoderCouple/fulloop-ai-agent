@@ -13,6 +13,7 @@ import resumeReview.prompts.OverallPrompt as OverallPrompt
 import resumeReview.prompts.CertificationPrompt as CertificationPrompt
 import resumeReview.prompts.WorkExperiencePrompt as WorkExperiencePrompt
 import resumeReview.prompts.RelevanceToJDPrompt as RelevanceToJDPrompt
+from docx import Document
 
 app2 = FastAPI()
 
@@ -34,9 +35,9 @@ async def process_resumes(request: ResumeProcessingRequest):
     s3 = boto3.client(
         's3',
         region_name=aws_region,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        aws_session_token=aws_session_token
+        # aws_access_key_id=aws_access_key_id,
+        # aws_secret_access_key=aws_secret_access_key,
+        # aws_session_token=aws_session_token
     )
 
     fileNameAbs = request.filePath+"/"+request.fileName
@@ -49,13 +50,21 @@ async def process_resumes(request: ResumeProcessingRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to list files in S3: {str(e)}")
 
+    # Map file extensions to their corresponding text extraction functions
+    extract_text_functions = {
+        '.pdf': extract_text_from_pdf,
+        '.doc': extract_text_from_doc,
+        '.docx': extract_text_from_doc
+    }
+
     results = []
     for item in response['Contents']:
-        if item['Key'].endswith('.pdf'):
+        file_extension = os.path.splitext(item['Key'])[1].lower()
+        if file_extension in extract_text_functions:
             print(item['Key'])
             obj = s3.get_object(Bucket=request.bucketName, Key=item['Key'])
-            with BytesIO(obj['Body'].read()) as pdf_file:
-                resume_text = extract_text_from_pdf(pdf_file)
+            with BytesIO(obj['Body'].read()) as file_stream:
+                resume_text = extract_text_functions[file_extension](file_stream)
                 if resume_text:
                     api_key = os.getenv("OPENAI_API_KEY")
                     endpoint = os.getenv("OPENAI_ENDPOINT")
@@ -65,6 +74,8 @@ async def process_resumes(request: ResumeProcessingRequest):
                     results.append(final_output)
                 else:
                     results.append({"error": "Failed to extract text", "fileName": item['Key']})
+        else:
+            results.append({"error": "Unsupported file type", "fileName": item['Key']})
 
     return {"result": {"evaluations": results}, "statusCode": 200}
      
@@ -80,6 +91,18 @@ def extract_text_from_pdf(pdf_file):
                     text += extracted_text + "\n"
     except Exception as e:
         print(f"Failed to read PDF file: {e}")
+        return None
+    return text
+
+def extract_text_from_doc(doc_file):
+    """Extracts text from a DOC or DOCX file stream."""
+    text = ""
+    try:
+        document = Document(doc_file)
+        for paragraph in document.paragraphs:
+            text += paragraph.text + "\n"
+    except Exception as e:
+        print(f"Failed to read DOC file: {e}")
         return None
     return text
 
