@@ -15,6 +15,8 @@ import {
   getCodingTabData,
 } from "../api/API";
 import TopBar from "../Dashboard/TopBar";
+
+import { useTabPermissions } from "../Dashboard/WhiteList/Permission";
 import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
 
 const tabs = [
@@ -37,6 +39,8 @@ enum TABS {
 }
 
 const IndividualCandidateSummary = () => {
+  const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
+    useTabPermissions();
   const selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
@@ -73,8 +77,24 @@ const IndividualCandidateSummary = () => {
   const percentageValue =
     ((resumeScore + preScreenScore + codingScore) / 3) * 10;
   const [selectedIcon, setSelectedIcon] = useState(2);
-  const [activeTab, setActiveTab] = useState("Overall");
-  const [activeComparisonTab, setActiveComparisonTab] = useState("Overall");
+  const initialTab = canViewOverall ? "Overall" : "Resume";
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [activeComparisonTab, setActiveComparisonTab] = useState(initialTab);
+
+  const filteredTabs = tabs.filter((tab) => {
+    if (tab.value === "Overall") return canViewOverall;
+    if (tab.value === "Pre Screen") return canViewPrescreen;
+    if (tab.value === "Coding") return canViewCoding;
+    if (tab.value === "Resume") return canViewResume;
+    return false;
+  });
+  const filteredComparisonTabs = comparisonTabs.filter((tab) => {
+    if (tab.value === "Overall") return canViewOverall;
+    if (tab.value === "Pre Screen") return canViewPrescreen;
+    if (tab.value === "Coding") return canViewCoding;
+    if (tab.value === "Resume") return canViewResume;
+    return false;
+  });
 
   const [preScreenDetails, setPreScreenDetails] =
     useState<PreScreenDetails | null>(null);
@@ -295,7 +315,7 @@ const IndividualCandidateSummary = () => {
               <div className="flex space-x-4">
                 <div className="w-3/4 bg-white-50 p-4 rounded-lg">
                   <div className="flex space-x-8 mb-4">
-                    {tabs.map((tab) => (
+                    {filteredTabs.map((tab) => (
                       <div
                         key={tab.value}
                         className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
@@ -439,7 +459,7 @@ const IndividualCandidateSummary = () => {
                       Overall Comparison
                     </div>
                     <div className="flex gap-0 mt-4 text-sm font-semibold leading-5 rounded-lg border border-gray-300 border-solid text-slate-700">
-                      {comparisonTabs.map((tab) => (
+                      {filteredComparisonTabs.map((tab) => (
                         <button
                           key={tab.value}
                           className={`justify-center px-4 py-2.5 whitespace-nowrap bg-white ${
