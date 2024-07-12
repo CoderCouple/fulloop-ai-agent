@@ -1,4 +1,4 @@
 EDUCATION_RATING_OUTPUT_STRUCTURE = {
-        "education": "double",
+        "educationScore": "double",
         "educationSummary": "string"
     }

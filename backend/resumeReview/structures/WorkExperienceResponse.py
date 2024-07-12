@@ -1,4 +1,4 @@
 WORK_EXPERIENCE_RATING_OUTPUT_STRUCTURE = {
-        "workExperience": "double",
+        "workExperienceScore": "double",
         "workExperienceSummary": "string"
     }
