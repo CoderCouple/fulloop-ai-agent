@@ -1,61 +1,3 @@
-from langchain_core.pydantic_v1 import BaseModel as BaseModel_v1, Field
-from pydantic import BaseModel
-from typing import List, Dict
-
-
-class InterviewQuestion(BaseModel):
-    question: str
-    answer: str
-
-class Interview(BaseModel):
-    candidateId: str
-    interview: List[InterviewQuestion]
-
-class JobDetails(BaseModel):
-    jobDescription: str
-    topSkill: str
-
-class EvaluatePrescreenRequest(BaseModel):
-    jobDetails: JobDetails
-    s3Bucket: str
-    s3FilePath: str
-    interviews: List[Interview]
-
-
-# Prescreen LLM output structure
-class Evaluation(BaseModel):
-    score: float
-    feedback: str 
-
-class PrescreenEvaluation(BaseModel):
-    subjectMatterExpertise: Evaluation 
-    primarySkillLevel: Evaluation 
-    resumeAuthenticity: Evaluation 
-    communication: Evaluation 
-    conceptClarity: Evaluation
-
-class PrescreenEvaluation2(BaseModel):
-    evaluation: PrescreenEvaluation
-
-class PrescreenLLMOutput(BaseModel):
-    evaluation: PrescreenEvaluation #= Field(description="Make 'evaluation' a key to an object containing the inner elements")
-    positives: List[str]
-    negatives: List[str]
-    summary: str
-    overallScore: float
-
-# Coding LLM output structure
-class CodingLLMOutput(BaseModel):
-    problemSolving: Evaluation
-    coding: Evaluation
-    timeManagement: Evaluation
-    debugging: Evaluation
-    optimaization: Evaluation
-    communication: Evaluation
-    positives: List[str]
-    negatives: List[str]
-    summary: str 
-    overallScore: float
 
 prescreen_eval_input_format = """The input JSON format is as follows:
 {
@@ -68,16 +10,53 @@ prescreen_eval_input_format = """The input JSON format is as follows:
         },
         ...
     ],
-    "jobDescription": <text>
-    "primarySkill": <text>
+    "jobDescription": <text>,
+    "primarySkill": <text>,
+    "resumeDetails": {
+        "university": <text>,
+        "highestDegree": <text>,
+        "course":[
+            <text>,
+            <text>,
+            <text>,
+            <text>
+        ],
+        "yearsOfWorkExperience": <number>,
+        "workExperience":[
+            {
+                "company": <text>,
+                "location": <text>,
+                "dates": <text>,
+                "jobTitle": <text>,
+                "responsibilities":[
+                    "<text>",
+                    "<text>",
+                    ...
+                ]
+            },
+            ...
+        ],
+        "topSkills":[
+            <text>,
+            <text>,
+            ...
+        ],
+        "certifications":[
+            <text>,
+            <text>,
+            ...
+        ]
+    }
+
 }"""
 
 prescreen_system_prompt = """You are an expert at evaluating pre-screening interviews to filter candidates who have applied
  to a job. In a pre-screening interview, the
  candidate has been asked questions regarding his resume to determine how valid the information in it is. Also, the candidate
  has been asked questions relating to the job description to gauge their fitness for the job. Given the job description,
- questions and the candidate's responses provide a score out of 10 and feedback for the following
- measures: subject matter expertise, primary skill level, resume authenticity, communication and concept clarity.
+ interview questions, the candidate's answers and the candidate's reusme details provide a score out of 10 and feedback
+ for the following measures: subject matter expertise, primary skill level, resume authenticity, communication and
+ concept clarity. Resume details include university, highest earned degree, work experience, top skills and certifications.
  Also provide a list of positives and negatives of the candidate and a summary. Finally, provide an overall score."""
 
 
@@ -110,7 +89,7 @@ prescreen_eval_output_format_1 ={
     "overallScore": "<number>"
 }
 
-prescreen_eval_output_format = """The output JSON format is as follows:
+prescreen_eval_output_format = """The output JSON format is as follows. Strictly adhere to this:
 {
     "evaluation": {
         "subjectMatterExpertise": {
