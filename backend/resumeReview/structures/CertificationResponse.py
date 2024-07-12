@@ -1,4 +1,4 @@
 CERTIFICATIONS_RATING_OUTPUT_STRUCTURE = {
-        "certifications": "double",
+        "certificationsScore": "double",
         "certificationsSummary": "string"
     }
