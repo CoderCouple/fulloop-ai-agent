@@ -22,6 +22,7 @@ class ResumeProcessingRequest(BaseModel):
     filePath: str
     fileName: str
     jobDescription: str
+    examples: list
 
 @app2.post("/evaluateIndividual")
 async def process_resumes(request: ResumeProcessingRequest):
@@ -35,9 +36,9 @@ async def process_resumes(request: ResumeProcessingRequest):
     s3 = boto3.client(
         's3',
         region_name=aws_region,
-        # aws_access_key_id=aws_access_key_id,
-        # aws_secret_access_key=aws_secret_access_key,
-        # aws_session_token=aws_session_token
+        #aws_access_key_id=aws_access_key_id,
+        #aws_secret_access_key=aws_secret_access_key,
+        #aws_session_token=aws_session_token
     )
 
     fileNameAbs = request.filePath+"/"+request.fileName
@@ -58,6 +59,7 @@ async def process_resumes(request: ResumeProcessingRequest):
     }
 
     results = []
+    examples = processExamples(request.examples)
     for item in response['Contents']:
         file_extension = os.path.splitext(item['Key'])[1].lower()
         if file_extension in extract_text_functions:
@@ -68,7 +70,7 @@ async def process_resumes(request: ResumeProcessingRequest):
                 if resume_text:
                     api_key = os.getenv("OPENAI_API_KEY")
                     endpoint = os.getenv("OPENAI_ENDPOINT")
-                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, request.fileName)
+                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, request.fileName, examples)
                     print(process_result)
                     final_output = final_ratings(process_result, request.jobDescription)
                     results.append(final_output)
@@ -106,6 +108,9 @@ def extract_text_from_doc(doc_file):
         return None
     return text
 
+def processExamples(examples):
+    return {}
+
 def remove_prefix_suffix(filename, prefix):
     """Remove the prefix and suffix from the filename."""
     if filename.startswith(prefix):
@@ -142,13 +147,10 @@ def getPromptResponse(prompt_name, prompt_text, resume_text, job_description, en
         return {"prompt_name": prompt_name, "error": "Invalid JSON response"}
 
 
-def process_resume_data(api_key, endpoint, resume_text, job_description, file_name):
+def process_resume_data(api_key, endpoint, resume_text, job_description, file_name, examples):
     """Processes the resume using the OpenAI API with specified prompts."""
-    prompts = generate_prompts()
+    prompts = generate_prompts(examples)
     evaluations = {}
-    feedback = {}
-
-    evaluations["resumeDetails"]= getPromptResponse("resumeDetails", prompts["resume_parsing"], resume_text, job_description, endpoint, api_key)["prompt_response"]
 
    # Use ThreadPoolExecutor to process prompts concurrently
     with concurrent.futures.ThreadPoolExecutor() as executor:
@@ -160,28 +162,53 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
         for future in concurrent.futures.as_completed(future_to_prompt):
             result = future.result()
             if "prompt_response" in result and result["prompt_response"]:
-                print(result["prompt_response"])
+                #print(result["prompt_response"])
                 for item in result["prompt_response"]:
-                    if "resumeDetails" in item:
-                        evaluations["resumeDetails"] = item
-                    else:
-                        if isinstance(item, dict):
-                            for key, value in item.items():
-                                if key.endswith("Match") or key in ["relevanceToJD", "education", "workExperience", "certifications"]:
-                                    feedback[key] = value
+                    print("Item: "+item)
+                    evaluations[item] = result["prompt_response"][item]
             else:
                 evaluations= {"error": result.get("error", "Unknown error"), "fileName": file_name}
 
+    print("evaluation ")
+    print(evaluations)
     processed_data = {
         "fileName": file_name,
-        "resumeDetails": evaluations["resumeDetails"] if evaluations else None,
-        "resumeScores": feedback
+        "resumeDetails": {
+            "name": evaluations["name"] if "name" in evaluations else None,
+            "email": evaluations["email"] if "email" in evaluations else None,
+            "contact": evaluations["contact"] if "contact" in evaluations else None,
+            "university": evaluations["university"] if "university" in evaluations else None,
+            "highestDegree": evaluations["highestDegree"] if "highestDegree" in evaluations else None,
+            "course": evaluations["course"] if "course" in evaluations else None,
+            "workExperience": evaluations["workExperience"] if "workExperience" in evaluations else None,
+            "topSkills": evaluations["topSkills"] if "topSkills" in evaluations else None,
+            "certifications": evaluations["certifications"] if "certifications" in evaluations else None
+        },
+        "resumeScores": {
+            "relevanceToJD": evaluations["relevanceToJDScore"] if "relevanceToJDScore" in evaluations else None,
+            "workExperience": evaluations["workExperienceScore"] if "workExperienceScore" in evaluations else None,
+            "education": evaluations["educationScore"] if "educationScore" in evaluations else None,
+            "certifications": evaluations["certificationsScore"] if "certificationsScore" in evaluations else None,
+            "overall": None
+        },
+        "resumeFeedbacks": {
+            "positives": [],
+            "negatives": [],
+            "overall": None,
+            "relevanceToJD": evaluations["relevanceToJDSummary"] if "relevanceToJDSummary" in evaluations else None,
+            "workExperience": evaluations["workExperienceSummary"] if "workExperienceSummary" in evaluations else None,
+            "education": evaluations["educationSummary"] if "educationSummary" in evaluations else None,
+            "certifications": evaluations["certificationsSummary"] if "certificationsSummary" in evaluations else None,
+            "detailedAnalysis": None
+        }
     }
+    print("Processed data")
+    print(processed_data)
 
     return processed_data
 
 
-def generate_prompts():
+def generate_prompts(examples):
     return {
   "resume_parsing": json.dumps(ResumeParsingPrompt.RESUME_PARSING_PROMPT),
 
@@ -209,7 +236,7 @@ def generate_prompts():
         "Education and Certifications Match": 1.00,
         "Major Area Match": 1.00
       }
-      “relevanceToJDsummary”: “The candidate does not have any relevance to the job description.”
+      “relevanceToJDSummary”: “The candidate does not have any relevance to the job description.”
     }
 
     Example 2: Moderate Relevance (3.0/10 Match)
@@ -234,7 +261,7 @@ def generate_prompts():
         "Education and Certifications Match": 3.00,
         "Major Area Match": 3.00
       }
-      “relevanceToJDsummary”: “The candidate has a very minimal relevance to the job description as the skillsets and experience mentioned do not map to the job description. The candidate has experience in Python instead.”
+      “relevanceToJDSummary”: “The candidate has a very minimal relevance to the job description as the skillsets and experience mentioned do not map to the job description. The candidate has experience in Python instead.”
     }
 
     Example 3: High Relevance (7.0/10 Match)
@@ -259,7 +286,7 @@ def generate_prompts():
         "Education and Certifications Match": 7.00,
         "Major Area Match": 8.00
       }
-      “relevanceToJDsummary”: “The candidate has a very high relevance to the job description as the skillsets and experience mentioned match the requirements for the job.”
+      “relevanceToJDSummary”: “The candidate has a very high relevance to the job description as the skillsets and experience mentioned match the requirements for the job.”
     }
 
     Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
@@ -402,66 +429,7 @@ def generate_prompts():
 def final_ratings(data, job_description):
     """This function takes the processed data and returns the output from another function."""
     # Construct the prompt using the provided template
-    prompt = json.dumps(OverallPrompt.getOverallRatingPrompt(job_description)) + '''
-      1 example JSON output is as follows:
-
-      {
-          "fileName": "filename1",
-          "resumeDetails": {
-              "name": "name1",
-              "email": "email1",
-              "contact": "contact1",
-              "university": "university1",
-              "highestDegree": "highestDegree1",
-              "course": [
-                  "course1-1",
-                  "course1-2"
-              ],
-              "workExperience": [
-                  
-                      {
-                          "company": "company1",
-                          "dates": "dates1",
-                          "jobTitle": "jobTitle1",
-                          "responsibilities": [
-                              "responsibility1-1",
-                              "responsibility1-2"
-                          ]
-                      }
-                  
-              ],
-              "topSkills": [
-                  "skill1-1",
-                  "skill1-2"
-              ],
-              "certifications": []
-          },
-          "resumeScores": {
-              "workExperience": 8.5,
-              "certifications": 5.6,
-              "relevanceToJD": 8.25,
-              "overall": 8.5
-          },
-          "resumeFeedbacks": {
-              "positives": [
-                  "Strong educational background",
-                  "Progressive work experience with increasing responsibilities",
-                  "Expertise in multiple programming languages and frameworks",
-                  "Experience in mentoring and task management"
-              ],
-              "negatives": [
-                  "Lack of certifications",
-                  "No specific mention of React experience"
-              ],
-              "overall": "Candidate 1 has a robust educational background and extensive work experience in software engineering. The roles showcase progressive responsibility and leadership, indicating strong technical and managerial skills. The lack of certifications is noted but not detrimental considering the breadth of practical experience.",
-              "relevanceToJD": "Highly relevant skills and experience for the job description.",
-              "education": "Strong educational background with relevant courses.",
-              "workExperience": "Extensive experience with progressive responsibilities.",
-              "certifications": "No certifications listed.",
-              "detailedAnalysis": "Candidate 1 has a solid educational background with a Master of Computer Science degree from a reputable university. Possesses extensive work experience, demonstrating growth from an intern to a senior software engineer. Work includes designing high-scale systems, implementing critical features, and mentoring junior developers, indicating strong technical and leadership skills. Top skills are highly relevant to the job description, making a strong candidate for senior software engineering roles."
-          }
-      }
-      '''
+    prompt = json.dumps(OverallPrompt.getOverallRatingPrompt(job_description)) 
 
     print("Processed data")
     print(data)
