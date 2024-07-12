@@ -1,3 +1,4 @@
+import concurrent.futures
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import os
@@ -58,14 +59,14 @@ async def process_resumes(request: ResumeProcessingRequest):
                 if resume_text:
                     api_key = os.getenv("OPENAI_API_KEY")
                     endpoint = os.getenv("OPENAI_ENDPOINT")
-                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, fileNameAbs)
+                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, request.fileName)
                     print(process_result)
                     final_output = final_ratings(process_result, request.jobDescription)
                     results.append(final_output)
                 else:
                     results.append({"error": "Failed to extract text", "fileName": item['Key']})
 
-    return {"result": {"evaluations": results}}
+    return {"result": {"evaluations": results}, "statusCode": 200}
      
 
 def extract_text_from_pdf(pdf_file):
@@ -93,65 +94,75 @@ def remove_prefix_suffix(filename, prefix):
 
     return filename
 
+def getPromptResponse(prompt_name, prompt_text, resume_text, job_description, endpoint, api_key):
+    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
+
+    messages = [
+        {"role": "system", "content": prompt_text},
+        {"role": "user", "content": resume_text},
+        {"role": "user", "content": job_description}
+    ]
+    payload = {'model': 'gpt-4-turbo', 'messages': messages, 'max_tokens': 1500, 'response_format': {'type': 'json_object'}}
+    try:
+        response = requests.post(endpoint, headers=headers, json=payload)
+        response.raise_for_status()
+        api_result = response.json()
+        content = api_result['choices'][0]['message']['content'].strip()
+        if content:
+            prompt_response = json.loads(content)
+            return {"prompt_name": prompt_name, "prompt_response": prompt_response}
+        else:
+            return {"prompt_name": prompt_name, "prompt_response": None}
+    except requests.exceptions.RequestException as e:
+        return {"prompt_name": prompt_name, "error": str(e)}
+    except json.JSONDecodeError as e:
+        return {"prompt_name": prompt_name, "error": "Invalid JSON response"}
+
+
 def process_resume_data(api_key, endpoint, resume_text, job_description, file_name):
     """Processes the resume using the OpenAI API with specified prompts."""
-    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
     prompts = generate_prompts()
-    evaluations = []
-    scores = {}
+    evaluations = {}
+    feedback = {}
 
-    for prompt_name, prompt_text in prompts.items():
-        messages = [
-            {"role": "system", "content": prompt_text},
-            {"role": "user", "content": resume_text},
-            {"role": "user", "content": job_description}
-        ]
-        payload = {'model': 'gpt-4-turbo', 'messages': messages, 'max_tokens': 1500, 'response_format': {'type': 'json_object'}}
+    evaluations["resumeDetails"]= getPromptResponse("resumeDetails", prompts["resume_parsing"], resume_text, job_description, endpoint, api_key)["prompt_response"]
 
-        try:
-            response = requests.post(endpoint, headers=headers, json=payload)
-            response.raise_for_status()
-            api_result = response.json()
+   # Use ThreadPoolExecutor to process prompts concurrently
+    with concurrent.futures.ThreadPoolExecutor() as executor:
+        future_to_prompt = {
+            executor.submit(getPromptResponse, name, text, resume_text, job_description, endpoint, api_key): name 
+            for name, text in prompts.items()
+        }        
 
-            #print(api_result)
-            content = api_result['choices'][0]['message']['content'].strip()
-
-            print(content)
-
-            if content:
-                resume_details = json.loads(content)
-                #if isinstance(resume_details, list):
-                evaluations.append({"resumeDetails": resume_details})
-                print("Eval: " + content)
-
-                for item in resume_details:
-                    if isinstance(item, dict):
-                        for key, value in item.items():
-                            if key.endswith("Match") or key in ["relevanceToJD", "education", "workExperience", "certifications"]:
-                                scores[key] = value
-
-        except requests.exceptions.RequestException as e:
-            print(f"Error calling API for {prompt_name}: {e}")
-            evaluations.append({"error": str(e), "fileName": file_name})
-        except json.JSONDecodeError as e:
-            print(f"JSON parsing error: {e}")
-            evaluations.append({"error": "Invalid JSON response", "fileName": file_name})
+        for future in concurrent.futures.as_completed(future_to_prompt):
+            result = future.result()
+            if "prompt_response" in result and result["prompt_response"]:
+                print(result["prompt_response"])
+                for item in result["prompt_response"]:
+                    if "resumeDetails" in item:
+                        evaluations["resumeDetails"] = item
+                    else:
+                        if isinstance(item, dict):
+                            for key, value in item.items():
+                                if key.endswith("Match") or key in ["relevanceToJD", "education", "workExperience", "certifications"]:
+                                    feedback[key] = value
+            else:
+                evaluations= {"error": result.get("error", "Unknown error"), "fileName": file_name}
 
     processed_data = {
         "fileName": file_name,
-        "resumeDetails": evaluations[0].get("resumeDetails") if evaluations else None,
-        "resumeScores": scores
+        "resumeDetails": evaluations["resumeDetails"] if evaluations else None,
+        "resumeScores": feedback
     }
 
     return processed_data
-    
 
 
 def generate_prompts():
     return {
   "resume_parsing": json.dumps(ResumeParsingPrompt.RESUME_PARSING_PROMPT),
 
-  "relevance_to_jd":  RelevanceToJDPrompt.RELEVANCE_TO_JD_PROMPT + """
+  "relevance_to_jd": json.dumps(RelevanceToJDPrompt.RELEVANCE_TO_JD_PROMPT) + """
     Take the below 3 examples to establish a baseline on how to evaluate each resume to generate ratings.
     Example 1: Low Relevance (1/10 Match)
     Input:
@@ -450,8 +461,9 @@ def final_ratings(data, job_description):
         response.raise_for_status()
         api_result = response.json()
         print("Api result: ")
-        print(api_result)
+        #print(api_result)
         content = api_result['choices'][0]['message']['content'].strip()
+        print(content)
         result_data = json.loads(content)
         return result_data
 
