@@ -188,3 +188,14 @@ export const generateCodingScores = async (jobId: string) => {
     throw new Error(`Failed to generate scores: ${error.message}`);
   }
 };
+
+export const fetchResume = async (candidateId: string, jobId: string) => {
+  const response = await axios.get(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
+  params: {
+    jobId: jobId,
+    candidateId: candidateId,
+  },
+});
+return response;
+}
+
