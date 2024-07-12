@@ -1,10 +1,18 @@
 import { useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import CodingMetric from "../CodingTab/CodingMetric";
+import { useEffect, useState } from "react";
+import { fetchResume } from "../../api/API";
 
 const IndividualResumeTab = () => {
+  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+
   const selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
+  );
+
+  const selectedJobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
   );
 
   const candidate = useSelector(
@@ -42,7 +50,6 @@ const IndividualResumeTab = () => {
     },
   ];
 
-  // Function to get the formatted work experience string
   const getFormattedWorkExperience = () => {
     if (candidate?.candidateDetails.resumeDetails.workExperience) {
       return candidate.candidateDetails.resumeDetails.workExperience
@@ -54,6 +61,19 @@ const IndividualResumeTab = () => {
     }
     return "";
   };
+
+  useEffect(() => {
+    const fetchPreSignedUrl = async () => {
+      try {
+        const response = await fetchResume(selectedCandidateId, selectedJobId);
+        setResumeUrl(response.data.result.preSignedUrl);
+      } catch (error) {
+        console.error("Error fetching pre-signed URL", error);
+      }
+    };
+
+    fetchPreSignedUrl();
+  }, [selectedCandidateId, selectedJobId]);
 
   return (
     <div>
@@ -96,11 +116,19 @@ const IndividualResumeTab = () => {
           </div>
         </div>
 
-        {/* Resume Scores Section */}
-
         {/* Resume Viewer Section */}
         <div className="bg-white-50 p-4 rounded-lg mt-5">
           <h3 className="text-xl font-semibold mb-4">Resume</h3>
+          {resumeUrl ? (
+            <iframe
+              src={resumeUrl}
+              width="100%"
+              height="600px"
+              title="Resume"
+            ></iframe>
+          ) : (
+            <p>Loading...</p>
+          )}
         </div>
       </div>
     </div>

@@ -26,13 +26,6 @@ const tabs = [
   { name: "Resume", value: "Resume" },
 ];
 
-const comparisonTabs = [
-  { name: "Overall", value: "Overall" },
-  { name: "Pre Screen", value: "Pre Screen" },
-  { name: "Coding", value: "Coding" },
-  { name: "Resume", value: "Resume" },
-];
-
 enum TABS {
   RESUME = "Resume",
   CODING = "Coding",
@@ -79,16 +72,8 @@ const IndividualCandidateSummary = () => {
   const [selectedIcon, setSelectedIcon] = useState(2);
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [activeComparisonTab, setActiveComparisonTab] = useState(initialTab);
 
   const filteredTabs = tabs.filter((tab) => {
-    if (tab.value === "Overall") return canViewOverall;
-    if (tab.value === "Pre Screen") return canViewPrescreen;
-    if (tab.value === "Coding") return canViewCoding;
-    if (tab.value === "Resume") return canViewResume;
-    return false;
-  });
-  const filteredComparisonTabs = comparisonTabs.filter((tab) => {
     if (tab.value === "Overall") return canViewOverall;
     if (tab.value === "Pre Screen") return canViewPrescreen;
     if (tab.value === "Coding") return canViewCoding;
@@ -325,7 +310,6 @@ const IndividualCandidateSummary = () => {
                         }`}
                         onClick={() => {
                           setActiveTab(tab.value);
-                          setActiveComparisonTab(tab.value);
                         }}
                       >
                         <span>{tab.name}</span>
@@ -450,45 +434,6 @@ const IndividualCandidateSummary = () => {
                       </div>
                     </div>
                   )}
-                </div>
-
-                {/* Overall Comparison */}
-                <div className="flex flex-col pt-3.5 bg-white-50 rounded-lg max-w-[375px]">
-                  <div className="flex flex-col px-4 pb-6 w-full">
-                    <div className="text-lg font-semibold leading-7 text-gray-900">
-                      Overall Comparison
-                    </div>
-                    <div className="flex gap-0 mt-4 text-sm font-semibold leading-5 rounded-lg border border-gray-300 border-solid text-slate-700">
-                      {filteredComparisonTabs.map((tab) => (
-                        <button
-                          key={tab.value}
-                          className={`justify-center px-4 py-2.5 whitespace-nowrap bg-white ${
-                            activeComparisonTab === tab.value
-                              ? "text-primary-700 bg-primary-700 bg-opacity-10"
-                              : "border-r border-gray-300 border-solid"
-                          } ${
-                            tab.value === "Resume" ? "flex-1 rounded-r-lg" : ""
-                          }`}
-                          onClick={() => setActiveComparisonTab(tab.value)}
-                        >
-                          {tab.name}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="flex gap-2 py-0.5 mt-6">
-                      <div className="text-xs leading-5 text-right text-slate-700">
-                        10
-                      </div>
-                      <div className="flex flex-col flex-1 justify-center my-auto">
-                        <div className="shrink-0 h-px bg-gray-100 border border-gray-100 border-solid" />
-                      </div>
-                    </div>
-                    <img
-                      loading="lazy"
-                      srcSet="https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=100 100w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=200 200w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=400 400w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=800 800w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1200 1200w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=1600 1600w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&width=2000 2000w, https://cdn.builder.io/api/v1/image/assets/TEMP/e59460449ea695640691ffd568d82507d0835a4426ef523d37ee9af0f3ec5b73?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
-                      className="z-10 w-full rounded-xl aspect-[2.17]"
-                    />
-                  </div>
                 </div>
               </div>
 
