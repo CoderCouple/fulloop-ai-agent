@@ -9,7 +9,9 @@ export enum PATHS {
   FEEDBACK = "/feedback",
   QUESTION = "/prescreen",
   SIGN_IN_CHOICE = "/sign-in-choice",
+  CLIENT_HOME = "/client-home",
   INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page",
+  CANDIDATES_SUMMARY = "/candidates-summary",
 }
 
 export type StatusToProgress = {
