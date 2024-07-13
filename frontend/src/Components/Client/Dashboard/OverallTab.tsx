@@ -10,7 +10,8 @@ import {
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { renderScore, renderStatus } from "./utils";
-// import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
+import axios from "axios";
+import { BACKEND_API_BASE_URL } from "../api/API";
 
 export interface OverallScores {
   resumeOverall: number | null;
@@ -24,24 +25,38 @@ const OverallTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
-    // @ts-ignore
+  const jobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
+  );
+  // @ts-ignore
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-    // @ts-ignore
+  // @ts-ignore
 
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] =
     useState<CandidateSummary[]>(jobApplications);
-    // @ts-ignore
+  // @ts-ignore
 
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof OverallScores>("resumeOverall");
   const navigate = useNavigate();
   const dispatch = useDispatch<B2BAppDispatch>();
 
-  const handlePick = () => {
-    const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
-    window.open(pdfPath, "_blank");
+  const handlePick = async (candidateId: string) => {
+    // const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
+    try {
+      const response = await axios.get<{
+        result: { preSignedUrl: string };
+        statusCode: number;
+      }>(
+        `${BACKEND_API_BASE_URL}/resume/preSignedUrl?jobId=${jobId}&candidateId=${candidateId}`
+      );
+      window.open(response.data.result.preSignedUrl, "_blank");
+    } catch (error) {
+      console.log(error);
+      throw new Error("Failed to get resume url");
+    }
   };
 
   useEffect(() => {
@@ -124,7 +139,7 @@ const OverallTab = () => {
             <th className="p-2 text-left">
               <input type="checkbox" className="mr-2" /> Name
             </th>
-            <th className="p-2 text-center">Job Title</th>
+            {/* <th className="p-2 text-center">Job Title</th> */}
             <th className="p-2 text-center relative">
               Resume{" "}
               <Bars3Icon
@@ -218,10 +233,9 @@ const OverallTab = () => {
                   </span>
                 </div>
               </td>
-              <td className="p-2 text-center align-middle">
+              {/* <td className="p-2 text-center align-middle">
                 Software Engineer{" "}
-                {/* Replace with actual job title if available */}
-              </td>
+              </td> */}
               <td className="p-2 text-center align-middle">
                 <div className="flex justify-center items-center">
                   <HoverModal
@@ -280,7 +294,9 @@ const OverallTab = () => {
               <td className="p-2 text-center flex justify-center items-center">
                 <FolderArrowDownIcon
                   className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                  onClick={handlePick}
+                  onClick={() =>
+                    handlePick(application.candidateDetails.candidateId)
+                  }
                 />
               </td>
             </tr>
