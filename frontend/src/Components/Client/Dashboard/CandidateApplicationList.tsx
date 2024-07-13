@@ -664,12 +664,12 @@ const CandidateApplicationList: React.FC<
                 Generate Scores
               </button>
             )} */}
-            {/* <button
+            <button
               onClick={refreshScores}
               className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
             >
               Refresh
-            </button> */}
+            </button>
           </div>
 
           {/* toggle icon */}

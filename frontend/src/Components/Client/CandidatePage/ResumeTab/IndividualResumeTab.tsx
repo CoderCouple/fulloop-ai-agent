@@ -106,8 +106,9 @@ const IndividualResumeTab = () => {
           <div className="grid grid-cols-2 gap-4 text-gray-600">
             <div className="font-semibold text-gray-500">Work Experience</div>
             <div>
-              {candidate?.candidateDetails.workExperience}
-              {" years"}
+              {candidate?.candidateDetails.workExperience
+                ? `${candidate.candidateDetails.workExperience} years`
+                : "-"}
             </div>
 
             <div className="font-semibold text-gray-500">
