@@ -39,10 +39,10 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
     },
   ];
 
-  const bottomIcons = [
-    { id: IconEnum.ICON5, src: "/assets/Sidebar_Icon5.svg", alt: "Icon 5" },
-    { id: IconEnum.ICON6, src: "/assets/Sidebar_Icon6.svg", alt: "Icon 6" },
-  ];
+  // const bottomIcons = [
+  //   { id: IconEnum.ICON5, src: "/assets/Sidebar_Icon5.svg", alt: "Icon 5" },
+  //   { id: IconEnum.ICON6, src: "/assets/Sidebar_Icon6.svg", alt: "Icon 6" },
+  // ];
 
   const iconSelected = (iconId: number) => {
     if (iconId === IconEnum.ICON1) {
@@ -106,7 +106,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
         ))}
       </div>
 
-      <div className="flex flex-col">
+      {/* <div className="flex flex-col">
         {bottomIcons.map((icon) => (
           <button
             key={icon.id}
@@ -115,7 +115,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
             <img src={icon.src} alt={icon.alt} className="-mb-8 w-6 " />
           </button>
         ))}
-      </div>
+      </div> */}
     </div>
   );
 };
