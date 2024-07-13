@@ -8,9 +8,11 @@ RESUME_PARSING_PROMPT = f"""
     - university: What is the name of the university attended by the candidate?
     - highestDegree: What is the highest degree obtained by the candidate?
     - course: What courses did the candidate undertake?
+    - yearsOfWorkExperience: What is the total experience rounded to 2 decimals representing in years and months. This calculation for this field should be accurate
     - workExperience: List the companies the candidate has worked for, including start and end dates, job titles, and key responsibilities.
     - topSkills: What are the top skills mentioned in the resume?
     - certifications: What certifications does the candidate have?
+
 
     Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
 

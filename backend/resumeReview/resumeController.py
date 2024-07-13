@@ -36,9 +36,9 @@ async def process_resumes(request: ResumeProcessingRequest):
     s3 = boto3.client(
         's3',
         region_name=aws_region,
-        #aws_access_key_id=aws_access_key_id,
-        #aws_secret_access_key=aws_secret_access_key,
-        #aws_session_token=aws_session_token
+        aws_access_key_id=aws_access_key_id,
+        aws_secret_access_key=aws_secret_access_key,
+        aws_session_token=aws_session_token
     )
 
     fileNameAbs = request.filePath+"/"+request.fileName
@@ -180,6 +180,7 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             "university": evaluations["university"] if "university" in evaluations else None,
             "highestDegree": evaluations["highestDegree"] if "highestDegree" in evaluations else None,
             "course": evaluations["course"] if "course" in evaluations else None,
+            "yearsOfWorkExperience": evaluations["yearsOfWorkExperience"] if "yearsOfWorkExperience" in evaluations else None,
             "workExperience": evaluations["workExperience"] if "workExperience" in evaluations else None,
             "topSkills": evaluations["topSkills"] if "topSkills" in evaluations else None,
             "certifications": evaluations["certifications"] if "certifications" in evaluations else None
@@ -198,8 +199,7 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             "relevanceToJD": evaluations["relevanceToJDSummary"] if "relevanceToJDSummary" in evaluations else None,
             "workExperience": evaluations["workExperienceSummary"] if "workExperienceSummary" in evaluations else None,
             "education": evaluations["educationSummary"] if "educationSummary" in evaluations else None,
-            "certifications": evaluations["certificationsSummary"] if "certificationsSummary" in evaluations else None,
-            "detailedAnalysis": None
+            "certifications": evaluations["certificationsSummary"] if "certificationsSummary" in evaluations else None
         }
     }
     print("Processed data")
@@ -454,9 +454,15 @@ def final_ratings(data, job_description):
         print("Api result: ")
         #print(api_result)
         content = api_result['choices'][0]['message']['content'].strip()
+        #for item in content:
+            #print(item)
         print(content)
         result_data = json.loads(content)
-        return result_data
+        data["resumeScores"]["overall"] = result_data["overallScore"] if "overallScore" in result_data else None
+        data["resumeFeedbacks"]["overall"] = result_data["overallEvaluation"] if "overallEvaluation" in result_data else None
+        data["resumeFeedbacks"]["positives"] = result_data["positives"] if "positives" in result_data else None
+        data["resumeFeedbacks"]["negatives"] = result_data["negatives"] if "negatives" in result_data else None
+        return data
 
     except requests.exceptions.RequestException as e:
         print(f"Error calling API: {e}")

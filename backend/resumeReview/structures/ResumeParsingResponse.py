@@ -2,7 +2,7 @@ RESUME_PARSING_OUTPUT_STRUCTURE = {
         "name": "full name of the candidate",
         "email": "candidate's email address",
         "contact": "candidate's contact number",
-        "university": "name of the university attended by the candidate",
+        "university": "name of the universities attended by the candidate in a comma separated list",
         "highestDegree": "highest degree obtained by the candidate",
         "course": [
             "courses undertaken by the candidate"
@@ -17,6 +17,7 @@ RESUME_PARSING_OUTPUT_STRUCTURE = {
                 ]
             }
         ],
+        "yearsOfWorkExperience": "total years and months of experience in a double",
         "topSkills": [
             "top skills mentioned in the resume"
         ],
