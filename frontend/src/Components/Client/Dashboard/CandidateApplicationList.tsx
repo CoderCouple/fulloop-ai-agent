@@ -27,8 +27,10 @@ import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
 import { setCandidateSummaries } from "../Store/candidateSummarySlice";
-import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { useTabPermissions } from "./WhiteList/Permission";
+import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
+import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
+import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -378,6 +380,7 @@ const CandidateApplicationList: React.FC<
   const dispatch = useDispatch();
   const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
     useTabPermissions();
+
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
 
@@ -431,6 +434,8 @@ const CandidateApplicationList: React.FC<
     { label: "Resume", value: "Resume", canView: canViewResume },
     { label: "Prescreening", value: "Prescreening", canView: canViewPrescreen },
     { label: "Coding", value: "Coding", canView: canViewCoding },
+    { label: "Shortlisted", value: "Shortlisted", canView: canViewResume },
+    { label: "Rejected", value: "Rejected", canView: canViewResume },
   ];
 
   const filteredTabs = tabs.filter((tab) => tab.canView);
@@ -816,6 +821,8 @@ const CandidateApplicationList: React.FC<
           <PrescreeningTab />
         )}
         {canViewCoding && activeTab === "Coding" && <CodingTab />}
+        {activeTab === "Shortlisted" && <ShortlistedTab jobId={job_id} />}
+        {activeTab === "Rejected" && <RejectedTab jobId={job_id} />}
 
         {/* <div className="flex items-center w-1/5 justify-center">
                   <select

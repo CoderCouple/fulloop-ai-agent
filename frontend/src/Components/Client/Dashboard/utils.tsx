@@ -56,6 +56,10 @@ export const renderStatus = (status: string): JSX.Element => {
       bgColor = "bg-green-100";
       textColor = "text-green-500";
       break;
+    case "SHORTLISTED":
+      bgColor = "bg-yellow-100";
+      textColor = "text-yellow-500";
+      break;
     case "REJECTED":
       bgColor = "bg-red-100";
       textColor = "text-red-500";
@@ -89,6 +93,8 @@ export const getStatusStyles = (status: string): string => {
       return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
     case "HIRED":
       return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
+    case "SHORTLISTED":
+      return "bg-yellow-100 text-yellow-500 cursor-pointer outline-none w-full";
     case "REJECTED":
       return "bg-red-100 text-red-500 cursor-pointer outline-none w-full";
     default:
@@ -96,11 +102,16 @@ export const getStatusStyles = (status: string): string => {
   }
 };
 
+// export const statusOptions: Record<string, string[]> = {
+//   RESUME_REVIEWED: ["PRE_SCREEN_REQUESTED", "REJECTED"],
+//   PRE_SCREEN_COMPLETED: ["CODING_INTERVIEW_REQUESTED", "REJECTED"],
+//   CODING_INTERVIEW_COMPLETED: ["HIRED", "REJECTED"],
+//   REJECTED: [],
+// };
 export const statusOptions: Record<string, string[]> = {
-  RESUME_REVIEWED: ["PRE_SCREEN_REQUESTED", "REJECTED"],
-  PRE_SCREEN_COMPLETED: ["CODING_INTERVIEW_REQUESTED", "REJECTED"],
-  CODING_INTERVIEW_COMPLETED: ["HIRED", "REJECTED"],
-  REJECTED: [],
+  RESUME_REVIEWED: ["SHORTLISTED", "REJECTED"],
+  SHORTLISTED: ["RESUME_REVIEWED", "REJECTED"],
+  REJECTED: ["RESUME_REVIEWED", "SHORTLISTED"],
 };
 
 export const formatStatusDisplay = (status: string): string => {
@@ -121,6 +132,8 @@ export const formatStatusDisplay = (status: string): string => {
       return "Hired";
     case "REJECTED":
       return "Rejected";
+    case "SHORTLISTED":
+      return "Shortlisted";
     default:
       return status;
   }
