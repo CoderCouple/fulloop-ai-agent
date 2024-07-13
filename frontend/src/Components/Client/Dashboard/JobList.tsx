@@ -19,6 +19,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { postBulkUpload } from "../api/API";
 import { B2BRootState } from "../b2bStore";
 import { setJobId } from "../Store/candidateSummarySlice";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -31,6 +33,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   // @ts-ignore
   const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
   const client_redux = useSelector((state: B2BRootState) => state.client);
+  const navigate = useNavigate();
   console.log(client_redux);
 
   //@ts-ignore
@@ -136,6 +139,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   );
 
   const handleJobClick = (jobId: string) => {
+    navigate(PATHS.CANDIDATES_SUMMARY)
     dispatch(setJobId(jobId));
     setSelectedIcon(2);
     console.log(jobIdCheck.jobId);

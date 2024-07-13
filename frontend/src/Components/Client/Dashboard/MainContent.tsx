@@ -2,8 +2,9 @@ import Button from "@src/Shared/Button/Button";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import JoditEditor from "jodit-react";
 import JobList from "./JobList";
-import CandidateApplicationList from "./CandidateApplicationList";
 import Stepper from "../Common/Stepper/Stepper";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 interface MainContentProps {
   selectedIcon: number;
@@ -40,6 +41,7 @@ const MainContent: React.FC<MainContentProps> = ({
   const [exact, setExact] = useState("");
   const [startingAt, setStartingAt] = useState("");
   const [upTo, setUpTo] = useState("");
+  const navigate = useNavigate();
   const handleNextStep = () => {
     if (!formOneValid) {
       setIsFormInValid(true);
@@ -713,16 +715,8 @@ const MainContent: React.FC<MainContentProps> = ({
           </div>
         );
       case 2:
-        return (
-          <div>
-            <div>
-              <CandidateApplicationList
-                selectedIcon={selectedIcon}
-                setSelectedIcon={setSelectedIcon}
-              />
-            </div>
-          </div>
-        );
+        navigate(PATHS.CANDIDATES_SUMMARY);
+        return;
       case 3:
         return (
           <div className="">

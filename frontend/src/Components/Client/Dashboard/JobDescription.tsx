@@ -1,21 +1,21 @@
-import { useState } from "react";
-import TopBar from "./TopBar";
-import SideBar from "@src/Shared/SideBar/SideBar";
 import MainContent from "./MainContent";
 
-export default function JobDescription() {
-  const [selectedIcon, setSelectedIcon] = useState(1);
+interface JobDescriptionProps {
+  selectedIcon: number,
+  setSelectedIcon: (iconId: number) => void;
+}
+
+const JobDescription: React.FC<JobDescriptionProps> = ({ selectedIcon, setSelectedIcon }) => {
 
   return (
-    <div className="h-screen flex flex-col scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
-      <TopBar />
+    <div className="h-screen flex flex-col ">
       <div className="flex flex-1 overflow-hidden">
-        <div className="sticky top-0 h-screen">
+        {/* <div className="sticky top-0 h-screen">
           <SideBar
             selectedIcon={selectedIcon}
             setSelectedIcon={setSelectedIcon}
           />
-        </div>
+        </div> */}
         <div className="flex-1 overflow-y-auto">
           <MainContent
             selectedIcon={selectedIcon}
@@ -26,3 +26,5 @@ export default function JobDescription() {
     </div>
   );
 }
+
+export default JobDescription

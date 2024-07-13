@@ -720,7 +720,7 @@ const CandidateApplicationList: React.FC<
           </h1>
         </div>
       </div> */}
-      <div className="bg-white-50 rounded-md p-4 mt-2">
+      <div className="bg-white-50 rounded-md p-4 m-2">
         {/* Tabs */}
         <div className="flex space-x-8 mb-4">
           {filteredTabs.map((tab) => (

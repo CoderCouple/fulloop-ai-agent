@@ -6,7 +6,6 @@ import IndividualCandidatePreScreen, {
   FeedbackText,
 } from "./IndividualCandidatePreScreen";
 import { B2BRootState } from "../b2bStore";
-import SideBar from "@src/Shared/SideBar/SideBar";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import OverallSummary from "../Dashboard/OverallSummary";
 import {
@@ -14,7 +13,6 @@ import {
   fetchPreScreenDetails,
   getCodingTabData,
 } from "../api/API";
-import TopBar from "../Dashboard/TopBar";
 
 import { useTabPermissions } from "../Dashboard/WhiteList/Permission";
 import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
@@ -69,7 +67,6 @@ const IndividualCandidateSummary = () => {
 
   const percentageValue =
     ((resumeScore + preScreenScore + codingScore) / 3) * 10;
-  const [selectedIcon, setSelectedIcon] = useState(2);
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
 
@@ -203,12 +200,8 @@ const IndividualCandidateSummary = () => {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <TopBar />
       <div className="flex">
-        <SideBar
-          selectedIcon={selectedIcon}
-          setSelectedIcon={setSelectedIcon}
-        />
+        
         <div className="container mx-auto p-4 flex-1">
           <div className="flex space-x-4">
             <div className="h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] w-[17em]">
