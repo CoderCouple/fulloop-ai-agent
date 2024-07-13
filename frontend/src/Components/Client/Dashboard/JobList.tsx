@@ -5,13 +5,11 @@ import {
 } from "@heroicons/react/20/solid";
 
 import {
-  CurrencyDollarIcon,
-  DocumentDuplicateIcon,
   MapPinIcon,
-  PlusCircleIcon,
   BriefcaseIcon,
+  CalendarDaysIcon,
+  FlagIcon,
 } from "@heroicons/react/24/outline";
-import Button from "@src/Shared/Button/Button";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 // import { setJobId } from "@src/client/redux/candidateSummarySlice";
 import { useEffect, useRef, useState } from "react";
@@ -28,31 +26,18 @@ interface JobListProps {
 }
 
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
-  // @ts-ignore
-
-  // @ts-ignore
   const [bulkUploadJobId, setBulkUploadJobId] = useState<string | null>(null);
   const client_redux = useSelector((state: B2BRootState) => state.client);
   const navigate = useNavigate();
-  console.log(client_redux);
 
-  //@ts-ignore
-  const [jobsData, setJobsData] = useState<JobDetails[]>([]);
   const dispatch = useDispatch();
 
-  // useEffect(() => {
-  //   setJobsData(jobDetails);
-  // }, [jobDetails]);
-  //console.log(jobDetails);
   const [jobs, setJobs] = useState(client_redux.jobDetails);
-  //@ts-ignore
-  const [activeJobs, setActiveJobs] = useState(jobs.length);
+  const activeJobs = jobs.length;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {}, [jobs]);
 
   const toggleBulkUploadDropdown = (jobId: string) => {
     setBulkUploadJobId((prevJobId) => (prevJobId === jobId ? null : jobId));
@@ -130,16 +115,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   }, []);
 
   const jobClicked = jobs.find((job) => job.id === activeJobId);
-
-  const formatSalary = (salary: number) => {
-    return salary.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  };
   const jobIdCheck = useSelector(
     (state: B2BRootState) => state.candidateSummary
   );
 
   const handleJobClick = (jobId: string) => {
-    navigate(PATHS.CANDIDATES_SUMMARY)
+    navigate(PATHS.CANDIDATES_SUMMARY);
     dispatch(setJobId(jobId));
     setSelectedIcon(2);
     console.log(jobIdCheck.jobId);
@@ -175,7 +156,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               <span className="absolute -left-3 right-4 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
             )}
           </div>
-          <div
+          {/* <div
             className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
               activeTab === "archived"
                 ? "text-primary-700 border-b-1 border-primary-700"
@@ -187,16 +168,16 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
             {activeTab === "archived" && (
               <span className="absolute -left-3 right-0 mx-auto -bottom-1 h-0.5 w-[120%] bg-primary-700"></span>
             )}
-          </div>
+          </div> */}
         </div>
-        <div>
+        {/* <div>
           <Button
             title="Add Job"
             className="bg-primary-700 hover:bg-primary-500"
             StartIcon={PlusCircleIcon}
             onClick={() => setSelectedIcon(3)}
           />
-        </div>
+        </div> */}
       </div>
       {activeJobs === 0 && activeTab === "active" && (
         <div className="mt-24 flex w-full">
@@ -223,7 +204,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
           </div>
         </div>
       )}
-      {/*Job Lists */}
+
       {activeJobs > 0 && activeTab === "active" && (
         <div className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen">
           <div className="p-4 bg-gray-50 border rounded-lg h-full mt-8 ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
@@ -239,10 +220,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               >
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
-                    <div className="border-2 border-primary-700 rounded-sm">
+                    <div className="border rounded-md p-1">
                       <img
-                        src="/assets/prepto_icon.svg"
-                        alt="Prepto Icon"
+                        src="/assets/ebay_icon.png"
+                        alt="ebay-icon"
                         className="w-8 h-8"
                       />
                     </div>
@@ -306,7 +287,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
                     {job.workLevel}
                   </span>
-                  {job.requiredSkills.slice(0, 1).map((skill, index) => (
+                  {job.requiredSkills.map((skill, index) => (
                     <span
                       key={index}
                       className="bg-gray-100 border px-2 py-1 m-1 rounded"
@@ -320,13 +301,13 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <div className="text-gray-700 text-sm ml-1">
                     {job.location}
                   </div>
-                  <CurrencyDollarIcon className="w-5 h-5 ml-8 text-gray-400" />
+                  {/* <CurrencyDollarIcon className="w-5 h-5 ml-8 text-gray-400" />
                   <div className="text-sm ml-1">
                     <span className="text-black-1000 font-semibold">
                       {formatSalary(job.salary)}
                     </span>{" "}
                     <span className="text-gray-500">/ {job.frequency}</span>
-                  </div>
+                  </div> */}
                 </div>
 
                 <div className="flex flex-col">
@@ -382,10 +363,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex justify-between mb-2">
                   <h2 className="text-2xl font-bold">{jobClicked.jobTitle}</h2>
                   <div className="flex gap-2 items-center">
-                    <button className="px-4 py-2 bg-primary-100 text-primary-700 font-bold rounded-md flex items-center gap-1 hover:bg-primary-700 hover:text-primary-100 transition duration-300">
+                    {/* <button className="px-4 py-2 bg-primary-100 text-primary-700 font-bold rounded-md flex items-center gap-1 hover:bg-primary-700 hover:text-primary-100 transition duration-300">
                       Copy Link <DocumentDuplicateIcon className="w-6 h-6" />
-                    </button>
-                    <select
+                    </button> */}
+                    {/* <select
                       defaultValue="Active"
                       className="px-4 py-2 border rounded-md bg-gray-100 cursor-pointer hover:bg-white-50 transition-all duration-300 outline-none"
                     >
@@ -393,7 +374,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       <option value="Edit Job">Edit Job</option>
                       <option value="Archive">Archive</option>
                       <option value="Duplicate">Duplicate</option>
-                    </select>
+                    </select> */}
                     <div
                       ref={dropdownRef}
                       className="relative border border-gray-400 rounded-full p-1 hover:bg-primary-700 hover:text-white-50 transition-all duration-300 cursor-pointer"
@@ -428,13 +409,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex items-center mb-4">
                   <MapPinIcon className="w-5 h-5 text-gray-400" />
                   <div className="text-gray-700 text-sm ml-1">
-                    {jobClicked.location} &bull; Posted {jobClicked.postTime}{" "}
-                    hours ago
+                    {jobClicked.location}
                   </div>
                 </div>
-
-                {/* Applied Interviewed Shortlisted Rejected */}
-
                 <div className="flex justify-between items-center mb-4">
                   <div
                     className="gap-2 border rounded-md bg-green-100 p-2 flex justify-center items-center cursor-pointer hover:bg-green-300 transition-all duration-300"
@@ -475,13 +452,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   />
                 </div>
               </div>
-              {/* Experience Work Level, .... */}
               <div className=" bg-white-50 mt-8">
-                <div className="border border-gray-200 rounded-md flex items-center gap-8">
+                <div className="border border-gray-200 rounded-md flex items-center justify-between">
                   <div className="flex flex-col p-4 gap-3">
                     <p className="text-gray-500">Experience</p>
                     <div className="flex gap-2 items-center">
-                      <img src="/assets/user_tick_experience.svg" alt="" />
+                      <CalendarDaysIcon className="w-5 h-5 text-gray-400" />
                       <p className="font-semibold text-sm">
                         Minimum {jobClicked.yearsOfExperience} Years
                       </p>
@@ -491,7 +467,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <div className="flex flex-col p-4 gap-3">
                     <p className="text-gray-500">Work Level</p>
                     <div className="flex gap-2 items-center">
-                      <img src="/assets/flag_workLevel.svg" alt="" />
+                      <FlagIcon className="w-5 h-5 text-gray-400" />
                       <p className="font-semibold text-sm">
                         {jobClicked.workLevel} Level
                       </p>
@@ -512,7 +488,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
                   <img src="/assets/divider.svg" alt="" className="h-12" />
 
-                  <div className="flex flex-col p-4 gap-3">
+                  {/* <div className="flex flex-col p-4 gap-3">
                     <p className="text-gray-500">Salary Offered</p>
                     <div className="flex gap-2 items-center">
                       <CurrencyDollarIcon className="w-5 h-5 text-gray-400" />
@@ -524,7 +500,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                         / {jobClicked.frequency}
                       </p>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
                 <h3 className="text-xl font-semibold mb-2 mt-4">
                   Job Description
@@ -538,7 +514,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
                     {jobClicked.role}
                   </span>
-                  {jobClicked.requiredSkills.slice(0, 5).map((skill, index) => (
+                  {jobClicked.requiredSkills.map((skill, index) => (
                     <span
                       key={index}
                       className="bg-gray-100 border px-2 py-1 m-1 rounded-lg"

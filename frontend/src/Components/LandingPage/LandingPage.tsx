@@ -7,12 +7,15 @@ import DemoVideos from "./DemoVideos";
 import Testimonials from "./Testimonials";
 import Stats from "./Stats";
 import { useEffect, useState } from "react";
-// import { PATHS } from "@src/Shared/const";
-// import { useNavigate } from "react-router-dom";
+import { ENV_MODES } from "@src/Shared/const";
+import Button from "@src/Shared/Button/Button";
+import { PATHS } from "@src/Shared/const";
+import { useNavigate } from "react-router-dom";
+const MODE = import.meta.env.VITE_MODE as string;
 
 const LandingPage = () => {
   const [width, setWidth] = useState(window.innerWidth);
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
@@ -45,7 +48,12 @@ const LandingPage = () => {
             </a>
           </div>
           <div className="flex flex-1 justify-end">
-            {/* <Button title="Sign in" onClick={() => navigate(PATHS.SIGN_IN_CHOICE)}/> */}
+            {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
+              <Button
+                title="Sign in"
+                onClick={() => navigate(PATHS.SIGN_IN_CHOICE)}
+              />
+            )}
             {/* <a href="/sign-in">
               <Button title="Sign in" />
             </a> */}
