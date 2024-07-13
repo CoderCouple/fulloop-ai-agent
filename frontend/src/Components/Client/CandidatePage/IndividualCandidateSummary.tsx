@@ -212,13 +212,6 @@ const IndividualCandidateSummary = () => {
               />
               <div className="flex gap-2.5 self-center mt-6 text-xl font-bold leading-7 text-center text-gray-900">
                 <div>{candidate?.candidateDetails.name}</div>
-                <button>
-                  <img
-                    loading="lazy"
-                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/2dcb46bc0fb7c1d926251c182d204d6aaaf281f3ddf7d198f6384c3765a790a7?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
-                    className="shrink-0 my-auto w-4 aspect-square"
-                  />
-                </button>
               </div>
               <div className="mt-2.5 text-sm text-center text-slate-500">
                 {job?.jobTitle}
@@ -234,7 +227,7 @@ const IndividualCandidateSummary = () => {
                   className="shrink-0 self-start w-5 aspect-square"
                 />
                 <div className="flex-1">
-                  {candidate?.candidateDetails.contact}
+                  {candidate?.candidateDetails.email}
                 </div>
               </div>
               <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900 whitespace-nowrap">
@@ -247,45 +240,7 @@ const IndividualCandidateSummary = () => {
                   {candidate?.candidateDetails.contact}
                 </div>
               </div>
-              <div className="flex gap-2.5 mt-4 text-sm font-semibold text-gray-900">
-                <img
-                  loading="lazy"
-                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/d32c266cd647d8faee11f1eb56b00694b8cc7c9b686213920d40ddf60c04050f?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
-                  className="shrink-0 self-start w-5 aspect-square"
-                />
-                <div className="flex-1">GMT -07:00</div>
-              </div>
               <div className="shrink-0 mt-6 h-px bg-gray-100" />
-              <div className="flex gap-2.5 mt-6 whitespace-nowrap">
-                <div className="flex flex-col flex-1 justify-center">
-                  <div className="text-xs text-slate-500">Department</div>
-                  <div className="mt-1 text-sm font-semibold text-gray-900">
-                    Payments
-                  </div>
-                </div>
-                <button>
-                  <img
-                    loading="lazy"
-                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/11c441bf0f61b4a1132e0e986d6ba521ecba188d72dd7584c3b0e510c02d41da?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
-                    className="shrink-0 my-auto w-4 aspect-square"
-                  />
-                </button>
-              </div>
-              <div className="flex gap-2.5 mt-4">
-                <div className="flex flex-col flex-1 justify-center">
-                  <div className="text-xs text-slate-500">Office</div>
-                  <div className="mt-1 text-sm font-semibold text-gray-900">
-                    San Jose
-                  </div>
-                </div>
-                <button>
-                  <img
-                    loading="lazy"
-                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/11c441bf0f61b4a1132e0e986d6ba521ecba188d72dd7584c3b0e510c02d41da?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
-                    className="shrink-0 my-auto w-4 aspect-square"
-                  />
-                </button>
-              </div>
             </div>
 
             {/* Main Content */}
@@ -329,23 +284,41 @@ const IndividualCandidateSummary = () => {
                       <div className="space-y-4">
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Strengths</h4>
-                          <ul className="text-gray-600 list-disc pl-5">
-                            {candidate?.evaluationFeedbacks.resumeFeedback.positives.map(
-                              (positive: string, idx: number) => (
-                                <li key={idx}>{positive}</li>
-                              )
-                            )}
-                          </ul>
+                          {candidate?.evaluationFeedbacks.resumeFeedback
+                            .positives &&
+                          candidate.evaluationFeedbacks.resumeFeedback.positives
+                            .length > 0 ? (
+                            <ul className="text-gray-600 list-disc pl-5">
+                              {candidate.evaluationFeedbacks.resumeFeedback.positives.map(
+                                (negative: string, idx: number) => (
+                                  <li key={idx}>{negative}</li>
+                                )
+                              )}
+                            </ul>
+                          ) : (
+                            <p className="text-gray-600 italic">
+                              Evaluation not available
+                            </p>
+                          )}
                         </div>
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Weaknesses</h4>
-                          <ul className="text-gray-600 list-disc pl-5">
-                            {candidate?.evaluationFeedbacks.resumeFeedback.negatives.map(
-                              (negative: string, idx: number) => (
-                                <li key={idx}>{negative}</li>
-                              )
-                            )}
-                          </ul>
+                          {candidate?.evaluationFeedbacks.resumeFeedback
+                            .negatives &&
+                          candidate.evaluationFeedbacks.resumeFeedback.negatives
+                            .length > 0 ? (
+                            <ul className="text-gray-600 list-disc pl-5">
+                              {candidate.evaluationFeedbacks.resumeFeedback.negatives.map(
+                                (negative: string, idx: number) => (
+                                  <li key={idx}>{negative}</li>
+                                )
+                              )}
+                            </ul>
+                          ) : (
+                            <p className="text-gray-600 italic">
+                              Evaluation not available
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>

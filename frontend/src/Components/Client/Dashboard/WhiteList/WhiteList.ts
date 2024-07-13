@@ -4,6 +4,11 @@ const EBAY_EMAIL_REGEX = /@ebay\.com$/;
 export const clientWhitelistResume: string[] = [
   "client1@example.com",
   "client2@example.com", // Add other client emails
+  "animeshuttekar98@gmail.com",
+  "prakhyat2612@gmail.com",
+  "fofadiyapayal@gmail.com",
+  "waseefafridi39@gmail.com",
+  "aayush.bagrecha0608@gmail.com",
 ];
 
 export const clientWhitelistPrescreen: string[] = [
@@ -20,7 +25,9 @@ export const clientWhitelistOverall: string[] = [
 
 export const isEmailWhitelistedForResume = (email: string): boolean => {
   return (
-    clientWhitelistResume.includes(email) || PREPTO_EMAIL_REGEX.test(email) || EBAY_EMAIL_REGEX.test(email)
+    clientWhitelistResume.includes(email) ||
+    PREPTO_EMAIL_REGEX.test(email) ||
+    EBAY_EMAIL_REGEX.test(email)
   );
 };
 
