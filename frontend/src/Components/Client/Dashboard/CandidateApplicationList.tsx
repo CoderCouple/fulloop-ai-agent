@@ -11,16 +11,9 @@ import {
   MenuItem,
   FormControl,
 } from "@mui/material";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-// import CodingTab from "./CodingTab";
-import {
-  fetchCandidateSummary,
-  generateCodingScores,
-  generatePreScreenScores,
-  generateResumeScores,
-} from "../api/API";
+import { fetchCandidateSummary } from "../api/API";
 import ResumeTab from "./ResumeTab";
 import { B2BRootState } from "../b2bStore";
 import OverallTab from "./OverallTab";
@@ -50,8 +43,6 @@ type SortableKeys =
   | "preScreenScore"
   | "interviewScore"
   | "overallScore";
-
-const ITEMS_PER_PAGE = 10;
 
 interface FilterConfig {
   condition: string;
@@ -399,36 +390,12 @@ const CandidateApplicationList: React.FC<
   }, [client_redux, activeTab]);
 
   const [users, setUsers] = useState(usersData);
-  // @ts-ignore
-
   const [openModal, setOpenModal] = useState(false);
-  // @ts-ignore
-
   const [currentPage, setCurrentPage] = useState(1);
-  // @ts-ignore
-
   const itemsPerPage = 10;
-  // @ts-ignore
-
   const totalPages = Math.ceil(users.length / itemsPerPage);
+  const selectedScoreType: SortableKeys = "resumeScore";
 
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const endIndex = startIndex + ITEMS_PER_PAGE;
-  // @ts-ignore
-
-  const currentPageData = usersData.slice(startIndex, endIndex);
-  // @ts-ignore
-
-  const [selectedScoreType, setSelectedScoreType] =
-    useState<SortableKeys>("resumeScore");
-  // @ts-ignore
-
-  // @ts-ignore
-
-  const handleOpenModal = (scoreType: SortableKeys) => {
-    setSelectedScoreType(scoreType);
-    setOpenModal(true);
-  };
   const tabs = [
     { label: "Overall", value: "Overall", canView: canViewOverall },
     { label: "Resume", value: "Resume", canView: canViewResume },
@@ -439,27 +406,26 @@ const CandidateApplicationList: React.FC<
   ];
 
   const filteredTabs = tabs.filter((tab) => tab.canView);
-  // @ts-ignore
 
-  const sortUsers = (key: SortableKeys) => {
-    let direction: "ascending" | "descending" = "ascending";
-    // if (sortConfig.key === key && sortConfig.direction === "ascending") {
-    //   direction = "descending";
-    // }
+  // const sortUsers = (key: SortableKeys) => {
+  //   let direction: "ascending" | "descending" = "ascending";
+  //   // if (sortConfig.key === key && sortConfig.direction === "ascending") {
+  //   //   direction = "descending";
+  //   // }
 
-    const sortedUsers = [...users].sort((a, b) => {
-      if (a[key] < b[key]) {
-        return direction === "ascending" ? -1 : 1;
-      }
-      if (a[key] > b[key]) {
-        return direction === "ascending" ? 1 : -1;
-      }
-      return 0;
-    });
+  //   const sortedUsers = [...users].sort((a, b) => {
+  //     if (a[key] < b[key]) {
+  //       return direction === "ascending" ? -1 : 1;
+  //     }
+  //     if (a[key] > b[key]) {
+  //       return direction === "ascending" ? 1 : -1;
+  //     }
+  //     return 0;
+  //   });
 
-    setUsers(sortedUsers);
-    // setSortConfig({ key, direction });
-  };
+  //   setUsers(sortedUsers);
+  //   // setSortConfig({ key, direction });
+  // };
   // @ts-ignore
   const [filterConfig, setFilterConfig] = useState<FilterConfig>({
     condition: "No Condition",
@@ -549,118 +515,35 @@ const CandidateApplicationList: React.FC<
 
     setOpenModal(false);
   };
-  // @ts-ignore
 
-  const handleDeleteUser = (userId: number) => {
-    // @ts-ignore
+  // const overallScore = (score: number | null) => {
+  //   if (score === null || scoe === undefined) {
+  //     return <span className="text-gray-500">-</span>;
+  //   }
+  //   const formattedScore =
+  //     score < 10 ? score.toString().padStart(2, "0") : score.toString();
 
-    const updatedUsers = users.filter((user) => user.id !== userId);
-    setUsers(updatedUsers);
-  };
-  // @ts-ignore
-
-  const paginatedUsers = users.slice(
-    // @ts-ignore
-
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  // @ts-ignore
-
-  const overallScore = (score: number | null) => {
-    if (score === null || score === undefined) {
-      return <span className="text-gray-500">-</span>;
-    }
-    const formattedScore =
-      score < 10 ? score.toString().padStart(2, "0") : score.toString();
-
-    if (score < 5)
-      return (
-        <span className="text-red-500">
-          {/* <NoSymbolIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    if (score <= 8)
-      return (
-        <span className="text-yellow-500">
-          {/* <BoltIcon className="w-6 h-6 inline mr-1" />{" "} */}
-          <span className="text-lg font-semibold">{formattedScore}</span>
-        </span>
-      );
-    return (
-      <span className="text-green-500 flex items-center">
-        {/* <CheckBadgeIcon className="w-6 h-6 inline mr-1" />{" "} */}
-        <span className="text-lg font-semibold ml-1">{formattedScore}</span>
-      </span>
-    );
-  };
-  // @ts-ignore
-
-  const renderStatus = (status: string) => {
-    let bgColor, textColor;
-    switch (status) {
-      case "Applied":
-        bgColor = "bg-green-100";
-        textColor = "text-green-500";
-        break;
-      case "Resume_eviewed":
-        bgColor = "bg-pruple-100";
-        textColor = "text-pruple-500";
-        break;
-      case "Coding":
-      case "Prescreen":
-      case "In Progress":
-        bgColor = "bg-blue-300";
-        textColor = "text-white-50";
-        break;
-      case "Rejected":
-        bgColor = "bg-red-100";
-        textColor = "text-red-500";
-        break;
-      default:
-        bgColor = "bg-gray-100";
-        textColor = "text-gray-500";
-    }
-    return (
-      <div className="flex items-center">
-        <span
-          className={`${bgColor} ${textColor} px-5 py-1.5 rounded-md flex items-center w-4/5`}
-        >
-          {status}
-        </span>
-        {/* <ChevronDownIcon className="w-4 h-4 ml-2 text-gray-400" /> */}
-      </div>
-    );
-  };
-  // @ts-ignore
-
-  const statusOptions: Record<string, string[]> = {
-    Applied: ["Resume_Reviewed", "Rejected"],
-    Resume_Reviewed: ["Prescreen", "Coding", "Rejected"],
-    Prescreen: ["Coding", "Rejected"],
-    Coding: ["Rejected"],
-    Rejected: [],
-  };
-  // @ts-ignore
-
-  const getStatusStyles = (status: any) => {
-    switch (status) {
-      case "Applied":
-        return "bg-green-100 text-green-500 cursor-pointer outline-none w-full";
-      case "Resume_Reviewed":
-        return "bg-purple-100 text-purple-500 cursor-pointer outline-none w-full";
-      case "Prescreen":
-      case "Coding":
-      case "In Progress":
-        return "bg-blue-200 text-blue-500 cursor-pointer outline-none w-full";
-      case "Rejected":
-        return "bg-red-100 text-red-500 cursor-pointer outline-none w-full";
-      default:
-        return "";
-    }
-  };
+  //   if (score < 5)
+  //     return (
+  //       <span className="text-red-500">
+  //         {/* <NoSymbolIcon className="w-6 h-6 inline mr-1" />{" "} */}
+  //         <span className="text-lg font-semibold">{formattedScore}</span>
+  //       </span>
+  //     );
+  //   if (score <= 8)
+  //     return (
+  //       <span className="text-yellow-500">
+  //         {/* <BoltIcon className="w-6 h-6 inline mr-1" />{" "} */}
+  //         <span className="text-lg font-semibold">{formattedScore}</span>
+  //       </span>
+  //     );
+  //   return (
+  //     <span className="text-green-500 flex items-center">
+  //       {/* <CheckBadgeIcon className="w-6 h-6 inline mr-1" />{" "} */}
+  //       <span className="text-lg font-semibold ml-1">{formattedScore}</span>
+  //     </span>
+  //   );
+  // };
 
   const refreshScores = async () => {
     try {
@@ -682,46 +565,39 @@ const CandidateApplicationList: React.FC<
     }
   };
 
-  const handleGenerateResumeScores = async () => {
-    try {
-      const response = await generateResumeScores(job_id);
-      console.log("Scores generated successfully:", response);
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
+  // const handleGenerateResumeScores = async () => {
+  //   try {
+  //     const response = await generateResumeScores(job_id);
+  //     console.log("Scores generated successfully:", response);
+  //   } catch (error) {
+  //     console.error("Error generating scores:", error);
+  //   }
+  // };
 
-  const handleGeneratePrescreenScores = async () => {
-    try {
-      const response = await generatePreScreenScores(job_id);
-      console.log("Scores generated successfully:", response);
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
+  // const handleGeneratePrescreenScores = async () => {
+  //   try {
+  //     const response = await generatePreScreenScores(job_id);
+  //     console.log("Scores generated successfully:", response);
+  //   } catch (error) {
+  //     console.error("Error generating scores:", error);
+  //   }
+  // };
 
-  const handleGenerateCodingScores = async () => {
-    try {
-      const response = await generateCodingScores(job_id);
-      console.log("Scores generated successfully:", response);
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
+  // const handleGenerateCodingScores = async () => {
+  //   try {
+  //     const response = await generateCodingScores(job_id);
+  //     console.log("Scores generated successfully:", response);
+  //   } catch (error) {
+  //     console.error("Error generating scores:", error);
+  //   }
+  // };
 
   // const navigateToCandidatePage = () => {
   //   navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
   // };
   return (
     <div>
-      {/* <div className="mt-6">
-        <div className="flex justify-center items-center">
-          <h1 className="font-semibold text-4xl ml-1 flex justify-center">
-          </h1>
-        </div>
-      </div> */}
-      <div className="bg-white-50 rounded-md p-4 m-2">
-        {/* Tabs */}
+      <div className="bg-white-50 rounded-md p-4 mt-2">
         <div className="flex space-x-8 mb-4">
           {filteredTabs.map((tab) => (
             <div
@@ -747,24 +623,24 @@ const CandidateApplicationList: React.FC<
         {/* Search and Filters */}
         <div className="flex justify-between items-center mb-4">
           <div className="flex space-x-4">
-            <div className="relative">
+            {/* <div className="relative">
               <input
                 type="text"
                 placeholder="Search Application"
                 className="pl-2 pr-4 py-2 border rounded-md outline-none"
               />
               <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
-            </div>
-            <select className="border rounded-md px-4 py-2 outline-none">
+            </div> */}
+            {/* <select className="border rounded-md px-4 py-2 outline-none">
               <option>All Job Titles</option>
               <option>Software Engineer</option>
               <option>Data Analyst</option>
               <option>UX Designer</option>
-            </select>
+            </select> */}
           </div>
 
           <div className="space-x-2">
-            {activeTab === "Resume" && (
+            {/* {activeTab === "Resume" && (
               <button
                 onClick={handleGenerateResumeScores}
                 className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
@@ -787,13 +663,13 @@ const CandidateApplicationList: React.FC<
               >
                 Generate Scores
               </button>
-            )}
-            <button
+            )} */}
+            {/* <button
               onClick={refreshScores}
               className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
             >
               Refresh
-            </button>
+            </button> */}
           </div>
 
           {/* toggle icon */}
