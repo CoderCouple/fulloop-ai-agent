@@ -189,6 +189,40 @@ export const generateCodingScores = async (jobId: string) => {
   }
 };
 
+// Make PUT Request for JOB STATUS Change
+
+
+interface UpdateStatusResponse {
+  result: string;
+  statusCode: number;
+}
+
+export const updateCandidateStatusApi = async (
+  jobId: string,
+  candidateIds: string[],
+  newStatus: string
+): Promise<UpdateStatusResponse> => {
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/jobApplication/${jobId}/updateStatus`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: {
+      candidateIds,
+      newStatus,
+    },
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating candidate status", error);
+    throw error;
+  }
+};
+
 export const fetchResume = async (candidateId: string, jobId: string) => {
   const response = await axios.get(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
   params: {
@@ -198,4 +232,3 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
 });
 return response;
 }
-
