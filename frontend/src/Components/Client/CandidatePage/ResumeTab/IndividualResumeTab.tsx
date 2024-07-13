@@ -62,6 +62,18 @@ const IndividualResumeTab = () => {
     return "";
   };
 
+  const getFormattedUniversity = () => {
+    const university = candidate?.candidateDetails.resumeDetails.university;
+    if (typeof university === "string") {
+      return university;
+    } else if (university && typeof university === "object") {
+      return Object.entries(university)
+        .map(([, universityName]) => `${universityName}`)
+        .join(", ");
+    }
+    return "";
+  };
+
   useEffect(() => {
     const fetchPreSignedUrl = async () => {
       try {
@@ -107,7 +119,7 @@ const IndividualResumeTab = () => {
             <div>{candidate?.candidateDetails.resumeDetails.highestDegree}</div>
 
             <div className="font-semibold text-gray-500">Education</div>
-            <div>{candidate?.candidateDetails.resumeDetails.university}</div>
+            <div>{getFormattedUniversity()}</div>
 
             <div className="font-semibold text-gray-500">Skills</div>
             <div>
