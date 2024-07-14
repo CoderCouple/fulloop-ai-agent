@@ -24,6 +24,7 @@ import { useTabPermissions } from "./WhiteList/Permission";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
 import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
+import Spinner from "@src/Shared/Spinner/Spinner";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -374,6 +375,7 @@ const CandidateApplicationList: React.FC<
 
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setCandidateSummaries(client_redux.candidateSummaries);
@@ -547,7 +549,9 @@ const CandidateApplicationList: React.FC<
 
   const refreshScores = async () => {
     try {
+      setLoading(true);
       const summaries = await fetchCandidateSummary(job_id);
+      setLoading(false);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
       filterAndSortCandidates(
@@ -561,6 +565,7 @@ const CandidateApplicationList: React.FC<
       );
       console.log(client_redux);
     } catch (error) {
+      setLoading(false);
       console.error("Error generating scores:", error);
     }
   };
@@ -596,34 +601,40 @@ const CandidateApplicationList: React.FC<
   //   navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
   // };
   return (
-    <div>
-      <div className="bg-white-50 rounded-md p-4 mt-2">
-        <div className="flex space-x-8 mb-4">
-          {filteredTabs.map((tab) => (
-            <div
-              key={tab.value}
-              className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
-                activeTab === tab.value
-                  ? "text-primary-700"
-                  : "hover:text-primary-700"
-              }`}
-              onClick={() => setActiveTab(tab.value)}
-            >
-              <span>{tab.label}</span>
-              {activeTab === tab.value && tab.value === "Prescreening" && (
-                <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
-              )}
-              {activeTab === tab.value && tab.value !== "Prescreening" && (
-                <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
-              )}
-            </div>
-          ))}
+    <>
+      {loading ? (
+        <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+          <Spinner height={28} width={28} />
         </div>
+      ) : (
+        <div>
+          <div className="bg-white-50 rounded-md p-4 mt-2">
+            <div className="flex space-x-8 mb-4">
+              {filteredTabs.map((tab) => (
+                <div
+                  key={tab.value}
+                  className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
+                    activeTab === tab.value
+                      ? "text-primary-700"
+                      : "hover:text-primary-700"
+                  }`}
+                  onClick={() => setActiveTab(tab.value)}
+                >
+                  <span>{tab.label}</span>
+                  {activeTab === tab.value && tab.value === "Prescreening" && (
+                    <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
+                  )}
+                  {activeTab === tab.value && tab.value !== "Prescreening" && (
+                    <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
+                  )}
+                </div>
+              ))}
+            </div>
 
-        {/* Search and Filters */}
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex space-x-4">
-            {/* <div className="relative">
+            {/* Search and Filters */}
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex space-x-4">
+                {/* <div className="relative">
               <input
                 type="text"
                 placeholder="Search Application"
@@ -631,16 +642,16 @@ const CandidateApplicationList: React.FC<
               />
               <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
             </div> */}
-            {/* <select className="border rounded-md px-4 py-2 outline-none">
+                {/* <select className="border rounded-md px-4 py-2 outline-none">
               <option>All Job Titles</option>
               <option>Software Engineer</option>
               <option>Data Analyst</option>
               <option>UX Designer</option>
             </select> */}
-          </div>
+              </div>
 
-          <div className="space-x-2">
-            {/* {activeTab === "Resume" && (
+              <div className="space-x-2">
+                {/* {activeTab === "Resume" && (
               <button
                 onClick={handleGenerateResumeScores}
                 className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
@@ -664,43 +675,43 @@ const CandidateApplicationList: React.FC<
                 Generate Scores
               </button>
             )} */}
-            <button
-              onClick={refreshScores}
-              className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-            >
-              Refresh
-            </button>
-          </div>
+                <button
+                  onClick={refreshScores}
+                  className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+                >
+                  Refresh
+                </button>
+              </div>
 
-          {/* toggle icon */}
+              {/* toggle icon */}
 
-          {/* <div className="flex space-x-2 border rounded-md p-2">
+              {/* <div className="flex space-x-2 border rounded-md p-2">
             <FolderArrowDownIcon className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500" />
             <TrashIcon className="w-6 h-6 text-gray-400 cursor-pointer hover:text-red-500" />
           </div> */}
-        </div>
-        {
-          <FilterModal
-            open={openModal}
-            onClose={() => setOpenModal(false)}
-            onApply={handleSortAndFilter}
-            onClear={() => setUsers(usersData)}
-            scoreType={selectedScoreType}
-          />
-        }
+            </div>
+            {
+              <FilterModal
+                open={openModal}
+                onClose={() => setOpenModal(false)}
+                onApply={handleSortAndFilter}
+                onClear={() => setUsers(usersData)}
+                scoreType={selectedScoreType}
+              />
+            }
 
-        {canViewOverall && activeTab === "Overall" && <OverallTab />}
-        {canViewResume && activeTab === "Resume" && (
-          <ResumeTab jobId={job_id} />
-        )}
-        {canViewPrescreen && activeTab === "Prescreening" && (
-          <PrescreeningTab />
-        )}
-        {canViewCoding && activeTab === "Coding" && <CodingTab />}
-        {activeTab === "Shortlisted" && <ShortlistedTab jobId={job_id} />}
-        {activeTab === "Rejected" && <RejectedTab jobId={job_id} />}
+            {canViewOverall && activeTab === "Overall" && <OverallTab />}
+            {canViewResume && activeTab === "Resume" && (
+              <ResumeTab jobId={job_id} />
+            )}
+            {canViewPrescreen && activeTab === "Prescreening" && (
+              <PrescreeningTab />
+            )}
+            {canViewCoding && activeTab === "Coding" && <CodingTab />}
+            {activeTab === "Shortlisted" && <ShortlistedTab jobId={job_id} />}
+            {activeTab === "Rejected" && <RejectedTab jobId={job_id} />}
 
-        {/* <div className="flex items-center w-1/5 justify-center">
+            {/* <div className="flex items-center w-1/5 justify-center">
                   <select
                     value={user.status}
                     onChange={(e) =>
@@ -721,26 +732,28 @@ const CandidateApplicationList: React.FC<
                   </select>
                 </div> */}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="mt-4 flex">
-            {Array.from({ length: totalPages }, (_, index) => (
-              <button
-                key={index + 1}
-                className={`px-4 py-2 mx-1 rounded-md cursor-pointer ${
-                  currentPage === index + 1
-                    ? "bg-primary-700 text-white-50 hover:bg-primary-500 transition-all duration-300"
-                    : "bg-gray-200 hover:bg-primary-500 hover:text-white-50 transition-all duration-300"
-                }`}
-                onClick={() => setCurrentPage(index + 1)}
-              >
-                {index + 1}
-              </button>
-            ))}
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="mt-4 flex">
+                {Array.from({ length: totalPages }, (_, index) => (
+                  <button
+                    key={index + 1}
+                    className={`px-4 py-2 mx-1 rounded-md cursor-pointer ${
+                      currentPage === index + 1
+                        ? "bg-primary-700 text-white-50 hover:bg-primary-500 transition-all duration-300"
+                        : "bg-gray-200 hover:bg-primary-500 hover:text-white-50 transition-all duration-300"
+                    }`}
+                    onClick={() => setCurrentPage(index + 1)}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 };
 
