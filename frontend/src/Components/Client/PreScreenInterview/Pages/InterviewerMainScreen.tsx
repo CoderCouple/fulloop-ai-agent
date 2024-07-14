@@ -5,6 +5,7 @@ import { getQuestionsApi } from "../Api/Api";
 import { useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import { useEffect, useState } from "react";
+import Spinner from "@src/Shared/Spinner/Spinner";
 
 interface Question {
   questionNumber: string;
@@ -41,12 +42,16 @@ const InterviewerMainScreen = () => {
     (state: B2BRootState) => state.candidateSummary.jobId
   );
 
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     const fetchQuestions = async () => {
+      setLoading(true);
       const response: getQuestionResponse = await getQuestionsApi(
         selectedCandidateId,
         selectedJobId
       );
+      setLoading(false);
       const formattedQuestions = response.data.result.questions.map(
         (item, index) => ({
           questionNumber: `Question ${index + 1}`,
@@ -81,31 +86,37 @@ const InterviewerMainScreen = () => {
 
   return (
     <>
-      <div className="flex h-screen">
-        <div className="flex-2 w-72 bg-white-50 overflow-y-auto">
-          {questionList.map((item) => (
-            <QuestionView
-              key={item.questionId}
-              question={item.question}
-              questionNumber={item.questionNumber}
-              questionId={item.questionId}
-              current={item.current}
-              icon={item.icon}
-              onClick={() => handleQuestionClick(item.questionId)}
-            ></QuestionView>
-          ))}
+      {loading ? (
+        <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+          <Spinner height={28} width={28} />
         </div>
-        <div className="flex-1 m-4 overflow-y-auto">
-          {currentQuestion && (
-            <AnswerView
-              key={currentQuestion.questionId}
-              questionId={currentQuestion.questionId}
-              question={currentQuestion.question}
-              questionNumber={currentQuestion.questionNumber}
-            ></AnswerView>
-          )}
+      ) : (
+        <div className="flex h-screen">
+          <div className="flex-2 w-72 bg-white-50 overflow-y-auto">
+            {questionList.map((item) => (
+              <QuestionView
+                key={item.questionId}
+                question={item.question}
+                questionNumber={item.questionNumber}
+                questionId={item.questionId}
+                current={item.current}
+                icon={item.icon}
+                onClick={() => handleQuestionClick(item.questionId)}
+              ></QuestionView>
+            ))}
+          </div>
+          <div className="flex-1 m-4 overflow-y-auto">
+            {currentQuestion && (
+              <AnswerView
+                key={currentQuestion.questionId}
+                questionId={currentQuestion.questionId}
+                question={currentQuestion.question}
+                questionNumber={currentQuestion.questionNumber}
+              ></AnswerView>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };
