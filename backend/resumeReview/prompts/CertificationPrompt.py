@@ -1,6 +1,19 @@
 import resumeReview.structures.CertificationResponse as Res
+import json
 
-CERTIFICATION_PROMPT = f"""You are a professional specializing in human resource management. Your task is to assess the "Certifications" section of a resume in relation to the requirements of a job description (JD). This evaluation aids in determining how well the candidate’s professional certifications efforts align with the specific skills and qualifications sought by the employer.
+
+def getCertificationPrompt(examples):
+    
+    examples_string = ""
+    for example in examples:
+        output = json.dumps({"certificationsScore":example["certificationsScore"],
+              "certificationsSummary":example["certificationsFeedback"]})
+        input = example["resumeDetails"]
+        example_string = "Here is an example:\nInput:{input}\nOutput:\n{output}".format(input=input,output=output)
+        examples_string = examples_string + "\n\n" + example_string
+
+    
+    prefix = f"""You are a professional specializing in human resource management. Your task is to assess the "Certifications" section of a resume in relation to the requirements of a job description (JD). This evaluation aids in determining how well the candidate’s professional certifications efforts align with the specific skills and qualifications sought by the employer.
 
     1. Input Understanding:
     - Resume: You will receive multiple resumes, each outlining the candidate's professional certifications, including the issuing organizations, the dates obtained, and any relevant details that signify the depth of the training or certification.
@@ -42,5 +55,8 @@ CERTIFICATION_PROMPT = f"""You are a professional specializing in human resource
     Take into consideration ONLY the professional certifications of the candidate and not other parts of the resume like Skills, University etc.
 
     Also, if there are no Certifications or Trainings mentioned in the resume, give the output as 0.00
-    
+
     """
+    final_prompt = "{main_prompt}\n\nHere are some examples:\n\n{examples}".format(main_prompt=prefix, examples=examples_string)
+
+    return final_prompt
