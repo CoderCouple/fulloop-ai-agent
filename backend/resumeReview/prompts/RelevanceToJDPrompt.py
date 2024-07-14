@@ -1,7 +1,20 @@
 import resumeReview.structures.RelevanceToJDResponse as Res
+import json
 
 # Relevance to JD prompt
-RELEVANCE_TO_JD_PROMPT = f"""
+def getRelavanceToJDPrompt(examples):
+
+    examples_string = ""
+    for example in examples:
+        output = json.dumps({"relevanceToJDScore":example["relevanceToJDScore"],
+                "relevanceToJDSummary":example["relevanceToJDFeedback"]})
+        input = example["resumeDetails"]
+        example_string = "Here is an example:\nInput:{input}\nOutput:\n{output}".format(input=input,output=output)
+        examples_string = examples_string + "\n\n" + example_string
+
+    
+
+    prefix =  f"""
     As a highly experienced resume reviewer in the tech industry, your task is to objectively evaluate how well a candidate's resume matches a specific job description. This analysis helps recruiters make informed hiring decisions by providing a detailed relevance rating based on key criteria.
 
     1. Input Understanding:
@@ -69,3 +82,6 @@ RELEVANCE_TO_JD_PROMPT = f"""
     Rate each resume in relation to the job description and provide the output in the specified JSON format.
     """
 
+    final_prompt = "{main_prompt}\n\nTake the following examples to set a baseline for your ratings on how to evaluate each resume:\n\n{examples}".format(main_prompt=prefix, examples=examples_string)
+
+    return final_prompt

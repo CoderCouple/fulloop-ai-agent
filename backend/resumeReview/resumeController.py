@@ -45,7 +45,7 @@ async def process_resumes(request: ResumeProcessingRequest):
     # Fetch list of PDF files from S3 based on the directory prefix
     try:
         response = s3.list_objects_v2(Bucket=request.bucketName, Prefix=fileNameAbs)
-        print(response)
+        #print(response)
         if 'Contents' not in response:
             raise HTTPException(status_code=404, detail="No files found in specified directory")
     except Exception as e:
@@ -59,11 +59,14 @@ async def process_resumes(request: ResumeProcessingRequest):
     }
 
     results = []
-    examples = processExamples(request.examples)
+    print(request.examples)
+    examples = request.examples
+    print("=1=")
+    print(examples)
     for item in response['Contents']:
         file_extension = os.path.splitext(item['Key'])[1].lower()
         if file_extension in extract_text_functions:
-            print(item['Key'])
+            #print(item['Key'])
             obj = s3.get_object(Bucket=request.bucketName, Key=item['Key'])
             with BytesIO(obj['Body'].read()) as file_stream:
                 resume_text = extract_text_functions[file_extension](file_stream)
@@ -71,7 +74,7 @@ async def process_resumes(request: ResumeProcessingRequest):
                     api_key = os.getenv("OPENAI_API_KEY")
                     endpoint = os.getenv("OPENAI_ENDPOINT")
                     process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, request.fileName, examples)
-                    print(process_result)
+                    #print(process_result)
                     final_output = final_ratings(process_result, request.jobDescription)
                     results.append(final_output)
                 else:
@@ -164,13 +167,13 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             if "prompt_response" in result and result["prompt_response"]:
                 #print(result["prompt_response"])
                 for item in result["prompt_response"]:
-                    print("Item: "+item)
+                    #print("Item: "+item)
                     evaluations[item] = result["prompt_response"][item]
             else:
                 evaluations= {"error": result.get("error", "Unknown error"), "fileName": file_name}
 
-    print("evaluation ")
-    print(evaluations)
+    #print("evaluation ")
+    #print(evaluations)
     processed_data = {
         "fileName": file_name,
         "resumeDetails": {
@@ -202,228 +205,44 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             "certifications": evaluations["certificationsSummary"] if "certificationsSummary" in evaluations else None
         }
     }
-    print("Processed data")
-    print(processed_data)
+    #print("Processed data")
+    #print(processed_data)
 
     return processed_data
 
+def create_example(processed_data):
+    example_dict = {
+        "resumeDetails": json.dumps(processed_data["resumeDetails"]),
+
+        "relevanceToJDScore": str(processed_data["resumeScores"]["relevanceToJD"]),
+        "workExperienceScore": str(processed_data["resumeScores"]["workExperience"]),
+        "educationScore": str(processed_data["resumeScores"]["education"]),
+        "certificationsScore": str(processed_data["resumeScores"]["certifications"]),
+
+        "relevanceToJDFeedback":processed_data["resumeFeedbacks"]["relevanceToJD"],
+        "workExperienceFeedback":processed_data["resumeFeedbacks"]["workExperience"],
+        "educationFeedback":processed_data["resumeFeedbacks"]["workExperience"],
+        "certificationsFeedback":processed_data["resumeFeedbacks"]["certifications"]
+    }
+    
+    return example_dict
 
 def generate_prompts(examples):
+    print(examples)
+    print("====")
+    processed_examples = [create_example(ex) for ex in examples]
+    print(processed_examples)
+    print("===================")
     return {
   "resume_parsing": json.dumps(ResumeParsingPrompt.RESUME_PARSING_PROMPT),
 
-  "relevance_to_jd": json.dumps(RelevanceToJDPrompt.RELEVANCE_TO_JD_PROMPT) + """
-    Take the below 3 examples to establish a baseline on how to evaluate each resume to generate ratings.
-    Example 1: Low Relevance (1/10 Match)
-    Input:
-    Resume:
-    Skills: HTML, CSS (basic understanding)
-    Experience:
-    Web Designer (1 year) - Designed website mockups using design software (e.g., Figma).
-    Marketing Intern (1 year) - Created basic social media graphics.
-    Education: Currently a university student.
-    Job Description (JD):
-    Role: Front-End Developer
-    Skills Required: Proficient in HTML, CSS (including frameworks like Bootstrap or React), JavaScript (including libraries like jQuery)
-    Experience Desired: 2+ years of experience in front-end development, building responsive web applications.
-    Major Area: Front-End Development
-    Output:
-    {
-      "relevanceToJD": 1.00,
-      "Ratings": {
-        "Skills Match": 1.00,
-        "Experience Match": 1.00,
-        "Education and Certifications Match": 1.00,
-        "Major Area Match": 1.00
-      }
-      “relevanceToJDSummary”: “The candidate does not have any relevance to the job description.”
-    }
+  "relevance_to_jd": RelevanceToJDPrompt.getRelavanceToJDPrompt(processed_examples),
 
-    Example 2: Moderate Relevance (3.0/10 Match)
-    Input:
-    Resume:
-    Skills: Python (basic), Data Analysis (Excel, SQL)
-    Experience:
-    Data Entry Specialist (2 years) - Managed data entry tasks and basic data analysis using Excel.
-    Customer Service Representative (1 year) - Provided technical support to customers.
-    Education: Bachelor's degree in Business Administration.
-    Job Description (JD):
-    Role: Data Analyst
-    Skills Required: Proficient in Python, SQL, data visualization tools (e.g., Tableau)
-    Experience Desired: 3+ years of experience in data analysis, preferably in a tech environment.
-    Major Area: Data Analysis
-    Output:
-    {
-      "relevanceToJD": 3.00,
-      "Ratings": {
-        "Skills Match": 3.00,
-        "Experience Match": 3.00,
-        "Education and Certifications Match": 3.00,
-        "Major Area Match": 3.00
-      }
-      “relevanceToJDSummary”: “The candidate has a very minimal relevance to the job description as the skillsets and experience mentioned do not map to the job description. The candidate has experience in Python instead.”
-    }
+  "education_rating": EducationRatingPrompt.getEducationRatingPrompt(processed_examples),
 
-    Example 3: High Relevance (7.0/10 Match)
-    Input:
-    Resume:
-    Skills: HTML, CSS (including frameworks like Bootstrap and Sass), JavaScript (including libraries like React and Redux)
-    Experience:
-    Front-End Developer (3 years) - Developed and maintained responsive web applications using modern frameworks and libraries. Experience with UI/UX best practices and accessibility.
-    Web Development Intern (1 year) - Assisted senior developers with front-end tasks.
-    Education: Bachelor's degree in Computer Science.
-    Job Description (JD):
-    Role: Front-End Developer
-    Skills Required: Proficient in HTML, CSS (including frameworks), JavaScript (including modern libraries)
-    Experience Desired: 2+ years of experience in front-end development, building responsive web applications.
-    Major Area: Front-End Development
-    Output:
-    {
-      "relevanceToJD": 7.50,
-      "Ratings": {
-        "Skills Match": 8.00,
-        "Experience Match": 7.00,
-        "Education and Certifications Match": 7.00,
-        "Major Area Match": 8.00
-      }
-      “relevanceToJDSummary”: “The candidate has a very high relevance to the job description as the skillsets and experience mentioned match the requirements for the job.”
-    }
+  "work_experience_rating": WorkExperiencePrompt.getWorkExperiencePrompt(processed_examples),
 
-    Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
-  """,
-
-  "education_rating": json.dumps(EducationRatingPrompt.EDUCATION_RATING_PROMPT) + """
-    Example 1: Low Relevance (2.0/10 Match)
-    Input:
-    Resume:
-    Degrees: Associate Degree in Culinary Arts
-    Institution: Local Community College
-    Job Description (JD):
-    Required Degree: Bachelor's in Computer Science
-    Output:
-    { "education": 2.0, 
-      "educationSummary": "Associate Degree in Culinary Arts from a Local Community College is irrelevant to the requirement of a Bachelor's in Computer Science." }
-
-    Example 2: Moderate Relevance (5.0/10 Match)
-    Input:
-    Resume:
-    Degrees: Bachelor's Degree in Information Technology
-    Institution: National University (Ranked 65 in the country)
-    Job Description (JD):
-    Required Degree: Bachelor's in Computer Science or related field
-    Output:
-    { "education": 5.0, 
-      "educationSummary": "Bachelor's Degree in Information Technology from a National University (Ranked 65) is moderately relevant to the requirement of a Bachelor's in Computer Science or related field." }
-
-    Example 3: High Relevance (8.0/10 Match)
-    Input:
-    Resume:
-    Degrees: Master's Degree in Computer Science
-    Institution: State University (Ranked 30 in the country)
-    Job Description (JD):
-    Required Degree: Bachelor's in Computer Science
-    Output:
-    { "education": 8.0, 
-      "educationSummary": "Master's Degree in Computer Science from State University (Ranked 30) exceeds the requirement of a Bachelor's in Computer Science, offering high relevance." }
-
-    Example 4: Perfect Relevance (10.0/10 Match)
-    Input:
-    Resume:
-    Degrees: PhD in Computer Science
-    Institution: Prestigious University (Ranked 10 globally)
-    Job Description (JD):
-    Required Degree: Master's in Computer Science
-    Output:
-    { "education": 10.0, 
-      "educationSummary": "PhD in Computer Science from Prestigious University (Ranked 10 globally) exceeds the requirement of a Master's in Computer Science, offering perfect relevance." }
-
-      Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
-  """,
-
-  "work_experience_rating": json.dumps(WorkExperiencePrompt.WORK_EXPERIENCE_PROMPT) + """
-    Take the following examples to set a baseline for your ratings on how to evaluate each resume:
-    1. Rating: 2/10 (Average Work Experience)
-    Resume Content:
-    Role: Software Developer
-    Company: Local Startup Tech Inc.
-    Duration: June 2021 - Present (2 years)
-    Responsibilities:
-    - Maintenance of legacy code.
-    - Minor bug fixes and performance improvements.
-    Job Description (JD):
-    Role Required: Senior Software Engineer
-    Skills Required:
-    - Expertise in building scalable web applications.
-    - Leadership experience in managing a team.
-    - Proficient in modern programming languages like Python, JavaScript, and Rust.
-    Output:
-    { "workExperience": 2.00,
-      "workExperienceSummary": "The candidate's experience primarily involves maintenance and minor improvements, which does not align well with the senior role requiring expertise in scalable web applications, leadership, and modern programming languages." }
-
-    2. Rating: 4.5/10 (Good Work Experience)
-    Resume Content:
-    Role: Web Developer
-    Company: Mid-sized Tech Solutions Ltd.
-    Duration: January 2019 - December 2022 (4 years)
-    Responsibilities:
-    - Developed features for e-commerce websites.
-    - Collaborated with UX/UI teams to enhance website functionality.
-    Job Description (JD):
-    Role Required: Front-End Developer
-    Skills Required:
-    - Strong experience with JavaScript, HTML, CSS.
-    - Experience with React and user-centric design.
-    - Ability to work closely with UX/UI teams.
-    Output:
-    { "workExperience": 4.50, 
-      "workExperienceSummary": "The candidate's experience in developing e-commerce website features and collaborating with UX/UI teams aligns moderately well with the front-end developer role, though specific experience with React is not mentioned." }
-
-    3. Rating: 7.5/10 (Great Work Experience)
-    Resume Content:
-    Role: Senior Data Scientist
-    Company: Leading Global Tech Firm
-    Duration: March 2016 - Present (7 years)
-    Responsibilities:
-    - Led data-driven projects to optimize user engagement.
-    - Developed predictive models that increased revenue by 20%.
-    - Managed a team of data analysts and scientists.
-    Job Description (JD):
-    Role Required: Data Science Lead
-    Skills Required:
-    - Proven track record of leading data science projects.
-    - Expertise in machine learning, Python, and SQL.
-    - Strong leadership skills.
-    Output:
-    { "workExperience": 7.50, 
-      "workExperienceSummary": "The candidate has extensive experience leading data-driven projects, developing predictive models, and managing teams, which closely matches the requirements for a Data Science Lead role." }
-
-      Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
-  """,
-
-  "certifications_rating": json.dumps(CertificationPrompt.CERTIFICATION_PROMPT) + """
-    Take the following examples to set a baseline.
-    Example 1: Low Relevance (2.0/10 Match)
-    Input:
-    Resume:
-    Certifications: Certified Food Handler
-    Job Description (JD):
-    Required Certifications: Certified Network Administrator
-    Output:
-    { "certifications": 2.00, 
-      "certificationsSummary": "The certification as a Certified Food Handler is not relevant to the required Certified Network Administrator certification." }
-
-    Example 2: High Relevance (8.5/10 Match)
-    Input:
-    Resume:
-    Certifications: Certified Information Systems Security Professional (CISSP)
-    Job Description (JD):
-    Required Certifications: CISSP or equivalent cybersecurity certification
-    Output:
-    { "certifications": 8.50, 
-      "certificationsSummary": "The CISSP certification directly matches the required CISSP or equivalent cybersecurity certification, indicating a high level of relevance and industry recognition." }
-
-      Important guideline: Make sure you give the output for each of the details I have asked from you. Do not leave anything out. This is extremely important. So, make sure to do a great job.
-  """
+  "certifications_rating": CertificationPrompt.getCertificationPrompt(processed_examples)
     }
 
 def final_ratings(data, job_description):
@@ -431,8 +250,8 @@ def final_ratings(data, job_description):
     # Construct the prompt using the provided template
     prompt = json.dumps(OverallPrompt.getOverallRatingPrompt(job_description)) 
 
-    print("Processed data")
-    print(data)
+    #print("Processed data")
+    #print(data)
     payload = {
         "model": "gpt-4-turbo",
         "messages": [
@@ -451,12 +270,12 @@ def final_ratings(data, job_description):
         response = requests.post(endpoint, headers=headers, json=payload)
         response.raise_for_status()
         api_result = response.json()
-        print("Api result: ")
+        #print("Api result: ")
         #print(api_result)
         content = api_result['choices'][0]['message']['content'].strip()
         #for item in content:
             #print(item)
-        print(content)
+        #print(content)
         result_data = json.loads(content)
         data["resumeScores"]["overall"] = result_data["overallScore"] if "overallScore" in result_data else None
         data["resumeFeedbacks"]["overall"] = result_data["overallEvaluation"] if "overallEvaluation" in result_data else None

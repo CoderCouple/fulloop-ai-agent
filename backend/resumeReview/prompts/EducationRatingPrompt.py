@@ -1,6 +1,19 @@
 import resumeReview.structures.EducationResponse as Res
+import json 
 
-EDUCATION_RATING_PROMPT = f"""
+
+def getEducationRatingPrompt(examples):
+
+    examples_string = ""
+    for example in examples:
+        output = json.dumps({"educationScore":example["educationScore"],
+              "educationSummary":example["educationFeedback"]})
+        input = example["resumeDetails"]
+        example_string = "Here is an example:\nInput:{input}\nOutput:\n{output}".format(input=input,output=output)
+        examples_string = examples_string + "\n\n" + example_string
+
+
+    prefix = f"""
     You are a top education ranking professional. Your objective is to evaluate and rate the education section of a resume based on its relevance and prestige compared to the requirements of a job description. This evaluation assists recruiters in assessing the educational qualifications of candidates to make informed hiring decisions.
 
     1. Input Understanding:
@@ -45,3 +58,7 @@ EDUCATION_RATING_PROMPT = f"""
     {Res.EDUCATION_RATING_OUTPUT_STRUCTURE}
     Provide a numeric rating and summary for the resume.
     """
+
+    final_prompt = "{main_prompt}\n\nHere are some examples:\n\n{examples}".format(main_prompt=prefix, examples=examples_string)
+
+    return final_prompt
