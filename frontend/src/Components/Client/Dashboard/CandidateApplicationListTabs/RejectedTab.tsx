@@ -17,7 +17,7 @@ import {
   renderScore,
   statusOptions,
 } from "../utils";
-import { updateCandidateStatusApi } from "../../api/API";
+import { fetchResume, updateCandidateStatusApi } from "../../api/API";
 
 export interface ResumeScores {
   overall: number | null;
@@ -67,9 +67,14 @@ const RejectedTab = ({}: { jobId: string }) => {
     setIsModalOpen(false);
   };
 
-  const handlePick = () => {
-    const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
-    window.open(pdfPath, "_blank");
+  const handlePick = async (candidateId: string) => {
+    try {
+      const response = await fetchResume(candidateId, jobId);
+      window.open(response.data.result.preSignedUrl, "_blank");
+    } catch (error) {
+      console.log(error);
+      throw new Error("Failed to get resume url");
+    }
   };
 
   const checkCandidateDetails = (candidateId: string) => {
@@ -302,7 +307,9 @@ const RejectedTab = ({}: { jobId: string }) => {
                 <td className="p-2 text-center flex justify-center items-center">
                   <FolderArrowDownIcon
                     className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                    onClick={handlePick}
+                    onClick={() =>
+                      handlePick(application.candidateDetails.candidateId)
+                    }
                   />
                 </td>
               </tr>

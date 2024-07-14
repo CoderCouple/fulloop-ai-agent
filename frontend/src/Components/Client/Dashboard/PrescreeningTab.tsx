@@ -15,8 +15,8 @@ import {
   updateCandidateStatus,
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
-// import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
+import { fetchResume } from "../api/API";
 
 export interface PreScreeningScores {
   subjectMatterExpertise: number | null;
@@ -33,14 +33,17 @@ const PrescreeningTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
-    // @ts-ignore
+  const jobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
+  );
+  // @ts-ignore
   const [isModalOpen, setIsModalOpen] = useState(false);
-    // @ts-ignore
+  // @ts-ignore
 
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
   const [filteredData, setFilteredData] =
     useState<CandidateSummary[]>(jobApplications);
-    // @ts-ignore
+  // @ts-ignore
 
   const [currentScoreType, setCurrentScoreType] = useState<
     keyof PreScreeningScores
@@ -96,6 +99,16 @@ const PrescreeningTab = () => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
       dispatch(setSelectedCandidateId(candidateId));
+    }
+  };
+
+  const handlePick = async (candidateId: string) => {
+    try {
+      const response = await fetchResume(candidateId, jobId);
+      window.open(response.data.result.preSignedUrl, "_blank");
+    } catch (error) {
+      console.log(error);
+      throw new Error("Failed to get resume url");
     }
   };
 
@@ -347,7 +360,12 @@ const PrescreeningTab = () => {
                   </select>
                 </td>
                 <td className="p-2 text-center flex justify-center items-center">
-                  <FolderArrowDownIcon className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700" />
+                  <FolderArrowDownIcon
+                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
+                    onClick={() =>
+                      handlePick(application.candidateDetails.candidateId)
+                    }
+                  />
                 </td>
               </tr>
             ))}
