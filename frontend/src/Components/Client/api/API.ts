@@ -191,7 +191,6 @@ export const generateCodingScores = async (jobId: string) => {
 
 // Make PUT Request for JOB STATUS Change
 
-
 interface UpdateStatusResponse {
   result: string;
   statusCode: number;
@@ -224,11 +223,14 @@ export const updateCandidateStatusApi = async (
 };
 
 export const fetchResume = async (candidateId: string, jobId: string) => {
-  const response = await axios.get(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
-  params: {
-    jobId: jobId,
-    candidateId: candidateId,
-  },
-});
-return response;
-}
+  const response = await axios.get<{
+    result: { preSignedUrl: string };
+    statusCode: number;
+  }>(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
+    params: {
+      jobId: jobId,
+      candidateId: candidateId,
+    },
+  });
+  return response;
+};
