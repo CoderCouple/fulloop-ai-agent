@@ -1,6 +1,6 @@
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Provider } from "react-redux";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SideBar from "@src/Shared/SideBar/SideBar";
 import { IconEnum } from "./Dashboard/const";
 import b2bStore from "./b2bStore";
@@ -12,19 +12,6 @@ import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInte
 
 const ClientSignedInRoutes = () => {
   const [selectedIcon, setSelectedIcon] = useState(IconEnum.ICON1);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    window.onpopstate = () => {
-      if (
-        window.location.pathname === "/" ||
-        window.location.pathname === "/client-home"
-      ) {
-        window.location.reload();
-        navigate("/");
-      }
-    };
-  }, []);
 
   return (
     <Provider store={b2bStore}>

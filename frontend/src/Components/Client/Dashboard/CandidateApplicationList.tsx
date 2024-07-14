@@ -377,20 +377,6 @@ const CandidateApplicationList: React.FC<
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setCandidateSummaries(client_redux.candidateSummaries);
-    filterAndSortCandidates(
-      dispatch,
-      client_redux.candidateSummaries,
-      "relevanceToJD",
-      "No Condition",
-      "",
-      "",
-      "ascending"
-    );
-    refreshScores();
-  }, [client_redux, activeTab]);
-
   const [users, setUsers] = useState(usersData);
   const [openModal, setOpenModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -608,7 +594,7 @@ const CandidateApplicationList: React.FC<
         </div>
       ) : (
         <div>
-          <div className="bg-white-50 rounded-md p-4 mt-2">
+          <div className="bg-white-50 rounded-md p-4 m-2">
             <div className="flex space-x-8 mb-4">
               {filteredTabs.map((tab) => (
                 <div

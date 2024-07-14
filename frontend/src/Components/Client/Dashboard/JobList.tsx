@@ -14,11 +14,15 @@ import StatusCard from "@src/Shared/StatusCard/StatusCard";
 // import { setJobId } from "@src/client/redux/candidateSummarySlice";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { postBulkUpload } from "../api/API";
+import { fetchCandidateSummary, postBulkUpload } from "../api/API";
 import { B2BRootState } from "../b2bStore";
-import { setJobId } from "../Store/candidateSummarySlice";
+import {
+  setCandidateSummaries,
+  setJobId,
+} from "../Store/candidateSummarySlice";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
+import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -92,8 +96,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   // @ts-ignore
   const [archivedJobs, setArchivedJobs] = useState(0);
   const [activeTab, setActiveTab] = useState("active");
-
-  const [activeJobId, setActiveJobId] = useState("job_1");
+  const jobIdCheck = useSelector(
+    (state: B2BRootState) => state.candidateSummary
+  );
+  const [activeJobId, setActiveJobId] = useState(jobIdCheck.jobId);
 
   // @ts-ignore
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
@@ -115,15 +121,41 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   }, []);
 
   const jobClicked = jobs.find((job) => job.id === activeJobId);
-  const jobIdCheck = useSelector(
-    (state: B2BRootState) => state.candidateSummary
-  );
+
+  const refreshScores = async (jobId?: string) => {
+    try {
+      const jobID = jobId ? jobId : activeJobId;
+      const summaries = await fetchCandidateSummary(jobID);
+      console.log("Scores fetched successfully:", summaries);
+      dispatch(setCandidateSummaries(summaries));
+      filterAndSortCandidates(
+        dispatch,
+        client_redux.candidateSummaries,
+        "relevanceToJD",
+        "No Condition",
+        "",
+        "",
+        "ascending"
+      );
+      console.log(client_redux);
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
 
   const handleJobClick = (jobId: string) => {
     navigate(PATHS.CANDIDATES_SUMMARY);
     dispatch(setJobId(jobId));
     setSelectedIcon(2);
-    console.log(jobIdCheck.jobId);
+    console.log(jobId);
+    refreshScores(jobId);
+  };
+  const handleActiveJobClick = (jobId: string) => {
+    setActiveJobId(jobId);
+    dispatch(setJobId(jobId));
+    refreshScores(jobId);
+
+    console.log(jobId);
   };
 
   return (
@@ -216,7 +248,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     ? "border-primary-500"
                     : "hover:shadow-lg"
                 }`}
-                onClick={() => setActiveJobId(job.id)}
+                onClick={() => {
+                  handleActiveJobClick(job.id);
+                  setActiveJobId(job.id);
+                }}
               >
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
