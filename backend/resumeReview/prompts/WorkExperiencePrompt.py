@@ -1,7 +1,19 @@
 import resumeReview.structures.WorkExperienceResponse as Res
+import json
 
 # work experience rating prompt
-WORK_EXPERIENCE_PROMPT = f"""
+def getWorkExperiencePrompt(examples):
+
+    examples_string = ""
+    for example in examples:
+        output = json.dumps({"workExperienceScore":example["workExperienceScore"],
+              "workExperienceSummary":example["workExperienceFeedback"]})
+        input = example["resumeDetails"]
+        example_string = "Here is an example:\nInput:{input}\nOutput:\n{output}".format(input=input,output=output)
+        examples_string = examples_string + "\n\n" + example_string
+
+
+    prefix = f"""
     As a highly experienced resume reviewer in the tech industry, your task is to objectively evaluate how well a candidate's previous work experience matches a specific job description. This analysis helps recruiters make informed hiring decisions by providing a detailed relevance rating based on their previous work experience.
 
     You will be given the following 2 inputs:
@@ -36,3 +48,7 @@ WORK_EXPERIENCE_PROMPT = f"""
     {Res.WORK_EXPERIENCE_RATING_OUTPUT_STRUCTURE}
     Provide an overall rating for the resume's Work Experience section to check the overall suitability of the candidate for the current job application on a scale of 1 to 10 (where 10 is highly suitable and 1 is not suitable).
     """,
+
+    final_prompt = "{main_prompt}\n\nHere are some examples:\n\n{examples}".format(main_prompt=prefix, examples=examples_string)
+
+    return final_prompt
