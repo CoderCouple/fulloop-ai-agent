@@ -23,6 +23,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
+import { setAnalytics } from "../Store/jobSlice";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -36,7 +37,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const dispatch = useDispatch();
 
-  const [jobs, setJobs] = useState(client_redux.jobDetails);
+  const jobs = useSelector((state: B2BRootState) => state.client.jobDetails);
   const activeJobs = jobs.length;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -78,13 +79,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   };
 
   const updateJobAppliedCount = (jobId: string, count: number) => {
-    setJobs((prevJobs) =>
-      prevJobs.map((job) =>
-        job.id === jobId
-          ? { ...job, applied: Number(job.applied) + count }
-          : job
-      )
-    );
+    const job = jobs.find(job => job.id == jobId);
+    if(job) {
+      dispatch(setAnalytics({jobId : jobId, analytics : { ...job?.analytics, applied: Number(job.analytics.applied) + count }}))
+    }       
   };
 
   const handleResumeBulkUploadClick = () => {
@@ -93,8 +91,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
   };
 
-  // @ts-ignore
-  const [archivedJobs, setArchivedJobs] = useState(0);
   const [activeTab, setActiveTab] = useState("active");
   const jobIdCheck = useSelector(
     (state: B2BRootState) => state.candidateSummary
@@ -352,7 +348,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                         <UsersIcon className="w-6 h-6 text-green-600" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-bold">{job.applied}</span>
+                        <span className="font-bold">{job.analytics.applied}</span>
                         <span>Applied</span>
                       </div>
                     </div>
@@ -361,7 +357,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                         <img src="/assets/shortlisted_users_icon.svg" alt="" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-bold">{job.shortlisted}</span>
+                        <span className="font-bold">{job.analytics.shortListed}</span>
                         <span>Shortlisted</span>
                       </div>
                     </div>
@@ -373,8 +369,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                         <img src="/assets/interviewed_users_icon.png" alt="" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-bold">{job.interviewed}</span>
-                        <span>Interviewed</span>
+                        <span className="font-bold">{job.analytics.reviewed}</span>
+                        <span>Reviewed</span>
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -382,7 +378,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                         <img src="/assets/rejected_users_icon.svg" alt="" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-bold">{job.rejected}</span>
+                        <span className="font-bold">{job.analytics.rejected}</span>
                         <span>Rejected</span>
                       </div>
                     </div>
@@ -456,7 +452,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       <UsersIcon className="w-6 h-6 text-green-600" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-bold">{jobClicked.applied}</span>
+                      <span className="font-bold">{jobClicked.analytics.applied}</span>
                       <span>Applied</span>
                     </div>
                     <ChevronRightIcon className="w-5 h-5 text-gray-400 ml-8" />
@@ -465,7 +461,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     bgColor="bg-yellow-100"
                     hoverColor="bg-yellow-300"
                     iconSrc="/assets/shortlisted_users_icon.svg"
-                    count={jobClicked.shortlisted}
+                    count={jobClicked.analytics.shortListed}
                     label="Shortlisted"
                     onClick={() => handleJobClick(jobClicked.id)}
                   />
@@ -473,15 +469,15 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     bgColor="bg-purple-100"
                     hoverColor="bg-purple-300"
                     iconSrc="/assets/interviewed_users_icon.png"
-                    count={jobClicked.interviewed}
-                    label="Interviewed"
+                    count={jobClicked.analytics.reviewed}
+                    label="Reviewed"
                     onClick={() => handleJobClick(jobClicked.id)}
                   />
                   <StatusCard
                     bgColor="bg-red-100"
                     hoverColor="bg-red-300"
                     iconSrc="/assets/rejected_users_icon.svg"
-                    count={jobClicked.rejected}
+                    count={jobClicked.analytics.rejected}
                     label="Rejected"
                     onClick={() => handleJobClick(jobClicked.id)}
                   />
