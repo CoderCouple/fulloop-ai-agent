@@ -31,6 +31,10 @@ export default function OverallSummary() {
     candidate?.evaluationScores.preScreeningScores?.overall ?? 0;
   const codingScore = candidate?.evaluationScores.codingScores?.overall ?? 0;
 
+  const resumeScoreRounded = parseFloat(resumeScore.toFixed(2));
+  const preScreenScoreRounded = parseFloat(preScreenScore.toFixed(2));
+  const codingScoreRounded = parseFloat(codingScore.toFixed(2));
+
   const resumeScoreData = candidate?.evaluationScores.resumeScores;
   const preScreenScoreData = candidate?.evaluationScores.preScreeningScores;
   const codingScoreData = candidate?.evaluationScores.codingScores;
@@ -152,7 +156,7 @@ export default function OverallSummary() {
             title="Pre Screen interview"
             progressBarData={preScreenProgressBarData}
             menuItems={menuItems}
-            score={preScreenScore}
+            score={preScreenScoreRounded}
             maxScore={maxScore}
           />
         </div>
@@ -161,7 +165,7 @@ export default function OverallSummary() {
             title="Coding interview"
             progressBarData={codingProgressBarData}
             menuItems={menuItems}
-            score={codingScore}
+            score={codingScoreRounded}
             maxScore={maxScore}
           />
         </div>
@@ -170,7 +174,7 @@ export default function OverallSummary() {
             title="Resume"
             progressBarData={resumeProgressBarData}
             menuItems={menuItems}
-            score={resumeScore}
+            score={resumeScoreRounded}
             maxScore={maxScore}
           />
         </div>
@@ -204,8 +208,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={preScreenScore * 10}
-                text={`${preScreenScore * 10}%`}
+                value={preScreenScoreRounded * 10}
+                text={`${preScreenScoreRounded * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",
@@ -244,8 +248,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={codingScore * 10}
-                text={`${codingScore * 10}%`}
+                value={codingScoreRounded * 10}
+                text={`${codingScoreRounded * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",
@@ -284,8 +288,8 @@ export default function OverallSummary() {
           <div className="flex justify-center my-4 lg:my-0">
             <div style={{ width: 100, height: 100 }}>
               <CircularProgressbar
-                value={resumeScore * 10}
-                text={`${resumeScore * 10}%`}
+                value={resumeScoreRounded * 10}
+                text={`${resumeScoreRounded * 10}%`}
                 styles={buildStyles({
                   pathColor: "#473BCE",
                   textColor: "#1D2939",

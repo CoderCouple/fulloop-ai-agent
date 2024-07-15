@@ -65,10 +65,36 @@ const IndividualCandidateSummary = () => {
   const codingScore =
     currentCandidate?.evaluationScores.codingScores?.overall ?? 0;
 
-  const percentageValue =
-    ((resumeScore + preScreenScore + codingScore) / 3) * 10;
+  const scores = [resumeScore, preScreenScore, codingScore].filter(
+    (score) => score > 0
+  );
+  const averageScore =
+    scores.length > 0
+      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+      : 0;
+  const roundedScore = parseFloat((averageScore * 10).toFixed(1));
+  let percentageValue = roundedScore;
+  const resumeOverallScore = parseFloat((resumeScore * 10).toFixed(1));
+  const codingOverallScore = parseFloat((codingScore * 10).toFixed(1));
+  const preScreenOverallScore = parseFloat((preScreenScore * 10).toFixed(1));
+
+  
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
+  
+  if (activeTab === "Resume") {
+    percentageValue = resumeOverallScore
+  }
+  else if (activeTab === "Pre Screen") {
+    percentageValue = preScreenOverallScore
+  }
+  else if (activeTab === "Coding") {
+    percentageValue = codingOverallScore
+  }
+  else {
+    percentageValue = roundedScore
+  }
+
 
   const filteredTabs = tabs.filter((tab) => {
     if (tab.value === "Overall") return canViewOverall;
@@ -121,11 +147,11 @@ const IndividualCandidateSummary = () => {
   }, [selectedCandidateId]);
 
   let hire = "";
-  if (percentageValue < 25) {
+  if (percentageValue <= 25) {
     hire = "No Hire";
   } else if (percentageValue > 25 && percentageValue < 50) {
     hire = "Weak Hire";
-  } else if (percentageValue > 50 && percentageValue < 75) {
+  } else if (percentageValue >= 50 && percentageValue <= 75) {
     hire = "Hire";
   } else if (percentageValue > 75) {
     hire = "Strong Hire";
