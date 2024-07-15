@@ -100,9 +100,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     (state: B2BRootState) => state.candidateSummary
   );
   const [activeJobId, setActiveJobId] = useState(jobIdCheck.jobId);
-
-  // @ts-ignore
-  const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
+  const selectedJobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
+  );
+  const analytics = useSelector(
+    (state: B2BRootState) => state.candidateSummary.analytics
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -128,6 +131,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       const summaries = await fetchCandidateSummary(jobID);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
+      dispatch(setAnalytics({ jobId: selectedJobId, analytics: analytics }));
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -154,7 +158,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     setActiveJobId(jobId);
     dispatch(setJobId(jobId));
     refreshScores(jobId);
-
     console.log(jobId);
   };
 
@@ -181,7 +184,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 ? "text-primary-700 border-b-1 border-primary-700"
                 : "hover:text-primary-700"
             }`}
-            onClick={() => setActiveTab("active")}
+            onClick={() => {
+              setActiveTab("active");
+            }}
           >
             <span className="text-primary-700">{activeJobs} Active Jobs</span>
             {activeTab === "active" && (
