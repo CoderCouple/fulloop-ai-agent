@@ -2,6 +2,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { State } from "../b2bStore";
 
+export interface Analytics {
+  applied: number,
+  reviewed: number,
+  shortListed: number,
+  rejected: number
+}
+
 export interface JobDetails {
   id: string;
   jobTitle: string;
@@ -22,6 +29,7 @@ export interface JobDetails {
   yearsOfExperience: number;
   postTime: number;
   requirements: string[];
+  analytics: Analytics;
 }
 
 export interface JobState extends State {
@@ -67,6 +75,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_2",
@@ -104,6 +118,12 @@ const initialJobState: JobState = {
         "Experience integrating with web services using HTTP / JSON / OpenAPI / TCP/IP, as well as knowledge about databases.",
         "eBay requires employees to be present in the Dreilinden office three days per week on average",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_3",
@@ -140,6 +160,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_4",
@@ -176,6 +202,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_5",
@@ -219,6 +251,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_6",
@@ -257,6 +295,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
     {
       id: "job_7",
@@ -295,6 +339,12 @@ const initialJobState: JobState = {
         "Collaborate with cross-functional teams to define, design and deliver new features.",
         "Become a domain expert of the highly complex ecosystem of payments within eBay.",
       ],
+      analytics : {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1
+      }
     },
   ],
 };
@@ -306,9 +356,17 @@ export const jobSlice = createSlice({
     setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
       state.jobDetails = action.payload;
     },
+    setAnalytics: (state, action: PayloadAction<{jobId: string, analytics: Analytics}>) => {
+      const job = state.jobDetails.find ( (job) =>
+        job.id === action.payload.jobId
+      )
+      if(job) {
+        job.analytics = action.payload.analytics
+      }
+    }
   },
 });
 
-export const { setJobDetails } = jobSlice.actions;
+export const { setJobDetails, setAnalytics } = jobSlice.actions;
 export default jobSlice.reducer;
 export { initialJobState };

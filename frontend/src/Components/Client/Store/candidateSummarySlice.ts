@@ -1,6 +1,14 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { State } from "../b2bStore";
 
+
+export interface Analytics {
+  applied: number,
+  reviewed: number,
+  shortListed: number,
+  rejected: number
+}
+
 export interface CandidateDetails {
   candidateId: string;
   name: string | null;
@@ -120,6 +128,7 @@ export interface JobApplication extends State {
   jobId: string;
   selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
+  analytics: Analytics
 }
 
 const initialCandidateSummaryState: JobApplication = {
@@ -806,6 +815,12 @@ const initialCandidateSummaryState: JobApplication = {
     },
     // Add more candidate summaries as needed...
   ],
+  analytics: {
+    applied: 0,
+    reviewed: 5,
+    shortListed: 0,
+    rejected: 0
+  }
 };
 
 export const candidateSummarySlice = createSlice({
@@ -821,6 +836,42 @@ export const candidateSummarySlice = createSlice({
         (candidate) => candidate.candidateDetails.candidateId === candidateId
       );
       if (candidate) {
+        switch(candidate.candidateDetails.status) {
+          case "APPLIED": {
+            state.analytics.applied = state.analytics.applied - 1;
+            break;
+          }
+          case "RESUME_REVIEWED": {
+            state.analytics.reviewed = state.analytics.reviewed - 1;
+            break;
+          }
+          case "SHORTLISTED": {
+            state.analytics.shortListed = state.analytics.shortListed - 1;
+            break;
+          }
+          case "REJECTED": {
+            state.analytics.rejected = state.analytics.rejected - 1;
+            break;
+          }
+        }
+        switch(status) {
+          case "APPLIED": {
+            state.analytics.applied = state.analytics.applied + 1;
+            break;
+          }
+          case "RESUME_REVIEWED": {
+            state.analytics.reviewed = state.analytics.reviewed + 1;
+            break;
+          }
+          case "SHORTLISTED": {
+            state.analytics.shortListed = state.analytics.shortListed + 1;
+            break;
+          }
+          case "REJECTED": {
+            state.analytics.rejected = state.analytics.rejected + 1;
+            break;
+          }
+        }
         candidate.candidateDetails.status = status;
       }
     },
@@ -833,6 +884,35 @@ export const candidateSummarySlice = createSlice({
         isVisible: candidate.candidateDetails.name !== null && Object.values(candidate.evaluationScores.resumeScores).some(score => score !== null),
         order: index,
       }));
+
+      const analytics = {
+        applied: 0,
+        reviewed: 0,
+        shortListed: 0,
+        rejected: 0
+      }
+
+      state.candidateSummaries.forEach( (candidate) => {
+        switch(candidate.candidateDetails.status) {
+          case "APPLIED": {
+            analytics.applied = analytics.applied + 1;
+            break;
+          }
+          case "RESUME_REVIEWED": {
+            analytics.reviewed = analytics.reviewed + 1;
+            break;
+          }
+          case "SHORTLISTED": {
+            analytics.shortListed = analytics.shortListed + 1;
+            break;
+          }
+          case "REJECTED": {
+            analytics.rejected = analytics.rejected + 1;
+            break;
+          }
+        }
+      })
+      state.analytics = analytics
     },
     updateCandidateDetails: (
       state,
@@ -921,4 +1001,4 @@ export const {
   setCandidateOrder,
 } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
-export { initialCandidateSummaryState };
+export {initialCandidateSummaryState };

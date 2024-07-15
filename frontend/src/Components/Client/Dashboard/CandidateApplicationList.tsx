@@ -25,6 +25,7 @@ import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
 import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
 import Spinner from "@src/Shared/Spinner/Spinner";
+import { setAnalytics } from "../Store/jobSlice";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -369,6 +370,9 @@ const CandidateApplicationList: React.FC<
   const job_id = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+  const analytics = useSelector(
+    (state: B2BRootState) => state.candidateSummary.analytics
+  );
   const dispatch = useDispatch();
   const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
     useTabPermissions();
@@ -540,6 +544,11 @@ const CandidateApplicationList: React.FC<
       setLoading(false);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
+      dispatch(setAnalytics({jobId : job_id, analytics : analytics}))
+      console.log("Applied:" + analytics.applied)
+      console.log("Reviewed:" + analytics.reviewed)
+      console.log("Rejected:" + analytics.rejected)
+      console.log("Shortlisted:" + analytics.shortListed)
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
