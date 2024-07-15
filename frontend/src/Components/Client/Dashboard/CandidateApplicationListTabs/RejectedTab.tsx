@@ -28,6 +28,13 @@ export interface ResumeScores {
   yearsOfExperience: number | null;
 }
 
+type WorkExperience = {
+  company: string;
+  dates: string;
+  jobTitle: string;
+  responsibilities: string[];
+};
+
 const RejectedTab = ({}: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
   const jobApplications =
@@ -93,19 +100,44 @@ const RejectedTab = ({}: { jobId: string }) => {
     }
   };
 
+  const formatWorkExperience = (workExperience: WorkExperience[]): string => {
+    if (!Array.isArray(workExperience)) return "";
+    return workExperience
+      .map((exp) => exp.company)
+      .join(workExperience.length > 1 ? ", " : "");
+  };
+
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full bg-white">
         <thead className="bg-gray-100">
           <tr>
-            <th className="p-2 text-left">
+            <th className="p-2 text-left" rowSpan={2}>
               <input type="checkbox" className="mr-2" /> Name
             </th>
-            <th className="p-2 text-center relative">
+            <th className="p-2 text-center relative" rowSpan={2}>
               Years of Experience{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
                 onClick={() => handleSortClick("yearsOfExperience")}
+              />
+            </th>
+            <th className="p-2 text-center text-lg" colSpan={5}>
+              Ratings & Scores
+            </th>
+            <th className="p-2 text-center" rowSpan={2}>
+              Status
+            </th>
+            <th className="p-2 text-center" rowSpan={2}>
+              Action
+            </th>
+          </tr>
+          <tr>
+            <th className="p-2 text-center relative">
+              Overall Score{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("overall")}
               />
             </th>
             <th className="p-2 text-center relative">
@@ -113,13 +145,6 @@ const RejectedTab = ({}: { jobId: string }) => {
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
                 onClick={() => handleSortClick("workExperience")}
-              />
-            </th>
-            <th className="p-2 text-center relative">
-              Overall Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("overall")}
               />
             </th>
             <th className="p-2 text-center relative">
@@ -136,7 +161,6 @@ const RejectedTab = ({}: { jobId: string }) => {
                 onClick={() => handleSortClick("education")}
               />
             </th>
-
             <th className="p-2 text-center relative">
               Certification Score{" "}
               <Bars3Icon
@@ -144,8 +168,6 @@ const RejectedTab = ({}: { jobId: string }) => {
                 onClick={() => handleSortClick("certifications")}
               />
             </th>
-            <th className="p-2 text-center">Status</th>
-            <th className="p-2 text-center">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -154,7 +176,7 @@ const RejectedTab = ({}: { jobId: string }) => {
               (application) =>
                 application.candidateDetails.status === "REJECTED" &&
                 application.isVisible
-            ) // Filter for "REJECTED" status
+            )
             .sort((a, b) => a.order - b.order)
             .map((application) => (
               <tr
@@ -187,27 +209,39 @@ const RejectedTab = ({}: { jobId: string }) => {
                     <span className="whitespace-nowrap">
                       {application.candidateDetails.name ?? "-"}
                     </span>
-                    <span className="text-gray-500 text-sm">
+                    <span className="text-gray-500 text-sm cursor-pointer">
                       {application.candidateDetails.email ?? "-"}
                     </span>
                   </div>
                 </td>
-                <td className="p-2 text-center">
+                <td className="p-2 text-center cursor-pointer">
                   <div className="flex justify-center items-center">
                     <HoverModal
-                      feedback={
-                        application.evaluationFeedbacks.resumeFeedback
+                      feedback={formatWorkExperience(
+                        application.candidateDetails.resumeDetails
                           .workExperience
-                      }
+                      )}
                     >
                       {renderScore(
-                        application.candidateDetails.resumeDetails
-                          ?.yearsOfWorkExperience
+                        application.candidateDetails.workExperience
                       ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center">
+                <td className="p-2 text-center border-l cursor-pointer">
+                  <div className="flex justify-center items-center">
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.resumeFeedback.overall
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.resumeScores.overall
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
+                  </div>
+                </td>
+                <td className="p-2 text-center cursor-pointer">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
@@ -221,20 +255,7 @@ const RejectedTab = ({}: { jobId: string }) => {
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center">
-                  <div className="flex justify-center items-center">
-                    <HoverModal
-                      feedback={
-                        application.evaluationFeedbacks.resumeFeedback.overall
-                      }
-                    >
-                      {renderScore(
-                        application.evaluationScores.resumeScores.overall
-                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
-                    </HoverModal>
-                  </div>
-                </td>
-                <td className="p-2 text-center align-middle">
+                <td className="p-2 text-center align-middle cursor-pointer">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
@@ -248,7 +269,7 @@ const RejectedTab = ({}: { jobId: string }) => {
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center align-middle">
+                <td className="p-2 text-center align-middle cursor-pointer">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
@@ -261,8 +282,7 @@ const RejectedTab = ({}: { jobId: string }) => {
                     </HoverModal>
                   </div>
                 </td>
-
-                <td className="p-2 text-center">
+                <td className="p-2 text-center border-r cursor-pointer">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
@@ -316,6 +336,7 @@ const RejectedTab = ({}: { jobId: string }) => {
             ))}
         </tbody>
       </table>
+
       <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
