@@ -67,7 +67,7 @@ async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
 
     return response
 
-def get_coding_evaluation(request:EvaluatePrescreenRequest):
+def get_preScreen_evaluation(request:EvaluatePrescreenRequest):
     try:
         result = EvaluatePrescreeningBulk(request)
         result["statusCode"] = 200
