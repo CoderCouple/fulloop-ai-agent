@@ -10,8 +10,6 @@ from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput
 #import asyncio 
 
 
-app3 = FastAPI()
-
 async def EvaluatePrescreen(chain:RunnableSequence, userData:dict):
     # load input data to suitable format
     user_input = json.dumps(userData)
@@ -69,10 +67,9 @@ async def EvaluatePrescreeningBulk(ansList:EvaluatePrescreenRequest):
 
     return response
 
-@app3.post("/evaluate")
-async def get_coding_evaluation(request:EvaluatePrescreenRequest):
+def get_coding_evaluation(request:EvaluatePrescreenRequest):
     try:
-        result = await EvaluatePrescreeningBulk(request)
+        result = EvaluatePrescreeningBulk(request)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
