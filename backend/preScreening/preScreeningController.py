@@ -4,7 +4,7 @@ import os
 import boto3
 from io import BytesIO
 from preScreening.prompts.QuestionPrompt import get_question_prompt
-from preScreening.structure.QuestionResponse import get_question_response
+from preScreening.QuestionResponse import get_question_response
 from preScreening.textExtractor import extract_text_from_doc, extract_text_from_pdf
 import prescreening_eval
 from schemas import EvaluatePrescreenRequest
@@ -18,8 +18,8 @@ class PreScreeningRequest(BaseModel):
     jobDescription: str
 
 @app3.post("/evaluate")
-async def get_coding_evaluation(request: EvaluatePrescreenRequest):
-    return await prescreening_eval.get_coding_evaluation(request=request)
+async def get_prescreen_evaluation(request: EvaluatePrescreenRequest):
+    return await prescreening_eval.get_prescreen_evaluation(request=request)
 
 @app3.post("/resumeQuestions")
 async def pre_screen(request: PreScreeningRequest):
@@ -67,6 +67,7 @@ async def pre_screen(request: PreScreeningRequest):
                     results.append({"error": "Failed to extract text", "fileName": item['Key']})
         else:
             results.append({"error": "Unsupported file type", "fileName": item['Key']})
+
     return {"result": results[0] if results else {}, "statusCode": 200}
 
 def process_response(response):
@@ -78,9 +79,9 @@ def process_response(response):
     processed_data = {
         "questions": [
             {
-                "question": item["question"],
-                "tags": list(item.get("tags", [])),  # Ensure tags are list
-                "significanceFactor": item.get("significanceFactor", 1.0)
+                "question": item["question"] if "question" in item else None,
+                "tags": list(item["tags"]) if "tags" in item else [],
+                "significanceFactor": item["significanceFactor"] if "significanceFactor" in item else 1.0
             }
             for item in evaluations
         ]
