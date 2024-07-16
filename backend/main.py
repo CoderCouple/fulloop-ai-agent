@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 # Import app1 and app2
 from coding_interview_controller import app1
 from resumeReview.resumeController import app2
-from prescreening_eval import app3
+from preScreening.preScreeningController import app3
 
 load_dotenv()
 
