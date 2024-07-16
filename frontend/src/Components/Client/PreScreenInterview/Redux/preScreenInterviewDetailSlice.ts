@@ -13,13 +13,15 @@ export interface Interview {
 }
 
 export interface PreScreenInterviewDetail {
+  interviewCode: string;
   status: string;
   currentParentQuestionId: string;
   interview: Interview[];
 }
 
 const initialPreScreenInterviewDetailState: PreScreenInterviewDetail = {
-  status: INTERVIEW_STATUS.CANDIDATE_QUESTIONED,
+  interviewCode: "123",
+  status: INTERVIEW_STATUS.UNSTARTED,
   currentParentQuestionId: "question_parentQuestionId",
   interview: [
     {
@@ -51,6 +53,9 @@ const preScreenInterviewDetailSlice = createSlice({
   name: "preScreenInterviewDetail",
   initialState: initialPreScreenInterviewDetailState,
   reducers: {
+    setInterviewCode: (state, action: PayloadAction<string>) => {
+      state.interviewCode = action.payload;
+    },
     setInterviewStatus: (state, action: PayloadAction<string>) => {
       state.status = action.payload;
     },
@@ -104,6 +109,7 @@ const preScreenInterviewDetailSlice = createSlice({
 });
 
 export const {
+  setInterviewCode,
   setInterviewStatus,
   setCurrentParentQuestionId,
   addInterviewQuestion,

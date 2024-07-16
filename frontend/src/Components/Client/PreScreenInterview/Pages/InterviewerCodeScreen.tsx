@@ -1,6 +1,8 @@
 import Button from "@src/Shared/Button/Button";
 import { STEP } from "../Const";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { setInterviewCode } from "../Redux/preScreenInterviewDetailSlice";
 
 interface InterviewerCodeScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -8,7 +10,10 @@ interface InterviewerCodeScreenProps {
 
 const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
   const [code, setCode] = useState("");
-  const onClickSubmit = () => {
+  const dispatch = useDispatch();
+
+  const onClickSubmit = (interviewCode: string) => {
+    dispatch(setInterviewCode(interviewCode));
     setPage(STEP.INTERVIEWER_SCREEN);
   };
 
@@ -37,7 +42,7 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
               <Button
                 title="Submit"
                 disabled={code.length === 0}
-                onClick={onClickSubmit}
+                onClick={() => onClickSubmit(code)}
               />
             </div>
           </div>
