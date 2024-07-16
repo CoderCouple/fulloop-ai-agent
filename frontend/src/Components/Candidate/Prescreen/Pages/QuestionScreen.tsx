@@ -1,8 +1,7 @@
 import Button from "@src/Shared/Button/Button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
-import { MicrophoneIcon, PaperAirplaneIcon } from "@heroicons/react/20/solid";
-import clsx from "clsx";
+import { PaperAirplaneIcon } from "@heroicons/react/20/solid";
 import { logEvents } from "@src/firebase/service/TelemetryService";
 import { useSelector } from "react-redux";
 import { NO_FOLLOW_UP_QUESTION_CODE, STEP } from "../Const";
@@ -11,6 +10,7 @@ import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import Timer from "@src/Components/Candidate/common/Timer/Timer";
 import { getQuestionsApi, AnswerPostRequest, postAnswer } from "../Api/Api";
+import Microphone from "@src/Shared/Microphone/Microphone";
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -339,30 +339,13 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
         <div className="px-4 py-5">
           <div>{preScreenQuestion[currentQuestion].question}</div>
           <div className="flex items-center">
-            <button
-              disabled={hasFollowUpQuestions}
-              style={{ color: "GrayText" }}
-              className="text-black-500 cursor-pointer"
-              onClick={() => {
-                onRecordClick();
-                const event = {
-                  name: "MicrophoneIcon ",
-                  type: "BUTTON_CLICK",
-                  timestamp: new Date().toISOString(),
-                  details: "Button with title MicrophoneIcon was clicked.",
-                };
-                logEvents(event, sessionId);
-              }}
-            >
-              <MicrophoneIcon
-                className={clsx(
-                  "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
-                  microphoneActive && !hasFollowUpQuestions
-                    ? "text-white-50 bg-main-color-900"
-                    : "border-main-color-900 text-main-color-900 border-2"
-                )}
-              />
-            </button>
+            <Microphone
+              isDisabled={hasFollowUpQuestions}
+              isActive={microphoneActive}
+              onClick={onRecordClick}
+              sessionId={sessionId}
+              logEventDetails="Button with title MicrophoneIcon was clicked."
+            />
             <textarea
               rows={4}
               className="block w-full rounded-md px-2 border-0 my-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none placeholder:text-gray-400 focus:ring-1 focus:ring-stone-400"
@@ -397,31 +380,13 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
               <div className="px-4 py-5">
                 <div>{question}</div>
                 <div className="flex items-center">
-                  <button
-                    disabled={isFollowUpQuestionAnswered}
-                    style={{ color: "GrayText" }}
-                    className="text-black-500 cursor-pointer"
-                    onClick={() => {
-                      onRecordClick();
-                      const event = {
-                        name: "MicrophoneIcon ",
-                        type: "BUTTON_CLICK",
-                        timestamp: new Date().toISOString(),
-                        details:
-                          "Button with title MicrophoneIcon was clicked.",
-                      };
-                      logEvents(event, sessionId);
-                    }}
-                  >
-                    <MicrophoneIcon
-                      className={clsx(
-                        "-ml-0.5 h-10 w-10 rounded-full p-1 me-2",
-                        microphoneActive && !isFollowUpQuestionAnswered
-                          ? "text-white-50 bg-main-color-900"
-                          : "border-main-color-900 text-main-color-900 border-2"
-                      )}
-                    />
-                  </button>
+                  <Microphone
+                    isDisabled={isFollowUpQuestionAnswered}
+                    isActive={microphoneActive}
+                    onClick={onRecordClick}
+                    sessionId={sessionId}
+                    logEventDetails="Button with title MicrophoneIcon was clicked."
+                  />
                   <textarea
                     rows={4}
                     className="block w-full rounded-md px-2 border-0 my-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none placeholder:text-gray-400 focus:ring-1 focus:ring-stone-400"
