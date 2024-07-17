@@ -11,7 +11,7 @@ import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, postBulkUpload } from "../api/API";
-import { B2BRootState } from "../b2bStore";
+import b2bStore, { B2BRootState } from "../b2bStore";
 import {
   setCandidateSummaries,
   setJobId,
@@ -34,6 +34,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const dispatch = useDispatch();
 
   const jobs = useSelector((state: B2BRootState) => state.job.jobDetails);
+
+  // const [jobs, setState] = useState())
   const activeJobs = jobs.length;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -100,12 +102,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     (state: B2BRootState) => state.candidateSummary
   );
   const [activeJobId, setActiveJobId] = useState(jobIdCheck.jobId);
-  const selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
-  );
-  const analytics = useSelector(
-    (state: B2BRootState) => state.candidateSummary.analytics
-  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -131,7 +127,15 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       const summaries = await fetchCandidateSummary(jobID);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
-      dispatch(setAnalytics({ jobId: selectedJobId, analytics: analytics }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      const state = b2bStore.getState();
+      const analytics = state.candidateSummary.analytics;
+      dispatch(setAnalytics({ jobId: jobID, analytics: analytics }));
+      console.log(analytics.applied);
+      console.log(analytics.shortListed);
+      console.log(analytics.reviewed);
+      console.log(analytics.rejected);
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -147,19 +151,30 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
   };
 
-  const handleJobClick = (jobId: string) => {
+  const handleJobClick = async (jobId: string) => {
     navigate(PATHS.CANDIDATES_SUMMARY);
-    dispatch(setJobId(jobId));
     setSelectedIcon(2);
     console.log(jobId);
-    refreshScores(jobId);
   };
-  const handleActiveJobClick = (jobId: string) => {
+  const handleActiveJobClick = async (jobId: string) => {
     setActiveJobId(jobId);
     dispatch(setJobId(jobId));
-    refreshScores(jobId);
-    console.log(jobId);
+    await refreshScores(jobId);
   };
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      if (jobs.length > 0) {
+        const initialJobId = jobs[0].id;
+        await refreshScores(initialJobId);
+      }
+    };
+    fetchInitialData();
+  }, []);
+  
+
+  
+  
 
   return (
     <div className="">
@@ -283,33 +298,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                     </div>
                   </div>
-                  {/* <div
-                    className="relative border border-gray-200 rounded-full p-1 hover:bg-primary-700 hover:text-white-50 transition-all duration-300"
-                    onClick={() => toggleBulkUploadDropdown(job.id)}
-                  >
-                    <EllipsisHorizontalIcon className="w-6 h-6 text-gray-400 hover:text-white-50 transition-all duration-300" />
-                    {bulkUploadJobId === job.id && (
-                      <div className="absolute bg-white-50 shadow-lg rounded-lg mt-2 right-0 text-black-950 z-10 w-44 h-8 flex items-center justify-center border border-black-800">
-                        <div
-                          className="cursor-pointer hover:bg-gray-100"
-                          onClick={() => {
-                            handleResumeBulkUploadClick();
-                            setBulkUploadJobId(null);
-                          }}
-                        >
-                          Resume Bulk Upload
-                        </div>
-                      </div>
-                    )}
-                    <input
-                      type="file"
-                      multiple
-                      accept="application/pdf"
-                      ref={fileInputRef}
-                      className="hidden"
-                      onChange={handleBulkUpload}
-                    />
-                  </div> */}
                 </div>
                 <div className="mb-2 text-gray-700 line-clamp-3">
                   {job.jobSummary}
@@ -341,13 +329,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                   <div className="text-gray-700 text-sm ml-1">
                     {job.location}
                   </div>
-                  {/* <CurrencyDollarIcon className="w-5 h-5 ml-8 text-gray-400" />
-                  <div className="text-sm ml-1">
-                    <span className="text-black-1000 font-semibold">
-                      {formatSalary(job.salary)}
-                    </span>{" "}
-                    <span className="text-gray-500">/ {job.frequency}</span>
-                  </div> */}
                 </div>
 
                 <div className="flex flex-col">
@@ -419,18 +400,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex justify-between mb-2">
                   <h2 className="text-2xl font-bold">{jobClicked.jobTitle}</h2>
                   <div className="flex gap-2 items-center">
-                    {/* <button className="px-4 py-2 bg-primary-100 text-primary-700 font-bold rounded-md flex items-center gap-1 hover:bg-primary-700 hover:text-primary-100 transition duration-300">
-                      Copy Link <DocumentDuplicateIcon className="w-6 h-6" />
-                    </button> */}
-                    {/* <select
-                      defaultValue="Active"
-                      className="px-4 py-2 border rounded-md bg-gray-100 cursor-pointer hover:bg-white-50 transition-all duration-300 outline-none"
-                    >
-                      <option value="Active">Active</option>
-                      <option value="Edit Job">Edit Job</option>
-                      <option value="Archive">Archive</option>
-                      <option value="Duplicate">Duplicate</option>
-                    </select> */}
                     <div
                       ref={dropdownRef}
                       className="relative border border-gray-400 rounded-full p-1 hover:bg-primary-700 hover:text-white-50 transition-all duration-300 cursor-pointer"
