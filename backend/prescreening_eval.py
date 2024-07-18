@@ -10,8 +10,6 @@ from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput
 import asyncio 
 
 
-app3 = FastAPI()
-
 def setup_chain():
     # setup llm
     load_dotenv()
@@ -60,8 +58,8 @@ async def evaluate_prescreen(chain:RunnableSequence, userData:dict):
     llm_response["evaluation"] = {k:v for k,v in llm_response.items() if k in evaluation_measures}
     for key in evaluation_measures:
         del(llm_response[key])
-    print(llm_response)
-    print("==================")
+    #print(llm_response)
+    #print("==================")
     
     return llm_response
 
@@ -95,10 +93,9 @@ async def evaluate_prescreening_bulk(ansList:EvaluatePrescreenRequest):
 
     return response
 
-@app3.post("/evaluate")
 async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
     try:
-        result = await evaluate_prescreening_bulk(request)
+        result =  evaluate_prescreening_bulk(request)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
@@ -108,4 +105,4 @@ async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
 
 
 prescreen_example2 = EvaluatePrescreenRequest(**prescreen_example2)
-print(asyncio.run(evaluate_prescreening_bulk(prescreen_example2)))
+#print(asyncio.run(evaluate_prescreening_bulk(prescreen_example2)))
