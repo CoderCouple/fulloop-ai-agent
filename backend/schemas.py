@@ -1,4 +1,3 @@
-from langchain_core.pydantic_v1 import BaseModel as BaseModel_v1, Field
 from pydantic import BaseModel
 from typing import List, Optional, Any
 
@@ -24,9 +23,16 @@ class ResumeDetails(BaseModel):
     certifications: List[str]
 
 # Prescreen evaluatioin request body (input)
+class QAunit(BaseModel):
+    question: str 
+    answer: str
+
 class InterviewQuestion(BaseModel):
+    significanceFactor: float
+    questionId: str 
     question: str
     answer: str
+    followUps: List[QAunit]
 
 class Interview(BaseModel):
     candidateId: str
@@ -53,9 +59,17 @@ class PrescreenEvaluation(BaseModel):
     communication: Evaluation 
     conceptClarity: Evaluation
 
+class QuestionScores(BaseModel):
+    questionId: str 
+    score: str
 
 class PrescreenLLMOutput(BaseModel):
-    evaluation: PrescreenEvaluation #= Field(description="Make 'evaluation' a key to an object containing the inner elements")
+    questionWiseScores: List[QuestionScores]
+    subjectMatterExpertise: Evaluation 
+    primarySkillLevel: Evaluation 
+    resumeAuthenticity: Evaluation 
+    communication: Evaluation 
+    conceptClarity: Evaluation
     positives: List[str]
     negatives: List[str]
     summary: str
