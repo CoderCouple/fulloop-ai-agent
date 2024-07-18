@@ -1,16 +1,15 @@
-import Button from "@src/Shared/Button/Button";
-import { useCallback, useEffect, useRef, useState } from "react";
-import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
-import { PaperAirplaneIcon } from "@heroicons/react/20/solid";
-import { logEvents } from "@src/firebase/service/TelemetryService";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
-import { NO_FOLLOW_UP_QUESTION_CODE, STEP } from "../Const";
 import { IRootState } from "@src/store/store";
-import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
+import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import Timer from "@src/Components/Candidate/common/Timer/Timer";
 import { getQuestionsApi, AnswerPostRequest, postAnswer } from "../Api/Api";
-import Microphone from "@src/Shared/Microphone/Microphone";
+import { logEvents } from "@src/firebase/service/TelemetryService";
+import { NO_FOLLOW_UP_QUESTION_CODE, STEP } from "../Const";
+import Button from "@src/Shared/Button/Button";
+import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
+import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -335,83 +334,50 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
           <Button title="EXIT INTERVIEW" onClick={onExitInterview} />
         </div>
       </div>
-      <div className="overflow-hidden rounded-lg bg-white-50 shadow">
-        <div className="px-4 py-5">
-          <div>{preScreenQuestion[currentQuestion].question}</div>
-          <div className="flex items-center">
-            <Microphone
-              isDisabled={hasFollowUpQuestions}
-              isActive={microphoneActive}
-              onClick={onRecordClick}
-              sessionId={sessionId}
-              logEventDetails="Button with title MicrophoneIcon was clicked."
-            />
-            <textarea
-              rows={4}
-              className="block w-full rounded-md px-2 border-0 my-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none placeholder:text-gray-400 focus:ring-1 focus:ring-stone-400"
-              defaultValue={""}
-              placeholder="Add your answer here... "
-              value={
-                transcript && !hasFollowUpQuestions
-                  ? answer + transcript
-                  : answer
-              }
-              onChange={(e) => setAnswer(e.target.value)}
-              disabled={timerOver}
-            />
-            <div>
-              <Button
-                StartIcon={PaperAirplaneIcon}
-                className="rounded-full ms-2 pe-0"
-                onClick={() => sendMessage()}
-                disabled={timerOver}
-              />
-            </div>
-          </div>
-        </div>
+      <div className="py-2">
+        <QuestionAnswerCard
+          question={preScreenQuestion[currentQuestion].question}
+          isMicrophoneActive={microphoneActive}
+          onMicClick={onRecordClick}
+          answer={
+            transcript && !hasFollowUpQuestions ? answer + transcript : answer
+          }
+          onAnswerChange={(e) => {
+            setAnswer(e.target.value);
+          }}
+          onSendButtonClick={() => sendMessage()}
+          disable={timerOver}
+          disableMicrophone={hasFollowUpQuestions}
+          sessionId={sessionId}
+          logEventDetails="Button with title MicrophoneIcon was clicked."
+          dropDownOpen={!hasFollowUpQuestions}
+        />
       </div>
+
       {isFollowUpQuestion &&
         followUpQuestions.map(
           ({ question, questionId, isFollowUpQuestionAnswered }) => (
-            <div
-              key={questionId}
-              className="overflow-hidden rounded-lg bg-white-50 shadow mt-4"
-            >
-              <div className="px-4 py-5">
-                <div>{question}</div>
-                <div className="flex items-center">
-                  <Microphone
-                    isDisabled={isFollowUpQuestionAnswered}
-                    isActive={microphoneActive}
-                    onClick={onRecordClick}
-                    sessionId={sessionId}
-                    logEventDetails="Button with title MicrophoneIcon was clicked."
-                  />
-                  <textarea
-                    rows={4}
-                    className="block w-full rounded-md px-2 border-0 my-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:outline-none placeholder:text-gray-400 focus:ring-1 focus:ring-stone-400"
-                    defaultValue={""}
-                    placeholder="Add your answer here... "
-                    value={
-                      transcript && !isFollowUpQuestionAnswered
-                        ? followUpAnswers[questionId] + transcript
-                        : followUpAnswers[questionId]
-                    }
-                    onChange={(e) =>
-                      handleFollowUpAnswerChange(questionId, e.target.value)
-                    }
-                    disabled={isFollowUpQuestionAnswered}
-                  />
-                  <div>
-                    <Button
-                      StartIcon={PaperAirplaneIcon}
-                      className="rounded-full ms-2 pe-0"
-                      onClick={() => sendMessage(questionId, question)}
-                      disabled={isFollowUpQuestionAnswered}
-                    />
-                  </div>
-                </div>
-              </div>
+            <div className="mb-2">
+              <QuestionAnswerCard
+                key={questionId}
+                question={question}
+                disableMicrophone={isFollowUpQuestionAnswered}
+                isMicrophoneActive={microphoneActive}
+                onMicClick={onRecordClick}
+                sessionId={sessionId}
+                logEventDetails="Button with title MicrophoneIcon was clicked."
+                answer={
+                  transcript && !isFollowUpQuestionAnswered
+                    ? followUpAnswers[questionId] + transcript
+                    : followUpAnswers[questionId]
+                }
+                onAnswerChange={(e) =>
+                  handleFollowUpAnswerChange(questionId, e.target.value)
+                }
+                onSendButtonClick={() => sendMessage(questionId, question)}
+                disable={isFollowUpQuestionAnswered}
+                dropDownOpen={!isFollowUpQuestionAnswered}
+              />
             </div>
           )
         )}

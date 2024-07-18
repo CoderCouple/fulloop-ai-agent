@@ -1,11 +1,17 @@
 import QuestionView from "./QuestionView";
 import AnswerView from "./AnswerView";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
-import { getQuestionsApi } from "../Api/Api";
+import {
+  getQuestionsApi,
+  saveAnswerGetFollowUpQuestionApi,
+  saveAnswerRequest,
+} from "../Api/Api";
 import { useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import { useEffect, useState } from "react";
 import Spinner from "@src/Shared/Spinner/Spinner";
+import { askQuestionApi, askQuestionRequest } from "../Api/Api";
+import { SUCCESS_CODE } from "../Const";
 
 interface Question {
   questionNumber: string;
@@ -84,6 +90,54 @@ const InterviewerMainScreen = () => {
     (q) => q.questionId === currentQuestionId
   );
 
+  const interviewCode = useSelector(
+    (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
+  );
+
+  const askQuestion = async (
+    interviewCode: string,
+    questionId: string,
+    question: string,
+    parentQuestionId?: string
+  ) => {
+    const askQuestionRequest: askQuestionRequest = {
+      interviewCode: interviewCode,
+      questionId: questionId,
+      question: question,
+      parentQuestionId: parentQuestionId,
+    };
+    try {
+      const response = await askQuestionApi(askQuestionRequest);
+      if (response && response.data.statusCode == SUCCESS_CODE) {
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const saveAnswer = async (
+    interviewCode: string,
+    questionId: string,
+    question: string,
+    parentQuestionId?: string
+  ) => {
+    const saveAnswerRequest: saveAnswerRequest = {
+      interviewCode: interviewCode,
+      questionId: questionId,
+      question: question,
+      parentQuestionId: parentQuestionId,
+    };
+    try {
+      const response = await saveAnswerGetFollowUpQuestionApi(
+        saveAnswerRequest
+      );
+      if (response && response.data.statusCode == SUCCESS_CODE) {
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <>
       {loading ? (
@@ -109,9 +163,22 @@ const InterviewerMainScreen = () => {
             {currentQuestion && (
               <AnswerView
                 key={currentQuestion.questionId}
-                questionId={currentQuestion.questionId}
                 question={currentQuestion.question}
-                questionNumber={currentQuestion.questionNumber}
+                onAskButtonClick={() =>
+                  askQuestion(
+                    interviewCode,
+                    currentQuestion.questionId,
+                    currentQuestion.question
+                  )
+                }
+                onSendButtonClick={() =>
+                  saveAnswer(
+                    interviewCode,
+                    currentQuestion.questionId,
+                    currentQuestion.question,
+                    ""
+                  )
+                }
               ></AnswerView>
             )}
           </div>

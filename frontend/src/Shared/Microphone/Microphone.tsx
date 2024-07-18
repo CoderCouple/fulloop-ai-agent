@@ -36,7 +36,6 @@ const Microphone: React.FC<MicrophoneProps> = ({
   return (
     <button
       disabled={isDisabled}
-      style={{ color: "GrayText" }}
       className="text-black-500 cursor-pointer"
       onClick={handleClick}
     >
