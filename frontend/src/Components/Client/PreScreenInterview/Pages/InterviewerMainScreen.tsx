@@ -2,97 +2,103 @@ import QuestionView from "./QuestionView";
 import AnswerView from "./AnswerView";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import {
-  getQuestionsApi,
+  getInterviewDetailsApi,
   saveAnswerGetFollowUpQuestionApi,
   saveAnswerRequest,
 } from "../Api/Api";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import { useEffect, useState } from "react";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import { askQuestionApi, askQuestionRequest } from "../Api/Api";
 import { SUCCESS_CODE } from "../Const";
-
-interface Question {
-  questionNumber: string;
-  question: string;
-  questionId: string;
-  icon: typeof CheckCircleIcon;
-  current: boolean;
-}
-
-type getQuestionResponse = {
-  data: {
-    result: {
-      questions: {
-        questionId: string;
-        question: string;
-        type: string;
-      }[];
-    };
-    statusCode: number;
-  };
-};
+import {
+  setCurrentParentQuestionId,
+  setInterviewDetails,
+  updateInterviewAnswer,
+} from "../Redux/preScreenInterviewDetailSlice";
 
 const InterviewerMainScreen = () => {
-  const [questionList, setQuestionList] = useState<Question[]>([]);
-  const [currentQuestionId, setCurrentQuestionId] = useState<string | null>(
-    null
+  const dispatch = useDispatch();
+  const interviewCode = useSelector(
+    (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
   );
 
-  const selectedCandidateId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
-  );
-
-  const selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
-  );
+  const [answer, setAnswer] = useState<string>("");
+  const handleAnswerChange = (newanswer: string) => {
+    setAnswer(newanswer);
+  };
 
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const fetchQuestions = async () => {
+    const fetchInterviewDetails = async () => {
       setLoading(true);
-      const response: getQuestionResponse = await getQuestionsApi(
-        selectedCandidateId,
-        selectedJobId
-      );
-      setLoading(false);
-      const formattedQuestions = response.data.result.questions.map(
-        (item, index) => ({
-          questionNumber: `Question ${index + 1}`,
-          question: item.question,
-          questionId: item.questionId,
-          icon: CheckCircleIcon,
-          current: false,
-        })
-      );
-      setQuestionList(formattedQuestions);
-      if (formattedQuestions.length > 0) {
-        setCurrentQuestionId(formattedQuestions[0].questionId);
+      try {
+        const response = await getInterviewDetailsApi(interviewCode);
+        setLoading(false);
+
+        if (response && response.data) {
+          const { interviewDetails } = response.data;
+          const updatedInterviewDetails = {
+            interviewCode: interviewCode,
+            status: interviewDetails.status,
+            currentParentQuestionId: interviewDetails.currentParentQuestionId,
+            interview: interviewDetails.interview.map((interview) => ({
+              parentQuestion: {
+                questionId: interview.questionId,
+                question: interview.question,
+                answer: interview.answer,
+              },
+              followupQuestions: interview.followUpQuestions.map((q) => ({
+                questionId: q.questionId,
+                question: q.question,
+                answer: q.answer,
+              })),
+            })),
+            unansweredQuestions: interviewDetails.unansweredQuestions.map(
+              (q) => ({
+                questionId: q.questionId,
+                question: q.question,
+                questionSource: q.questionSource,
+                questionTags: q.questionTags,
+              })
+            ),
+          };
+          dispatch(setInterviewDetails(updatedInterviewDetails));
+        }
+      } catch (error) {
+        setLoading(false);
+        console.error("Error fetching interview details:", error);
       }
     };
 
-    fetchQuestions();
-  }, [selectedCandidateId, selectedJobId]);
+    fetchInterviewDetails();
+  }, [interviewCode, dispatch]);
+
+  const currentInterviewDetails = useSelector(
+    (state: B2BRootState) => state.preScreenInterviewDetail
+  );
 
   const handleQuestionClick = (questionId: string) => {
-    setCurrentQuestionId(questionId);
-    setQuestionList((prevList) =>
-      prevList.map((q) => ({
-        ...q,
-        current: q.questionId === questionId,
-      }))
-    );
+    dispatch(setCurrentParentQuestionId(questionId));
   };
 
-  const currentQuestion = questionList.find(
-    (q) => q.questionId === currentQuestionId
-  );
-
-  const interviewCode = useSelector(
-    (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
-  );
+  const currentQuestion =
+    currentInterviewDetails.interview
+      .flatMap((interview) => [
+        interview.parentQuestion,
+        ...interview.followupQuestions,
+      ])
+      .find(
+        (question) =>
+          question.questionId ===
+          currentInterviewDetails.currentParentQuestionId
+      ) ||
+    currentInterviewDetails.unansweredQuestions.find(
+      (question) =>
+        question.questionId === currentInterviewDetails.currentParentQuestionId
+    );
 
   const askQuestion = async (
     interviewCode: string,
@@ -116,12 +122,14 @@ const InterviewerMainScreen = () => {
   };
 
   const saveAnswer = async (
+    answer: string,
     interviewCode: string,
     questionId: string,
     question: string,
     parentQuestionId?: string
   ) => {
     const saveAnswerRequest: saveAnswerRequest = {
+      answer: answer,
       interviewCode: interviewCode,
       questionId: questionId,
       question: question,
@@ -132,10 +140,12 @@ const InterviewerMainScreen = () => {
         saveAnswerRequest
       );
       if (response && response.data.statusCode == SUCCESS_CODE) {
+        dispatch(updateInterviewAnswer({ questionId, answer }));
       }
     } catch (error) {
       console.log(error);
     }
+    setAnswer("");
   };
 
   return (
@@ -147,23 +157,48 @@ const InterviewerMainScreen = () => {
       ) : (
         <div className="flex h-screen">
           <div className="flex-2 w-72 bg-white-50 overflow-y-auto">
-            {questionList.map((item) => (
+            {currentInterviewDetails.interview.map((interview, index) => (
               <QuestionView
-                key={item.questionId}
-                question={item.question}
-                questionNumber={item.questionNumber}
-                questionId={item.questionId}
-                current={item.current}
-                icon={item.icon}
-                onClick={() => handleQuestionClick(item.questionId)}
-              ></QuestionView>
+                key={interview.parentQuestion.questionId}
+                question={interview.parentQuestion.question}
+                questionNumber={`Question ${index + 1}`}
+                questionId={interview.parentQuestion.questionId}
+                current={
+                  interview.parentQuestion.questionId ===
+                  currentInterviewDetails.currentParentQuestionId
+                }
+                icon={CheckCircleIcon}
+                onClick={() =>
+                  handleQuestionClick(interview.parentQuestion.questionId)
+                }
+              />
             ))}
+            {currentInterviewDetails.unansweredQuestions.map(
+              (question, index) => (
+                <QuestionView
+                  key={question.questionId}
+                  question={question.question}
+                  questionNumber={`Question ${
+                    currentInterviewDetails.interview.length + index + 1
+                  }`}
+                  questionId={question.questionId}
+                  current={
+                    question.questionId ===
+                    currentInterviewDetails.currentParentQuestionId
+                  }
+                  icon={CheckCircleIcon}
+                  onClick={() => handleQuestionClick(question.questionId)}
+                />
+              )
+            )}
           </div>
           <div className="flex-1 m-4 overflow-y-auto">
             {currentQuestion && (
               <AnswerView
                 key={currentQuestion.questionId}
                 question={currentQuestion.question}
+                initialAnswer={currentQuestion.answer || ""}
+                setAnswer={handleAnswerChange}
                 onAskButtonClick={() =>
                   askQuestion(
                     interviewCode,
@@ -173,13 +208,14 @@ const InterviewerMainScreen = () => {
                 }
                 onSendButtonClick={() =>
                   saveAnswer(
+                    answer,
                     interviewCode,
                     currentQuestion.questionId,
                     currentQuestion.question,
                     ""
                   )
                 }
-              ></AnswerView>
+              />
             )}
           </div>
         </div>

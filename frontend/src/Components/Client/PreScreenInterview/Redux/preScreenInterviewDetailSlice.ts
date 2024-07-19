@@ -4,7 +4,8 @@ import { INTERVIEW_STATUS } from "../Const";
 export interface Question {
   questionId: string;
   question: string;
-  answer: string;
+  questionTags?: string[];
+  answer?: string;
 }
 
 export interface Interview {
@@ -17,42 +18,32 @@ export interface PreScreenInterviewDetail {
   status: string;
   currentParentQuestionId: string;
   interview: Interview[];
+  unansweredQuestions: Question[];
 }
 
 const initialPreScreenInterviewDetailState: PreScreenInterviewDetail = {
   interviewCode: "123",
   status: INTERVIEW_STATUS.UNSTARTED,
-  currentParentQuestionId: "question_parentQuestionId",
-  interview: [
-    {
-      parentQuestion: {
-        questionId: "question_1",
-        question: "Question",
-        answer: "Answer",
-      },
-      followupQuestions: [
-        {
-          questionId: "question_1_follow_up_1",
-          question: "Follow-up question",
-          answer: "Follow-up Answer",
-        },
-      ],
-    },
-    {
-      parentQuestion: {
-        questionId: "question_2",
-        question: "Question",
-        answer: "Answer",
-      },
-      followupQuestions: [],
-    },
-  ],
+  currentParentQuestionId: "",
+  interview: [],
+  unansweredQuestions: [],
 };
 
 const preScreenInterviewDetailSlice = createSlice({
   name: "preScreenInterviewDetail",
   initialState: initialPreScreenInterviewDetailState,
   reducers: {
+    setInterviewDetails: (
+      state,
+      action: PayloadAction<PreScreenInterviewDetail>
+    ) => {
+      state.currentParentQuestionId = action.payload.currentParentQuestionId;
+      state.interview = action.payload.interview;
+      state.interviewCode = action.payload.interviewCode;
+      state.status = action.payload.status;
+      state.unansweredQuestions = action.payload.unansweredQuestions;
+      // return action.payload;
+    },
     setInterviewCode: (state, action: PayloadAction<string>) => {
       state.interviewCode = action.payload;
     },
@@ -109,6 +100,7 @@ const preScreenInterviewDetailSlice = createSlice({
 });
 
 export const {
+  setInterviewDetails,
   setInterviewCode,
   setInterviewStatus,
   setCurrentParentQuestionId,
