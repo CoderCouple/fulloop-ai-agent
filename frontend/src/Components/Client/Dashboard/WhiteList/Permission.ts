@@ -5,6 +5,7 @@ import {
   isEmailWhitelistedForPrescreen,
   isEmailWhitelistedForCoding,
   isEmailWhitelistedForOverall,
+  isGodMode,
 } from "./WhiteList";
 
 export const useTabPermissions = () => {
@@ -15,6 +16,13 @@ export const useTabPermissions = () => {
   const canViewPrescreen = isEmailWhitelistedForPrescreen(email);
   const canViewCoding = isEmailWhitelistedForCoding(email);
   const canViewOverall = isEmailWhitelistedForOverall(email);
+  const isGodModeOn = isGodMode(email);
 
-  return { canViewResume, canViewPrescreen, canViewCoding, canViewOverall };
+  return {
+    canViewResume,
+    canViewPrescreen,
+    canViewCoding,
+    canViewOverall,
+    isGodModeOn,
+  };
 };
