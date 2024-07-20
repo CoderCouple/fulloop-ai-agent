@@ -27,7 +27,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     nextQuestion();
   }, []);
 
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswerChange] = useState("");
   const [microphoneActive, setMicrophoneActive] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [timerOver, setTimerOver] = useState(false);
@@ -67,7 +67,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   } = useSpeechToText();
 
   const stopVoiceRecognitionMain = () => {
-    setAnswer(answer + transcript);
+    setAnswerChange(answer + transcript);
     stopListening();
   };
 
@@ -181,7 +181,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     nextQuestion();
     onRestart();
     setTimerOver(false);
-    setAnswer("");
+    setAnswerChange("");
     setFollowUpQuestions([]);
     setFollowUpAnswers({});
     if (isListening) {
@@ -339,18 +339,18 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
           question={preScreenQuestion[currentQuestion].question}
           isMicrophoneActive={microphoneActive}
           onMicClick={onRecordClick}
-          answer={
+          initialAnswer={
             transcript && !hasFollowUpQuestions ? answer + transcript : answer
           }
-          onAnswerChange={(e) => {
-            setAnswer(e.target.value);
+          setAnswer={(value) => {
+            setAnswerChange(value);
           }}
           onSendButtonClick={() => sendMessage()}
           disable={timerOver}
           disableMicrophone={hasFollowUpQuestions}
           sessionId={sessionId}
           logEventDetails="Button with title MicrophoneIcon was clicked."
-          dropDownOpen={!hasFollowUpQuestions}
+          isExpanded={!hasFollowUpQuestions}
         />
       </div>
 
@@ -366,17 +366,17 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
                 onMicClick={onRecordClick}
                 sessionId={sessionId}
                 logEventDetails="Button with title MicrophoneIcon was clicked."
-                answer={
+                initialAnswer={
                   transcript && !isFollowUpQuestionAnswered
                     ? followUpAnswers[questionId] + transcript
                     : followUpAnswers[questionId]
                 }
-                onAnswerChange={(e) =>
-                  handleFollowUpAnswerChange(questionId, e.target.value)
+                setAnswer={(value) =>
+                  handleFollowUpAnswerChange(questionId, value)
                 }
                 onSendButtonClick={() => sendMessage(questionId, question)}
                 disable={isFollowUpQuestionAnswered}
-                dropDownOpen={!isFollowUpQuestionAnswered}
+                isExpanded={!isFollowUpQuestionAnswered}
               />
             </div>
           )
