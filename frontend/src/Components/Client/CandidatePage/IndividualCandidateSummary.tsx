@@ -4,7 +4,7 @@ import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import IndividualCandidatePreScreen, {
   FeedbackText,
-} from "./IndividualCandidatePreScreen";
+} from "./../CandidatePage/IndividualCandidatePreScreen";
 import { B2BRootState } from "../b2bStore";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import OverallSummary from "../Dashboard/OverallSummary";
@@ -78,23 +78,18 @@ const IndividualCandidateSummary = () => {
   const codingOverallScore = parseFloat((codingScore * 10).toFixed(1));
   const preScreenOverallScore = parseFloat((preScreenScore * 10).toFixed(1));
 
-  
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
-  
-  if (activeTab === "Resume") {
-    percentageValue = resumeOverallScore
-  }
-  else if (activeTab === "Pre Screen") {
-    percentageValue = preScreenOverallScore
-  }
-  else if (activeTab === "Coding") {
-    percentageValue = codingOverallScore
-  }
-  else {
-    percentageValue = roundedScore
-  }
 
+  if (activeTab === "Resume") {
+    percentageValue = resumeOverallScore;
+  } else if (activeTab === "Pre Screen") {
+    percentageValue = preScreenOverallScore;
+  } else if (activeTab === "Coding") {
+    percentageValue = codingOverallScore;
+  } else {
+    percentageValue = roundedScore;
+  }
 
   const filteredTabs = tabs.filter((tab) => {
     if (tab.value === "Overall") return canViewOverall;
@@ -227,7 +222,6 @@ const IndividualCandidateSummary = () => {
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="flex">
-        
         <div className="container mx-auto p-4 flex-1">
           <div className="flex space-x-4">
             <div className="h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] w-[17em]">
@@ -439,7 +433,6 @@ const IndividualCandidateSummary = () => {
                 <IndividualCandidatePreScreen
                   jobId={selectedJobId}
                   candidateId={selectedCandidateId}
-                  activeTab={"Pre Screen"}
                 />
               )}
               {activeTab === "Overall" && <OverallSummary />}
