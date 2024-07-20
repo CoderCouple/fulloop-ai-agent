@@ -34,6 +34,7 @@ interface Evaluation {
   preScreeningFeedback: PreScreeningFeedback;
   interviewerScores: InterviewerScores;
   interviewerFeedback: InterviewerFeedback;
+  interview: Interview;
 }
 
 interface FollowUpQuestion {

@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { B2BRootState } from "../b2bStore";
-import { fetchPreScreenDetails, PreScreenDetails } from "../api/API";
-import { setPreScreenDetails } from "../Store/PreScreenDetailSlice";
-import CodingMetric from "./CodingTab/CodingMetric";
+import { B2BRootState } from "../../b2bStore";
+import { fetchPreScreenDetails, PreScreenDetails } from "./../../api/API";
+import { setPreScreenDetails } from "../../Store/PreScreenDetailSlice";
+import CodingMetric from "./../CodingTab/CodingMetric";
+import QuestionAnswerCard from "./QuestionCard";
 
 const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
   candidateId: string;
-  activeTab: string;
-}> = ({ jobId, candidateId, activeTab }) => {
+}> = ({ jobId, candidateId }) => {
   const dispatch = useDispatch();
 
   // Fetch the pre-screening details from the Redux store
@@ -47,28 +47,37 @@ const IndividualCandidatePreScreen: React.FC<{
       title: "Communication",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.communication,
+      feedback:
+        preScreenDetails?.evaluation?.preScreeningFeedback.communication,
     },
     {
       title: "Concept Clarity",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.conceptClarity,
+      feedback:
+        preScreenDetails?.evaluation?.preScreeningFeedback.conceptClarity,
     },
     {
       title: "Overall",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.overall,
+      feedback: preScreenDetails?.evaluation?.preScreeningFeedback.overall,
     },
     {
       title: "Primary Skill Level",
       idealScore: 7,
       score:
         preScreenDetails?.evaluation?.preScreeningScores?.primarySkillLevel,
+      feedback:
+        preScreenDetails?.evaluation?.preScreeningFeedback.primarySkillLevel,
     },
     {
       title: "Resume Authenticity",
       idealScore: 7,
       score:
         preScreenDetails?.evaluation?.preScreeningScores?.resumeAuthenticity,
+      feedback:
+        preScreenDetails?.evaluation?.preScreeningFeedback.resumeAuthenticity,
     },
     {
       title: "Subject Matter Expertise",
@@ -76,6 +85,9 @@ const IndividualCandidatePreScreen: React.FC<{
       score:
         preScreenDetails?.evaluation?.preScreeningScores
           ?.subjectMatterExpertise,
+      feedback:
+        preScreenDetails?.evaluation?.preScreeningFeedback
+          .subjectMatterExpertise,
     },
   ];
 
@@ -89,44 +101,18 @@ const IndividualCandidatePreScreen: React.FC<{
               title={metric.title}
               idealScore={metric.idealScore}
               score={metric.score ?? null}
-              feedback={metric.title}
+              feedback={metric.feedback}
             />
           ))}
         </div>
       </div>
       <div>
         {preScreenDetails?.interview?.map((item, index) => (
-          <div key={index} className="bg-white-50 rounded-lg p-4 mb-4">
-            <div className="flex justify-between items-start mb-2">
-              <div>
-                <h2 className="text-lg font-semibold">
-                  {`Question ${index + 1}: `}
-                  <span className="font-normal text-gray-700">
-                    {item.question}
-                  </span>
-                </h2>
-                <p className="mt-6">
-                  <span className="font-bold">Answer:</span> {item.answer}
-                </p>
-              </div>
-              <div className="flex items-center mr-1 ml-10 space-x-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-red-600">
-                    {preScreenDetails?.evaluation?.preScreeningScores?.overall}%
-                  </div>
-                  <div className="text-sm text-gray-600">Score</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-gray-600">5%</div>
-                  <div className="text-sm text-gray-600">Weightage</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-gray-600">01</div>
-                  <div className="text-sm text-gray-600">Weight</div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <QuestionAnswerCard
+            key={item.questionId}
+            questionId={item.questionId}
+            questionNumber={index + 1}
+          />
         ))}
       </div>
     </>

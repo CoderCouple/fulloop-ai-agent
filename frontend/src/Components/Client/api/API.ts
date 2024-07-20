@@ -73,6 +73,7 @@ export interface Interview {
   questionTags: string[];
   significanceFactor: number;
   answer: string;
+  score: number;
   followUpQuestions: FollowUpQuestion[];
 }
 
@@ -107,7 +108,7 @@ export const fetchPreScreenDetails = async (
     const response = await axios.get<PreScreenDetailsResponse>(
       `${BACKEND_API_BASE_URL}/preScreen/details`,
       {
-        params: { jobId, candidateId },
+        params: { jobId:"aayush_temp", candidateId: "alexandra.koehr_r0063026" },
       }
     );
     return response.data;
@@ -272,6 +273,7 @@ export const updateCandidateStatusApi = async (
 export const fetchResume = async (candidateId: string, jobId: string) => {
   try {
     const response = await axios.get<{
+      data: any;
       result: { preSignedUrl: string };
       statusCode: number;
     }>(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
