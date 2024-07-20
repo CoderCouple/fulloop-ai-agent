@@ -35,9 +35,9 @@ class InterviewQuestion(BaseModel):
     followUps: List[QAunit]
 
 class Interview(BaseModel):
-    candidateId: str
+    candidateId: Optional[str] = None 
     resumeDetails: Optional[Any] = None
-    interview: List[InterviewQuestion]
+    interview: Optional[List[InterviewQuestion]] = None 
 
 class JobDetails(BaseModel):
     jobDescription: str
