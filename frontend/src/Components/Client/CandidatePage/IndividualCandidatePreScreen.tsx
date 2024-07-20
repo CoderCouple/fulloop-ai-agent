@@ -1,43 +1,22 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
-import "react-circular-progressbar/dist/styles.css";
-import { PreScreenDetailsResponse, PreScreenDetails } from "../api/API";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { B2BRootState } from "../b2bStore";
+import { fetchPreScreenDetails, PreScreenDetails } from "../api/API";
+import { setPreScreenDetails } from "../Store/PreScreenDetailSlice";
 import CodingMetric from "./CodingTab/CodingMetric";
-
-const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
-
-const fetchPreScreenDetails = async (jobId: string, candidateId: string) => {
-  try {
-    const response = await axios.get<PreScreenDetailsResponse>(
-      `${BACKEND_API_BASE_URL}/preScreen/details`,
-      {
-        params: { jobId, candidateId },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching pre-screen details", error);
-    throw error;
-  }
-};
 
 const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
   candidateId: string;
-  activeTab: string; // Assuming activeTab is passed as a prop
-  //@ts-ignore
+  activeTab: string;
 }> = ({ jobId, candidateId, activeTab }) => {
-  const prescreening = useSelector((state: B2BRootState) =>
-    state.candidateSummary.candidateSummaries.find(
-      (candidateSummary) =>
-        candidateSummary.candidateDetails.candidateId === candidateId
-    )
+  const dispatch = useDispatch();
+
+  // Fetch the pre-screening details from the Redux store
+  const preScreenDetails = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails
   );
 
-  const [preScreenDetails, setPreScreenDetails] =
-    useState<PreScreenDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -45,7 +24,7 @@ const IndividualCandidatePreScreen: React.FC<{
     const getData = async () => {
       try {
         const data = await fetchPreScreenDetails(jobId, candidateId);
-        setPreScreenDetails(data.result.preScreenDetails);
+        dispatch(setPreScreenDetails(data.result.preScreenDetails));
         setLoading(false);
       } catch (error) {
         if (error instanceof Error) {
@@ -57,47 +36,45 @@ const IndividualCandidatePreScreen: React.FC<{
       }
     };
     getData();
-  }, [jobId, candidateId]);
+  }, [jobId, candidateId, dispatch]);
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
-  if (!preScreenDetails || !prescreening) return null;
-
-  const { evaluation } = preScreenDetails;
+  if (!preScreenDetails) return null;
 
   const PreScreenMetricsMock = [
     {
       title: "Communication",
       idealScore: 7,
-      score: prescreening.evaluationScores.preScreeningScores?.communication,
+      score: preScreenDetails?.evaluation?.preScreeningScores?.communication,
     },
     {
       title: "Concept Clarity",
       idealScore: 7,
-      score: prescreening.evaluationScores.preScreeningScores?.conceptClarity,
+      score: preScreenDetails?.evaluation?.preScreeningScores?.conceptClarity,
     },
     {
       title: "Overall",
       idealScore: 7,
-      score: prescreening.evaluationScores.preScreeningScores?.overall,
+      score: preScreenDetails?.evaluation?.preScreeningScores?.overall,
     },
     {
       title: "Primary Skill Level",
       idealScore: 7,
       score:
-        prescreening.evaluationScores.preScreeningScores?.primarySkillLevel,
+        preScreenDetails?.evaluation?.preScreeningScores?.primarySkillLevel,
     },
     {
       title: "Resume Authenticity",
       idealScore: 7,
       score:
-        prescreening.evaluationScores.preScreeningScores?.resumeAuthenticity,
+        preScreenDetails?.evaluation?.preScreeningScores?.resumeAuthenticity,
     },
     {
       title: "Subject Matter Expertise",
       idealScore: 7,
       score:
-        prescreening.evaluationScores.preScreeningScores
+        preScreenDetails?.evaluation?.preScreeningScores
           ?.subjectMatterExpertise,
     },
   ];
@@ -118,7 +95,7 @@ const IndividualCandidatePreScreen: React.FC<{
         </div>
       </div>
       <div>
-        {preScreenDetails.interview.map((item, index) => (
+        {preScreenDetails?.interview?.map((item, index) => (
           <div key={index} className="bg-white-50 rounded-lg p-4 mb-4">
             <div className="flex justify-between items-start mb-2">
               <div>
@@ -135,7 +112,7 @@ const IndividualCandidatePreScreen: React.FC<{
               <div className="flex items-center mr-1 ml-10 space-x-6">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-red-600">
-                    {evaluation.preScreeningScores.overall}%
+                    {preScreenDetails?.evaluation?.preScreeningScores?.overall}%
                   </div>
                   <div className="text-sm text-gray-600">Score</div>
                 </div>
@@ -164,14 +141,14 @@ const FeedbackText: React.FC<{
       <div className="mb-4">
         <h3 className="mt-4 text-xl font-semibold">Overall Feedback</h3>
         <p className="text-gray-600">
-          {evaluation.preScreeningFeedback.overall}
+          {evaluation?.preScreeningFeedback?.overall}
         </p>
       </div>
       <div className="space-y-4">
         <div className="bg-white p-4 rounded-lg border">
           <h4 className="font-semibold">Strengths</h4>
           <ul className="text-gray-600 list-disc pl-5">
-            {evaluation.preScreeningFeedback.positives.map(
+            {evaluation?.preScreeningFeedback?.positives?.map(
               (positive: string, idx: number) => (
                 <li key={idx}>{positive}</li>
               )
@@ -181,7 +158,7 @@ const FeedbackText: React.FC<{
         <div className="bg-white p-4 rounded-lg border">
           <h4 className="font-semibold">Weaknesses</h4>
           <ul className="text-gray-600 list-disc pl-5">
-            {evaluation.preScreeningFeedback.negatives.map(
+            {evaluation?.preScreeningFeedback?.negatives?.map(
               (negative: string, idx: number) => (
                 <li key={idx}>{negative}</li>
               )
