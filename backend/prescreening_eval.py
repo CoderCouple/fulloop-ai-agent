@@ -5,9 +5,9 @@ from langchain_core.prompts import ChatPromptTemplate, FewShotPromptTemplate, Pr
 from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
-from evaluation_constants import prescreen_eval_input_format2, prescreen_system_prompt, prescreen_eval_output_format2, prescreen_example2
+from evaluation_constants import prescreen_eval_input_format2, prescreen_system_prompt, prescreen_eval_output_format2
 from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput
-import asyncio 
+#import asyncio 
 
 
 def setup_chain():
@@ -58,8 +58,6 @@ async def evaluate_prescreen(chain:RunnableSequence, userData:dict):
     llm_response["evaluation"] = {k:v for k,v in llm_response.items() if k in evaluation_measures}
     for key in evaluation_measures:
         del(llm_response[key])
-    #print(llm_response)
-    #print("==================")
     
     return llm_response
 
@@ -95,7 +93,7 @@ async def evaluate_prescreening_bulk(ansList:EvaluatePrescreenRequest):
 
 async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
     try:
-        result =  evaluate_prescreening_bulk(request)
+        result =  await evaluate_prescreening_bulk(request)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
@@ -104,5 +102,5 @@ async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-prescreen_example2 = EvaluatePrescreenRequest(**prescreen_example2)
+#prescreen_example2 = EvaluatePrescreenRequest(**prescreen_example2)
 #print(asyncio.run(evaluate_prescreening_bulk(prescreen_example2)))
