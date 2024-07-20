@@ -2,7 +2,7 @@ import axios from "axios";
 import { BACKEND_API_BASE_URL } from "../../api/API";
 import { CONTENT_TYPE } from "../Const";
 
-type InterviewDetailsResponse = {
+export type InterviewDetailsResponse = {
   interviewDetails: {
     status: string;
     currentParentQuestionId: string;
