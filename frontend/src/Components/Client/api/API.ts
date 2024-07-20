@@ -273,7 +273,6 @@ export const updateCandidateStatusApi = async (
 export const fetchResume = async (candidateId: string, jobId: string) => {
   try {
     const response = await axios.get<{
-      data: any;
       result: { preSignedUrl: string };
       statusCode: number;
     }>(`${BACKEND_API_BASE_URL}/resume/preSignedUrl`, {
@@ -282,7 +281,7 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
         candidateId: candidateId,
       },
     });
-    return response.data;
+    return response;
   } catch (error: unknown) {
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
