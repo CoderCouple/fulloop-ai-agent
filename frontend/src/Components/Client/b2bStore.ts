@@ -1,9 +1,9 @@
+// src/b2b/store.ts
 import { configureStore } from "@reduxjs/toolkit";
 import candidateSummaryReducer from "./Store/candidateSummarySlice";
 import jobReducer from "./Store/jobSlice";
 import clientReducer from "./Store/clientSlice";
 import preScreenInterviewDetailReducer from "./PreScreenInterview/Redux/preScreenInterviewDetailSlice";
-import preScreenDetailReducer from './Store/PreScreenDetailSlice';
 
 export interface State {
   stateName: string;
@@ -15,7 +15,7 @@ const b2bStore = configureStore({
     client: clientReducer,
     candidateSummary: candidateSummaryReducer,
     preScreenInterviewDetail: preScreenInterviewDetailReducer,
-    preScreenDetail: preScreenDetailReducer,
+    // Add other reducers here...
   },
 });
 
