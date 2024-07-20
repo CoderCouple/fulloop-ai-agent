@@ -36,7 +36,8 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
         <div className="flex items-center mr-6 ml-10 space-x-6">
           <div className="text-center">
             <div className="text-2xl font-bold text-red-600">
-              {question.score}%
+              {question.score}
+              <span className="text-sm">/10</span>
             </div>
             <div className="text-sm text-gray-600">Score</div>
           </div>
