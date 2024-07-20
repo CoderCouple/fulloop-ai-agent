@@ -1,22 +1,27 @@
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { B2BRootState } from "../../b2bStore";
 import QuestionView from "./QuestionView";
-import AnswerView from "./AnswerView";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import FollowUpQuestionView from "./FollowUpQuestionView";
+import Spinner from "@src/Shared/Spinner/Spinner";
 import {
   getInterviewDetailsApi,
   saveAnswerGetFollowUpQuestionApi,
   saveAnswerRequest,
+  askQuestionApi,
+  askQuestionRequest,
 } from "../Api/Api";
-import { useSelector, useDispatch } from "react-redux";
-import { B2BRootState } from "../../b2bStore";
-import { useEffect, useState } from "react";
-import Spinner from "@src/Shared/Spinner/Spinner";
-import { askQuestionApi, askQuestionRequest } from "../Api/Api";
 import { SUCCESS_CODE } from "../Const";
 import {
   setCurrentParentQuestionId,
   setInterviewDetails,
   updateInterviewAnswer,
+  addFollowupQuestions,
+  setCurrentAskedFollowup,
+  Question,
 } from "../Redux/preScreenInterviewDetailSlice";
+import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
+import Button from "@src/Shared/Button/Button";
 
 const InterviewerMainScreen = () => {
   const dispatch = useDispatch();
@@ -25,11 +30,15 @@ const InterviewerMainScreen = () => {
   );
 
   const [answer, setAnswer] = useState<string>("");
-  const handleAnswerChange = (newanswer: string) => {
-    setAnswer(newanswer);
+  const handleAnswerChange = (newAnswer: string) => {
+    setAnswer(newAnswer);
   };
 
   const [loading, setLoading] = useState(false);
+  const [showCurrentFollowUpQuestions, setShowCurrentFollowUpQuestions] =
+    useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isNextDisabled, setIsNextDisabled] = useState(false);
 
   useEffect(() => {
     const fetchInterviewDetails = async () => {
@@ -37,35 +46,8 @@ const InterviewerMainScreen = () => {
       try {
         const response = await getInterviewDetailsApi(interviewCode);
         setLoading(false);
-
         if (response && response.data) {
-          const { interviewDetails } = response.data;
-          const updatedInterviewDetails = {
-            interviewCode: interviewCode,
-            status: interviewDetails.status,
-            currentParentQuestionId: interviewDetails.currentParentQuestionId,
-            interview: interviewDetails.interview.map((interview) => ({
-              parentQuestion: {
-                questionId: interview.questionId,
-                question: interview.question,
-                answer: interview.answer,
-              },
-              followupQuestions: interview.followUpQuestions.map((q) => ({
-                questionId: q.questionId,
-                question: q.question,
-                answer: q.answer,
-              })),
-            })),
-            unansweredQuestions: interviewDetails.unansweredQuestions.map(
-              (q) => ({
-                questionId: q.questionId,
-                question: q.question,
-                questionSource: q.questionSource,
-                questionTags: q.questionTags,
-              })
-            ),
-          };
-          dispatch(setInterviewDetails(updatedInterviewDetails));
+          dispatch(setInterviewDetails(response.data));
         }
       } catch (error) {
         setLoading(false);
@@ -81,24 +63,55 @@ const InterviewerMainScreen = () => {
   );
 
   const handleQuestionClick = (questionId: string) => {
-    dispatch(setCurrentParentQuestionId(questionId));
+    setIsExpanded(false);
+    setIsNextDisabled(false);
+    setShowCurrentFollowUpQuestions(false);
+    if (
+      currentInterviewDetails.interview[questionId]?.parentQuestion
+        .questionId === questionId
+    ) {
+      dispatch(setCurrentParentQuestionId(questionId));
+      console.log("parent ID updated");
+    }
   };
 
-  const currentQuestion =
-    currentInterviewDetails.interview
-      .flatMap((interview) => [
-        interview.parentQuestion,
-        ...interview.followupQuestions,
-      ])
-      .find(
-        (question) =>
-          question.questionId ===
-          currentInterviewDetails.currentParentQuestionId
-      ) ||
-    currentInterviewDetails.unansweredQuestions.find(
+  const onNextButtonClick = () => {
+    setShowCurrentFollowUpQuestions(false);
+    const questions = Object.values(currentInterviewDetails.interview);
+    const currentIndex = questions.findIndex(
+      (interview) =>
+        interview.parentQuestion.questionId ===
+        currentInterviewDetails.currentParentQuestionId
+    );
+
+    if (currentIndex !== -1 && currentIndex < questions.length - 1) {
+      const nextQuestion = questions[currentIndex + 1];
+      dispatch(
+        setCurrentParentQuestionId(nextQuestion.parentQuestion.questionId)
+      );
+    } else {
+      setIsNextDisabled(true);
+    }
+  };
+
+  const currentParentQuestionId = useSelector(
+    (state: B2BRootState) =>
+      state.preScreenInterviewDetail.currentParentQuestionId
+  );
+
+  console.log("currentPArentQuestionID = " + currentParentQuestionId);
+
+  const currentQuestion = Object.values(currentInterviewDetails.interview)
+    .map((interview) => interview.parentQuestion)
+    .find(
       (question) =>
         question.questionId === currentInterviewDetails.currentParentQuestionId
     );
+
+  const askedFollowUpQuestions =
+    currentQuestion &&
+    currentInterviewDetails.interview[currentQuestion.questionId]
+      .followupQuestions;
 
   const askQuestion = async (
     interviewCode: string,
@@ -115,6 +128,18 @@ const InterviewerMainScreen = () => {
     try {
       const response = await askQuestionApi(askQuestionRequest);
       if (response && response.data.statusCode == SUCCESS_CODE) {
+        if (parentQuestionId) {
+          dispatch(
+            setCurrentAskedFollowup({
+              parentQuestionId,
+              followupQuestionIdAsked: questionId,
+            })
+          );
+        }
+        setShowCurrentFollowUpQuestions(false);
+        if (!currentQuestion?.isAnswered) {
+          setIsExpanded(true);
+        }
       }
     } catch (error) {
       console.log(error);
@@ -141,6 +166,31 @@ const InterviewerMainScreen = () => {
       );
       if (response && response.data.statusCode == SUCCESS_CODE) {
         dispatch(updateInterviewAnswer({ questionId, answer }));
+
+        const followUpQuestions = response.data.result.followUpQuestions.reduce(
+          (fAcc: Record<string, Question>, q: any) => {
+            fAcc[q.questionId] = {
+              questionId: q.questionId,
+              question: q.question,
+              questionSource: q.questionSource,
+              answer: "",
+              isAnswered: false,
+            };
+            return fAcc;
+          },
+          {}
+        );
+
+        if (parentQuestionId) {
+          dispatch(
+            addFollowupQuestions({
+              parentQuestionId: parentQuestionId,
+              followupQuestions: followUpQuestions,
+            })
+          );
+        }
+        setIsExpanded(false);
+        setShowCurrentFollowUpQuestions(true);
       }
     } catch (error) {
       console.log(error);
@@ -156,67 +206,120 @@ const InterviewerMainScreen = () => {
         </div>
       ) : (
         <div className="flex h-screen">
-          <div className="flex-2 w-72 bg-white-50 overflow-y-auto">
-            {currentInterviewDetails.interview.map((interview, index) => (
-              <QuestionView
-                key={interview.parentQuestion.questionId}
-                question={interview.parentQuestion.question}
-                questionNumber={`Question ${index + 1}`}
-                questionId={interview.parentQuestion.questionId}
-                current={
-                  interview.parentQuestion.questionId ===
-                  currentInterviewDetails.currentParentQuestionId
-                }
-                icon={CheckCircleIcon}
-                onClick={() =>
-                  handleQuestionClick(interview.parentQuestion.questionId)
-                }
-              />
-            ))}
-            {currentInterviewDetails.unansweredQuestions.map(
-              (question, index) => (
+          <div className="flex-2 ml-4 mt-4 rounded-lg w-80 bg-white-50 overflow-y-auto">
+            {Object.values(currentInterviewDetails.interview).map(
+              (interview, index) => (
                 <QuestionView
-                  key={question.questionId}
-                  question={question.question}
-                  questionNumber={`Question ${
-                    currentInterviewDetails.interview.length + index + 1
-                  }`}
-                  questionId={question.questionId}
+                  key={interview.parentQuestion.questionId}
+                  question={interview.parentQuestion.question}
+                  questionNumber={`Question ${index + 1}`}
+                  questionId={interview.parentQuestion.questionId}
                   current={
-                    question.questionId ===
+                    interview.parentQuestion.questionId ===
                     currentInterviewDetails.currentParentQuestionId
                   }
-                  icon={CheckCircleIcon}
-                  onClick={() => handleQuestionClick(question.questionId)}
+                  isQuestionAnswered={interview.parentQuestion.isAnswered}
+                  onClick={() =>
+                    handleQuestionClick(interview.parentQuestion.questionId)
+                  }
                 />
               )
             )}
           </div>
           <div className="flex-1 m-4 overflow-y-auto">
             {currentQuestion && (
-              <AnswerView
-                key={currentQuestion.questionId}
-                question={currentQuestion.question}
-                initialAnswer={currentQuestion.answer || ""}
-                setAnswer={handleAnswerChange}
-                onAskButtonClick={() =>
-                  askQuestion(
-                    interviewCode,
-                    currentQuestion.questionId,
-                    currentQuestion.question
-                  )
-                }
-                onSendButtonClick={() =>
-                  saveAnswer(
-                    answer,
-                    interviewCode,
-                    currentQuestion.questionId,
-                    currentQuestion.question,
-                    ""
-                  )
-                }
-              />
+              <>
+                <div>
+                  <QuestionAnswerCard
+                    key={currentQuestion.questionId}
+                    question={currentQuestion.question}
+                    addAskQuestionButton={true}
+                    disable={currentQuestion.isAnswered}
+                    isExpanded={isExpanded}
+                    initialAnswer={currentQuestion.answer || ""}
+                    setAnswer={handleAnswerChange}
+                    onAskButtonClick={() =>
+                      askQuestion(
+                        interviewCode,
+                        currentQuestion.questionId,
+                        currentQuestion.question,
+                        currentParentQuestionId !== currentQuestion.questionId
+                          ? currentParentQuestionId
+                          : undefined
+                      )
+                    }
+                    onSendButtonClick={() =>
+                      saveAnswer(
+                        answer,
+                        interviewCode,
+                        currentQuestion.questionId,
+                        currentQuestion.question,
+                        currentParentQuestionId
+                      )
+                    }
+                  />
+                </div>
+                <div className="mt-4">
+                  {askedFollowUpQuestions &&
+                    Object.values(askedFollowUpQuestions).map(
+                      (followUpQuestion) => (
+                        <div className="mt-4">
+                          <QuestionAnswerCard
+                            key={followUpQuestion.questionId}
+                            question={followUpQuestion.question}
+                            addAskQuestionButton={false}
+                            disable={followUpQuestion.isAnswered}
+                            initialAnswer={followUpQuestion.answer || ""}
+                            setAnswer={handleAnswerChange}
+                            isExpanded={!followUpQuestion.isAnswered}
+                            onAskButtonClick={() =>
+                              askQuestion(
+                                interviewCode,
+                                followUpQuestion.questionId,
+                                followUpQuestion.question,
+                                currentParentQuestionId !==
+                                  followUpQuestion.questionId
+                                  ? currentParentQuestionId
+                                  : undefined
+                              )
+                            }
+                            onSendButtonClick={() =>
+                              saveAnswer(
+                                answer,
+                                interviewCode,
+                                followUpQuestion.questionId,
+                                followUpQuestion.question,
+                                currentParentQuestionId
+                              )
+                            }
+                          />
+                        </div>
+                      )
+                    )}
+                </div>
+                <div>
+                  {showCurrentFollowUpQuestions && (
+                    <FollowUpQuestionView
+                      interviewCode={interviewCode}
+                      parentQuestionId={currentParentQuestionId}
+                      handleAnswerChange={handleAnswerChange}
+                      askQuestion={askQuestion}
+                      saveAnswer={saveAnswer}
+                    />
+                  )}
+                </div>
+              </>
             )}
+            <div className="mt-4 flex">
+              <div className="ml-auto mr-1">
+                <Button
+                  title="Next"
+                  className="ms-2"
+                  disabled={isNextDisabled}
+                  onClick={onNextButtonClick}
+                />
+              </div>
+            </div>
           </div>
         </div>
       )}
