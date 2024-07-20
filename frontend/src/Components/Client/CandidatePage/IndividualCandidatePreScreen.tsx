@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { B2BRootState } from "../../b2bStore";
-import { fetchPreScreenDetails, PreScreenDetails } from "./../../api/API";
-import { setPreScreenDetails } from "../../Store/PreScreenDetailSlice";
-import CodingMetric from "./../CodingTab/CodingMetric";
-import QuestionAnswerCard from "./QuestionCard";
+import { B2BRootState } from "../b2bStore";
+import { fetchPreScreenDetails, PreScreenDetails } from "./../api/API";
+import { setPreScreenDetails } from "../Store/PreScreenDetailSlice";
+import CodingMetric from "./CodingTab/CodingMetric";
+import QuestionAnswerCard from "./PreScreeningTab/QuestionCard";
 
 const IndividualCandidatePreScreen: React.FC<{
   jobId: string;

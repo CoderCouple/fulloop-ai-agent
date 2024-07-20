@@ -4,7 +4,7 @@ import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import IndividualCandidatePreScreen, {
   FeedbackText,
-} from "./PreScreeningTab/IndividualCandidatePreScreen";
+} from "./../CandidatePage/IndividualCandidatePreScreen";
 import { B2BRootState } from "../b2bStore";
 import IndividualCandidateCoding from "./CodingTab/IndividualCandidateCoding";
 import OverallSummary from "../Dashboard/OverallSummary";
