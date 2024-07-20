@@ -108,7 +108,7 @@ export const fetchPreScreenDetails = async (
     const response = await axios.get<PreScreenDetailsResponse>(
       `${BACKEND_API_BASE_URL}/preScreen/details`,
       {
-        params: { jobId:"aayush_temp", candidateId: "alexandra.koehr_r0063026" },
+        params: { jobId, candidateId },
       }
     );
     return response.data;
