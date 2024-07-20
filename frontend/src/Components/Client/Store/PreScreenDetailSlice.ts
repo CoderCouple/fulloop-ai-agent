@@ -34,7 +34,6 @@ interface Evaluation {
   preScreeningFeedback: PreScreeningFeedback;
   interviewerScores: InterviewerScores;
   interviewerFeedback: InterviewerFeedback;
-  interview: Interview;
 }
 
 interface FollowUpQuestion {
@@ -50,6 +49,7 @@ interface Interview {
   questionTags: string[];
   significanceFactor: number;
   answer: string;
+  score?: number;
   followUpQuestions: FollowUpQuestion[];
 }
 
