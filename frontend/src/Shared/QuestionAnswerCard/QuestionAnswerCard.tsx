@@ -67,8 +67,8 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
   };
 
   return (
-    <div className="overflow-hidden rounded-lg bg-white-50 shadow">
-      {!addAskQuestionButton && (
+    <div className="overflow-hidden p-2 rounded-lg bg-white-50 shadow">
+      {(!addAskQuestionButton || disable) && (
         <div
           className="flex justify-between items-center cursor-pointer"
           onClick={toggleDropdown}
@@ -83,7 +83,7 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
           </div>
         </div>
       )}
-      {addAskQuestionButton && (
+      {addAskQuestionButton && !disable && (
         <div className="flex justify-between items-center">
           <QuestionCard question={question} />
           <div>
