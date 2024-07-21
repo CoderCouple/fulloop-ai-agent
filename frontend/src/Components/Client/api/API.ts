@@ -2,6 +2,8 @@ import axios from "axios";
 
 export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
 
+export const CONTENT_TYPE = "application/json";
+
 import { BASE_URL_PYTHON } from "@src/Shared/const";
 
 export interface CodingTabDataType {
@@ -327,6 +329,64 @@ export const saveInterviewerEvaluation = async (
     } else {
       console.error("Unknown error:", error);
     }
+    throw error;
+  }
+};
+
+export interface StartInterviewRequest {
+  clientId: string;
+}
+
+export interface StartInterviewResponse {
+  data: { result: string; statusCode: number };
+}
+
+export const startInterviewApi = async (
+  interviewCode: string,
+  startInterviewRequest: StartInterviewRequest
+): Promise<StartInterviewResponse> => {
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/interview/${interviewCode}/start`,
+    headers: {
+      "Content-Type": CONTENT_TYPE,
+    },
+    data: startInterviewRequest,
+  };
+
+  try {
+    return await axios.request(options);
+  } catch (error) {
+    console.error("Error while starting the interview", error);
+    throw error;
+  }
+};
+
+export interface EndInterviewRequest {
+  clientId: string;
+}
+
+export interface EndInterviewResponse {
+  data: { result: string; statusCode: number };
+}
+
+export const endInterviewApi = async (
+  interviewCode: string,
+  endInterviewRequest: EndInterviewRequest
+): Promise<EndInterviewResponse> => {
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/interview/${interviewCode}/end`,
+    headers: {
+      "Content-Type": CONTENT_TYPE,
+    },
+    data: endInterviewRequest,
+  };
+
+  try {
+    return await axios.request(options);
+  } catch (error) {
+    console.error("Error while ending the interview", error);
     throw error;
   }
 };
