@@ -20,7 +20,7 @@ export const getCodingTabData = async (user_id: string) => {
     );
     return response.data;
   } catch (error) {
-    console.error(`unable to get coding tab data: ${error}`);
+    console.error(`Unable to get coding tab data: ${error}`);
   }
 };
 
@@ -117,7 +117,7 @@ export const fetchPreScreenDetails = async (
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Error fetching pre-screen details:", error);
     }
     throw error;
   }
@@ -150,7 +150,7 @@ export const postBulkUpload = async (
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Error uploading files:", error);
     }
     throw error;
   }
@@ -176,7 +176,7 @@ export const fetchCandidateSummary = async (jobId: string) => {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Error fetching job applications:", error);
     }
   }
 };
@@ -192,7 +192,7 @@ export const generateResumeScores = async (jobId: string) => {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Failed to generate scores:", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -209,7 +209,7 @@ export const generatePreScreenScores = async (jobId: string) => {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Failed to generate scores:", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -226,7 +226,7 @@ export const generateCodingScores = async (jobId: string) => {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Failed to generate scores:", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -264,7 +264,7 @@ export const updateCandidateStatusApi = async (
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Error updating candidate status:", error);
     }
     throw error;
   }
@@ -287,8 +287,8 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Unknown error:", error);
+      console.error("Could not fetch resume:", error);
     }
     throw error;
   }
-};
+};  
