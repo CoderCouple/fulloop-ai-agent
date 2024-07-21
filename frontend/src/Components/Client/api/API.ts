@@ -113,11 +113,12 @@ export const fetchPreScreenDetails = async (
     );
     return response.data;
   } catch (error: unknown) {
+    console.error("Error fetching pre-screen details:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Error fetching pre-screen details:", error);
+      console.error("Unknown error", error);
     }
     throw error;
   }
@@ -146,11 +147,12 @@ export const postBulkUpload = async (
     const response = await axios.request(options);
     return response.data;
   } catch (error: unknown) {
-    if (axios.isAxiosError(error)) {
+    console.error("Error uploading files:", error);
+    if (axios.isAxiosError(error)) {  
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Error uploading files:", error);
+      console.error("Unknown error", error);
     }
     throw error;
   }
@@ -172,11 +174,12 @@ export const fetchCandidateSummary = async (jobId: string) => {
       console.error("Failed to fetch job applications", response.status);
     }
   } catch (error: unknown) {
+    console.error("Error fetching job applications:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Error fetching job applications:", error);
+      console.error("Unknown error:", error);
     }
   }
 };
@@ -188,11 +191,12 @@ export const generateResumeScores = async (jobId: string) => {
     );
     return response.data;
   } catch (error: unknown) {
+    console.error("Failed to generate scores:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Failed to generate scores:", error);
+      console.error("Unknown error:", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -205,11 +209,12 @@ export const generatePreScreenScores = async (jobId: string) => {
     );
     return response.data;
   } catch (error: unknown) {
+    console.error("Failed to generate scores:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Failed to generate scores:", error);
+      console.error("Unknown error:", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -222,11 +227,12 @@ export const generateCodingScores = async (jobId: string) => {
     );
     return response.data;
   } catch (error: unknown) {
+    console.error("Failed to generate scores:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Failed to generate scores:", error);
+      console.error("Unknown error", error);
     }
     throw new Error(`Failed to generate scores: ${(error as Error).message}`);
   }
@@ -260,11 +266,12 @@ export const updateCandidateStatusApi = async (
     const response = await axios.request(options);
     return response.data;
   } catch (error: unknown) {
+    console.error("Error updating candidate status:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Error updating candidate status:", error);
+      console.error("Unknown error:", error);
     }
     throw error;
   }
@@ -283,11 +290,12 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
     });
     return response;
   } catch (error: unknown) {
+    console.error("Could not fetch resume:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
-      console.error("Could not fetch resume:", error);
+      console.error("Unknown error:", error);
     }
     throw error;
   }
