@@ -11,7 +11,7 @@ import {
   askQuestionApi,
   askQuestionRequest,
 } from "../Api/Api";
-import { SUCCESS_CODE } from "../Const";
+import { STEP, SUCCESS_CODE } from "../Const";
 import {
   setCurrentParentQuestionId,
   setInterviewDetails,
@@ -22,11 +22,23 @@ import {
 } from "../Redux/preScreenInterviewDetailSlice";
 import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
 import Button from "@src/Shared/Button/Button";
+import {
+  endInterviewApi,
+  EndInterviewRequest,
+  EndInterviewResponse,
+} from "../../api/API";
 
-const InterviewerMainScreen = () => {
+interface InterviewerMainScreenProps {
+  setPage: React.Dispatch<React.SetStateAction<STEP>>;
+}
+
+const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   const dispatch = useDispatch();
   const interviewCode = useSelector(
     (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
+  );
+  const currentClientId = useSelector(
+    (state: B2BRootState) => state.client.client_id
   );
 
   const [answer, setAnswer] = useState<string>("");
@@ -140,6 +152,7 @@ const InterviewerMainScreen = () => {
         if (!currentQuestion?.isAnswered) {
           setIsExpanded(true);
         }
+        setIsNextDisabled(true);
       }
     } catch (error) {
       console.log(error);
@@ -191,11 +204,32 @@ const InterviewerMainScreen = () => {
         }
         setIsExpanded(false);
         setShowCurrentFollowUpQuestions(true);
+        setIsNextDisabled(false);
       }
     } catch (error) {
       console.log(error);
     }
     setAnswer("");
+  };
+
+  const endInterviewRequest: EndInterviewRequest = {
+    clientId: currentClientId,
+  };
+
+  const onExitInterview = async () => {
+    try {
+      const response: EndInterviewResponse = await endInterviewApi(
+        interviewCode,
+        endInterviewRequest
+      );
+      if (response && response.data.statusCode === SUCCESS_CODE) {
+        setPage(STEP.INTERVIEW_ENDED);
+      } else {
+        console.error("Error while ending the interview", response.data.result);
+      }
+    } catch (error) {
+      console.error("Error while ending the interview", error);
+    }
   };
 
   return (
@@ -227,6 +261,15 @@ const InterviewerMainScreen = () => {
             )}
           </div>
           <div className="flex-1 m-4 overflow-y-auto">
+            <div className="py-2 mb-2 flex">
+              <div className="ml-auto">
+                <Button
+                  title="EXIT INTERVIEW"
+                  className="ms-2"
+                  onClick={onExitInterview}
+                />
+              </div>
+            </div>
             {currentQuestion && (
               <>
                 <div>
@@ -310,16 +353,18 @@ const InterviewerMainScreen = () => {
                 </div>
               </>
             )}
-            <div className="mt-4 flex">
-              <div className="ml-auto mr-1">
-                <Button
-                  title="Next"
-                  className="ms-2"
-                  disabled={isNextDisabled}
-                  onClick={onNextButtonClick}
-                />
+            {currentQuestion && (
+              <div className="mt-4 flex">
+                <div className="ml-auto mr-1">
+                  <Button
+                    title="Next"
+                    className="ms-2"
+                    disabled={isNextDisabled}
+                    onClick={onNextButtonClick}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
