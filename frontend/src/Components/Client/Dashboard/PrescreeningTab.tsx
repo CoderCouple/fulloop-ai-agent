@@ -16,7 +16,7 @@ import {
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
-import { fetchResume } from "../api/API";
+import { fetchResume, updateCandidateStatusApi } from "../api/API";
 
 export interface PreScreeningScores {
   subjectMatterExpertise: number | null;
@@ -49,8 +49,13 @@ const PrescreeningTab = () => {
     keyof PreScreeningScores
   >("subjectMatterExpertise");
 
-  const handleStatusChange = (candidateId: string, status: string) => {
-    dispatch(updateCandidateStatus({ candidateId, status }));
+  const handleStatusChange = async (candidateId: string, status: string) => {
+    try {
+      await updateCandidateStatusApi(jobId, [candidateId], status);
+      dispatch(updateCandidateStatus({ candidateId, status }));
+    } catch (error) {
+      console.error("Error updating candidate status", error);
+    }
   };
 
   useEffect(() => {
@@ -207,9 +212,7 @@ const PrescreeningTab = () => {
             .filter(
               (application) =>
                 application.candidateDetails.status ===
-                  "PRE_SCREEN_COMPLETED" ||
-                application.candidateDetails.status ===
-                  "CODING_INTERVIEW_REQUESTED"
+                  "PRE_SCREEN_REQUESTED"
             )
             .map((application) => (
               <tr
@@ -343,8 +346,7 @@ const PrescreeningTab = () => {
                       application.candidateDetails.status
                     )}`}
                     disabled={
-                      application.candidateDetails.status === "IN_PROGRESS" ||
-                      application.candidateDetails.status === "REJECTED"
+                      application.candidateDetails.status === "In Progress"
                     }
                   >
                     <option value={application.candidateDetails.status}>
@@ -353,7 +355,7 @@ const PrescreeningTab = () => {
                     {statusOptions[application.candidateDetails.status]?.map(
                       (status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {formatStatusDisplay(status)}
                         </option>
                       )
                     )}
