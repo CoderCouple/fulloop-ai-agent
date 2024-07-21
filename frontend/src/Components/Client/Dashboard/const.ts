@@ -12,3 +12,10 @@ export enum IconEnum {
     PNG = "png",
     HEROICON = "heroicon",
   }
+
+  export interface OverallScores {
+    overallScore: number | null;
+    resumeOverall: number | null;
+    preScreenOverall: number | null;
+    codingOverall: number | null;
+  }
