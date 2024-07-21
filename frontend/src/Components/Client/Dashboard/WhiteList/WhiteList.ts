@@ -13,7 +13,7 @@ export const clientWhitelistResume: string[] = [
 ];
 
 export const clientWhitelistPrescreen: string[] = [
-  // Add emails specific to Prescreening
+  
 ];
 
 export const clientWhitelistCoding: string[] = [
@@ -22,6 +22,12 @@ export const clientWhitelistCoding: string[] = [
 
 export const clientWhitelistOverall: string[] = [
   // Add emails specific to Overall
+  "animeshuttekar98@gmail.com",
+  "prakhyat2612@gmail.com",
+  "fofadiyapayal@gmail.com",
+  "waseefafridi39@gmail.com",
+  "aayush.bagrecha0608@gmail.com",
+  "prabhu.rangan@gmail.com",
 ];
 
 export const isEmailWhitelistedForResume = (email: string): boolean => {

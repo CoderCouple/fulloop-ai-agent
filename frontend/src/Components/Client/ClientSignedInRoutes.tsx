@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { Provider } from "react-redux";
 import { useState } from "react";
 import SideBar from "@src/Shared/SideBar/SideBar";
@@ -12,19 +12,22 @@ import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInte
 
 const ClientSignedInRoutes = () => {
   const [selectedIcon, setSelectedIcon] = useState(IconEnum.ICON1);
+  const location = useLocation();
 
   return (
     <Provider store={b2bStore}>
       <div className="h-screen flex flex-col">
         <TopBar />
-        {window.location.pathname !== "/prescreen-interview" && (
+        
           <div className="flex flex-1 overflow-hidden">
-            <div className="sticky top-0 h-screen">
-              <SideBar
-                selectedIcon={selectedIcon}
-                setSelectedIcon={setSelectedIcon}
-              />
-            </div>
+            {location.pathname !== "/prescreen-interview" && (
+              <div className="sticky top-0 h-screen">
+                <SideBar
+                  selectedIcon={selectedIcon}
+                  setSelectedIcon={setSelectedIcon}
+                />
+              </div>
+            )}
             <div className="flex-1 overflow-y-auto">
               <Routes>
                 <Route
@@ -69,17 +72,6 @@ const ClientSignedInRoutes = () => {
               </Routes>
             </div>
           </div>
-        )}
-        {window.location.pathname === "/prescreen-interview" && (
-          <div className="flex-1 overflow-y-auto">
-            <Routes>
-              <Route
-                path="/prescreen-interview"
-                element={<PreScreenInterviewerScreen />}
-              />
-            </Routes>
-          </div>
-        )}
       </div>
     </Provider>
   );
