@@ -5,6 +5,7 @@ import { fetchPreScreenDetails, PreScreenDetails } from "./../api/API";
 import { setPreScreenDetails } from "../Store/PreScreenDetailSlice";
 import CodingMetric from "./CodingTab/CodingMetric";
 import QuestionAnswerCard from "./PreScreeningTab/QuestionCard";
+import { InterviewerSection } from "./PreScreeningTab/InterviewerSection";
 
 const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
@@ -48,20 +49,20 @@ const IndividualCandidatePreScreen: React.FC<{
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.communication,
       feedback:
-        preScreenDetails?.evaluation?.preScreeningFeedback.communication,
+        preScreenDetails?.evaluation?.preScreeningFeedback?.communication,
     },
     {
       title: "Concept Clarity",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.conceptClarity,
       feedback:
-        preScreenDetails?.evaluation?.preScreeningFeedback.conceptClarity,
+        preScreenDetails?.evaluation?.preScreeningFeedback?.conceptClarity,
     },
     {
       title: "Overall",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.overall,
-      feedback: preScreenDetails?.evaluation?.preScreeningFeedback.overall,
+      feedback: preScreenDetails?.evaluation?.preScreeningFeedback?.overall,
     },
     {
       title: "Primary Skill Level",
@@ -69,7 +70,7 @@ const IndividualCandidatePreScreen: React.FC<{
       score:
         preScreenDetails?.evaluation?.preScreeningScores?.primarySkillLevel,
       feedback:
-        preScreenDetails?.evaluation?.preScreeningFeedback.primarySkillLevel,
+        preScreenDetails?.evaluation?.preScreeningFeedback?.primarySkillLevel,
     },
     {
       title: "Resume Authenticity",
@@ -77,7 +78,7 @@ const IndividualCandidatePreScreen: React.FC<{
       score:
         preScreenDetails?.evaluation?.preScreeningScores?.resumeAuthenticity,
       feedback:
-        preScreenDetails?.evaluation?.preScreeningFeedback.resumeAuthenticity,
+        preScreenDetails?.evaluation?.preScreeningFeedback?.resumeAuthenticity,
     },
     {
       title: "Subject Matter Expertise",
@@ -87,12 +88,14 @@ const IndividualCandidatePreScreen: React.FC<{
           ?.subjectMatterExpertise,
       feedback:
         preScreenDetails?.evaluation?.preScreeningFeedback
-          .subjectMatterExpertise,
+          ?.subjectMatterExpertise,
     },
   ];
 
   return (
     <>
+      {" "}
+      <InterviewerSection />
       <div>
         <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
           {PreScreenMetricsMock.map((metric) => (
