@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-// Define types based on the API response
 interface PreScreeningScores {
   overall: number;
   subjectMatterExpertise: number;
@@ -30,7 +29,7 @@ interface InterviewerFeedback {
 }
 
 interface InterviewerDetails {
-  overallScore: string;
+  overallScore: number;
   feedback: string;
 }
 
@@ -79,15 +78,24 @@ const preScreenDetailSlice = createSlice({
   reducers: {
     setPreScreenDetails: (state, action: PayloadAction<PreScreenDetails>) => {
       state.preScreenDetails = action.payload;
+      state.interviewerDetails = {
+        overallScore: action.payload.evaluation.interviewerScores.overall,
+        feedback: action.payload.evaluation.interviewerFeedback.overall,
+      };
     },
     clearPreScreenDetails: (state) => {
       state.preScreenDetails = null;
+      state.interviewerDetails = null;
     },
     updateInterviewerDetails(
       state,
       action: PayloadAction<InterviewerDetails>
     ) {
       state.interviewerDetails = action.payload;
+      if (state.preScreenDetails) {
+        state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.overallScore;
+        state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload.feedback;
+      }
     },
   },
 });
