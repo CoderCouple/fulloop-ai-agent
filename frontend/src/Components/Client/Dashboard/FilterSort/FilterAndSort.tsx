@@ -4,6 +4,7 @@ import {
   setCandidateOrder,
   setCandidateVisibility,
 } from "../../Store/candidateSummarySlice";
+import { PreScreeningScores } from "../const";
 import { ResumeScores } from "../ResumeTab";
 
 type ScoreType =
@@ -12,7 +13,8 @@ type ScoreType =
   | "overallScore"
   | "resumeOverall"
   | "preScreenOverall"
-  | "codingOverall";
+  | "codingOverall"
+  | keyof PreScreeningScores
 
 export const filterAndSortCandidates = (
   dispatch: B2BAppDispatch,
@@ -108,7 +110,24 @@ const getScore = (candidate: CandidateSummary, scoreType: ScoreType) => {
     return candidate.evaluationScores?.codingScores?.overall;
   } else if (scoreType === "resumeOverall") {
     return candidate.evaluationScores?.resumeScores.overall;
-  } else {
+  } else if (isPreScreeningScoreType(scoreType)) {
+    return candidate.evaluationScores.preScreeningScores?.[scoreType];
+  } 
+  else {
     return candidate.evaluationScores.resumeScores[scoreType];
   }
+};
+
+const isPreScreeningScoreType = (
+  scoreType: ScoreType
+): scoreType is keyof PreScreeningScores => {
+  const preScreeningScoreKeys: (keyof PreScreeningScores)[] = [
+    "subjectMatterExpertise",
+    "primarySkillLevel",
+    "resumeAuthenticity",
+    "communication",
+    "conceptClarity",
+    "overall",
+  ];
+  return preScreeningScoreKeys.includes(scoreType as keyof PreScreeningScores);
 };
