@@ -29,6 +29,11 @@ interface InterviewerFeedback {
   overall: string;
 }
 
+interface InterviewerDetails {
+  overallScore: string;
+  feedback: string;
+}
+
 interface Evaluation {
   preScreeningScores: PreScreeningScores;
   preScreeningFeedback: PreScreeningFeedback;
@@ -60,10 +65,12 @@ interface PreScreenDetails {
 
 interface PreScreenDetailState {
   preScreenDetails: PreScreenDetails | null;
+  interviewerDetails: InterviewerDetails | null;  
 }
 
 const initialState: PreScreenDetailState = {
   preScreenDetails: null,
+  interviewerDetails: null,
 };
 
 const preScreenDetailSlice = createSlice({
@@ -76,8 +83,14 @@ const preScreenDetailSlice = createSlice({
     clearPreScreenDetails: (state) => {
       state.preScreenDetails = null;
     },
+    updateInterviewerDetails(
+      state,
+      action: PayloadAction<InterviewerDetails>
+    ) {
+      state.interviewerDetails = action.payload;
+    },
   },
 });
 
-export const { setPreScreenDetails, clearPreScreenDetails } = preScreenDetailSlice.actions;
+export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails } = preScreenDetailSlice.actions;
 export default preScreenDetailSlice.reducer;
