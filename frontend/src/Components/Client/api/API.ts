@@ -82,6 +82,19 @@ export interface PreScreenDetails {
   interview: Interview[];
 }
 
+export interface InterviewerEvaluation {
+  jobId: string;
+  candidateId: string;
+  evaluation: {
+    scores: {
+      overall: number;
+    };
+    feedbacks: {
+      overall: string;
+    };
+  };
+}
+
 export interface PreScreenDetailsResponse {
   result: {
     preScreenDetails: PreScreenDetails;
@@ -108,7 +121,7 @@ export const fetchPreScreenDetails = async (
     const response = await axios.get<PreScreenDetailsResponse>(
       `${BACKEND_API_BASE_URL}/preScreen/details`,
       {
-        params: { jobId, candidateId },
+        params: { jobId:jobId, candidateId:candidateId },
       }
     );
     return response.data;
@@ -299,4 +312,21 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
     }
     throw error;
   }
-};  
+};
+
+export const saveInterviewerEvaluation = async (
+  evaluationData: InterviewerEvaluation
+): Promise<void> => {
+  try {
+    await axios.post(`${BACKEND_API_BASE_URL}/preScreen/interviewer/evaluation`, evaluationData);
+  } catch (error: unknown) {
+    console.error("Error saving interviewer evaluation:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error:", error);
+    }
+    throw error;
+  }
+};
