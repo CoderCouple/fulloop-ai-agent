@@ -27,6 +27,7 @@ import {
   EndInterviewRequest,
   EndInterviewResponse,
 } from "../../api/API";
+import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
 
 interface InterviewerMainScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -43,6 +44,10 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
 
   const [answer, setAnswer] = useState<string>("");
   const handleAnswerChange = (newAnswer: string) => {
+    if (isListening) {
+      stopVoiceRecognition();
+      setMicrophoneActive(false);
+    }
     setAnswer(newAnswer);
   };
 
@@ -51,6 +56,24 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
     useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(false);
+  const {
+    isListening,
+    startListening,
+    stopListening,
+    trancript: transcript,
+  } = useSpeechToText();
+
+  const [microphoneActive, setMicrophoneActive] = useState(false);
+
+  const stopVoiceRecognition = () => {
+    setAnswer(answer + transcript);
+    stopListening();
+  };
+
+  const onMicrophoneClick = () => {
+    isListening ? stopVoiceRecognition() : startListening();
+    setMicrophoneActive(!microphoneActive);
+  };
 
   useEffect(() => {
     const fetchInterviewDetails = async () => {
@@ -75,6 +98,10 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   );
 
   const handleQuestionClick = (questionId: string) => {
+    if (isListening) {
+      stopVoiceRecognition();
+      setMicrophoneActive(false);
+    }
     setIsExpanded(false);
     setIsNextDisabled(false);
     setShowCurrentFollowUpQuestions(false);
@@ -88,6 +115,10 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   };
 
   const onNextButtonClick = () => {
+    if (isListening) {
+      stopVoiceRecognition();
+      setMicrophoneActive(false);
+    }
     setShowCurrentFollowUpQuestions(false);
     const questions = Object.values(currentInterviewDetails.interview);
     const currentIndex = questions.findIndex(
@@ -137,6 +168,10 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       question: question,
       parentQuestionId: parentQuestionId,
     };
+    if (isListening) {
+      stopVoiceRecognition();
+      setMicrophoneActive(false);
+    }
     try {
       const response = await askQuestionApi(askQuestionRequest);
       if (response && response.data.statusCode == SUCCESS_CODE) {
@@ -173,6 +208,9 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       question: question,
       parentQuestionId: parentQuestionId,
     };
+
+    stopVoiceRecognition();
+    setMicrophoneActive(false);
     try {
       const response = await saveAnswerGetFollowUpQuestionApi(
         saveAnswerRequest
@@ -217,6 +255,10 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   };
 
   const onExitInterview = async () => {
+    if (isListening) {
+      stopVoiceRecognition();
+      setMicrophoneActive(false);
+    }
     try {
       const response: EndInterviewResponse = await endInterviewApi(
         interviewCode,
@@ -229,6 +271,22 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       }
     } catch (error) {
       console.error("Error while ending the interview", error);
+    }
+  };
+
+  const showAnswer = (
+    currentQuestion: Question,
+    answer: string,
+    transcript: string
+  ) => {
+    if (currentQuestion.answer) {
+      return currentQuestion.answer;
+    } else if (isListening) {
+      return answer + transcript;
+    } else if (transcript) {
+      return transcript;
+    } else {
+      return answer;
     }
   };
 
@@ -278,8 +336,15 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
                     question={currentQuestion.question}
                     addAskQuestionButton={true}
                     disable={currentQuestion.isAnswered}
+                    disableMicrophone={currentQuestion.isAnswered}
+                    isMicrophoneActive={microphoneActive}
+                    onMicClick={onMicrophoneClick}
                     isExpanded={isExpanded}
-                    initialAnswer={currentQuestion.answer || ""}
+                    initialAnswer={showAnswer(
+                      currentQuestion,
+                      answer,
+                      transcript
+                    )}
                     setAnswer={handleAnswerChange}
                     onAskButtonClick={() =>
                       askQuestion(
@@ -293,7 +358,7 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
                     }
                     onSendButtonClick={() =>
                       saveAnswer(
-                        answer,
+                        answer + transcript,
                         interviewCode,
                         currentQuestion.questionId,
                         currentQuestion.question,
@@ -312,7 +377,16 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
                             question={followUpQuestion.question}
                             addAskQuestionButton={false}
                             disable={followUpQuestion.isAnswered}
-                            initialAnswer={followUpQuestion.answer || ""}
+                            disableMicrophone={followUpQuestion.isAnswered}
+                            isMicrophoneActive={microphoneActive}
+                            onMicClick={onMicrophoneClick}
+                            initialAnswer={
+                              followUpQuestion.answer
+                                ? followUpQuestion.answer
+                                : transcript
+                                ? followUpQuestion.answer + transcript
+                                : answer
+                            }
                             setAnswer={handleAnswerChange}
                             isExpanded={!followUpQuestion.isAnswered}
                             onAskButtonClick={() =>
@@ -328,7 +402,7 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
                             }
                             onSendButtonClick={() =>
                               saveAnswer(
-                                answer,
+                                answer + transcript,
                                 interviewCode,
                                 followUpQuestion.questionId,
                                 followUpQuestion.question,
