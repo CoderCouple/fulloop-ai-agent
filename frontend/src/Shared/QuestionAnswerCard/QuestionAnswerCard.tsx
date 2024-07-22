@@ -20,12 +20,12 @@ interface QuestionAnswerCardProps {
   isMicrophoneActive?: boolean;
   onMicClick?: () => void;
   onAskButtonClick?: () => void;
-  answer?: string;
-  onAnswerChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  initialAnswer?: string;
+  setAnswer?: (initialAnswer: string) => void;
   onSendButtonClick?: () => void;
   sessionId?: string;
   logEventDetails?: string;
-  dropDownOpen?: boolean;
+  isExpanded?: boolean;
 }
 
 const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
@@ -41,12 +41,12 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
   onAskButtonClick,
   sessionId,
   logEventDetails,
-  answer,
-  onAnswerChange,
+  initialAnswer = "",
+  setAnswer,
   onSendButtonClick,
-  dropDownOpen,
+  isExpanded,
 }) => {
-  const [isOpen, setIsOpen] = useState(dropDownOpen);
+  const [isOpen, setIsOpen] = useState(isExpanded);
   const [isSendButtonDisabled, setIsSendButtonDisabled] = useState(true);
 
   const toggleDropdown = () => {
@@ -54,17 +54,21 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
   };
 
   useEffect(() => {
-    setIsOpen(dropDownOpen || false);
-  }, [dropDownOpen]);
+    setIsOpen(isExpanded || false);
+  }, [isExpanded]);
 
-  const handleAnswerChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    onAnswerChange && onAnswerChange(e);
-    setIsSendButtonDisabled(!e.target.value.trim());
+  useEffect(() => {
+    setIsSendButtonDisabled(!initialAnswer.trim());
+  }, [initialAnswer]);
+
+  const handleAnswerChange = (value: string) => {
+    setAnswer && setAnswer(value);
+    setIsSendButtonDisabled(!value.trim());
   };
 
   return (
-    <div className="overflow-hidden rounded-lg bg-white-50 shadow">
-      {!addAskQuestionButton && (
+    <div className="overflow-hidden p-2 rounded-lg bg-white-50 shadow">
+      {(!addAskQuestionButton || disable) && (
         <div
           className="flex justify-between items-center cursor-pointer"
           onClick={toggleDropdown}
@@ -79,7 +83,7 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
           </div>
         </div>
       )}
-      {addAskQuestionButton && (
+      {addAskQuestionButton && !disable && (
         <div className="flex justify-between items-center">
           <QuestionCard question={question} />
           <div>
@@ -119,8 +123,8 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
             )}
             {addAnswerBlock && (
               <AnswerCard
-                answer={answer}
-                onAnswerChange={handleAnswerChange}
+                initialAnswer={initialAnswer}
+                setAnswer={handleAnswerChange}
                 disableAnswerBox={disable}
               />
             )}
@@ -130,7 +134,7 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
                   StartIcon={PaperAirplaneIcon}
                   className="rounded-full ms-2 pe-0"
                   onClick={onSendButtonClick}
-                  disabled={!answer && (isSendButtonDisabled || disable)}
+                  disabled={isSendButtonDisabled || disable}
                 />
               </div>
             )}

@@ -109,9 +109,10 @@ export const getStatusStyles = (status: string): string => {
 //   REJECTED: [],
 // };
 export const statusOptions: Record<string, string[]> = {
-  RESUME_REVIEWED: ["SHORTLISTED", "REJECTED"],
-  SHORTLISTED: ["RESUME_REVIEWED", "REJECTED"],
-  REJECTED: ["RESUME_REVIEWED", "SHORTLISTED"],
+  RESUME_REVIEWED: ["SHORTLISTED", "REJECTED", "PRE_SCREEN_REQUESTED"],
+  SHORTLISTED: ["RESUME_REVIEWED", "REJECTED", "PRE_SCREEN_REQUESTED"],
+  REJECTED: ["RESUME_REVIEWED", "SHORTLISTED", "PRE_SCREEN_REQUESTED"],
+  PRE_SCREEN_REQUESTED: ["RESUME_REVIEWED", "SHORTLISTED", "REJECTED"],
 };
 
 export const formatStatusDisplay = (status: string): string => {
@@ -121,7 +122,7 @@ export const formatStatusDisplay = (status: string): string => {
     case "RESUME_REVIEWED":
       return "Resume Reviewed";
     case "PRE_SCREEN_REQUESTED":
-      return "In Progress";
+      return "Pre Screen Requested";
     case "PRE_SCREEN_COMPLETED":
       return "Pre-Screen Completed";
     case "CODING_INTERVIEW_REQUESTED":

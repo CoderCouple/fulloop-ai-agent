@@ -2,29 +2,48 @@ import axios from "axios";
 import { BACKEND_API_BASE_URL } from "../../api/API";
 import { CONTENT_TYPE } from "../Const";
 
-type getQuestionResponse = {
-  data: {
-    result: {
-      questions: {
+export type InterviewDetailsResponse = {
+  interviewDetails: {
+    status: string;
+    currentParentQuestionId: string;
+    interview: {
+      questionId: string;
+      question: string;
+      questionSource: string;
+      questionTags: string[];
+      answer: string;
+      followUpQuestions: {
         questionId: string;
         question: string;
-        type: string;
+        answer: string;
       }[];
-    };
-    statusCode: number;
+    }[];
+    unansweredQuestions: {
+      questionId: string;
+      question: string;
+      questionSource: string;
+      questionTags: string[];
+    }[];
   };
 };
 
-export const getQuestionsApi = async (
-  candidateId: string,
-  jobId: string
-): Promise<getQuestionResponse> => {
+type getInterviewDetailsResponse = {
+  data: InterviewDetailsResponse;
+  statusCode: number;
+};
+
+export const getInterviewDetailsApi = async (
+  interviewCode: string
+): Promise<getInterviewDetailsResponse> => {
   try {
     const response = await axios.get(
-      `${BACKEND_API_BASE_URL}/question/preScreenQuestions`,
-      { params: { candidateId, jobId } }
+      `${BACKEND_API_BASE_URL}/preScreen/interviewDetails`,
+      { params: { interviewCode } }
     );
-    return response;
+    return {
+      data: response.data.result,
+      statusCode: response.status,
+    };
   } catch (error) {
     console.error("Error fetching data:", error);
     throw error;
