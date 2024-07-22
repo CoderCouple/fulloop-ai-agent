@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
@@ -10,22 +10,15 @@ import {
   statusOptions,
 } from "./utils";
 import {
-  CandidateSummary,
   setSelectedCandidateId,
   updateCandidateStatus,
 } from "../Store/candidateSummarySlice";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
-import { fetchResume } from "../api/API";
-
-export interface PreScreeningScores {
-  subjectMatterExpertise: number | null;
-  primarySkillLevel: number | null;
-  resumeAuthenticity: number | null;
-  communication: number | null;
-  conceptClarity: number | null;
-  overall: number | null;
-}
+import { fetchResume, updateCandidateStatusApi } from "../api/API";
+import { PreScreeningScores } from "./const";
+import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
+import FilterModal from "../Common/Modal/FilterModal";
 
 const PrescreeningTab = () => {
   const dispatch = useDispatch<B2BAppDispatch>();
@@ -41,56 +34,42 @@ const PrescreeningTab = () => {
   // @ts-ignore
 
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  const [filteredData, setFilteredData] =
-    useState<CandidateSummary[]>(jobApplications);
   // @ts-ignore
 
   const [currentScoreType, setCurrentScoreType] = useState<
     keyof PreScreeningScores
   >("subjectMatterExpertise");
 
-  const handleStatusChange = (candidateId: string, status: string) => {
-    dispatch(updateCandidateStatus({ candidateId, status }));
-  };
-
-  useEffect(() => {
-    setFilteredData(jobApplications); // Update filteredData when jobApplications change
-  }, [jobApplications]);
-
-  const handleSortClick = (
-    scoreType: keyof PreScreeningScores,
-    scores: (number | null)[],
-    applications: CandidateSummary[]
-  ) => {
-    if (scores) {
-      const filteredScores = scores.filter(
-        (score): score is number => score !== null
-      );
-      setSelectedScores(filteredScores);
-      setCurrentScoreType(scoreType); // Set the current score type
-      setFilteredData(applications); // Save applications for further use
-      setIsModalOpen(true);
+  const handleStatusChange = async (candidateId: string, status: string) => {
+    try {
+      await updateCandidateStatusApi(jobId, [candidateId], status);
+      dispatch(updateCandidateStatus({ candidateId, status }));
+    } catch (error) {
+      console.error("Error updating candidate status", error);
     }
   };
 
-  // const handleApplyFilter = (filteredScores: number[]) => {
-  //   // Map filtered scores back to full candidate objects using the current score type
-  //   const newFilteredData: CandidateSummary[] = filteredScores
-  //     .map((score) =>
-  //       filteredData.find(
-  //         (app) =>
-  //           app?.evaluationScores.preScreeningScores![currentScoreType] ===
-  //           score
-  //       )
-  //     )
-  //     .filter((app): app is CandidateSummary => app !== undefined);
-  //   setFilteredData(newFilteredData); // Update filteredData with filtered results
-  // };
+  const handleSortClick = (scoreType: keyof PreScreeningScores) => {
+    setCurrentScoreType(scoreType as keyof PreScreeningScores);
+    setIsModalOpen(true);
+  };
 
-  const getPreScreeningScores = (key: keyof PreScreeningScores) => {
-    return jobApplications
-      .map((app) => app.evaluationScores.preScreeningScores?.[key])
-      .filter((score): score is number | null => score !== undefined);
+  const handleApplyFilter = (
+    condition: string,
+    conditionValue: string,
+    conditionValue2: string,
+    sortOrder: string
+  ) => {
+    filterAndSortCandidates(
+      dispatch,
+      jobApplications,
+      currentScoreType,
+      condition,
+      conditionValue,
+      conditionValue2,
+      sortOrder
+    );
+    setIsModalOpen(false);
   };
 
   const navigate = useNavigate();
@@ -121,96 +100,60 @@ const PrescreeningTab = () => {
               <input type="checkbox" className="mr-2" /> Name
             </th>
             <th className="p-2 text-center relative">
+              Overall Score{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("overall")}
+              />
+            </th>
+            <th className="p-2 text-center relative">
               Subject Matter{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "subjectMatterExpertise",
-                    getPreScreeningScores("subjectMatterExpertise"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("subjectMatterExpertise")}
               />
             </th>
             <th className="p-2 text-center relative">
               Primary Skill{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "primarySkillLevel",
-                    getPreScreeningScores("primarySkillLevel"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("primarySkillLevel")}
               />
             </th>
             <th className="p-2 text-center relative">
               Resume Authenticity{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "resumeAuthenticity",
-                    getPreScreeningScores("resumeAuthenticity"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("resumeAuthenticity")}
               />
             </th>
             <th className="p-2 text-center relative">
               Communication{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "communication",
-                    getPreScreeningScores("communication"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("communication")}
               />
             </th>
             <th className="p-2 text-center relative">
               Concept{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "conceptClarity",
-                    getPreScreeningScores("conceptClarity"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("conceptClarity")}
               />
             </th>
-            <th className="p-2 text-center relative">
-              Overall Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "overall",
-                    getPreScreeningScores("overall"),
-                    jobApplications
-                  )
-                }
-              />
-            </th>
+
             <th className="p-2 text-center">Status</th>
             <th className="p-2 text-center">Action</th>
           </tr>
         </thead>
         <tbody>
-          {filteredData
+          {jobApplications
             .filter(
               (application) =>
                 application.candidateDetails.status ===
-                  "PRE_SCREEN_COMPLETED" ||
-                application.candidateDetails.status ===
-                  "CODING_INTERVIEW_REQUESTED"
+                  "PRE_SCREEN_REQUESTED" && application.isVisible
             )
+            .sort((a, b) => a.order - b.order)
             .map((application) => (
               <tr
                 key={application.candidateDetails.candidateId}
@@ -245,6 +188,21 @@ const PrescreeningTab = () => {
                     <span className="text-gray-500 text-sm">
                       {application.candidateDetails.email ?? "-"}
                     </span>
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .overall
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.preScreeningScores
+                          ?.overall ?? null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
@@ -322,14 +280,7 @@ const PrescreeningTab = () => {
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center align-middle">
-                  <div className="flex justify-center items-center">
-                    {renderScore(
-                      application.evaluationScores.preScreeningScores
-                        ?.overall ?? null
-                    ) ?? <span className="text-gray-400 text-4xl">-</span>}
-                  </div>
-                </td>
+
                 <td className="p-2 text-center">
                   <select
                     value={application.candidateDetails.status}
@@ -343,8 +294,7 @@ const PrescreeningTab = () => {
                       application.candidateDetails.status
                     )}`}
                     disabled={
-                      application.candidateDetails.status === "IN_PROGRESS" ||
-                      application.candidateDetails.status === "REJECTED"
+                      application.candidateDetails.status === "In Progress"
                     }
                   >
                     <option value={application.candidateDetails.status}>
@@ -353,7 +303,7 @@ const PrescreeningTab = () => {
                     {statusOptions[application.candidateDetails.status]?.map(
                       (status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {formatStatusDisplay(status)}
                         </option>
                       )
                     )}
@@ -371,12 +321,11 @@ const PrescreeningTab = () => {
             ))}
         </tbody>
       </table>
-      {/* <FilterModal
+      <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApplyFilter}
-        data={selectedScores} // Pass the selectedScores array instead of jobApplications
-      /> */}
+      />
     </div>
   );
 };

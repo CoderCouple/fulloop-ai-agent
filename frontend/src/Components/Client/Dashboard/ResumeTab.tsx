@@ -130,11 +130,11 @@ const ResumeTab = ({}: { jobId: string }) => {
                 <th className="p-2 text-center relative" rowSpan={2}>
                   Years of Experience{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-4 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("yearsOfExperience")}
                   />
                 </th>
-                <th className="p-2 text-center text-lg" colSpan={5}>
+                <th className="p-2 text-center text-xl" colSpan={5}>
                   Ratings & Scores
                 </th>
                 <th className="p-2 text-center" rowSpan={2}>
@@ -146,37 +146,37 @@ const ResumeTab = ({}: { jobId: string }) => {
               </tr>
               <tr>
                 <th className="p-2 text-center relative">
-                  Overall Score{" "}
+                  Overall{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("overall")}
                   />
                 </th>
                 <th className="p-2 text-center relative">
-                  Experience Score{" "}
+                  Experience{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("workExperience")}
                   />
                 </th>
                 <th className="p-2 text-center relative">
                   Relevance to JD{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("relevanceToJD")}
                   />
                 </th>
                 <th className="p-2 text-center relative">
-                  Education Score{" "}
+                  Education{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("education")}
                   />
                 </th>
                 <th className="p-2 text-center relative">
-                  Certification Score{" "}
+                  Certification{" "}
                   <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("certifications")}
                   />
                 </th>

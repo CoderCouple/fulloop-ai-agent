@@ -2,6 +2,8 @@ import axios from "axios";
 
 export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
 
+export const CONTENT_TYPE = "application/json";
+
 import { BASE_URL_PYTHON } from "@src/Shared/const";
 
 export interface CodingTabDataType {
@@ -82,6 +84,19 @@ export interface PreScreenDetails {
   interview: Interview[];
 }
 
+export interface InterviewerEvaluation {
+  jobId: string;
+  candidateId: string;
+  evaluation: {
+    scores: {
+      overall: number;
+    };
+    feedbacks: {
+      overall: string;
+    };
+  };
+}
+
 export interface PreScreenDetailsResponse {
   result: {
     preScreenDetails: PreScreenDetails;
@@ -108,7 +123,7 @@ export const fetchPreScreenDetails = async (
     const response = await axios.get<PreScreenDetailsResponse>(
       `${BACKEND_API_BASE_URL}/preScreen/details`,
       {
-        params: { jobId, candidateId },
+        params: { jobId:jobId, candidateId:candidateId },
       }
     );
     return response.data;
@@ -299,4 +314,79 @@ export const fetchResume = async (candidateId: string, jobId: string) => {
     }
     throw error;
   }
-};  
+};
+
+export const saveInterviewerEvaluation = async (
+  evaluationData: InterviewerEvaluation
+): Promise<void> => {
+  try {
+    await axios.post(`${BACKEND_API_BASE_URL}/preScreen/interviewer/evaluation`, evaluationData);
+  } catch (error: unknown) {
+    console.error("Error saving interviewer evaluation:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error:", error);
+    }
+    throw error;
+  }
+};
+
+export interface StartInterviewRequest {
+  clientId: string;
+}
+
+export interface StartInterviewResponse {
+  data: { result: string; statusCode: number };
+}
+
+export const startInterviewApi = async (
+  interviewCode: string,
+  startInterviewRequest: StartInterviewRequest
+): Promise<StartInterviewResponse> => {
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/interview/${interviewCode}/start`,
+    headers: {
+      "Content-Type": CONTENT_TYPE,
+    },
+    data: startInterviewRequest,
+  };
+
+  try {
+    return await axios.request(options);
+  } catch (error) {
+    console.error("Error while starting the interview", error);
+    throw error;
+  }
+};
+
+export interface EndInterviewRequest {
+  clientId: string;
+}
+
+export interface EndInterviewResponse {
+  data: { result: string; statusCode: number };
+}
+
+export const endInterviewApi = async (
+  interviewCode: string,
+  endInterviewRequest: EndInterviewRequest
+): Promise<EndInterviewResponse> => {
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/interview/${interviewCode}/end`,
+    headers: {
+      "Content-Type": CONTENT_TYPE,
+    },
+    data: endInterviewRequest,
+  };
+
+  try {
+    return await axios.request(options);
+  } catch (error) {
+    console.error("Error while ending the interview", error);
+    throw error;
+  }
+};
