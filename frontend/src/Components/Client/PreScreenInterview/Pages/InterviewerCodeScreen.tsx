@@ -1,8 +1,14 @@
+import React, { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import Button from "@src/Shared/Button/Button";
-import { STEP } from "../Const";
-import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { STEP, SUCCESS_CODE } from "../Const";
 import { setInterviewCode } from "../Redux/preScreenInterviewDetailSlice";
+import {
+  startInterviewApi,
+  StartInterviewRequest,
+  StartInterviewResponse,
+} from "../../api/API";
+import { B2BRootState } from "../../b2bStore";
 
 interface InterviewerCodeScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -10,11 +16,33 @@ interface InterviewerCodeScreenProps {
 
 const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
   const [code, setCode] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dispatch = useDispatch();
 
-  const onClickSubmit = (interviewCode: string) => {
-    dispatch(setInterviewCode(interviewCode));
-    setPage(STEP.INTERVIEWER_SCREEN);
+  const currentClientId = useSelector(
+    (state: B2BRootState) => state.client.client_id
+  );
+
+  const startInterviewRequest: StartInterviewRequest = {
+    clientId: currentClientId,
+  };
+
+  const onClickSubmit = async (interviewCode: string) => {
+    try {
+      const response: StartInterviewResponse = await startInterviewApi(
+        interviewCode,
+        startInterviewRequest
+      );
+      if (response && response.data.statusCode === SUCCESS_CODE) {
+        dispatch(setInterviewCode(interviewCode));
+        setPage(STEP.INTERVIEWER_SCREEN);
+        setErrorMessage(null);
+      } else {
+        setErrorMessage("Invalid Interview Code");
+      }
+    } catch (error) {
+      setErrorMessage("Invalid Interview Code");
+    }
   };
 
   return (
@@ -46,6 +74,9 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
               />
             </div>
           </div>
+          {errorMessage && (
+            <div className="mt-4 text-red-500">{errorMessage}</div>
+          )}
         </div>
       </div>
     </div>
