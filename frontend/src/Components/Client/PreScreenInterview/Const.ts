@@ -1,6 +1,7 @@
 export enum STEP {
   INTERVIEWER_CODE = 1,
   INTERVIEWER_SCREEN = 2,
+  INTERVIEW_ENDED = 3,
 }
 
 export enum INTERVIEW_STATUS {
@@ -14,4 +15,4 @@ export enum INTERVIEW_STATUS {
 }
 
 export const CONTENT_TYPE = "application/json";
-export const SUCCESS_CODE = 200
+export const SUCCESS_CODE = 200;

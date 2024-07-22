@@ -12,6 +12,7 @@ export enum PATHS {
   CLIENT_HOME = "/client-home",
   INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page",
   CANDIDATES_SUMMARY = "/candidates-summary",
+  PRESCREEN_INTERVIEW = "/prescreen-interview"
 }
 
 export type StatusToProgress = {

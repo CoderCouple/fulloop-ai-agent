@@ -16,7 +16,7 @@ export interface Client extends State {
 
 const initialClientState: Client = {
   stateName: "ClientState",
-  client_id: "1",
+  client_id: "client_eBay",
   client_name: "Example Client",
   location: "Example Location",
   jobDetails: initialJobState.jobDetails,
