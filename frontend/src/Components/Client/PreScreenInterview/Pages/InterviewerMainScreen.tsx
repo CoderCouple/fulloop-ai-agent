@@ -302,13 +302,15 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
         </div>
       ) : (
         <div className="flex h-screen">
-          <div className="flex-2 ml-4 mt-4 rounded-lg w-80 bg-white-50 overflow-y-auto">
+          <div className="flex-2 ml-4 mt-4 rounded-lg w-1/4 bg-white-50 overflow-y-auto">
             {Object.values(currentInterviewDetails.interview).map(
               (interview, index) => (
                 <QuestionView
                   key={interview.parentQuestion.questionId}
                   question={interview.parentQuestion.question}
                   questionNumber={`Question ${index + 1}`}
+                  questionSource={interview.parentQuestion.questionSource}
+                  questionTags={interview.parentQuestion.questionTags}
                   questionId={interview.parentQuestion.questionId}
                   current={
                     interview.parentQuestion.questionId ===
