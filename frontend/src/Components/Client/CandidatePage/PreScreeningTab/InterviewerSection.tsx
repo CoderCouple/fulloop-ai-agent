@@ -15,23 +15,27 @@ import CheatingSuspicion from "./CheatingSuspicion";
 export const InterviewerSection: React.FC = () => {
   const dispatch = useDispatch();
 
-  const interviewerDetails = useSelector(
-    (state: B2BRootState) => state.preScreenDetail.interviewerDetails
+  const interviewerOverallScore = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerScores.overall
+  );
+
+  const interviewerOverallFeedback = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerFeedback.overall
   );
 
   const [editMode, setEditMode] = useState(false);
   const [overallScore, setOverallScore] = useState<string>(
-    interviewerDetails?.overallScore !== undefined &&
-      interviewerDetails?.overallScore !== null
-      ? interviewerDetails?.overallScore.toString()
+    interviewerOverallScore !== undefined &&
+    interviewerOverallScore !== null
+      ? interviewerOverallScore.toString()
       : ""
   );
-  const [feedback, setFeedback] = useState(interviewerDetails?.feedback || "");
+  const [feedback, setFeedback] = useState(interviewerOverallFeedback || "");
   const [scoreError, setScoreError] = useState("");
 
   const suspicion = useSelector(
     (state: B2BRootState) =>
-      state.preScreenDetail.interviewerDetails?.suspicion ?? ""
+      state.preScreenDetail.interviewerSuspicion ?? ""
   );
 
   const jobId = useSelector(
@@ -42,11 +46,9 @@ export const InterviewerSection: React.FC = () => {
   );
 
   useEffect(() => {
-    if (interviewerDetails) {
-      setOverallScore(interviewerDetails.overallScore.toString());
-      setFeedback(interviewerDetails.feedback);
-    }
-  }, [interviewerDetails]);
+      setOverallScore(interviewerOverallScore?.toString()??"");
+      setFeedback(interviewerOverallFeedback??"");
+  }, [interviewerOverallScore, interviewerOverallFeedback]);
 
   const handleSave = async () => {
     const score = Number(overallScore);
@@ -57,7 +59,7 @@ export const InterviewerSection: React.FC = () => {
     setScoreError("");
 
     dispatch(
-      updateInterviewerDetails({ overallScore: score, feedback, suspicion })
+      updateInterviewerDetails({score, feedback})
     );
 
     const evaluationData: InterviewerEvaluation = {

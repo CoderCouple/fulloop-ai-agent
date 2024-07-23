@@ -25,13 +25,7 @@ interface InterviewerScores {
 }
 
 interface InterviewerFeedback {
-  overall: string;
-}
-
-interface InterviewerDetails {
-  overallScore: number;
-  feedback: string;
-  suspicion: string | null;
+  overall: string
 }
 
 interface Evaluation {
@@ -65,12 +59,12 @@ interface PreScreenDetails {
 
 interface PreScreenDetailState {
   preScreenDetails: PreScreenDetails | null;
-  interviewerDetails: InterviewerDetails | null;
+  interviewerSuspicion: string | null;
 }
 
 const initialState: PreScreenDetailState = {
   preScreenDetails: null,
-  interviewerDetails: null,
+  interviewerSuspicion: null
 };
 
 const preScreenDetailSlice = createSlice({
@@ -79,23 +73,16 @@ const preScreenDetailSlice = createSlice({
   reducers: {
     setPreScreenDetails: (state, action: PayloadAction<PreScreenDetails>) => {
       state.preScreenDetails = action.payload;
-      state.interviewerDetails = {
-        overallScore: action.payload.evaluation.interviewerScores.overall,
-        feedback: action.payload.evaluation.interviewerFeedback.overall,
-        suspicion: null,
-      };
     },
     clearPreScreenDetails: (state) => {
       state.preScreenDetails = null;
-      state.interviewerDetails = null;
     },
     updateInterviewerDetails: (
       state,
-      action: PayloadAction<InterviewerDetails>
+      action: PayloadAction<{score: number, feedback: string}>
     ) => {
-      state.interviewerDetails = action.payload;
-      if (state.preScreenDetails) {
-        state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.overallScore;
+      if(state.preScreenDetails) {
+        state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.score;
         state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload.feedback;
       }
     },
@@ -104,9 +91,7 @@ const preScreenDetailSlice = createSlice({
       action: PayloadAction<string | null>
     ) => {
       console.log(action.payload)
-      if (state.interviewerDetails) {
-        state.interviewerDetails.suspicion = action.payload;
-      }
+      state.interviewerSuspicion = action.payload;
     },
   },
 });
