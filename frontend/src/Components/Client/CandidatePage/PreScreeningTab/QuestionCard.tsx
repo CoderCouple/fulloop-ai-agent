@@ -19,6 +19,13 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
 
   if (!question) return null;
 
+  const getScoreColorClass = (score: number): string => {
+    if (score === undefined) return "text-gray-400";
+    if (score <= 3) return "text-red-600";
+    if (score <= 7) return "text-black";
+    return "text-green-600";
+  };
+
   return (
     <div className="bg-white-50 rounded-lg p-4 mb-4">
       <div className="flex justify-between items-start mb-2">
@@ -35,8 +42,12 @@ const QuestionAnswerCard: React.FC<QuestionAnswerCardProps> = ({
         </div>
         <div className="flex items-center mr-6 ml-10 space-x-6">
           <div className="text-center">
-            <div className="text-2xl font-bold text-red-600">
-              {question.score}
+            <div
+              className={`text-2xl font-bold ${getScoreColorClass(
+                question.score
+              )}`}
+            >
+              {question.score ?? "-"}
               <span className="text-sm text-black-950">/10</span>
             </div>
             <div className="text-sm text-gray-600">Score</div>
