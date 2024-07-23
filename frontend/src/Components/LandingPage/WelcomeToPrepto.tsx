@@ -19,7 +19,7 @@ const WelcomeToPrepto = ({ width }: WelcomeToPreptoProps) => {
             <span className="text-4xl font-bold">
               Close your tech headcounts faster with
               <span className="text-main-color-900 ms-2">
-                Preptor—our superhuman AI interviewer.
+                Preptor—our superhuman AI interviewer
               </span>
             </span>
             <span className="text-2xl text-black-600">
