@@ -260,17 +260,21 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       setMicrophoneActive(false);
     }
     try {
+      setLoading(true);
       const response: EndInterviewResponse = await endInterviewApi(
         interviewCode,
         endInterviewRequest
       );
       if (response && response.data.statusCode === SUCCESS_CODE) {
         setPage(STEP.INTERVIEW_ENDED);
+        setLoading(false);
       } else {
         console.error("Error while ending the interview", response.data.result);
+        setLoading(false);
       }
     } catch (error) {
       console.error("Error while ending the interview", error);
+      setLoading(false);
     }
   };
 
