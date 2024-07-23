@@ -28,7 +28,7 @@ class QAunit(BaseModel):
     answer: Optional[str] = None
 
 class InterviewQuestion(BaseModel):
-    significanceFactor: Optional[float] = Field(1.0, description="significance of the question relative to standard")
+    significanceFactor: Optional[float] = None
     questionId: str 
     question: str
     answer: str
