@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
+export const BACKEND_API_BASE_URL = "https://api.preptor.ai/v1";
 
 export const CONTENT_TYPE = "application/json";
 
