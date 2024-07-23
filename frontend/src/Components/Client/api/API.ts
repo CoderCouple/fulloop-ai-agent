@@ -94,6 +94,7 @@ export interface InterviewerEvaluation {
     feedbacks: {
       overall: string;
     };
+    suspicion: string | null;
   };
 }
 
