@@ -31,6 +31,7 @@ interface InterviewerFeedback {
 interface InterviewerDetails {
   overallScore: number;
   feedback: string;
+  suspicion: string | null;
 }
 
 interface Evaluation {
@@ -53,7 +54,7 @@ interface Interview {
   questionTags: string[];
   significanceFactor: number;
   answer: string;
-  score?: number;
+  score: number;
   followUpQuestions: FollowUpQuestion[];
 }
 
@@ -64,7 +65,7 @@ interface PreScreenDetails {
 
 interface PreScreenDetailState {
   preScreenDetails: PreScreenDetails | null;
-  interviewerDetails: InterviewerDetails | null;  
+  interviewerDetails: InterviewerDetails | null;
 }
 
 const initialState: PreScreenDetailState = {
@@ -81,24 +82,34 @@ const preScreenDetailSlice = createSlice({
       state.interviewerDetails = {
         overallScore: action.payload.evaluation.interviewerScores.overall,
         feedback: action.payload.evaluation.interviewerFeedback.overall,
+        suspicion: null,
       };
     },
     clearPreScreenDetails: (state) => {
       state.preScreenDetails = null;
       state.interviewerDetails = null;
     },
-    updateInterviewerDetails(
+    updateInterviewerDetails: (
       state,
       action: PayloadAction<InterviewerDetails>
-    ) {
+    ) => {
       state.interviewerDetails = action.payload;
       if (state.preScreenDetails) {
         state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.overallScore;
         state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload.feedback;
       }
     },
+    updateSuspicion: (
+      state,
+      action: PayloadAction<string | null>
+    ) => {
+      console.log(action.payload)
+      if (state.interviewerDetails) {
+        state.interviewerDetails.suspicion = action.payload;
+      }
+    },
   },
 });
 
-export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails } = preScreenDetailSlice.actions;
+export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails, updateSuspicion } = preScreenDetailSlice.actions;
 export default preScreenDetailSlice.reducer;
