@@ -93,8 +93,24 @@ const preScreenDetailSlice = createSlice({
       console.log(action.payload)
       state.interviewerSuspicion = action.payload;
     },
+    updateInterviewerFeedback: (
+      state, 
+      action: PayloadAction<string>
+    ) => {
+      if(state.preScreenDetails) {
+      state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload;
+      }
+    }, 
+    updateInterviewerScore: (
+      state, 
+      action: PayloadAction<number>
+    ) => {
+      if(state.preScreenDetails) {
+      state.preScreenDetails.evaluation.interviewerScores.overall = action.payload;
+      }
+    },
   },
 });
 
-export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails, updateSuspicion } = preScreenDetailSlice.actions;
+export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails, updateSuspicion, updateInterviewerFeedback, updateInterviewerScore } = preScreenDetailSlice.actions;
 export default preScreenDetailSlice.reducer;

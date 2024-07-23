@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import {
   updateInterviewerDetails,
+  updateInterviewerFeedback,
+  updateInterviewerScore,
   updateSuspicion,
 } from "../../Store/PreScreenDetailSlice";
 import Button from "@src/Shared/Button/Button";
@@ -24,13 +26,6 @@ export const InterviewerSection: React.FC = () => {
   );
 
   const [editMode, setEditMode] = useState(false);
-  const [overallScore, setOverallScore] = useState<string>(
-    interviewerOverallScore !== undefined &&
-    interviewerOverallScore !== null
-      ? interviewerOverallScore.toString()
-      : ""
-  );
-  const [feedback, setFeedback] = useState(interviewerOverallFeedback || "");
   const [scoreError, setScoreError] = useState("");
 
   const suspicion = useSelector(
@@ -45,13 +40,9 @@ export const InterviewerSection: React.FC = () => {
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
 
-  useEffect(() => {
-      setOverallScore(interviewerOverallScore?.toString()??"");
-      setFeedback(interviewerOverallFeedback??"");
-  }, [interviewerOverallScore, interviewerOverallFeedback]);
-
   const handleSave = async () => {
-    const score = Number(overallScore);
+    const score = Number(interviewerOverallScore);
+    const feedback = interviewerOverallFeedback??""
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
       return;
@@ -59,7 +50,7 @@ export const InterviewerSection: React.FC = () => {
     setScoreError("");
 
     dispatch(
-      updateInterviewerDetails({score, feedback})
+      updateInterviewerDetails({score,  feedback})
     );
 
     const evaluationData: InterviewerEvaluation = {
@@ -83,8 +74,8 @@ export const InterviewerSection: React.FC = () => {
 
   const handleScoreChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setOverallScore(value);
     const score = parseInt(value, 10);
+    dispatch(updateInterviewerScore(score));
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
     } else {
@@ -103,7 +94,7 @@ export const InterviewerSection: React.FC = () => {
         <>
           <input
             type="number"
-            value={overallScore}
+            value={interviewerOverallScore}
             onChange={handleScoreChange}
             className="border rounded p-2 w-full mt-2"
           />
@@ -111,20 +102,20 @@ export const InterviewerSection: React.FC = () => {
         </>
       ) : (
         <p className="text-gray-600">
-          {overallScore || "Interviewer Score not given yet"}
+          {interviewerOverallScore || "Interviewer Score not given yet"}
         </p>
       )}
 
       <h3 className="text-xl font-semibold mt-4">Interviewer Feedback</h3>
       {editMode ? (
         <textarea
-          value={feedback}
-          onChange={(e) => setFeedback(e.target.value)}
+          value={interviewerOverallFeedback}
+          onChange={(e) => dispatch(updateInterviewerFeedback(e.target.value))}
           className="border rounded p-2 w-full mt-2"
         />
       ) : (
         <p className="text-gray-600">
-          {feedback || "Interviewer Feedback not given yet"}
+          {interviewerOverallFeedback || "Interviewer Feedback not given yet"}
         </p>
       )}
       <CheatingSuspicion
