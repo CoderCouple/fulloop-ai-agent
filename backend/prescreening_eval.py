@@ -66,6 +66,7 @@ async def evaluate_prescreening_bulk(ansList:EvaluatePrescreenRequest):
     result = {"evaluations":[]}
     # get data and process initially
     data = ansList.interviews    #gives list of candidate info (ID+Qs)
+    print(ansList.model_dump())
 
     chain = setup_chain()
 
@@ -94,6 +95,7 @@ async def evaluate_prescreening_bulk(ansList:EvaluatePrescreenRequest):
 async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
     try:
         result =  await evaluate_prescreening_bulk(request)
+        print(result)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 from typing import List, Optional, Any
 
 
@@ -25,15 +25,21 @@ class ResumeDetails(BaseModel):
 # Prescreen evaluatioin request body (input)
 class QAunit(BaseModel):
     question: str 
-    answer: str
+    answer: Optional[str] = None
 
 class InterviewQuestion(BaseModel):
-    significanceFactor: float
+    significanceFactor: Optional[float] = Field(1.0, description="significance of the question relative to standard")
     questionId: str 
     question: str
     answer: str
     followUps: List[QAunit]
 
+    @model_validator(mode='before')
+    def set_default_significance_factor(cls, values):
+        if values.get('significanceFactor') is None:
+            values['significanceFactor'] = 1.0
+        return values
+    
 class Interview(BaseModel):
     candidateId: Optional[str] = None 
     resumeDetails: Optional[Any] = None
