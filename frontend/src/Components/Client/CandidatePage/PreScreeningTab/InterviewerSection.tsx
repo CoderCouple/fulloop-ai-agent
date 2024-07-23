@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import {
   updateInterviewerDetails,
+  updateInterviewerFeedback,
+  updateInterviewerScore,
   updateSuspicion,
 } from "../../Store/PreScreenDetailSlice";
 import Button from "@src/Shared/Button/Button";
@@ -15,23 +17,20 @@ import CheatingSuspicion from "./CheatingSuspicion";
 export const InterviewerSection: React.FC = () => {
   const dispatch = useDispatch();
 
-  const interviewerDetails = useSelector(
-    (state: B2BRootState) => state.preScreenDetail.interviewerDetails
+  const interviewerOverallScore = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerScores.overall
+  );
+
+  const interviewerOverallFeedback = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerFeedback.overall
   );
 
   const [editMode, setEditMode] = useState(false);
-  const [overallScore, setOverallScore] = useState<string>(
-    interviewerDetails?.overallScore !== undefined &&
-      interviewerDetails?.overallScore !== null
-      ? interviewerDetails?.overallScore.toString()
-      : ""
-  );
-  const [feedback, setFeedback] = useState(interviewerDetails?.feedback || "");
   const [scoreError, setScoreError] = useState("");
 
   const suspicion = useSelector(
     (state: B2BRootState) =>
-      state.preScreenDetail.interviewerDetails?.suspicion ?? ""
+      state.preScreenDetail.interviewerSuspicion ?? ""
   );
 
   const jobId = useSelector(
@@ -41,15 +40,9 @@ export const InterviewerSection: React.FC = () => {
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
 
-  useEffect(() => {
-    if (interviewerDetails) {
-      setOverallScore(interviewerDetails.overallScore.toString());
-      setFeedback(interviewerDetails.feedback);
-    }
-  }, [interviewerDetails]);
-
   const handleSave = async () => {
-    const score = Number(overallScore);
+    const score = Number(interviewerOverallScore);
+    const feedback = interviewerOverallFeedback??""
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
       return;
@@ -57,7 +50,7 @@ export const InterviewerSection: React.FC = () => {
     setScoreError("");
 
     dispatch(
-      updateInterviewerDetails({ overallScore: score, feedback, suspicion })
+      updateInterviewerDetails({score,  feedback})
     );
 
     const evaluationData: InterviewerEvaluation = {
@@ -81,8 +74,8 @@ export const InterviewerSection: React.FC = () => {
 
   const handleScoreChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setOverallScore(value);
     const score = parseInt(value, 10);
+    dispatch(updateInterviewerScore(score));
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
     } else {
@@ -101,7 +94,7 @@ export const InterviewerSection: React.FC = () => {
         <>
           <input
             type="number"
-            value={overallScore}
+            value={interviewerOverallScore}
             onChange={handleScoreChange}
             className="border rounded p-2 w-full mt-2"
           />
@@ -109,20 +102,20 @@ export const InterviewerSection: React.FC = () => {
         </>
       ) : (
         <p className="text-gray-600">
-          {overallScore || "Interviewer Score not given yet"}
+          {interviewerOverallScore || "Interviewer Score not given yet"}
         </p>
       )}
 
       <h3 className="text-xl font-semibold mt-4">Interviewer Feedback</h3>
       {editMode ? (
         <textarea
-          value={feedback}
-          onChange={(e) => setFeedback(e.target.value)}
+          value={interviewerOverallFeedback}
+          onChange={(e) => dispatch(updateInterviewerFeedback(e.target.value))}
           className="border rounded p-2 w-full mt-2"
         />
       ) : (
         <p className="text-gray-600">
-          {feedback || "Interviewer Feedback not given yet"}
+          {interviewerOverallFeedback || "Interviewer Feedback not given yet"}
         </p>
       )}
       <CheatingSuspicion

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
+import { updateSuspicion } from "../../Store/PreScreenDetailSlice";
 
 interface CheatingSuspicionProps {
   isEditMode: boolean;
@@ -9,24 +9,18 @@ interface CheatingSuspicionProps {
 }
 
 const CheatingSuspicion: React.FC<CheatingSuspicionProps> = ({
-  isEditMode,
+  isEditMode
 }) => {
   // Fetch the initial suspicion value from Redux store
-  const initialSuspicion = useSelector(
+  const suspicion = useSelector(
     (state: B2BRootState) =>
-      state.preScreenDetail.interviewerDetails?.suspicion ?? ""
+      state.preScreenDetail?.interviewerSuspicion ?? ""
   );
 
-  // Initialize local state with the suspicion value from Redux store
-  const [suspicion, setSuspicion] = useState<string | null>(initialSuspicion);
-
-  // Update local state whenever the suspicion value from Redux store changes
-  useEffect(() => {
-    setSuspicion(initialSuspicion);
-  }, [initialSuspicion]);
+  const dispatch = useDispatch()
 
   const handleSuspicionClick = (level: string) => {
-    setSuspicion(level);
+    dispatch(updateSuspicion(level));
   };
 
   return (
