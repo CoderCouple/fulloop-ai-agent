@@ -48,7 +48,7 @@ def setup_chain():
     chain = template | llm
     #chain = shot_template | llm
 
-    return chain
+    return chain 
 
 async def evaluate_prescreen(chain:RunnableSequence, userData:dict):
     # load input data to suitable format
