@@ -59,7 +59,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
       if (currentPath === PATHS.INDIVIDUAL_CANDIDATE_PAGE) {
         navigate(PATHS.CANDIDATES_SUMMARY);
       } else if (currentPath === PATHS.CANDIDATES_SUMMARY) {
-        navigate("/client-home");
+        navigate(PATHS.CLIENT_HOME);
       } else {
         navigate(-1);
       }

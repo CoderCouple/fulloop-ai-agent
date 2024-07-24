@@ -1,9 +1,13 @@
 import { UserButton } from "@clerk/clerk-react";
+import { ENV_MODES } from "@src/Shared/const";
+import clsx from "clsx";
 // import { BoltIcon } from "@heroicons/react/20/solid";
 // import { BellIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 // import Button from "@src/Shared/Button/Button";
 // import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+const MODE = import.meta.env.VITE_MODE || "";
 
 export default function TopBar() {
   // const [placeholder, setPlaceholder] = useState("Search Job Title");
@@ -33,8 +37,11 @@ export default function TopBar() {
             alt="Double Arrow"
           /> */}
           <img
-            src="/assets/prepto_logo.png"
-            alt="Prepto Logo"
+            src={clsx(
+              MODE === ENV_MODES.DEV
+                ? "/assets/fullloopLogo.png"
+                : "/assets/prepto_logo.svg"
+            )}
             className="w-28 sm:w-36 md:w-40 cursor-pointer"
             onClick={() => navigate("/")}
           />

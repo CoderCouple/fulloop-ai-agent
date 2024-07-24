@@ -2,6 +2,7 @@ import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Route, Routes } from "react-router-dom";
 import LandingPage from "../LandingPage/LandingPage";
 import SignInChoice from "./SignInChoice/SignInChoice";
+// import LandingPage from "../RedisgnedLandingPage/LandingPage";
 
 const SignedOutRoutes = () => {
   return (
