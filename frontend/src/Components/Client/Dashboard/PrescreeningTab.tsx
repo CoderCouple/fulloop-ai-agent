@@ -49,7 +49,7 @@ const PrescreeningTab = () => {
     }
   };
 
-  const handleSortClick = (scoreType: keyof PreScreeningScores) => {
+  const handleSortClick = (scoreType: keyof PreScreeningScores | "preScreenOverall") => {
     setCurrentScoreType(scoreType as keyof PreScreeningScores);
     setIsModalOpen(true);
   };
@@ -108,7 +108,7 @@ const PrescreeningTab = () => {
               Overall Score{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("overall")}
+                onClick={() => handleSortClick("preScreenOverall")}
               />
             </th>
             <th className="p-2 text-center relative">

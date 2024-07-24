@@ -29,7 +29,8 @@ export const useTabPermissions = () => {
   const canViewResumeIndividualPage = isEmailWhitelistedForResume(email) && isValidScore(currentCandidate?.evaluationScores.resumeScores.overall);
   const canViewPrescreen = isEmailWhitelistedForPrescreen(email);
   const canViewPrescreenIndividualPage = isEmailWhitelistedForPrescreen(email) && isValidScore(currentCandidate?.evaluationScores.preScreeningScores?.overall);
-  const canViewCoding = isEmailWhitelistedForCoding(email) && isValidScore(currentCandidate?.evaluationScores.codingScores?.overall);
+  const canViewCoding = isEmailWhitelistedForCoding(email);
+  const canViewCodingIndividualPage = isEmailWhitelistedForCoding(email) && isValidScore(currentCandidate?.evaluationScores.codingScores?.overall);
   const canViewOverall = isEmailWhitelistedForOverall(email);
   const canViewOverallIndividualPage = isEmailWhitelistedForOverall(email) && isValidScore(currentCandidate?.evaluationScores.overallScore);
   const isGodModeOn = isGodMode(email);
@@ -40,6 +41,7 @@ export const useTabPermissions = () => {
     canViewPrescreen,
     canViewPrescreenIndividualPage,
     canViewCoding,
+    canViewCodingIndividualPage,
     canViewOverall,
     canViewOverallIndividualPage,
     isGodModeOn,

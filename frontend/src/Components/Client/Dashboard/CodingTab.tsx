@@ -17,6 +17,7 @@ import {
   renderScore,
   statusOptions,
 } from "./utils";
+import { updateCandidateStatusApi } from "../api/API";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -45,13 +46,18 @@ const CodingTab = () => {
     useState<keyof CodingScores>("problemSolving");
   const navigate = useNavigate();
 
-  const handleStatusChange = (candidateId: string, status: string) => {
-    dispatch(updateCandidateStatus({ candidateId, status }));
-  };
+  const jobId = useSelector(
+    (state: B2BRootState) => state.candidateSummary.jobId
+  );
 
-  useEffect(() => {
-    setFilteredData(jobApplications); // Update filteredData when jobApplications change
-  }, [jobApplications]);
+  const handleStatusChange = async (candidateId: string, status: string) => {
+    try {
+      await updateCandidateStatusApi(jobId, [candidateId], status);
+      dispatch(updateCandidateStatus({ candidateId, status }));
+    } catch (error) {
+      console.error("Error updating candidate status", error);
+    }
+  };
 
   const handleSortClick = (
     scoreType: keyof CodingScores,
@@ -69,18 +75,6 @@ const CodingTab = () => {
     }
   };
 
-  // const handleApplyFilter = (filteredScores: number[]) => {
-  //   // Map filtered scores back to full candidate objects using the current score type
-  //   const newFilteredData: CandidateSummary[] = filteredScores
-  //     .map((score) =>
-  //       filteredData.find(
-  //         (app) =>
-  //           app?.evaluationScores.codingScores![currentScoreType] === score
-  //       )
-  //     )
-  //     .filter((app): app is CandidateSummary => app !== undefined);
-  //   setFilteredData(newFilteredData); // Update filteredData with filtered results
-  // };
 
   const getCodingScores = (key: keyof CodingScores) => {
     return jobApplications
@@ -102,6 +96,19 @@ const CodingTab = () => {
           <tr>
             <th className="p-2 text-left">
               <input type="checkbox" className="mr-2" /> Name
+            </th>
+            <th className="p-2 text-center relative">
+              Overall Score{" "}
+              <Bars3Icon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
+                onClick={() =>
+                  handleSortClick(
+                    "overall",
+                    getCodingScores("overall"),
+                    jobApplications
+                  )
+                }
+              />
             </th>
             <th className="p-2 text-center relative">
               Problem Solving{" "}
@@ -181,19 +188,7 @@ const CodingTab = () => {
                 }
               />
             </th>
-            <th className="p-2 text-center relative">
-              Overall Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "overall",
-                    getCodingScores("overall"),
-                    jobApplications
-                  )
-                }
-              />
-            </th>
+            
             <th className="p-2 text-center">Status</th>
           </tr>
         </thead>
@@ -240,6 +235,20 @@ const CodingTab = () => {
                     <span className="text-gray-500 text-sm">
                       {application.candidateDetails.email ?? "-"}
                     </span>
+                  </div>
+                </td>
+                <td className="p-2 text-center align-middle">
+                  <div className="flex justify-center items-center">
+                    <HoverModal
+                      feedback={
+                        application.evaluationFeedbacks.codingFeedback.overall
+                      }
+                    >
+                      {renderScore(
+                        application.evaluationScores.codingScores?.overall ??
+                          null
+                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
+                    </HoverModal>
                   </div>
                 </td>
                 <td className="p-2 text-center align-middle">
@@ -330,20 +339,7 @@ const CodingTab = () => {
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center align-middle">
-                  <div className="flex justify-center items-center">
-                    <HoverModal
-                      feedback={
-                        application.evaluationFeedbacks.codingFeedback.overall
-                      }
-                    >
-                      {renderScore(
-                        application.evaluationScores.codingScores?.overall ??
-                          null
-                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
-                    </HoverModal>
-                  </div>
-                </td>
+                
                 <td className="p-2 text-center">
                   <select
                     value={application.candidateDetails.status}
