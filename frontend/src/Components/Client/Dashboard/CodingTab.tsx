@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
 import {
-  CandidateSummary,
   setSelectedCandidateId,
   updateCandidateStatus,
 } from "../Store/candidateSummarySlice";
@@ -37,12 +36,12 @@ const CodingTab = () => {
     useSelector(
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
-    // @ts-ignore
+  // @ts-ignore
   const [isModalOpen, setIsModalOpen] = useState(false);
   //@ts-ignore
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  
-    //@ts-ignore
+
+  //@ts-ignore
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof CodingScores>("problemSolving");
   const navigate = useNavigate();
@@ -64,7 +63,6 @@ const CodingTab = () => {
     setCurrentScoreType(scoreType as keyof CodingScores);
     setIsModalOpen(true);
   };
-
 
   const handleApplyFilter = (
     condition: string,
@@ -148,7 +146,7 @@ const CodingTab = () => {
                 onClick={() => handleSortClick("communication")}
               />
             </th>
-            
+
             <th className="p-2 text-center">Status</th>
           </tr>
         </thead>
@@ -298,7 +296,7 @@ const CodingTab = () => {
                     </HoverModal>
                   </div>
                 </td>
-                
+
                 <td className="p-2 text-center">
                   <select
                     value={application.candidateDetails.status}
