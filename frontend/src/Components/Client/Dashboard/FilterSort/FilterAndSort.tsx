@@ -110,12 +110,26 @@ const getScore = (candidate: CandidateSummary, scoreType: ScoreType) => {
     return candidate.evaluationScores?.codingScores?.overall;
   } else if (scoreType === "resumeOverall") {
     return candidate.evaluationScores?.resumeScores.overall;
-  } else if (isPreScreeningScoreType(scoreType)) {
+  } else if (isResumeScoreType(scoreType)) {
+    return candidate.evaluationScores.resumeScores[scoreType]
+  }
+  else if (isPreScreeningScoreType(scoreType)) {
     return candidate.evaluationScores.preScreeningScores?.[scoreType];
   } 
-  else {
-    return candidate.evaluationScores.resumeScores[scoreType];
-  }
+  
+};
+
+const isResumeScoreType = (
+  scoreType: ScoreType
+): scoreType is keyof ResumeScores => {
+  const resumeScoreKeys: (keyof ResumeScores)[] = [
+    "overall",
+    "relevanceToJD",
+    "education",
+    "workExperience",
+    "certifications",
+  ];
+  return resumeScoreKeys.includes(scoreType as keyof ResumeScores);
 };
 
 const isPreScreeningScoreType = (

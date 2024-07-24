@@ -91,6 +91,11 @@ const PrescreeningTab = () => {
     }
   };
 
+  const handleQAButton = (candidateId: string) => {
+    navigate(PATHS.PRESCREEN_INTERVIEW);
+    dispatch(setSelectedCandidateId(candidateId));
+  };
+
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full bg-white">
@@ -310,12 +315,22 @@ const PrescreeningTab = () => {
                   </select>
                 </td>
                 <td className="p-2 text-center flex justify-center items-center">
-                  <FolderArrowDownIcon
-                    className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
-                    onClick={() =>
-                      handlePick(application.candidateDetails.candidateId)
-                    }
-                  />
+                  <div className="flex gap-4 items-center">
+                    <FolderArrowDownIcon
+                      className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
+                      onClick={() =>
+                        handlePick(application.candidateDetails.candidateId)
+                      }
+                    />
+                    <img
+                      src="/assets/qa.jpeg"
+                      alt="PreScreen QA"
+                      className="w-10 h-10 cursor-pointer hover:scale-110 transition-all duration-300"
+                      onClick={() =>
+                        handleQAButton(application.candidateDetails.candidateId)
+                      }
+                    />
+                  </div>
                 </td>
               </tr>
             ))}

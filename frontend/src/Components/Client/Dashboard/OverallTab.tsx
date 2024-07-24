@@ -235,14 +235,19 @@ const OverallTab = () => {
                         handlePick(application.candidateDetails.candidateId)
                       }
                     />
-                    <img
-                      src="/assets/qa.jpeg"
-                      alt="PreScreen QA"
-                      className="w-10 h-10 cursor-pointer hover:scale-105 transition-all duration-300"
-                      onClick={() =>
-                        handleQAButton(application.candidateDetails.candidateId)
-                      }
-                    />
+                    {application.candidateDetails.status ===
+                      "PRE_SCREEN_REQUESTED" && (
+                      <img
+                        src="/assets/qa.jpeg"
+                        alt="PreScreen QA"
+                        className="w-10 h-10 cursor-pointer hover:scale-110 transition-all duration-300"
+                        onClick={() =>
+                          handleQAButton(
+                            application.candidateDetails.candidateId
+                          )
+                        }
+                      />
+                    )}
                   </div>
                 </td>
               </tr>

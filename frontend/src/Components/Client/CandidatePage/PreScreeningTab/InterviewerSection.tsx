@@ -1,60 +1,69 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
-import { updateInterviewerDetails } from "../../Store/PreScreenDetailSlice";
+import {
+  updateInterviewerDetails,
+  updateInterviewerFeedback,
+  updateInterviewerScore,
+  updateSuspicion,
+} from "../../Store/PreScreenDetailSlice";
 import Button from "@src/Shared/Button/Button";
 import {
   saveInterviewerEvaluation,
   InterviewerEvaluation,
 } from "../../api/API";
+import CheatingSuspicion from "./CheatingSuspicion";
 
 export const InterviewerSection: React.FC = () => {
   const dispatch = useDispatch();
 
-  const interviewerDetails = useSelector(
-    (state: B2BRootState) => state.preScreenDetail.interviewerDetails
+  const interviewerOverallScore = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerScores.overall
+  );
+
+  const interviewerOverallFeedback = useSelector(
+    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerFeedback.overall
   );
 
   const [editMode, setEditMode] = useState(false);
-  const [overallScore, setOverallScore] = useState<string>(
-    interviewerDetails?.overallScore !== undefined &&
-      interviewerDetails?.overallScore !== null
-      ? interviewerDetails?.overallScore.toString()
-      : ""
-  );
-  const [feedback, setFeedback] = useState(interviewerDetails?.feedback || "");
   const [scoreError, setScoreError] = useState("");
+
+  const suspicion = useSelector(
+    (state: B2BRootState) =>
+      state.preScreenDetail.interviewerSuspicion ?? ""
+  );
 
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
-  ); // Ensure this is correctly fetched from the store
+  );
   const candidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
-  ); // Ensure this is correctly fetched from the store
+  );
 
   const handleSave = async () => {
-    const score = parseInt(overallScore, 10);
+    const score = Number(interviewerOverallScore);
+    const feedback = interviewerOverallFeedback??""
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
       return;
     }
     setScoreError("");
 
-    // Update the Redux store
-    dispatch(updateInterviewerDetails({ overallScore: score, feedback }));
+    dispatch(
+      updateInterviewerDetails({score,  feedback})
+    );
 
-    // Prepare the data for the API request
     const evaluationData: InterviewerEvaluation = {
       jobId,
       candidateId,
       evaluation: {
         scores: { overall: score },
         feedbacks: { overall: feedback },
+        suspicion: suspicion,
       },
     };
 
     try {
-      // Save the evaluation data to the database
       await saveInterviewerEvaluation(evaluationData);
     } catch (error) {
       console.error("Failed to save interviewer evaluation:", error);
@@ -63,19 +72,19 @@ export const InterviewerSection: React.FC = () => {
     setEditMode(false);
   };
 
-  const handleEdit = () => {
-    setEditMode(true);
-  };
-
   const handleScoreChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setOverallScore(value);
     const score = parseInt(value, 10);
+    dispatch(updateInterviewerScore(score));
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
     } else {
       setScoreError("");
     }
+  };
+
+  const handleSuspicionSave = (suspicion: string | null) => {
+    dispatch(updateSuspicion(suspicion));
   };
 
   return (
@@ -85,7 +94,7 @@ export const InterviewerSection: React.FC = () => {
         <>
           <input
             type="number"
-            value={overallScore}
+            value={interviewerOverallScore}
             onChange={handleScoreChange}
             className="border rounded p-2 w-full mt-2"
           />
@@ -93,28 +102,36 @@ export const InterviewerSection: React.FC = () => {
         </>
       ) : (
         <p className="text-gray-600">
-          {overallScore || "Interviewer Score not given yet"}
+          {interviewerOverallScore || "Interviewer Score not given yet"}
         </p>
       )}
 
       <h3 className="text-xl font-semibold mt-4">Interviewer Feedback</h3>
       {editMode ? (
         <textarea
-          value={feedback}
-          onChange={(e) => setFeedback(e.target.value)}
+          value={interviewerOverallFeedback}
+          onChange={(e) => dispatch(updateInterviewerFeedback(e.target.value))}
           className="border rounded p-2 w-full mt-2"
         />
       ) : (
         <p className="text-gray-600">
-          {feedback || "Interviewer Feedback not given yet"}
+          {interviewerOverallFeedback || "Interviewer Feedback not given yet"}
         </p>
       )}
-
-      <div className="mt-4">
+      <CheatingSuspicion
+        isEditMode={editMode}
+        onSave={handleSuspicionSave}
+        setEditMode={setEditMode}
+      />
+      <div className="mt-4 ml-0">
         {editMode ? (
           <Button title="Save" className="ms-2" onClick={handleSave} />
         ) : (
-          <Button title="Edit" className="ms-2" onClick={handleEdit} />
+          <Button
+            title="Edit"
+            className="ms-2"
+            onClick={() => setEditMode(true)}
+          />
         )}
       </div>
     </div>

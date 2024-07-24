@@ -16,3 +16,8 @@ export enum INTERVIEW_STATUS {
 
 export const CONTENT_TYPE = "application/json";
 export const SUCCESS_CODE = 200;
+
+export enum QUESTION_SOURCE {
+  JD = "Job description based",
+  RESUME = "Resume based",
+}
