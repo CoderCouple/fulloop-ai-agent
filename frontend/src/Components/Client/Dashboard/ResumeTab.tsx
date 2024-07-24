@@ -53,7 +53,7 @@ const ResumeTab = ({}: { jobId: string }) => {
   const [loading, setLoading] = useState(false);
 
   const handleSortClick = (
-    scoreType: keyof ResumeScores | "yearsOfExperience"
+    scoreType: keyof ResumeScores | "yearsOfExperience" | "resumeOverall"
   ) => {
     setCurrentScoreType(scoreType as keyof ResumeScores);
     setIsModalOpen(true);
@@ -149,7 +149,7 @@ const ResumeTab = ({}: { jobId: string }) => {
                   Overall{" "}
                   <Bars3Icon
                     className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("overall")}
+                    onClick={() => handleSortClick("resumeOverall")}
                   />
                 </th>
                 <th className="p-2 text-center relative">
