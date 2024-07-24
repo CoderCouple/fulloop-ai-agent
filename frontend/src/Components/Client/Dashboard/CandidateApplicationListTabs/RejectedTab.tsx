@@ -29,13 +29,6 @@ export interface ResumeScores {
   yearsOfExperience: number | null;
 }
 
-type WorkExperience = {
-  company: string;
-  dates: string;
-  jobTitle: string;
-  responsibilities: string[];
-};
-
 const RejectedTab = ({}: { jobId: string }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
   const jobApplications =
@@ -97,13 +90,6 @@ const RejectedTab = ({}: { jobId: string }) => {
     } catch (error) {
       console.error("Error updating candidate status", error);
     }
-  };
-
-  const formatWorkExperience = (workExperience: WorkExperience[]): string => {
-    if (!Array.isArray(workExperience)) return "";
-    return workExperience
-      .map((exp) => exp.company)
-      .join(workExperience.length > 1 ? ", " : "");
   };
 
   return (
