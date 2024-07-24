@@ -18,6 +18,8 @@ import {
   statusOptions,
 } from "./utils";
 import { updateCandidateStatusApi } from "../api/API";
+import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
+import FilterModal from "../Common/Modal/FilterModal";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -39,8 +41,7 @@ const CodingTab = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   //@ts-ignore
   const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  const [filteredData, setFilteredData] =
-    useState<CandidateSummary[]>(jobApplications);
+  
     //@ts-ignore
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof CodingScores>("problemSolving");
@@ -59,27 +60,28 @@ const CodingTab = () => {
     }
   };
 
-  const handleSortClick = (
-    scoreType: keyof CodingScores,
-    scores: (number | null)[],
-    applications: CandidateSummary[]
-  ) => {
-    if (scores) {
-      const filteredScores = scores.filter(
-        (score): score is number => score !== null
-      );
-      setSelectedScores(filteredScores);
-      setCurrentScoreType(scoreType); // Set the current score type
-      setFilteredData(applications); // Save applications for further use
-      setIsModalOpen(true);
-    }
+  const handleSortClick = (scoreType: keyof CodingScores | "codingOverall") => {
+    setCurrentScoreType(scoreType as keyof CodingScores);
+    setIsModalOpen(true);
   };
 
 
-  const getCodingScores = (key: keyof CodingScores) => {
-    return jobApplications
-      .map((app) => app.evaluationScores.codingScores?.[key])
-      .filter((score): score is number | null => score !== undefined);
+  const handleApplyFilter = (
+    condition: string,
+    conditionValue: string,
+    conditionValue2: string,
+    sortOrder: string
+  ) => {
+    filterAndSortCandidates(
+      dispatch,
+      jobApplications,
+      currentScoreType,
+      condition,
+      conditionValue,
+      conditionValue2,
+      sortOrder
+    );
+    setIsModalOpen(false);
   };
 
   const checkCandidateDetails = (candidateId: string) => {
@@ -100,92 +102,50 @@ const CodingTab = () => {
             <th className="p-2 text-center relative">
               Overall Score{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "overall",
-                    getCodingScores("overall"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("codingOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
               Problem Solving{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "problemSolving",
-                    getCodingScores("problemSolving"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("problemSolving")}
               />
             </th>
             <th className="p-2 text-center relative">
               Coding{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "coding",
-                    getCodingScores("coding"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("coding")}
               />
             </th>
             <th className="p-2 text-center relative">
               Time Management{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "timeManagement",
-                    getCodingScores("timeManagement"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("timeManagement")}
               />
             </th>
             <th className="p-2 text-center relative">
               Debugging{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "debugging",
-                    getCodingScores("debugging"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("debugging")}
               />
             </th>
             <th className="p-2 text-center relative">
               Optimization{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "optimization",
-                    getCodingScores("optimization"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("optimization")}
               />
             </th>
             <th className="p-2 text-center relative">
               Communication{" "}
               <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute 2xl:left-0 -top-1 left-10 2xl:top-3"
-                onClick={() =>
-                  handleSortClick(
-                    "communication",
-                    getCodingScores("communication"),
-                    jobApplications
-                  )
-                }
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+                onClick={() => handleSortClick("communication")}
               />
             </th>
             
@@ -193,14 +153,13 @@ const CodingTab = () => {
           </tr>
         </thead>
         <tbody>
-          {filteredData
+          {jobApplications
             .filter(
               (application) =>
                 application.candidateDetails.status ===
-                  "CODING_INTERVIEW_COMPLETED" ||
-                application.candidateDetails.status === "HIRE" ||
-                application.candidateDetails.status === "REJECTED"
+                  "CODING_INTERVIEW_REQUESTED" && application.isVisible
             )
+            .sort((a, b) => a.order - b.order)
             .map((application) => (
               <tr
                 key={application.candidateDetails.candidateId}
@@ -353,8 +312,7 @@ const CodingTab = () => {
                       application.candidateDetails.status
                     )}`}
                     disabled={
-                      application.candidateDetails.status === "HIRED" ||
-                      application.candidateDetails.status === "REJECTED"
+                      application.candidateDetails.status === "In Progress"
                     }
                   >
                     <option value={application.candidateDetails.status}>
@@ -363,7 +321,7 @@ const CodingTab = () => {
                     {statusOptions[application.candidateDetails.status]?.map(
                       (status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {formatStatusDisplay(status)}
                         </option>
                       )
                     )}
@@ -373,12 +331,11 @@ const CodingTab = () => {
             ))}
         </tbody>
       </table>
-      {/* <FilterModal
+      <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onApply={handleApplyFilter}
-        data={selectedScores} // Pass the selectedScores array instead of jobApplications
-      /> */}
+      />
     </div>
   );
 };
