@@ -2,7 +2,7 @@ import { ArrowUpCircleIcon } from "@heroicons/react/24/outline";
 import Timer from "./Timer";
 import { UserButton, useAuth } from "@clerk/clerk-react";
 import { useLocation } from "react-router-dom";
-import { PATHS } from "@src/Shared/const";
+import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor2";
 import { useDispatch } from "react-redux";
@@ -10,6 +10,9 @@ import { setTotalTime } from "@src/store/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
+import clsx from "clsx";
+
+const MODE = import.meta.env.VITE_MODE || "";
 
 const TopBar = () => {
   const location = useLocation();
@@ -55,9 +58,13 @@ const TopBar = () => {
             >
               <span className="sr-only">Your Company</span>
               <img
-                src="/assets/prepto_logo.svg"
+                src={clsx(
+                  MODE === ENV_MODES.DEV
+                    ? "/assets/fullloopLogo.png"
+                    : "/assets/prepto_logo.svg"
+                )}
                 alt="Prepto Logo"
-                width={250}
+                width={150}
                 height={50}
               />
             </div>

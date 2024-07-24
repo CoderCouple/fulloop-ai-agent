@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-import { colors } from "./colors";
+import { colors } from "./src/Shared/colors";
+require("dotenv").config();
 
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
