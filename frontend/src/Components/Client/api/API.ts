@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BACKEND_API_BASE_URL = "http://13.57.54.224:8080/v1";
+export const BACKEND_API_BASE_URL = "https://api.preptor.ai/v1";
 
 export const CONTENT_TYPE = "application/json";
 
@@ -94,6 +94,7 @@ export interface InterviewerEvaluation {
     feedbacks: {
       overall: string;
     };
+    suspicion: string | null;
   };
 }
 
@@ -123,7 +124,7 @@ export const fetchPreScreenDetails = async (
     const response = await axios.get<PreScreenDetailsResponse>(
       `${BACKEND_API_BASE_URL}/preScreen/details`,
       {
-        params: { jobId:jobId, candidateId:candidateId },
+        params: { jobId: jobId, candidateId: candidateId },
       }
     );
     return response.data;
@@ -163,7 +164,7 @@ export const postBulkUpload = async (
     return response.data;
   } catch (error: unknown) {
     console.error("Error uploading files:", error);
-    if (axios.isAxiosError(error)) {  
+    if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
     } else {
@@ -320,7 +321,10 @@ export const saveInterviewerEvaluation = async (
   evaluationData: InterviewerEvaluation
 ): Promise<void> => {
   try {
-    await axios.post(`${BACKEND_API_BASE_URL}/preScreen/interviewer/evaluation`, evaluationData);
+    await axios.post(
+      `${BACKEND_API_BASE_URL}/preScreen/interviewer/evaluation`,
+      evaluationData
+    );
   } catch (error: unknown) {
     console.error("Error saving interviewer evaluation:", error);
     if (axios.isAxiosError(error)) {
@@ -387,6 +391,36 @@ export const endInterviewApi = async (
     return await axios.request(options);
   } catch (error) {
     console.error("Error while ending the interview", error);
+    throw error;
+  }
+};
+
+export interface InterviewCodeAndStatus {
+  interviewCode: string;
+  interviewType: string;
+  jobId: string;
+  candidateId: string;
+  status: string;
+}
+
+export interface getInterviewCodesAndStatusResponse {
+  interviews: InterviewCodeAndStatus[];
+}
+
+export const getInterviewCodesAndStatusApi = async (
+  jobId: string,
+  candidateId: string
+): Promise<getInterviewCodesAndStatusResponse> => {
+  try {
+    const response = await axios.get(
+      `${BACKEND_API_BASE_URL}/interview/candidateInterviews`,
+      { params: { jobId, candidateId } }
+    );
+    return {
+      interviews: response.data.result.interviews,
+    };
+  } catch (error) {
+    console.error("Error fetching data:", error);
     throw error;
   }
 };

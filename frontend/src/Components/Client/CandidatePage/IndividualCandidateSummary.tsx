@@ -30,8 +30,12 @@ enum TABS {
 }
 
 const IndividualCandidateSummary = () => {
-  const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
-    useTabPermissions();
+  const {
+    canViewResumeIndividualPage,
+    canViewPrescreenIndividualPage,
+    canViewCoding,
+    canViewOverall,
+  } = useTabPermissions();
   const selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
@@ -93,9 +97,9 @@ const IndividualCandidateSummary = () => {
 
   const filteredTabs = tabs.filter((tab) => {
     if (tab.value === "Overall") return canViewOverall;
-    if (tab.value === "Pre Screen") return canViewPrescreen;
+    if (tab.value === "Pre Screen") return canViewPrescreenIndividualPage;
     if (tab.value === "Coding") return canViewCoding;
-    if (tab.value === "Resume") return canViewResume;
+    if (tab.value === "Resume") return canViewResumeIndividualPage;
     return false;
   });
 
@@ -142,26 +146,22 @@ const IndividualCandidateSummary = () => {
   }, [selectedCandidateId]);
 
   let hire = "";
-  if (percentageValue <= 25) {
-    hire = "No Hire";
-  } else if (percentageValue > 25 && percentageValue < 50) {
-    hire = "Weak Hire";
-  } else if (percentageValue >= 50 && percentageValue <= 75) {
-    hire = "Hire";
-  } else if (percentageValue > 75) {
-    hire = "Strong Hire";
+  if (percentageValue <= 39) {
+    hire = "Low";
+  } else if (percentageValue > 39 && percentageValue < 70) {
+    hire = "Average";
+  } else if (percentageValue >= 70) {
+    hire = "High";
   }
 
   const formatStatusDisplay = (status: string): string => {
     switch (status) {
-      case "No Hire":
-        return "No Hire";
-      case "Weak Hire":
-        return "Weak Hire";
-      case "Hire":
-        return "Hire";
-      case "Strong Hire":
-        return "Strong Hire";
+      case "Low":
+        return "Low";
+      case "Average":
+        return "Average";
+      case "High":
+        return "High";
       default:
         return status;
     }
@@ -170,25 +170,20 @@ const IndividualCandidateSummary = () => {
   const circularRating = (status: string): JSX.Element => {
     let textColor, circularRatingPathColor, circularRatingTextColor;
     switch (status) {
-      case "No Hire":
+      case "Low":
         textColor = "text-red-600";
         circularRatingPathColor = "#dc2626";
         circularRatingTextColor = "#dc2626";
         break;
-      case "Weak Hire":
-        textColor = "text-orange-400";
-        circularRatingPathColor = "#fb923c";
-        circularRatingTextColor = "#fb923c";
+      case "Average":
+        textColor = "text-gray-800";
+        circularRatingPathColor = "#9CA3AF";
+        circularRatingTextColor = "#6B7280";
         break;
-      case "Hire":
+      case "High":
         textColor = "text-green-400";
         circularRatingPathColor = "#4ade80";
         circularRatingTextColor = "#4ade80";
-        break;
-      case "Strong Hire":
-        textColor = "text-green-600";
-        circularRatingPathColor = "#16a34a";
-        circularRatingTextColor = "#16a34a";
         break;
       default:
         textColor = "text-gray-500";
@@ -266,7 +261,7 @@ const IndividualCandidateSummary = () => {
             {/* Main Content */}
             <div className="flex-1 space-y-4">
               <div className="flex space-x-4">
-                <div className="w-3/4 bg-white-50 p-4 rounded-lg">
+                <div className="w-full bg-white-50 p-4 rounded-lg">
                   <div className="flex space-x-8 mb-4">
                     {filteredTabs.map((tab) => (
                       <div
@@ -390,33 +385,45 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
-                        <h4 className="font-semibold mt-2">
-                          Resume Feedback:{" "}
-                        </h4>
-                        <p className="text-gray-600">
-                          {
-                            candidate?.evaluationFeedbacks.resumeFeedback
-                              .overall
-                          }
-                        </p>
-                        <h4 className="font-semibold mt-2">
-                          Pre Screen Feedback:{" "}
-                        </h4>
-                        <p className="text-gray-600">
-                          {
-                            candidate?.evaluationFeedbacks.preScreeningFeedback
-                              .overall
-                          }
-                        </p>
-                        <h4 className="font-semibold mt-2">
-                          Coding Feedback:{" "}
-                        </h4>
-                        <p className="text-gray-600">
-                          {
-                            candidate?.evaluationFeedbacks.codingFeedback
-                              .overall
-                          }
-                        </p>
+                        {currentCandidate.evaluationScores.resumeScores.overall && (
+                          <div>
+                            <h4 className="font-semibold mt-2">
+                              Resume Feedback:{" "}
+                            </h4>
+                            <p className="text-gray-600">
+                              {
+                                candidate?.evaluationFeedbacks.resumeFeedback
+                                  .overall
+                              }
+                            </p>
+                          </div>
+                        )}
+                        {currentCandidate.evaluationScores.preScreeningScores?.overall && (
+                          <div>
+                            <h4 className="font-semibold mt-2">
+                              Pre Screen Feedback:{" "}
+                            </h4>
+                            <p className="text-gray-600">
+                              {
+                                candidate?.evaluationFeedbacks
+                                  .preScreeningFeedback.overall
+                              }
+                            </p>
+                          </div>
+                        )}
+                        {currentCandidate.evaluationScores.codingScores?.overall && (
+                          <div>
+                            <h4 className="font-semibold mt-2">
+                              Coding Feedback:{" "}
+                            </h4>
+                            <p className="text-gray-600">
+                              {
+                                candidate?.evaluationFeedbacks.codingFeedback
+                                  .overall
+                              }
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

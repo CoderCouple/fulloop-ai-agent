@@ -25,12 +25,7 @@ interface InterviewerScores {
 }
 
 interface InterviewerFeedback {
-  overall: string;
-}
-
-interface InterviewerDetails {
-  overallScore: number;
-  feedback: string;
+  overall: string
 }
 
 interface Evaluation {
@@ -53,7 +48,7 @@ interface Interview {
   questionTags: string[];
   significanceFactor: number;
   answer: string;
-  score?: number;
+  score: number;
   followUpQuestions: FollowUpQuestion[];
 }
 
@@ -64,12 +59,12 @@ interface PreScreenDetails {
 
 interface PreScreenDetailState {
   preScreenDetails: PreScreenDetails | null;
-  interviewerDetails: InterviewerDetails | null;  
+  interviewerSuspicion: string | null;
 }
 
 const initialState: PreScreenDetailState = {
   preScreenDetails: null,
-  interviewerDetails: null,
+  interviewerSuspicion: null
 };
 
 const preScreenDetailSlice = createSlice({
@@ -78,27 +73,44 @@ const preScreenDetailSlice = createSlice({
   reducers: {
     setPreScreenDetails: (state, action: PayloadAction<PreScreenDetails>) => {
       state.preScreenDetails = action.payload;
-      state.interviewerDetails = {
-        overallScore: action.payload.evaluation.interviewerScores.overall,
-        feedback: action.payload.evaluation.interviewerFeedback.overall,
-      };
     },
     clearPreScreenDetails: (state) => {
       state.preScreenDetails = null;
-      state.interviewerDetails = null;
     },
-    updateInterviewerDetails(
+    updateInterviewerDetails: (
       state,
-      action: PayloadAction<InterviewerDetails>
-    ) {
-      state.interviewerDetails = action.payload;
-      if (state.preScreenDetails) {
-        state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.overallScore;
+      action: PayloadAction<{score: number, feedback: string}>
+    ) => {
+      if(state.preScreenDetails) {
+        state.preScreenDetails.evaluation.interviewerScores.overall = action.payload.score;
         state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload.feedback;
+      }
+    },
+    updateSuspicion: (
+      state,
+      action: PayloadAction<string | null>
+    ) => {
+      console.log(action.payload)
+      state.interviewerSuspicion = action.payload;
+    },
+    updateInterviewerFeedback: (
+      state, 
+      action: PayloadAction<string>
+    ) => {
+      if(state.preScreenDetails) {
+      state.preScreenDetails.evaluation.interviewerFeedback.overall = action.payload;
+      }
+    }, 
+    updateInterviewerScore: (
+      state, 
+      action: PayloadAction<number>
+    ) => {
+      if(state.preScreenDetails) {
+      state.preScreenDetails.evaluation.interviewerScores.overall = action.payload;
       }
     },
   },
 });
 
-export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails } = preScreenDetailSlice.actions;
+export const { setPreScreenDetails, clearPreScreenDetails, updateInterviewerDetails, updateSuspicion, updateInterviewerFeedback, updateInterviewerScore } = preScreenDetailSlice.actions;
 export default preScreenDetailSlice.reducer;

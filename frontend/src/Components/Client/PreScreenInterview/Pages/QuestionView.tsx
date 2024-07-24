@@ -3,6 +3,8 @@ import QuestionButton from "./QuestionButton";
 
 export type QuestionViewProps = {
   question: string;
+  questionSource?: string;
+  questionTags?: string[];
   questionNumber?: string;
   questionId?: string;
   current?: boolean;
@@ -12,6 +14,8 @@ export type QuestionViewProps = {
 
 const QuestionView: React.FC<QuestionViewProps> = ({
   question,
+  questionSource,
+  questionTags,
   questionNumber,
   current,
   isQuestionAnswered,
@@ -20,13 +24,15 @@ const QuestionView: React.FC<QuestionViewProps> = ({
   return (
     <div className="flex flex-col gap-y-5 overflow-y-auto border-r hover:bg-gray-50 border-gray-200 bg-white-50 px-6 border">
       <nav className="flex flex-col">
-        <ul role="list" className="flex flex-col gap-y-7">
+        <ul role="list" className="flex flex-col gap-y-2">
           <li>
-            <ul role="list" className="-mx-5 space-y-1">
+            <ul role="list" className="-mx-5">
               <li key={questionNumber}>
                 <QuestionButton
                   question={question}
+                  questionTags={questionTags}
                   questionNumber={questionNumber}
+                  questionSource={questionSource}
                   current={current}
                   isQuestionAnswered={isQuestionAnswered}
                   onClick={onClick}
