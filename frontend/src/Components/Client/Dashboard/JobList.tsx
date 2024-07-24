@@ -28,7 +28,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const jobs = useSelector((state: B2BRootState) => state.job.jobDetails);
 
-  // const [jobs, setState] = useState())
   const activeJobs = jobs.length;
 
   const [activeTab, setActiveTab] = useState("active");
@@ -39,23 +38,17 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   );
 
   const jobClicked = jobs.find((job) => job.id === selectedJobId);
- 
 
   const refreshScores = async (jobId?: string) => {
     try {
       const jobID = jobId ? jobId : selectedJobId;
       const summaries = await fetchCandidateSummary(jobID);
-      console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       const state = b2bStore.getState();
       const analytics = state.candidateSummary.analytics;
       dispatch(setAnalytics({ jobId: jobID, analytics: analytics }));
-      console.log(analytics.applied);
-      console.log(analytics.shortListed);
-      console.log(analytics.reviewed);
-      console.log(analytics.rejected);
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -65,7 +58,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
         "",
         "ascending"
       );
-      console.log(client_redux);
     } catch (error) {
       console.error("Error generating scores:", error);
     }
@@ -74,7 +66,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
-    console.log(jobId);
   };
 
   useEffect(() => {
@@ -96,9 +87,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const location = useLocation();
   useEffect(() => {
     if (location.pathname === "/") {
-      setSelectedIcon(IconEnum.ICON1)
+      setSelectedIcon(IconEnum.ICON1);
     }
-  })
+  });
 
   return (
     <div className="">
@@ -263,7 +254,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       <div className="flex flex-col">
                         <span className="font-bold">
                           {job.analytics.applied >= 0
-                            ? (job.analytics.applied + job.analytics.shortListed + job.analytics.rejected + job.analytics.reviewed)
+                            ? job.analytics.applied +
+                              job.analytics.shortListed +
+                              job.analytics.rejected +
+                              job.analytics.reviewed
                             : "-"}
                         </span>
                         <span>Applied</span>

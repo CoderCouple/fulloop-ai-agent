@@ -11,6 +11,8 @@ import { ENV_MODES } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import { PATHS } from "@src/Shared/const";
 import { useNavigate } from "react-router-dom";
+import clsx from "clsx";
+
 const MODE = import.meta.env.VITE_MODE as string;
 
 const LandingPage = () => {
@@ -40,9 +42,13 @@ const LandingPage = () => {
             <a href="#">
               <span className="sr-only">Your Company</span>
               <img
-                src="/assets/prepto_logo.svg"
+                src={clsx(
+                  MODE === ENV_MODES.DEV
+                    ? "/assets/fullloopLogo.png"
+                    : "/assets/prepto_logo.svg"
+                )}
                 alt="Prepto Logo"
-                width={250}
+                width={150}
                 height={50}
               />
             </a>
