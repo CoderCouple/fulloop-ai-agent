@@ -18,6 +18,7 @@ import {
   statusOptions,
 } from "../utils";
 import { fetchResume, updateCandidateStatusApi } from "../../api/API";
+import { OverallScores } from "../const";
 
 export interface ResumeScores {
   overall: number | null;
@@ -44,15 +45,13 @@ const RejectedTab = ({}: { jobId: string }) => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentScoreType, setCurrentScoreType] =
-    useState<keyof ResumeScores>("relevanceToJD");
+    useState<keyof OverallScores>("overallScore");
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
 
-  const handleSortClick = (
-    scoreType: keyof ResumeScores | "yearsOfExperience"
-  ) => {
-    setCurrentScoreType(scoreType as keyof ResumeScores);
+  const handleSortClick = (scoreType: keyof OverallScores) => {
+    setCurrentScoreType(scoreType as keyof OverallScores);
     setIsModalOpen(true);
   };
 
@@ -112,62 +111,41 @@ const RejectedTab = ({}: { jobId: string }) => {
       <table className="min-w-full bg-white">
         <thead className="bg-gray-100">
           <tr>
-            <th className="p-2 text-left" rowSpan={2}>
+            <th className="p-2 text-left">
               <input type="checkbox" className="mr-2" /> Name
             </th>
-            <th className="p-2 text-center relative" rowSpan={2}>
-              Years of Experience{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("yearsOfExperience")}
-              />
-            </th>
-            <th className="p-2 text-center text-lg" colSpan={5}>
-              Ratings & Scores
-            </th>
-            <th className="p-2 text-center" rowSpan={2}>
-              Status
-            </th>
-            <th className="p-2 text-center" rowSpan={2}>
-              Action
-            </th>
-          </tr>
-          <tr>
+            {/* <th className="p-2 text-center">Job Title</th> */}
             <th className="p-2 text-center relative">
-              Overall Score{" "}
+              Overall{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("overall")}
+                onClick={() => handleSortClick("overallScore")}
               />
             </th>
             <th className="p-2 text-center relative">
-              Experience Score{" "}
+              Resume{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("workExperience")}
+                onClick={() => handleSortClick("resumeOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
-              Relevance to JD{" "}
+              Pre Screen{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("relevanceToJD")}
+                onClick={() => handleSortClick("preScreenOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
-              Education Score{" "}
+              Coding{" "}
               <Bars3Icon
                 className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("education")}
+                onClick={() => handleSortClick("codingOverall")}
               />
             </th>
-            <th className="p-2 text-center relative">
-              Certification Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
-                onClick={() => handleSortClick("certifications")}
-              />
-            </th>
+
+            <th className="py-2">Status</th>
+            <th className="p-2 text-center">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -214,21 +192,18 @@ const RejectedTab = ({}: { jobId: string }) => {
                     </span>
                   </div>
                 </td>
-                <td className="p-2 text-center cursor-pointer">
+                <td className="p-2 text-center">
                   <div className="flex justify-center items-center">
                     <HoverModal
-                      feedback={formatWorkExperience(
-                        application.candidateDetails.resumeDetails
-                          .workExperience
-                      )}
+                      feedback={application.evaluationFeedbacks.overallFeedback}
                     >
                       {renderScore(
-                        application.candidateDetails.workExperience
+                        application.evaluationScores.overallScore
                       ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center border-l cursor-pointer">
+                <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
@@ -241,57 +216,31 @@ const RejectedTab = ({}: { jobId: string }) => {
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center cursor-pointer">
+                <td className="p-2 text-center align-middle">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
-                        application.evaluationFeedbacks.resumeFeedback
-                          .workExperience
+                        application.evaluationFeedbacks.preScreeningFeedback
+                          .overall
                       }
                     >
                       {renderScore(
-                        application.evaluationScores.resumeScores.workExperience
+                        application.evaluationScores.preScreeningScores
+                          ?.overall ?? null
                       ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
                 </td>
-                <td className="p-2 text-center align-middle cursor-pointer">
+                <td className="p-2 text-center">
                   <div className="flex justify-center items-center">
                     <HoverModal
                       feedback={
-                        application.evaluationFeedbacks.resumeFeedback
-                          .relevanceToJD
+                        application.evaluationFeedbacks.codingFeedback.overall
                       }
                     >
                       {renderScore(
-                        application.evaluationScores.resumeScores.relevanceToJD
-                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
-                    </HoverModal>
-                  </div>
-                </td>
-                <td className="p-2 text-center align-middle cursor-pointer">
-                  <div className="flex justify-center items-center">
-                    <HoverModal
-                      feedback={
-                        application.evaluationFeedbacks.resumeFeedback.education
-                      }
-                    >
-                      {renderScore(
-                        application.evaluationScores.resumeScores.education
-                      ) ?? <span className="text-gray-400 text-4xl">-</span>}
-                    </HoverModal>
-                  </div>
-                </td>
-                <td className="p-2 text-center border-r cursor-pointer">
-                  <div className="flex justify-center items-center">
-                    <HoverModal
-                      feedback={
-                        application.evaluationFeedbacks.resumeFeedback
-                          .certifications
-                      }
-                    >
-                      {renderScore(
-                        application.evaluationScores.resumeScores.certifications
+                        application.evaluationScores.codingScores?.overall ??
+                          null
                       ) ?? <span className="text-gray-400 text-4xl">-</span>}
                     </HoverModal>
                   </div>
