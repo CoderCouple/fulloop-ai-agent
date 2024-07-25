@@ -28,3 +28,24 @@ export enum IconEnum {
     conceptClarity: number | null;
     overall: number | null;
   }
+
+  export enum Tab {
+    Overall = "Overall",
+    Resume = "Resume",
+    TechScreening = "Tech Screening",
+    Coding = "Coding",
+    Shortlisted = "Shortlisted",
+    Rejected = "rejected"
+  }
+
+  export enum CandidateStatus {
+    RESUME_REVIEWED = "RESUME_REVIEWED",
+    PRE_SCREEN_REQUESTED = "PRE_SCREEN_REQUESTED",
+    PRE_SCREEN_COMPLETED = "PRE_SCREEN_COMPLETED",
+    CODING_INTERVIEW_REQUESTED = "CODING_INTERVIEW_REQUESTED",
+    CODING_INTERVIEW_COMPLETED = "CODING_INTERVIEW_COMPLETED",
+    HIRED = "HIRED",
+    SHORTLISTED = "SHORTLISTED",
+    REJECTED = "REJECTED",
+  }
+  

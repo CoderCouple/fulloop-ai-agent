@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
@@ -9,10 +9,11 @@ import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { renderScore, renderStatus } from "./utils";
 import axios from "axios";
 import { BACKEND_API_BASE_URL } from "../api/API";
-import { OverallScores } from "./const";
+import { CandidateStatus, OverallScores, Tab } from "./const";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import FilterModal from "../Common/Modal/FilterModal";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import SectionForNoData from "../Common/SectionForNoData/SectionForNoData";
 
 const OverallTab = () => {
   const jobApplications =
@@ -34,6 +35,7 @@ const OverallTab = () => {
     useState<keyof OverallScores>("overallScore");
   const navigate = useNavigate();
   const dispatch = useDispatch<B2BAppDispatch>();
+  const [hasAnyScores, setHasAnyScores] = useState(false);
 
   const handlePick = async (candidateId: string) => {
     // const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
@@ -85,6 +87,23 @@ const OverallTab = () => {
     navigate(PATHS.PRESCREEN_INTERVIEW);
     dispatch(setSelectedCandidateId(candidateId));
   };
+
+  useEffect(() => {
+    const checkForShortlistedCandidates = () => {
+      return jobApplications.some(
+        (application) =>
+          application.candidateDetails.status ===
+            CandidateStatus.RESUME_REVIEWED ||
+          application.candidateDetails.status === CandidateStatus.SHORTLISTED ||
+          application.candidateDetails.status === CandidateStatus.REJECTED ||
+          application.candidateDetails.status ===
+            CandidateStatus.PRE_SCREEN_REQUESTED ||
+          application.candidateDetails.status ===
+            CandidateStatus.CODING_INTERVIEW_REQUESTED
+      );
+    };
+    setHasAnyScores(checkForShortlistedCandidates());
+  }, [jobApplications]);
 
   return (
     <div className="overflow-x-auto">
@@ -255,6 +274,7 @@ const OverallTab = () => {
             ))}
         </tbody>
       </table>
+      <div>{!hasAnyScores && <SectionForNoData tab={Tab.Overall} />}</div>
       <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
