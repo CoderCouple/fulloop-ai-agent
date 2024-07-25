@@ -161,6 +161,7 @@ const ChatWindow = () => {
             {message.role === "assistant" ? (
               <div className="flex">
                 <ChatMessage
+                  aiAvatarName={LOOPER_NAME}
                   text={message.value}
                   isAIAgent={true}
                   time={message.time}
