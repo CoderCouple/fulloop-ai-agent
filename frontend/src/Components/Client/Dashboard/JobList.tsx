@@ -3,7 +3,7 @@ import { MapPinIcon } from "@heroicons/react/24/outline";
 // import { setJobId } from "@src/client/redux/candidateSummarySlice";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchCandidateSummary } from "../api/API";
+import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
 import b2bStore, { B2BRootState } from "../b2bStore";
 import {
   setCandidateSummaries,
@@ -11,17 +11,15 @@ import {
 } from "../Store/candidateSummarySlice";
 import { useLocation } from "react-router-dom";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
-import { setAnalytics } from "../Store/jobSlice";
+import { Analytics, setAnalytics, setJobDetails } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
-import { IconEnum } from "./const";
+import { GOD_MODE_CLIENT_ID, GOD_MODE_JOB, IconEnum } from "./const";
 
 interface JobListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
 }
-
-const GOD_MODE_JOB = "fulloop_job_1"
 
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
@@ -35,16 +33,33 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeTab, setActiveTab] = useState("active");
 
   const { isGodModeOn } = useTabPermissions();
+
+  useEffect(() => {
+    // const fetchInitialData = async () => {
+    //   if (jobs.length > 0) {
+    //     const initialJobId = selectedJobId;
+    //     await refreshScores(initialJobId);
+    //   }
+    // };
+    // fetchInitialData();
+    fetchJobDetails(selectedClientId);
+    dispatch(setJobId(selectedJobId));
+  }, []);
+
   let selectedJobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
 
+  let selectedClientId = useSelector(
+    (state: B2BRootState) => state.client.client_id
+  );
+
   useEffect(() => {
     selectedJobId = isGodModeOn ? GOD_MODE_JOB : selectedJobId;
-  }, [])
-  
+    selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
+  }, []);
 
-  const jobClicked = jobs.find((job) => job.id === selectedJobId);
+  const jobClicked = jobs.find((job) => job.jobId === selectedJobId);
 
   const refreshScores = async (jobId?: string) => {
     try {
@@ -54,8 +69,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       const state = b2bStore.getState();
-      const analytics = state.candidateSummary.analytics;
-      dispatch(setAnalytics({ jobId: jobID, analytics: analytics }));
+      const statistics = state.candidateSummary.statistics;
+      dispatch(setAnalytics({ jobId: jobID, statistics: statistics }));
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -73,19 +88,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
-    console.log(jobId)
+    console.log(jobId);
   };
-
-  useEffect(() => {
-    const fetchInitialData = async () => {
-      if (jobs.length > 0) {
-        const initialJobId = selectedJobId;
-        await refreshScores(initialJobId);
-      }
-    };
-    fetchInitialData();
-    dispatch(setJobId(selectedJobId));
-  }, []);
 
   const location = useLocation();
   useEffect(() => {
@@ -93,6 +97,34 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       setSelectedIcon(IconEnum.ICON1);
     }
   });
+
+  const fetchJobDetails = async (clientId: string) => {
+    try {
+      const response = await getJobDetailsApi(clientId);
+      dispatch(setJobDetails(response.jobs));
+      dispatch(setJobId(selectedJobId));
+
+      if (selectedJobId == "x_job") {
+        await refreshScores(response.jobs[0]?.jobId);
+      } else {
+        await refreshScores(selectedJobId);
+      }
+    } catch (error) {
+      console.error("Error fetching job details", error);
+    }
+  };
+
+  const getTotalStatistics = (statistics: Analytics): number | string => {
+    const {
+      applied = 0,
+      shortListed = 0,
+      rejected = 0,
+      resumeReviewed = 0,
+    } = statistics || {};
+    return applied >= 0
+      ? applied + shortListed + rejected + resumeReviewed
+      : "-";
+  };
 
   return (
     <div className="">
@@ -182,74 +214,103 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               <div
                 key={index}
                 className={`p-4 mb-4 bg-white border rounded-lg shadow-md cursor-pointer hover:bg-gray-100 transition-all duration-300 ${
-                  selectedJobId === job.id
+                  selectedJobId === job.jobId
                     ? "border-primary-500"
                     : "hover:shadow-lg"
                 }`}
                 onClick={() => {
-                  handleActiveJobClick(job.id);
+                  handleActiveJobClick(job.jobId);
                 }}
               >
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
                     <div className="border rounded-md p-1 ">
                       <img
-                        src={`${!isGodModeOn ? "/assets/ebay_icon.png" : "/assets/logo.png"} `}
+                        src={`${
+                          !isGodModeOn
+                            ? "/assets/ebay_icon.png"
+                            : "/assets/logo.png"
+                        } `}
                         // alt="ebay-icon"
-                        className={`${!isGodModeOn ? "w-8 h-8" : "w-10 h-10 "} `}
+                        className={`${
+                          !isGodModeOn ? "w-8 h-8" : "w-10 h-10 "
+                        } `}
                         // className="h-10 w-10"
                         // width={100}
                         // height={100}
                       />
                     </div>
                     <div>
-                      <div className="font-bold text-lg">{job.jobTitle}</div>
+                      <div className="font-bold text-lg">{job.title}</div>
                       <div className="flex gap-2 items-baseline">
-                        <div className="text-md">{`${!isGodModeOn ? "eBay" : "Fulloop"} `}</div>
+                        <div className="text-md">{`${
+                          !isGodModeOn ? "eBay" : "Fulloop"
+                        } `}</div>
                         <div
                           className={`text-xs py-1  rounded-md ${
-                            job.status === "Published"
+                            job?.status === "Published"
                               ? "bg-green-100 text-green-600 px-5 font-bold"
                               : "bg-gray-200 text-gray-400 px-4"
                           }`}
                         >
-                          {job.status.toUpperCase()}
+                          {job?.status.toUpperCase()}
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="mb-2 text-gray-700 line-clamp-3">
-                  {job.jobSummary}
+                  {job?.jobDescription}
                 </div>
                 <div className="flex flex-wrap mb-2 w-4/5">
-                  <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                    {job.employmentType}
-                  </span>
-                  <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                    {job.workplaceType}
-                  </span>
-                  <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                    {job.role}
-                  </span>
-                  <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                    {job.workLevel}
-                  </span>
-                  {job.requiredSkills.map((skill, index) => (
-                    <span
-                      key={index}
-                      className="bg-gray-100 border px-2 py-1 m-1 rounded"
-                    >
-                      {skill}
+                  {job.employmentType && (
+                    <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                      {job?.employmentType}
                     </span>
-                  ))}
+                  )}
+                  {job.workplaceType && (
+                    <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                      {job?.workplaceType}
+                    </span>
+                  )}
+                  {job.role && (
+                    <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                      {job?.role}
+                    </span>
+                  )}
+                  {job.workLevel && (
+                    <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                      {job?.workLevel}
+                    </span>
+                  )}
+                  {!!job.requiredSkills &&
+                    job.requiredSkills?.map((skill, index) => (
+                      <span
+                        key={index}
+                        className="bg-gray-100 border px-2 py-1 m-1 rounded"
+                      >
+                        {skill}
+                      </span>
+                    ))}
                 </div>
-                <div className="flex items-center mb-1 border-b pb-4">
-                  <MapPinIcon className="w-5 h-5 text-gray-400" />
-                  <div className="text-gray-700 text-sm ml-1">
-                    {job.location}
+                {(job.location.city ||
+                  job.location.state ||
+                  job.location.country) && (
+                  <div className="flex items-center mb-1 border-b pb-4">
+                    <MapPinIcon className="w-5 h-5 text-gray-400" />
+                    <div className="text-gray-700 text-sm ml-1">
+                      {job.location.city && (
+                        <span>{job.location.city + ", "}</span>
+                      )}
+                      {job.location.state && (
+                        <span>{job.location.state + ", "}</span>
+                      )}
+                      {job.location.country && (
+                        <span>{job.location.country}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="flex flex-col">
                   <div className="flex justify-between items-center mt-4 w-[70%]">
@@ -259,12 +320,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.analytics.applied >= 0
-                            ? job.analytics.applied +
-                              job.analytics.shortListed +
-                              job.analytics.rejected +
-                              job.analytics.reviewed
-                            : "-"}
+                          {getTotalStatistics(job.statistics)}
                         </span>
                         <span>Applied</span>
                       </div>
@@ -275,8 +331,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.analytics.shortListed >= 0
-                            ? job.analytics.shortListed
+                          {job.statistics.shortListed >= 0
+                            ? job.statistics.shortListed
                             : "-"}
                         </span>
                         <span>Shortlisted</span>
@@ -291,8 +347,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.analytics.reviewed >= 0
-                            ? job.analytics.reviewed
+                          {job.statistics.resumeReviewed >= 0
+                            ? job.statistics.resumeReviewed
                             : "-"}
                         </span>
                         <span>Reviewed</span>
@@ -304,8 +360,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.analytics.rejected >= 0
-                            ? job.analytics.rejected
+                          {job.statistics.rejected >= 0
+                            ? job.statistics.rejected
                             : "-"}
                         </span>
                         <span>Rejected</span>

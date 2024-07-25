@@ -3,7 +3,7 @@ import { State } from "../b2bStore";
 
 export interface Analytics {
   applied: number;
-  reviewed: number;
+  resumeReviewed: number;
   shortListed: number;
   rejected: number;
 }
@@ -126,12 +126,12 @@ export interface JobApplication extends State {
   jobId: string;
   selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
-  analytics: Analytics;
+  statistics: Analytics;
 }
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
-  jobId: "job_1",
+  jobId: "x_job",
   selectedCandidateId: "user_2eqSTiMbspYFCPaXOVlZypErEgQ",
   candidateSummaries: [
     {
@@ -277,9 +277,9 @@ const initialCandidateSummaryState: JobApplication = {
     },
     // Add more candidate summaries as needed...
   ],
-  analytics: {
+  statistics: {
     applied: 0,
-    reviewed: 5,
+    resumeReviewed: 5,
     shortListed: 0,
     rejected: 0,
   },
@@ -300,37 +300,39 @@ export const candidateSummarySlice = createSlice({
       if (candidate) {
         switch (candidate.candidateDetails.status) {
           case "APPLIED": {
-            state.analytics.applied = state.analytics.applied - 1;
+            state.statistics.applied = state.statistics.applied - 1;
             break;
           }
           case "RESUME_REVIEWED": {
-            state.analytics.reviewed = state.analytics.reviewed - 1;
+            state.statistics.resumeReviewed =
+              state.statistics.resumeReviewed - 1;
             break;
           }
           case "SHORTLISTED": {
-            state.analytics.shortListed = state.analytics.shortListed - 1;
+            state.statistics.shortListed = state.statistics.shortListed - 1;
             break;
           }
           case "REJECTED": {
-            state.analytics.rejected = state.analytics.rejected - 1;
+            state.statistics.rejected = state.statistics.rejected - 1;
             break;
           }
         }
         switch (status) {
           case "APPLIED": {
-            state.analytics.applied = state.analytics.applied + 1;
+            state.statistics.applied = state.statistics.applied + 1;
             break;
           }
           case "RESUME_REVIEWED": {
-            state.analytics.reviewed = state.analytics.reviewed + 1;
+            state.statistics.resumeReviewed =
+              state.statistics.resumeReviewed + 1;
             break;
           }
           case "SHORTLISTED": {
-            state.analytics.shortListed = state.analytics.shortListed + 1;
+            state.statistics.shortListed = state.statistics.shortListed + 1;
             break;
           }
           case "REJECTED": {
-            state.analytics.rejected = state.analytics.rejected + 1;
+            state.statistics.rejected = state.statistics.rejected + 1;
             break;
           }
         }
@@ -351,9 +353,9 @@ export const candidateSummarySlice = createSlice({
         order: index,
       }));
 
-      const analytics = {
+      const statistics = {
         applied: 0,
-        reviewed: 0,
+        resumeReviewed: 0,
         shortListed: 0,
         rejected: 0,
       };
@@ -361,24 +363,24 @@ export const candidateSummarySlice = createSlice({
       state.candidateSummaries.forEach((candidate) => {
         switch (candidate.candidateDetails.status) {
           case "APPLIED": {
-            analytics.applied = analytics.applied + 1;
+            statistics.applied = statistics.applied + 1;
             break;
           }
           case "RESUME_REVIEWED": {
-            analytics.reviewed = analytics.reviewed + 1;
+            statistics.resumeReviewed = statistics.resumeReviewed + 1;
             break;
           }
           case "SHORTLISTED": {
-            analytics.shortListed = analytics.shortListed + 1;
+            statistics.shortListed = statistics.shortListed + 1;
             break;
           }
           case "REJECTED": {
-            analytics.rejected = analytics.rejected + 1;
+            statistics.rejected = statistics.rejected + 1;
             break;
           }
         }
       });
-      state.analytics = analytics;
+      state.statistics = statistics;
     },
     updateCandidateDetails: (
       state,

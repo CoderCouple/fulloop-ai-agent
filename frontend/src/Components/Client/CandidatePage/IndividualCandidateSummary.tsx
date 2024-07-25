@@ -51,7 +51,9 @@ const IndividualCandidateSummary = () => {
     (state: B2BRootState) => state.candidateSummary.jobId
   );
   const job = useSelector((state: B2BRootState) =>
-    state.job.jobDetails.find((jobSummary) => jobSummary.id === selectedJobId)
+    state.job.jobDetails.find(
+      (jobSummary) => jobSummary.jobId === selectedJobId
+    )
   );
 
   const currentCandidate = useSelector(
@@ -229,7 +231,7 @@ const IndividualCandidateSummary = () => {
                 <div>{candidate?.candidateDetails.name}</div>
               </div>
               <div className="mt-2.5 text-sm text-center text-slate-500">
-                {job?.jobTitle}
+                {job?.title}
               </div>
 
               {/* Circular Rating Component */}
@@ -385,7 +387,8 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
-                        {currentCandidate.evaluationScores.resumeScores.overall && (
+                        {currentCandidate.evaluationScores.resumeScores
+                          .overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Resume Feedback:{" "}
@@ -398,7 +401,8 @@ const IndividualCandidateSummary = () => {
                             </p>
                           </div>
                         )}
-                        {currentCandidate.evaluationScores.preScreeningScores?.overall && (
+                        {currentCandidate.evaluationScores.preScreeningScores
+                          ?.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Pre Screen Feedback:{" "}
@@ -411,7 +415,8 @@ const IndividualCandidateSummary = () => {
                             </p>
                           </div>
                         )}
-                        {currentCandidate.evaluationScores.codingScores?.overall && (
+                        {currentCandidate.evaluationScores.codingScores
+                          ?.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Coding Feedback:{" "}

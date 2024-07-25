@@ -5,6 +5,7 @@ export const BACKEND_API_BASE_URL = "https://api.preptor.ai/v1";
 export const CONTENT_TYPE = "application/json";
 
 import { BASE_URL_PYTHON } from "@src/Shared/const";
+import { JobDetails } from "../Store/jobSlice";
 
 export interface CodingTabDataType {
   code: string;
@@ -421,6 +422,26 @@ export const getInterviewCodesAndStatusApi = async (
     };
   } catch (error) {
     console.error("Error fetching data:", error);
+    throw error;
+  }
+};
+
+export interface getJobDetailsResponse {
+  jobs: JobDetails[];
+}
+
+export const getJobDetailsApi = async (
+  clientId: string
+): Promise<getJobDetailsResponse> => {
+  try {
+    const response = await axios.get(`${BACKEND_API_BASE_URL}/job/`, {
+      params: { clientId },
+    });
+    return {
+      jobs: response.data.result.jobs,
+    };
+  } catch (error) {
+    console.error("Error fetching Job Details", error);
     throw error;
   }
 };

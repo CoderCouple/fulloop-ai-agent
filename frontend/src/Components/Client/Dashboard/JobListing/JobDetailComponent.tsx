@@ -12,7 +12,10 @@ interface JobDetailComponentProps {
   setSelectedIcon: (iconId: number) => void;
 }
 
-const JobDetailComponent: React.FC<JobDetailComponentProps> = ({ job, setSelectedIcon }) => {
+const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
+  job,
+  setSelectedIcon,
+}) => {
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
 
@@ -38,7 +41,7 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({ job, setSelecte
     <div className="flex-1 p-4 bg-white-50 h-screen border rounded-lg mt-8 ml-4 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
       <div>
         <div className="flex justify-between mb-2">
-          <h2 className="text-2xl font-bold">{job.jobTitle}</h2>
+          <h2 className="text-2xl font-bold">{job.title}</h2>
           <div className="flex gap-2 items-center">
             {!isEditing && (
               <div>
@@ -48,76 +51,98 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({ job, setSelecte
                 />
               </div>
             )}
-            <EllipsisMenu
-              options={[
-                { text: "Resume Bulk Upload" },
-              ]}
-            />
+            <EllipsisMenu options={[{ text: "Resume Bulk Upload" }]} />
           </div>
         </div>
-        <div className="flex items-center mb-4">
-          <MapPinIcon className="w-5 h-5 text-gray-400" />
-          <div className="text-gray-700 text-sm ml-1">{job.location}</div>
-        </div>
+        {(job.location.city || job.location.state || job.location.country) && (
+          <div className="flex items-center mb-4">
+            <MapPinIcon className="w-5 h-5 text-gray-400" />
+            <div className="text-gray-700 text-sm ml-1">
+              {job.location.city && <span>{job.location.city + ", "}</span>}
+              {job.location.state && <span>{job.location.state + ", "}</span>}
+              {job.location.country && <span>{job.location.country}</span>}
+            </div>
+          </div>
+        )}
         <div className="flex justify-between items-center mb-4">
           <StatusCard
             bgColor="bg-green-100"
             hoverColor="bg-green-300"
             iconSrc="/assets/shortlisted_users_icon.svg"
             count={
-              job.analytics.applied + job.analytics.shortListed + job.analytics.rejected + job.analytics.reviewed
+              job.statistics.applied +
+              job.statistics.shortListed +
+              job.statistics.rejected +
+              job.statistics.resumeReviewed
             }
             label="Applied"
-            onClick={() => handleJobClick(job.id)}
+            onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
             bgColor="bg-yellow-100"
             hoverColor="bg-yellow-300"
             iconSrc="/assets/shortlisted_users_icon.svg"
-            count={job.analytics.shortListed}
+            count={job.statistics.shortListed}
             label="Shortlisted"
-            onClick={() => handleJobClick(job.id)}
+            onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
             bgColor="bg-purple-100"
             hoverColor="bg-purple-300"
             iconSrc="/assets/interviewed_users_icon.png"
-            count={job.analytics.reviewed}
+            count={job.statistics.resumeReviewed}
             label="Reviewed"
-            onClick={() => handleJobClick(job.id)}
+            onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
             bgColor="bg-red-100"
             hoverColor="bg-red-300"
             iconSrc="/assets/rejected_users_icon.svg"
-            count={job.analytics.rejected}
+            count={job.statistics.rejected}
             label="Rejected"
-            onClick={() => handleJobClick(job.id)}
+            onClick={() => handleJobClick(job.jobId)}
           />
         </div>
         {isEditing ? (
-          <EditJobComponent job={job} onSave={handleSave} onCancel={handleCancel} />
+          <EditJobComponent
+            job={job}
+            onSave={handleSave}
+            onCancel={handleCancel}
+          />
         ) : (
           <div>
             <h3 className="text-xl font-semibold mb-2 mt-4">Job Description</h3>
-            <p className="text-gray-700 mb-4">{job.jobSummary}</p>
+            <p className="text-gray-700 mb-4">{job.jobDescription}</p>
             <div className="flex flex-wrap mb-2 w-4/5">
-              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">{job.employmentType}</span>
-              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">{job.role}</span>
-              {job.requiredSkills.map((skill, index) => (
-                <span key={index} className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                  {skill}
-                </span>
-              ))}
+              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                {job.employmentType}
+              </span>
+              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                {job.role}
+              </span>
+              {!!job.requiredSkills &&
+                job.requiredSkills.length > 0 &&
+                job.requiredSkills?.map((skill, index) => (
+                  <span
+                    key={index}
+                    className="bg-gray-100 border px-2 py-1 m-1 rounded-lg"
+                  >
+                    {skill}
+                  </span>
+                ))}
             </div>
-            <h3 className="text-xl font-semibold mb-2">Requirements</h3>
-            <ul className="list-none pl-6 text-gray-700">
-              {job.requirements.map((requirement, index) => (
-                <li key={index} className="custom-bullet">
-                  {requirement}
-                </li>
-              ))}
-            </ul>
+            {!!job.requirements && job.requirements.length > 0 && (
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Requirements</h3>
+                <ul className="list-none pl-6 text-gray-700">
+                  {job.requirements?.map((requirement, index) => (
+                    <li key={index} className="custom-bullet">
+                      {requirement}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>
