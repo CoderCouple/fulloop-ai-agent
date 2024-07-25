@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
+import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
@@ -19,6 +19,7 @@ import {
 } from "./utils";
 import { fetchResume, updateCandidateStatusApi } from "../api/API";
 import Spinner from "@src/Shared/Spinner/Spinner";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
 
 export interface ResumeScores {
   overall: number | null;
@@ -53,7 +54,7 @@ const ResumeTab = ({}: { jobId: string }) => {
   const [loading, setLoading] = useState(false);
 
   const handleSortClick = (
-    scoreType: keyof ResumeScores | "yearsOfExperience" | "resumeOverall"
+    scoreType: keyof ResumeScores | "yearsOfExperience"
   ) => {
     setCurrentScoreType(scoreType as keyof ResumeScores);
     setIsModalOpen(true);
@@ -124,61 +125,66 @@ const ResumeTab = ({}: { jobId: string }) => {
           <table className="min-w-full bg-white">
             <thead className="bg-gray-100">
               <tr>
+                <th></th>
+                <th></th>
+
+                <th className="p-2 text-center text-xl" colSpan={5}>
+                  Ratings & Scores
+                </th>
+                <th></th>
+                <th></th>
+              </tr>
+              <tr>
                 <th className="p-2 text-left" rowSpan={2}>
                   <input type="checkbox" className="mr-2" /> Name
                 </th>
                 <th className="p-2 text-center relative" rowSpan={2}>
                   Years of Experience{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-4 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 -top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                     onClick={() => handleSortClick("yearsOfExperience")}
                   />
                 </th>
-                <th className="p-2 text-center text-xl" colSpan={5}>
-                  Ratings & Scores
+                <th className="p-2 text-center relative">
+                  Overall{" "}
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
+                    onClick={() => handleSortClick("overall")}
+                  />
+                </th>
+                <th className="p-2 text-center relative">
+                  Experience{" "}
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
+                    onClick={() => handleSortClick("workExperience")}
+                  />
+                </th>
+                <th className="p-2 text-center relative">
+                  Relevance to JD{" "}
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
+                    onClick={() => handleSortClick("relevanceToJD")}
+                  />
+                </th>
+                <th className="p-2 text-center relative">
+                  Education{" "}
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
+                    onClick={() => handleSortClick("education")}
+                  />
+                </th>
+                <th className="p-2 text-center relative">
+                  Certification{" "}
+                  <AdjustmentsHorizontalIcon
+                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
+                    onClick={() => handleSortClick("certifications")}
+                  />
                 </th>
                 <th className="p-2 text-center" rowSpan={2}>
                   Status
                 </th>
                 <th className="p-2 text-center" rowSpan={2}>
                   Action
-                </th>
-              </tr>
-              <tr>
-                <th className="p-2 text-center relative">
-                  Overall{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("resumeOverall")}
-                  />
-                </th>
-                <th className="p-2 text-center relative">
-                  Experience{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("workExperience")}
-                  />
-                </th>
-                <th className="p-2 text-center relative">
-                  Relevance to JD{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("relevanceToJD")}
-                  />
-                </th>
-                <th className="p-2 text-center relative">
-                  Education{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("education")}
-                  />
-                </th>
-                <th className="p-2 text-center relative">
-                  Certification{" "}
-                  <Bars3Icon
-                    className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-8 top-0 xl:top-1/2 xl:-right-1 transform -translate-y-1/2"
-                    onClick={() => handleSortClick("certifications")}
-                  />
                 </th>
               </tr>
             </thead>
@@ -325,7 +331,7 @@ const ResumeTab = ({}: { jobId: string }) => {
                         </HoverModal>
                       </div>
                     </td>
-                    <td className="p-2 text-center">
+                    <td className="p-2 text-center relative">
                       <select
                         value={application.candidateDetails.status}
                         onChange={(e) =>
@@ -340,6 +346,7 @@ const ResumeTab = ({}: { jobId: string }) => {
                         disabled={
                           application.candidateDetails.status === "In Progress"
                         }
+                        data-tooltip-target={`tooltip-${application.candidateDetails.candidateId}`}
                       >
                         <option value={application.candidateDetails.status}>
                           {formatStatusDisplay(
