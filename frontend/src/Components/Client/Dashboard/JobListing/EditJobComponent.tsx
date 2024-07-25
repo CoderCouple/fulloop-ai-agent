@@ -54,7 +54,7 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
       <TextAreaComponent
         label="Job Description"
         name="jobSummary"
-        value={editData.jobSummary}
+        value={editData.jobDescription}
         onChange={handleInputChange}
         rows={8}
       />
@@ -71,14 +71,14 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
           ]}
           onChange={handleInputChange}
         />
-        
+
         <InputComponent
           label="Role"
           name="role"
           value={editData.role}
           onChange={handleInputChange}
         />
-        
+
         {/* Skills */}
 
         <label className="text-black-800 w-full font-bold text-lg mb-2">
@@ -119,7 +119,7 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
           </div>
         </div>
       </div>
-      
+
       {/* Requirements */}
 
       <h3 className="text-xl font-semibold mb-2">Requirements</h3>
@@ -159,7 +159,7 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
       </ul>
 
       {/* Save and Cancel */}
-      
+
       <div className="flex gap-4 justify-end mb-8">
         <button
           onClick={handleSave}

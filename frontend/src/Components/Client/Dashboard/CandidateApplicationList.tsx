@@ -22,13 +22,12 @@ interface CandidateApplicationListProps {
 const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
 > = ({}) => {
-  
   const client_redux = useSelector((state: B2BRootState) => state.client);
   const job_id = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
-  const analytics = useSelector(
-    (state: B2BRootState) => state.candidateSummary.analytics
+  const statistics = useSelector(
+    (state: B2BRootState) => state.candidateSummary.statistics
   );
   const dispatch = useDispatch();
   const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
@@ -56,11 +55,11 @@ const CandidateApplicationList: React.FC<
       setLoading(false);
       console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
-      dispatch(setAnalytics({jobId : job_id, analytics : analytics}))
-      console.log("Applied:" + analytics.applied)
-      console.log("Reviewed:" + analytics.reviewed)
-      console.log("Rejected:" + analytics.rejected)
-      console.log("Shortlisted:" + analytics.shortListed)
+      dispatch(setAnalytics({ jobId: job_id, statistics: statistics }));
+      console.log("Applied:" + statistics.applied);
+      console.log("Reviewed:" + statistics.resumeReviewed);
+      console.log("Rejected:" + statistics.rejected);
+      console.log("Shortlisted:" + statistics.shortListed);
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -189,7 +188,6 @@ const CandidateApplicationList: React.FC<
                   Refresh
                 </button>
               </div>
-
             </div>
 
             {canViewOverall && activeTab === "Overall" && <OverallTab />}
@@ -202,7 +200,6 @@ const CandidateApplicationList: React.FC<
             {canViewCoding && activeTab === "Coding" && <CodingTab />}
             {activeTab === "Shortlisted" && <ShortlistedTab jobId={job_id} />}
             {activeTab === "Rejected" && <RejectedTab jobId={job_id} />}
-
           </div>
         </div>
       )}
