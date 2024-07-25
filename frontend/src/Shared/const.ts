@@ -61,3 +61,27 @@ export enum ENV_MODES {
   DEV = "DEV",
   PRD = "PRD",
 }
+
+export enum AiAvatarNames {
+  CHIP = "Chip",
+  OLIVE = "Olive",
+}
+
+export enum AiVoices {
+  NOVA = "nova",
+  FABLE = "fable",
+  DEFAULT = "fable",
+}
+
+export const aiAvatars = [
+  {
+    name: AiAvatarNames.CHIP,
+    image: "/assets/Loopers/LooperChip.png",
+    voice: AiVoices.FABLE,
+  },
+  {
+    name: AiAvatarNames.OLIVE,
+    image: "/assets/Loopers/LooperOlive.png",
+    voice: AiVoices.NOVA,
+  },
+];

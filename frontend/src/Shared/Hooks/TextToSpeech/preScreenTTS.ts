@@ -1,12 +1,17 @@
+import { AiAvatarNames, AiVoices, aiAvatars } from "@src/Shared/const";
 import OpenAI from "openai";
-import {useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 interface useTTSProps {
   isMute: boolean;
   text: string;
+  aiAvatarName?: AiAvatarNames;
 }
 //@ts-ignore
-export const useTTS = ({ isMute, text }: useTTSProps) => {
+export const useTTS = ({ isMute, text, aiAvatarName }: useTTSProps) => {
+  const avatarVoice =
+    aiAvatars.find((avatar) => avatar.name === aiAvatarName)?.voice ||
+    AiVoices.DEFAULT;
   const [loading, setLoading] = useState(false);
   const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement>();
@@ -14,14 +19,12 @@ export const useTTS = ({ isMute, text }: useTTSProps) => {
   const key = import.meta.env.VITE_OPENAI_KEY;
   const openAI = new OpenAI({ apiKey: key, dangerouslyAllowBrowser: true });
 
- 
-  
   const playAudio = async (text: string) => {
     if (!isMute) {
       setLoading(true);
       const mp3 = await openAI.audio.speech.create({
         model: "tts-1",
-        voice: "nova",
+        voice: avatarVoice,
         input: text,
       });
 

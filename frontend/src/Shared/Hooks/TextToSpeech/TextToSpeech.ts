@@ -1,12 +1,17 @@
+import { AiAvatarNames, AiVoices, aiAvatars } from "@src/Shared/const";
 import OpenAI from "openai";
 import { useEffect, useRef, useState } from "react";
 
 interface useTTSProps {
   isMute: boolean;
   summary: string;
+  aiAvatarName?: AiAvatarNames;
 }
 
-export const useTTS = ({ isMute, summary }: useTTSProps) => {
+export const useTTS = ({ isMute, summary, aiAvatarName }: useTTSProps) => {
+  const avatarVoice =
+    aiAvatars.find((avatar) => avatar.name === aiAvatarName)?.voice ||
+    AiVoices.DEFAULT;
   const [loading, setLoading] = useState(false);
   const [isAvatarSpeaking, setIsAvatarSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement>();
@@ -18,7 +23,7 @@ export const useTTS = ({ isMute, summary }: useTTSProps) => {
     setLoading(true);
     const mp3 = await openAI.audio.speech.create({
       model: "tts-1",
-      voice: "nova",
+      voice: avatarVoice,
       input: message,
     });
     setLoading(false);
@@ -39,7 +44,7 @@ export const useTTS = ({ isMute, summary }: useTTSProps) => {
         setLoading(true);
         const mp3 = await openAI.audio.speech.create({
           model: "tts-1",
-          voice: "nova",
+          voice: avatarVoice,
           input: summary,
         });
 
