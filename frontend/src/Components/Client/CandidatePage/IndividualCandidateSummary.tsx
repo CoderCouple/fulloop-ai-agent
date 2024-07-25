@@ -33,7 +33,7 @@ const IndividualCandidateSummary = () => {
   const {
     canViewResumeIndividualPage,
     canViewPrescreenIndividualPage,
-    canViewCoding,
+    canViewCodingIndividualPage,
     canViewOverall,
   } = useTabPermissions();
   const selectedCandidateId = useSelector(
@@ -98,7 +98,7 @@ const IndividualCandidateSummary = () => {
   const filteredTabs = tabs.filter((tab) => {
     if (tab.value === "Overall") return canViewOverall;
     if (tab.value === "Pre Screen") return canViewPrescreenIndividualPage;
-    if (tab.value === "Coding") return canViewCoding;
+    if (tab.value === "Coding") return canViewCodingIndividualPage;
     if (tab.value === "Resume") return canViewResumeIndividualPage;
     return false;
   });
