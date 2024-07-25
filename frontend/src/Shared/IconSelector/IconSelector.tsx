@@ -18,7 +18,7 @@ const IconSelector: React.FC<IconSelectorProps> = ({
     return (
       <ArrowRightCircleIcon
         aria-hidden="true"
-        className="h-6 w-6 shrink-0 text-indigo-600"
+        className="h-6 w-6 shrink-0 text-main-color-700"
       />
     );
   }
@@ -33,7 +33,7 @@ const IconSelector: React.FC<IconSelectorProps> = ({
   return (
     <ExclamationCircleIcon
       aria-hidden="true"
-      className="h-6 w-6 shrink-0 text-gray-400 group-hover:text-indigo-600"
+      className="h-6 w-6 shrink-0 text-gray-400 group-hover:text-main-color-700"
     />
   );
 };
