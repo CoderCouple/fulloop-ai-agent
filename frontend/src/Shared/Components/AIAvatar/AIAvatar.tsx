@@ -7,7 +7,7 @@ import { AiAvatarNames, aiAvatars } from "@src/Shared/const";
 import clsx from "clsx";
 
 interface AIAvatarProps {
-  aiAvatarName: AiAvatarNames;
+  aiAvatarName?: AiAvatarNames;
   isAIAvatarSpeaking: boolean;
   stopAvatarSpeaking: () => void;
   interviewStart?: boolean;
@@ -27,8 +27,9 @@ const AIAvatar = ({
   ttsLoading,
   aiAvatarName,
 }: AIAvatarProps) => {
+  const looperName = aiAvatarName ?? AiAvatarNames.DEFAULT;
   const imgSrc =
-    aiAvatars.find((avatar) => avatar.name === aiAvatarName)?.image || "";
+    aiAvatars.find((avatar) => avatar.name === looperName)?.image || "";
 
   return (
     <div className="px-4 py-2 bg-main-color-800 rounded-t-3xl flex items-center gap-2">
@@ -58,7 +59,9 @@ const AIAvatar = ({
             className="h-7 w-7 text-white-50 cursor-pointer"
             onClick={stopAvatarSpeaking}
           />
-          <div className="text-white-50">Preptor is Speaking ...</div>
+          <div className="text-white-50">
+            Looper {looperName} is speaking ...
+          </div>
         </>
       )}
       {ttsLoading && <div className="text-white-50"> audio loading ...</div>}

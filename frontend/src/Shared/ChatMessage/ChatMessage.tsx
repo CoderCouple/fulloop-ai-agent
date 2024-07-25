@@ -1,8 +1,10 @@
 import { useUser } from "@clerk/clerk-react";
 import { UserCircleIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
+import { AiAvatarNames } from "../const";
 
 interface ChatMessageProps {
+  aiAvatarName?: AiAvatarNames;
   text: string;
   isAIAgent: boolean;
   time: string;
@@ -10,7 +12,13 @@ interface ChatMessageProps {
   userName?: string | null;
 }
 
-const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
+const ChatMessage = ({
+  text,
+  isAIAgent,
+  time,
+  userName,
+  aiAvatarName,
+}: ChatMessageProps) => {
   const user = useUser();
   const formattedTime = new Date(time);
   const localTime = `${
@@ -46,7 +54,9 @@ const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
             <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
           )}
           <div className="text-sm font-medium">
-            {isAIAgent ? "Looper" : userName}
+            {isAIAgent
+              ? `Looper ${aiAvatarName || AiAvatarNames.DEFAULT}`
+              : userName}
           </div>
         </div>
         <div

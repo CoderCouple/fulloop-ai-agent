@@ -65,6 +65,7 @@ export enum ENV_MODES {
 export enum AiAvatarNames {
   CHIP = "Chip",
   OLIVE = "Olive",
+  DEFAULT = "Chip",
 }
 
 export enum AiVoices {
