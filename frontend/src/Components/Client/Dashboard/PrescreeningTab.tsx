@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
@@ -16,10 +16,11 @@ import {
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
 import { fetchResume, updateCandidateStatusApi } from "../api/API";
-import { PreScreeningScores } from "./const";
+import { CandidateStatus, PreScreeningScores, Tab } from "./const";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import FilterModal from "../Common/Modal/FilterModal";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import SectionForNoData from "../Common/SectionForNoData/SectionForNoData";
 
 const PrescreeningTab = () => {
   const dispatch = useDispatch<B2BAppDispatch>();
@@ -40,6 +41,8 @@ const PrescreeningTab = () => {
   const [currentScoreType, setCurrentScoreType] = useState<
     keyof PreScreeningScores
   >("subjectMatterExpertise");
+  const [hasAnyScores, setHasAnyScores] = useState(false);
+
 
   const handleStatusChange = async (candidateId: string, status: string) => {
     try {
@@ -96,6 +99,17 @@ const PrescreeningTab = () => {
     navigate(PATHS.PRESCREEN_INTERVIEW);
     dispatch(setSelectedCandidateId(candidateId));
   };
+
+  useEffect(() => {
+    const checkForShortlistedCandidates = () => {
+      return jobApplications.some(
+        (application) =>
+          application.candidateDetails.status ===
+            CandidateStatus.PRE_SCREEN_REQUESTED
+      );
+    };
+    setHasAnyScores(checkForShortlistedCandidates());
+  }, [jobApplications]);
 
   return (
     <div className="overflow-x-auto">
@@ -337,6 +351,11 @@ const PrescreeningTab = () => {
             ))}
         </tbody>
       </table>
+      <div>
+        {!hasAnyScores && (
+          <SectionForNoData tab={Tab.TechScreening}/>
+        )}
+      </div>
       <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}

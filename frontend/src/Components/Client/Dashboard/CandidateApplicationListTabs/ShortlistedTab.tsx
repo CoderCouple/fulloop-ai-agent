@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { PATHS } from "@src/Shared/const.ts";
@@ -18,8 +18,9 @@ import {
   statusOptions,
 } from "../utils";
 import { fetchResume, updateCandidateStatusApi } from "../../api/API";
-import { OverallScores } from "../const";
+import { CandidateStatus, OverallScores, Tab } from "../const";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import SectionForNoData from "../../Common/SectionForNoData/SectionForNoData";
 
 export interface ResumeScores {
   overall: number | null;
@@ -43,6 +44,8 @@ const ShortlistedTab = ({}: { jobId: string }) => {
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+  const [hasAnyScores, setHasAnyScores] = useState(false);
+
 
   const handleSortClick = (scoreType: keyof OverallScores) => {
     setCurrentScoreType(scoreType as keyof OverallScores);
@@ -92,6 +95,17 @@ const ShortlistedTab = ({}: { jobId: string }) => {
       console.error("Error updating candidate status", error);
     }
   };
+
+  useEffect(() => {
+    const checkForShortlistedCandidates = () => {
+      return jobApplications.some(
+        (application) =>
+          application.candidateDetails.status ===
+            CandidateStatus.SHORTLISTED
+      );
+    };
+    setHasAnyScores(checkForShortlistedCandidates());
+  }, [jobApplications]);
 
   return (
     <div className="overflow-x-auto">
@@ -272,6 +286,11 @@ const ShortlistedTab = ({}: { jobId: string }) => {
             ))}
         </tbody>
       </table>
+      <div>
+        {!hasAnyScores && (
+          <SectionForNoData tab={Tab.Shortlisted}/>
+        )}
+      </div>
 
       <FilterModal
         open={isModalOpen}

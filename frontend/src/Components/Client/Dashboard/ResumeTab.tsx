@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { PATHS } from "@src/Shared/const.ts";
@@ -20,6 +20,8 @@ import {
 import { fetchResume, updateCandidateStatusApi } from "../api/API";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import { CandidateStatus, Tab } from "./const";
+import SectionForNoData from "../Common/SectionForNoData/SectionForNoData";
 
 export interface ResumeScores {
   overall: number | null;
@@ -47,6 +49,8 @@ const ResumeTab = ({}: { jobId: string }) => {
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+  const [hasAnyScores, setHasAnyScores] = useState(false);
+
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentScoreType, setCurrentScoreType] =
@@ -94,6 +98,17 @@ const ResumeTab = ({}: { jobId: string }) => {
       dispatch(setSelectedCandidateId(candidateId));
     }
   };
+
+  useEffect(() => {
+    const checkForShortlistedCandidates = () => {
+      return jobApplications.some(
+        (application) =>
+          application.candidateDetails.status ===
+            CandidateStatus.RESUME_REVIEWED
+      );
+    };
+    setHasAnyScores(checkForShortlistedCandidates());
+  }, [jobApplications]);
 
   const handleStatusChange = async (candidateId: string, status: string) => {
     try {
@@ -374,6 +389,11 @@ const ResumeTab = ({}: { jobId: string }) => {
                 ))}
             </tbody>
           </table>
+          <div>
+        {!hasAnyScores && (
+          <SectionForNoData tab={Tab.Resume}/>
+        )}
+      </div>
 
           <FilterModal
             open={isModalOpen}

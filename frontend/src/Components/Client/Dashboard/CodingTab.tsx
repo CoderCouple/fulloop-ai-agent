@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
@@ -19,6 +19,8 @@ import { updateCandidateStatusApi } from "../api/API";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import FilterModal from "../Common/Modal/FilterModal";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import SectionForNoData from "../Common/SectionForNoData/SectionForNoData";
+import { CandidateStatus, Tab } from "./const";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -45,6 +47,7 @@ const CodingTab = () => {
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof CodingScores>("problemSolving");
   const navigate = useNavigate();
+  const [hasAnyScores, setHasAnyScores] = useState(false);
 
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
@@ -88,6 +91,17 @@ const CodingTab = () => {
       dispatch(setSelectedCandidateId(candidateId));
     }
   };
+
+  useEffect(() => {
+    const checkForShortlistedCandidates = () => {
+      return jobApplications.some(
+        (application) =>
+          application.candidateDetails.status ===
+            CandidateStatus.CODING_INTERVIEW_REQUESTED
+      );
+    };
+    setHasAnyScores(checkForShortlistedCandidates());
+  }, [jobApplications]);
 
   return (
     <div className="overflow-x-auto">
@@ -329,6 +343,11 @@ const CodingTab = () => {
             ))}
         </tbody>
       </table>
+      <div>
+        {!hasAnyScores && (
+          <SectionForNoData tab={Tab.Coding}/>
+        )}
+      </div>
       <FilterModal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
