@@ -20,6 +20,7 @@ import {
 import { fetchResume, updateCandidateStatusApi } from "../api/API";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
+import ChangeStatus from "../Common/ChangeStatus/ChangeStatus";
 import { CandidateStatus, Tab } from "./const";
 import SectionForNoData from "../Common/SectionForNoData/SectionForNoData";
 
@@ -346,37 +347,15 @@ const ResumeTab = ({}: { jobId: string }) => {
                         </HoverModal>
                       </div>
                     </td>
-                    <td className="p-2 text-center relative">
-                      <select
-                        value={application.candidateDetails.status}
-                        onChange={(e) =>
-                          handleStatusChange(
-                            application.candidateDetails.candidateId,
-                            e.target.value
-                          )
-                        }
-                        className={`p-2 rounded-md ${getStatusStyles(
-                          application.candidateDetails.status
-                        )}`}
-                        disabled={
-                          application.candidateDetails.status === "In Progress"
-                        }
-                        data-tooltip-target={`tooltip-${application.candidateDetails.candidateId}`}
-                      >
-                        <option value={application.candidateDetails.status}>
-                          {formatStatusDisplay(
-                            application.candidateDetails.status
-                          )}
-                        </option>
-                        {statusOptions[
-                          application.candidateDetails.status
-                        ]?.map((status) => (
-                          <option key={status} value={status}>
-                            {formatStatusDisplay(status)}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
+
+                    <ChangeStatus
+                      application={application}
+                      handleStatusChange={handleStatusChange}
+                      formatStatusDisplay={formatStatusDisplay}
+                      getStatusStyles={getStatusStyles}
+                      statusOptions={statusOptions}
+                    />
+
                     <td className="p-2 text-center flex justify-center items-center">
                       <FolderArrowDownIcon
                         className="w-6 h-6 text-gray-400 cursor-pointer hover:text-primary-700"
