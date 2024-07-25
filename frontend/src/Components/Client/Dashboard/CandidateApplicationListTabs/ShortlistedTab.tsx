@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
+import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { PATHS } from "@src/Shared/const.ts";
 import { useNavigate } from "react-router-dom";
 import HoverModal from "@src/Components/Client/Common/Modal/FeedbackModal";
@@ -19,6 +19,7 @@ import {
 } from "../utils";
 import { fetchResume, updateCandidateStatusApi } from "../../api/API";
 import { OverallScores } from "../const";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
 
 export interface ResumeScores {
   overall: number | null;
@@ -101,31 +102,31 @@ const ShortlistedTab = ({}: { jobId: string }) => {
               <input type="checkbox" className="mr-2" /> Name
             </th>
             {/* <th className="p-2 text-center">Job Title</th> */}
-            <th className="p-2 text-center relative">
+            <th className="p-2 text-center relative py-6">
               Overall{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-7 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("overallScore")}
               />
             </th>
             <th className="p-2 text-center relative">
               Resume{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-7 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("resumeOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
               Pre Screen{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-7 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("preScreenOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
               Coding{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-7 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("codingOverall")}
               />
             </th>

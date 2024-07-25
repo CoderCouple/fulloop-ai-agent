@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bars3Icon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import { B2BAppDispatch, B2BRootState } from "../b2bStore";
@@ -19,6 +18,7 @@ import {
 import { updateCandidateStatusApi } from "../api/API";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import FilterModal from "../Common/Modal/FilterModal";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
 
 export interface CodingScores {
   problemSolving: number | null;
@@ -97,52 +97,52 @@ const CodingTab = () => {
             <th className="p-2 text-left">
               <input type="checkbox" className="mr-2" /> Name
             </th>
-            <th className="p-2 text-center relative">
+            <th className="p-2 text-center relative py-6">
               Overall Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("codingOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
               Problem Solving{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("problemSolving")}
               />
             </th>
             <th className="p-2 text-center relative">
               Coding{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("coding")}
               />
             </th>
             <th className="p-2 text-center relative">
               Time Management{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("timeManagement")}
               />
             </th>
             <th className="p-2 text-center relative">
               Debugging{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("debugging")}
               />
             </th>
             <th className="p-2 text-center relative">
               Optimization{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("optimization")}
               />
             </th>
             <th className="p-2 text-center relative">
               Communication{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("communication")}
               />
             </th>

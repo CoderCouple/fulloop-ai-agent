@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bars3Icon, FolderArrowDownIcon } from "@heroicons/react/24/outline";
+import { FolderArrowDownIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import {
@@ -19,6 +19,7 @@ import { fetchResume, updateCandidateStatusApi } from "../api/API";
 import { PreScreeningScores } from "./const";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import FilterModal from "../Common/Modal/FilterModal";
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid";
 
 const PrescreeningTab = () => {
   const dispatch = useDispatch<B2BAppDispatch>();
@@ -104,45 +105,45 @@ const PrescreeningTab = () => {
             <th className="p-2 text-left">
               <input type="checkbox" className="mr-2" /> Name
             </th>
-            <th className="p-2 text-center relative">
+            <th className="p-2 text-center relative py-6">
               Overall Score{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("preScreenOverall")}
               />
             </th>
             <th className="p-2 text-center relative">
               Subject Matter{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("subjectMatterExpertise")}
               />
             </th>
             <th className="p-2 text-center relative">
               Primary Skill{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-12 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("primarySkillLevel")}
               />
             </th>
             <th className="p-2 text-center relative">
               Resume Authenticity{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-11 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("resumeAuthenticity")}
               />
             </th>
             <th className="p-2 text-center relative">
               Communication{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-11 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("communication")}
               />
             </th>
             <th className="p-2 text-center relative">
               Concept{" "}
-              <Bars3Icon
-                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-2 top-1/2 transform -translate-y-1/2"
+              <AdjustmentsHorizontalIcon
+                className="w-4 h-4 cursor-pointer hover:text-primary-500 transition-all duration-300 absolute right-11 top-4 2xl:top-1/2 2xl:-right-1 transform -translate-y-1/2"
                 onClick={() => handleSortClick("conceptClarity")}
               />
             </th>
