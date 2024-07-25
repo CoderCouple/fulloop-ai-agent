@@ -93,6 +93,11 @@ const HoverModal: React.FC<HoverModalProps> = ({ feedback, children }) => {
     }
     setIsHovered(true);
   };
+  let hoverFeedback;
+  if (feedback !== null && feedback !== "" && feedback !== undefined) {
+    hoverFeedback = feedback
+  }
+  else hoverFeedback = "Evaluation not available"
 
   const handleMouseLeave = (event: MouseEvent) => {
     if (
@@ -132,7 +137,7 @@ const HoverModal: React.FC<HoverModalProps> = ({ feedback, children }) => {
           className="flex items-center justify-center bg-white-50 w-60 h-auto p-2 rounded-lg border border-gray-300 shadow-lg"
           ref={modalRef}
         >
-          <p className="text-black break-words">{feedback}</p>
+          <p className="text-black break-words">{hoverFeedback}</p>
         </div>
       </Modal>
     </div>

@@ -34,10 +34,12 @@ export interface JobDetails {
 
 export interface JobState extends State {
   jobDetails: JobDetails[];
+  isGodModeOn: boolean;
 }
 
 const initialJobState: JobState = {
   stateName: "JobState",
+  isGodModeOn: false,
   jobDetails: [
     {
       id: "job_1",
@@ -348,6 +350,111 @@ const initialJobState: JobState = {
     },
   ],
 };
+const initialJobStateGodMode: JobState = {
+  stateName: "JobState",
+  isGodModeOn: true,
+  jobDetails: [
+    {
+      id: "fulloop_job_1",
+      jobTitle: "Full Stack Engineer",
+      status: "Published",
+      jobSummary:
+        "Fulloop is seeking a highly skilled and experienced Full Stack Engineer to join our innovative team in Santa Clara. As a Full Stack Engineer, you will be responsible for developing and maintaining scalable web applications and backend services that power our platform. This role requires a deep understanding of modern web technologies and the ability to work collaboratively in a fast-paced environment. You will work closely with cross-functional teams to deliver high-quality solutions that meet our business needs.",
+      employmentType: "Full-Time",
+      requiredSkills: [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React",
+        "NodeJS",
+        "TypeScript",
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "SQL",
+        "Redux",
+        "AWS Cloud",
+      ],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Santa Clara, USA",
+      salary: 120000,
+      frequency: "Year",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 5,
+      postTime: 4,
+      requirements: [
+        "Bachelor’s Degree in Computer Science or a related field.",
+        "At least 5 years of professional experience in full-stack development.",
+        "Proficiency in front-end technologies such as HTML, CSS, JavaScript, and React.",
+        "Experience with back-end development using NodeJS, Java, and Spring Boot.",
+        "Strong knowledge of TypeScript and its application in large-scale projects.",
+        "Experience with relational databases, specifically PostgreSQL and SQL.",
+        "Proficiency in state management libraries like Redux.",
+        "Experience with cloud services, particularly AWS Cloud.",
+        "Solid understanding of CI/CD pipelines, automated testing, and code reviews.",
+        "Ability to write clean, maintainable, and testable code.",
+        "Strong problem-solving skills and attention to detail.",
+        "Excellent communication and collaboration skills.",
+        "Ability to work in a fast-paced, agile development environment.",
+        "Experience with Agile/Scrum methodologies is a plus.",
+      ],
+      analytics: {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1,
+      },
+    },
+    {
+      id: "fulloop_job_2",
+      jobTitle: "Staff Full Stack Manager",
+      status: "Published",
+      jobSummary:
+        "Fulloop is looking for a Staff Full Stack Manager to lead our team of full-stack engineers in Santa Clara. You will oversee the development of modern web applications, native mobile apps, and backend services. This role requires strong leadership skills and the ability to manage both technical and personal aspects of the team.",
+      employmentType: "Full-Time",
+      requiredSkills: [
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "NodeJS",
+        "React",
+        "TypeScript",
+        "Java",
+        "Spring Boot",
+      ],
+      workplaceType: "Hybrid",
+      role: "Full Stack",
+      workLevel: "Mid-Senior level",
+      location: "Santa Clara, USA",
+      salary: 140000,
+      frequency: "Year",
+      applied: 0,
+      shortlisted: 0,
+      interviewed: 0,
+      rejected: 0,
+      yearsOfExperience: 10,
+      postTime: 4,
+      requirements: [
+        "Lead a team of full-stack engineers in developing web and mobile applications.",
+        "Define technical roadmaps and system architectures.",
+        "Collaborate with designers, product managers, and other engineers to deliver high-quality solutions.",
+        "Ensure the team follows best practices in coding, testing, and deployment.",
+        "Mentor team members and support their career growth.",
+      ],
+      analytics: {
+        applied: -1,
+        reviewed: -1,
+        shortListed: -1,
+        rejected: -1,
+      },
+    },
+  ],
+};
 
 export const jobSlice = createSlice({
   name: "job",
@@ -367,17 +474,19 @@ export const jobSlice = createSlice({
         job.analytics = action.payload.analytics;
       }
     },
-    addJobAppliedCount(state, action: PayloadAction<{
-      jobId: string,
-      addCount: number
-    }>) {
+    addJobAppliedCount(
+      state,
+      action: PayloadAction<{
+        jobId: string;
+        addCount: number;
+      }>
+    ) {
       const job = state.jobDetails.find(
         (job) => job.id === action.payload.jobId
       );
       if (job) {
-        job.analytics.applied = job.analytics.applied +  action.payload.addCount;
+        job.analytics.applied = job.analytics.applied + action.payload.addCount;
       }
-
     },
     updateJobDetails: (state, action: PayloadAction<JobDetails>) => {
       const index = state.jobDetails.findIndex(
@@ -388,12 +497,18 @@ export const jobSlice = createSlice({
       }
     },
     appendInternalToJobIds(state) {
-      state.jobDetails = state.jobDetails.map(job => {
-        if (!job.id.startsWith('internal_')) {
+      state.jobDetails = state.jobDetails.map((job) => {
+        if (!job.id.startsWith("internal_")) {
           return { ...job, id: `internal_${job.id}` };
         }
         return job;
       });
+    },
+    setGodMode: (state, action: PayloadAction<boolean>) => {
+      state.isGodModeOn = action.payload;
+      state.jobDetails = action.payload
+        ? initialJobStateGodMode.jobDetails
+        : initialJobState.jobDetails;
     },
   },
 });
@@ -403,7 +518,8 @@ export const {
   setAnalytics,
   updateJobDetails,
   appendInternalToJobIds,
-  addJobAppliedCount
+  addJobAppliedCount,
+  setGodMode,
 } = jobSlice.actions;
 export default jobSlice.reducer;
 export { initialJobState };

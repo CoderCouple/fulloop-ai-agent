@@ -7,8 +7,10 @@ import {
   isEmailWhitelistedForOverall,
   isGodMode,
 } from "./WhiteList";
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { B2BRootState } from "../../b2bStore";
+import { useEffect } from "react";
+import { setGodMode } from "../../Store/jobSlice";
 
 export const useTabPermissions = () => {
   const { user } = useUser();
@@ -34,6 +36,13 @@ export const useTabPermissions = () => {
   const canViewOverall = isEmailWhitelistedForOverall(email);
   const canViewOverallIndividualPage = isEmailWhitelistedForOverall(email) && isValidScore(currentCandidate?.evaluationScores.overallScore);
   const isGodModeOn = isGodMode(email);
+
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (user) {
+      dispatch(setGodMode(isGodModeOn))
+    }
+  }, [user])
 
   return {
     canViewResume,
