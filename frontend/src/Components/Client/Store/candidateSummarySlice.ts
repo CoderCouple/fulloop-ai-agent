@@ -1,12 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { State } from "../b2bStore";
 
-
 export interface Analytics {
-  applied: number,
-  reviewed: number,
-  shortListed: number,
-  rejected: number
+  applied: number;
+  reviewed: number;
+  shortListed: number;
+  rejected: number;
 }
 
 export interface CandidateDetails {
@@ -28,12 +27,11 @@ export interface ResumeDetails {
   university: string[];
   highestDegree: string;
   course: string[];
-  yearsOfWorkExperience: number | null
+  yearsOfWorkExperience: number | null;
   workExperience: WorkExperience[];
   topSkills: string[];
   certifications: string[];
 }
-
 
 export interface WorkExperience {
   company: string;
@@ -128,7 +126,7 @@ export interface JobApplication extends State {
   jobId: string;
   selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
-  analytics: Analytics
+  analytics: Analytics;
 }
 
 const initialCandidateSummaryState: JobApplication = {
@@ -152,7 +150,7 @@ const initialCandidateSummaryState: JobApplication = {
           contact: "+1 631-974-9665",
           university: [
             "Stony Brook University",
-            "Savitribai Phule Pune University"
+            "Savitribai Phule Pune University",
           ],
           highestDegree: "Masters of Science in Computer Engineering",
           course: [
@@ -162,7 +160,7 @@ const initialCandidateSummaryState: JobApplication = {
             "Computer Vision",
             "Data Structures and Algorithms",
             "System Programming and Operating System",
-            "Artificial Intelligence"
+            "Artificial Intelligence",
           ],
           workExperience: [
             {
@@ -174,9 +172,9 @@ const initialCandidateSummaryState: JobApplication = {
                 "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
                 "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
                 "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
-                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals."
-              ]
-            }
+                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals.",
+              ],
+            },
           ],
           topSkills: [
             "Python",
@@ -201,11 +199,11 @@ const initialCandidateSummaryState: JobApplication = {
             "Bootstrap",
             "MYSQL",
             "Firebase",
-            "MongoDB"
+            "MongoDB",
           ],
           certifications: [],
-          yearsOfWorkExperience: 10
-        }
+          yearsOfWorkExperience: 10,
+        },
       },
       evaluationScores: {
         overallScore: 8,
@@ -283,8 +281,8 @@ const initialCandidateSummaryState: JobApplication = {
     applied: 0,
     reviewed: 5,
     shortListed: 0,
-    rejected: 0
-  }
+    rejected: 0,
+  },
 };
 
 export const candidateSummarySlice = createSlice({
@@ -300,7 +298,7 @@ export const candidateSummarySlice = createSlice({
         (candidate) => candidate.candidateDetails.candidateId === candidateId
       );
       if (candidate) {
-        switch(candidate.candidateDetails.status) {
+        switch (candidate.candidateDetails.status) {
           case "APPLIED": {
             state.analytics.applied = state.analytics.applied - 1;
             break;
@@ -318,7 +316,7 @@ export const candidateSummarySlice = createSlice({
             break;
           }
         }
-        switch(status) {
+        switch (status) {
           case "APPLIED": {
             state.analytics.applied = state.analytics.applied + 1;
             break;
@@ -345,7 +343,11 @@ export const candidateSummarySlice = createSlice({
     ) => {
       state.candidateSummaries = action.payload.map((candidate, index) => ({
         ...candidate,
-        isVisible: candidate.candidateDetails.name !== null && Object.values(candidate.evaluationScores.resumeScores).some(score => score !== null),
+        isVisible:
+          candidate.candidateDetails.name !== null &&
+          Object.values(candidate.evaluationScores.resumeScores).some(
+            (score) => score !== null
+          ),
         order: index,
       }));
 
@@ -353,11 +355,11 @@ export const candidateSummarySlice = createSlice({
         applied: 0,
         reviewed: 0,
         shortListed: 0,
-        rejected: 0
-      }
+        rejected: 0,
+      };
 
-      state.candidateSummaries.forEach( (candidate) => {
-        switch(candidate.candidateDetails.status) {
+      state.candidateSummaries.forEach((candidate) => {
+        switch (candidate.candidateDetails.status) {
           case "APPLIED": {
             analytics.applied = analytics.applied + 1;
             break;
@@ -375,8 +377,8 @@ export const candidateSummarySlice = createSlice({
             break;
           }
         }
-      })
-      state.analytics = analytics
+      });
+      state.analytics = analytics;
     },
     updateCandidateDetails: (
       state,
@@ -439,16 +441,26 @@ export const candidateSummarySlice = createSlice({
       state.selectedCandidateId = action.payload;
     },
 
-    setCandidateVisibility: (state, action: PayloadAction<{ candidateId: string; isVisible: boolean }>) => {
+    setCandidateVisibility: (
+      state,
+      action: PayloadAction<{ candidateId: string; isVisible: boolean }>
+    ) => {
       const { candidateId, isVisible } = action.payload;
-      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      const candidate = state.candidateSummaries.find(
+        (c) => c.candidateDetails.candidateId === candidateId
+      );
       if (candidate) {
         candidate.isVisible = isVisible;
       }
     },
-    setCandidateOrder: (state, action: PayloadAction<{ candidateId: string; order: number }>) => {
+    setCandidateOrder: (
+      state,
+      action: PayloadAction<{ candidateId: string; order: number }>
+    ) => {
       const { candidateId, order } = action.payload;
-      const candidate = state.candidateSummaries.find(c => c.candidateDetails.candidateId === candidateId);
+      const candidate = state.candidateSummaries.find(
+        (c) => c.candidateDetails.candidateId === candidateId
+      );
       if (candidate) {
         candidate.order = order;
       }
@@ -465,4 +477,4 @@ export const {
   setCandidateOrder,
 } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
-export {initialCandidateSummaryState };
+export { initialCandidateSummaryState };

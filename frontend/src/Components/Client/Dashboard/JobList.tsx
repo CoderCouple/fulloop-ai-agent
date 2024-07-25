@@ -11,7 +11,7 @@ import {
 } from "../Store/candidateSummarySlice";
 import { useLocation } from "react-router-dom";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
-import { appendInternalToJobIds, setAnalytics } from "../Store/jobSlice";
+import { setAnalytics } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
 import { IconEnum } from "./const";
@@ -20,6 +20,8 @@ interface JobListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
 }
+
+const GOD_MODE_JOB = "fulloop_job_1"
 
 const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
@@ -33,9 +35,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeTab, setActiveTab] = useState("active");
 
   const { isGodModeOn } = useTabPermissions();
-  const selectedJobId = useSelector(
+  let selectedJobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+
+  useEffect(() => {
+    selectedJobId = isGodModeOn ? GOD_MODE_JOB : selectedJobId;
+  }, [])
+  
 
   const jobClicked = jobs.find((job) => job.id === selectedJobId);
 
@@ -66,13 +73,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
+    console.log(jobId)
   };
 
-  useEffect(() => {
-    if (isGodModeOn) {
-      dispatch(appendInternalToJobIds());
-    }
-  }, [dispatch]);
   useEffect(() => {
     const fetchInitialData = async () => {
       if (jobs.length > 0) {
@@ -189,17 +192,20 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               >
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
-                    <div className="border rounded-md p-1">
+                    <div className="border rounded-md p-1 ">
                       <img
-                        src="/assets/ebay_icon.png"
-                        alt="ebay-icon"
-                        className="w-8 h-8"
+                        src={`${!isGodModeOn ? "/assets/ebay_icon.png" : "/assets/logo.png"} `}
+                        // alt="ebay-icon"
+                        className={`${!isGodModeOn ? "w-8 h-8" : "w-10 h-10 "} `}
+                        // className="h-10 w-10"
+                        // width={100}
+                        // height={100}
                       />
                     </div>
                     <div>
                       <div className="font-bold text-lg">{job.jobTitle}</div>
                       <div className="flex gap-2 items-baseline">
-                        <div className="text-md">eBay</div>
+                        <div className="text-md">{`${!isGodModeOn ? "eBay" : "Fulloop"} `}</div>
                         <div
                           className={`text-xs py-1  rounded-md ${
                             job.status === "Published"
