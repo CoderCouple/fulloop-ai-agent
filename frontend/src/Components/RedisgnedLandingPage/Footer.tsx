@@ -1,4 +1,5 @@
 import { SVGProps } from "react";
+import ContactCard from "./ContactCard";
 
 const navigation = {
   product: [
@@ -78,9 +79,12 @@ const navigation = {
 
 function FooterComponent() {
   return (
-    <footer className="bg-black-950 flex justify-center">
+    <footer className="relative bg-black-950 flex justify-center">
       <div className="max-w-[85%]">
-        <div className="flex mx-auto px-6 pb-8 pt-20 sm:pt-24 lg:px-8 lg:pt-32 max-md:flex-col">
+        <div className="relative">
+          <ContactCard className="top-0 left-1/2 transform -translate-x-1/6 -translate-y-20 z-10 mt-10" />
+        </div>
+        <div className="flex mx-auto px-6 pb-8 pt-20 sm:pt-0 lg:px-8  max-md:flex-col">
           <div>
             <img
               src="/assets/fulloop.png"
