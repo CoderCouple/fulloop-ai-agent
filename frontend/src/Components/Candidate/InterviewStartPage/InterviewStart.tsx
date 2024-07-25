@@ -6,8 +6,7 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
 } from "@heroicons/react/20/solid";
-import Button from "@src/Shared/Button/Button";
-import { useUser, useSession, useAuth } from "@clerk/clerk-react";
+import { useUser, useSession } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
@@ -34,12 +33,10 @@ const InterviewStart = () => {
     InterviewTypes.SCREENING_INTERVIEW
   );
   const user = useUser();
-  const { signOut } = useAuth();
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  //@ts-ignore
-  const [interviewCode, setInterviewCode] = useState("");
+  const interviewCode = "";
   const { startInterview } = usePreptor();
   const [codeValidateResp, setCodeValidateResp] = useState({
     message: "",
@@ -71,7 +68,6 @@ const InterviewStart = () => {
   //Second useEffect that depends on the first
   useEffect(() => {
     if (firstEffectDone) {
-      //console.log("First effect is done, now this runs");
       createSession(user.user?.id!, session.session?.id!);
       registerNewUser(user.user);
       //saveState("useEffect - InterviewStart");
@@ -90,14 +86,10 @@ const InterviewStart = () => {
 
   const onStartClick = async () => {
     setLoading(true);
-    let interviewType: string | null = null;
+    let interviewType = InterviewTypes.SCREENING_INTERVIEW;
+    dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
     if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
-      dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
-      interviewType = InterviewTypes.SCREENING_INTERVIEW;
       applyCode(interviewCode, user.user?.id);
-    } else if (currentTab === InterviewTypes.MOCK_INTERVIEW) {
-      dispatch(updateInterviewType(InterviewTypes.MOCK_INTERVIEW));
-      interviewType = InterviewTypes.MOCK_INTERVIEW;
     }
     await startInterview(interviewType);
     currentTab === InterviewTypes.SCREENING_INTERVIEW
@@ -240,9 +232,7 @@ const InterviewStart = () => {
                 </>
               )}
             </div>
-
             <div className="flex justify-end gap-2 items-center mt-5 ">
-              <Button title="Cancel" onClick={() => signOut()} />
               <button
                 type="button"
                 className="bg-main-color-900 gap-2 inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
