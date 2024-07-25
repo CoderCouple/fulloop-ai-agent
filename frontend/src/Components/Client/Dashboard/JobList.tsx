@@ -4,17 +4,18 @@ import { MapPinIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
-import b2bStore, { B2BRootState } from "../b2bStore";
+import { B2BRootState } from "../b2bStore";
 import {
   setCandidateSummaries,
   setJobId,
 } from "../Store/candidateSummarySlice";
 import { useLocation } from "react-router-dom";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
-import { Analytics, setAnalytics, setJobDetails } from "../Store/jobSlice";
+import { setJobDetails } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
 import { GOD_MODE_CLIENT_ID, GOD_MODE_JOB, IconEnum } from "./const";
+import { getEmploymentType, getWorkplaceType } from "./utils";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -68,9 +69,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       dispatch(setCandidateSummaries(summaries));
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      const state = b2bStore.getState();
-      const statistics = state.candidateSummary.statistics;
-      dispatch(setAnalytics({ jobId: jobID, statistics: statistics }));
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -112,18 +110,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     } catch (error) {
       console.error("Error fetching job details", error);
     }
-  };
-
-  const getTotalStatistics = (statistics: Analytics): number | string => {
-    const {
-      applied = 0,
-      shortListed = 0,
-      rejected = 0,
-      resumeReviewed = 0,
-    } = statistics || {};
-    return applied >= 0
-      ? applied + shortListed + rejected + resumeReviewed
-      : "-";
   };
 
   return (
@@ -265,12 +251,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex flex-wrap mb-2 w-4/5">
                   {job.employmentType && (
                     <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                      {job?.employmentType}
+                      {getEmploymentType(job?.employmentType)}
                     </span>
                   )}
                   {job.workplaceType && (
                     <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                      {job?.workplaceType}
+                      {getWorkplaceType(job?.workplaceType)}
                     </span>
                   )}
                   {job.role && (
@@ -320,51 +306,53 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {getTotalStatistics(job.statistics)}
+                          {job.statistics.applied >= 0
+                            ? job.statistics.applied
+                            : "-"}
                         </span>
                         <span>Applied</span>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <div className="border rounded-md bg-yellow-100 p-2 flex justify-center items-center">
-                        <img src="/assets/shortlisted_users_icon.svg" alt="" />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-bold">
-                          {job.statistics.shortListed >= 0
-                            ? job.statistics.shortListed
-                            : "-"}
-                        </span>
-                        <span>Shortlisted</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center mt-4 w-2/3">
                     <div className="flex gap-2">
                       <div className="border rounded-md bg-purple-100 p-2 flex justify-center items-center">
                         <img src="/assets/interviewed_users_icon.png" alt="" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.statistics.resumeReviewed >= 0
-                            ? job.statistics.resumeReviewed
+                          {job.statistics.preScreenCompleted >= 0
+                            ? job.statistics.preScreenCompleted
                             : "-"}
                         </span>
-                        <span>Reviewed</span>
+                        <span>Screening</span>
                       </div>
                     </div>
+                  </div>
+
+                  <div className="flex justify-between items-center mt-4 w-[70%]">
                     <div className="flex gap-2">
                       <div className="border rounded-md bg-red-100 p-2 flex justify-center items-center">
                         <img src="/assets/rejected_users_icon.svg" alt="" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
-                          {job.statistics.rejected >= 0
-                            ? job.statistics.rejected
+                          {job.statistics.codingInterviewCompleted >= 0
+                            ? job.statistics.codingInterviewCompleted
                             : "-"}
                         </span>
-                        <span>Rejected</span>
+                        <span>Coding</span>
+                      </div>
+                    </div>
+                    <div className="flex space-x-1">
+                      <div className="border rounded-md bg-yellow-100 p-2 flex justify-center items-center">
+                        <img src="/assets/shortlisted_users_icon.svg" alt="" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-bold">
+                          {job.statistics.shortlisted >= 0
+                            ? job.statistics.shortlisted
+                            : "-"}
+                        </span>
+                        <span className="">Shortlisted</span>
                       </div>
                     </div>
                   </div>

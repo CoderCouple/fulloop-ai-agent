@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { PATHS } from "@src/Shared/const";
 import EllipsisMenu from "@src/Shared/EllipsisMenu/EllipsisMenu";
 import EditJobComponent from "./EditJobComponent";
+import { getEmploymentType } from "../utils";
 
 interface JobDetailComponentProps {
   job: JobDetails;
@@ -69,37 +70,32 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
             bgColor="bg-green-100"
             hoverColor="bg-green-300"
             iconSrc="/assets/shortlisted_users_icon.svg"
-            count={
-              job.statistics.applied +
-              job.statistics.shortListed +
-              job.statistics.rejected +
-              job.statistics.resumeReviewed
-            }
+            count={job.statistics.applied}
             label="Applied"
-            onClick={() => handleJobClick(job.jobId)}
-          />
-          <StatusCard
-            bgColor="bg-yellow-100"
-            hoverColor="bg-yellow-300"
-            iconSrc="/assets/shortlisted_users_icon.svg"
-            count={job.statistics.shortListed}
-            label="Shortlisted"
             onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
             bgColor="bg-purple-100"
             hoverColor="bg-purple-300"
             iconSrc="/assets/interviewed_users_icon.png"
-            count={job.statistics.resumeReviewed}
-            label="Reviewed"
+            count={job.statistics.preScreenCompleted}
+            label="Screening"
             onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
             bgColor="bg-red-100"
             hoverColor="bg-red-300"
             iconSrc="/assets/rejected_users_icon.svg"
-            count={job.statistics.rejected}
-            label="Rejected"
+            count={job.statistics.codingInterviewCompleted}
+            label="Coding"
+            onClick={() => handleJobClick(job.jobId)}
+          />
+          <StatusCard
+            bgColor="bg-yellow-100"
+            hoverColor="bg-yellow-300"
+            iconSrc="/assets/shortlisted_users_icon.svg"
+            count={job.statistics.shortlisted}
+            label="Shortlisted"
             onClick={() => handleJobClick(job.jobId)}
           />
         </div>
@@ -115,7 +111,7 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
             <p className="text-gray-700 mb-4">{job.jobDescription}</p>
             <div className="flex flex-wrap mb-2 w-4/5">
               <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                {job.employmentType}
+                {getEmploymentType(job.employmentType)}
               </span>
               <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
                 {job.role}

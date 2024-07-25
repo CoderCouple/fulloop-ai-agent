@@ -4,13 +4,13 @@ import { State } from "../b2bStore";
 
 export interface Analytics {
   applied: number;
-  shortListed: number;
+  shortlisted: number;
   rejected: number;
   resumeReviewed: number;
-  preScreenRequested?: number;
-  preScreenCompleted?: number;
-  codingInterviewRequested?: number;
-  condingInterviewCompleted?: number;
+  preScreenRequested: number;
+  preScreenCompleted: number;
+  codingInterviewRequested: number;
+  codingInterviewCompleted: number;
 }
 
 export interface JobLocation {
@@ -105,8 +105,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -154,8 +158,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -202,8 +210,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -250,8 +262,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -305,8 +321,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -355,8 +375,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -405,8 +429,12 @@ const initialJobState: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
   ],
@@ -473,8 +501,12 @@ const initialJobStateGodMode: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
     {
@@ -522,8 +554,12 @@ const initialJobStateGodMode: JobState = {
       statistics: {
         applied: -1,
         resumeReviewed: -1,
-        shortListed: -1,
+        shortlisted: -1,
         rejected: -1,
+        preScreenRequested: -1,
+        preScreenCompleted: -1,
+        codingInterviewRequested: -1,
+        codingInterviewCompleted: -1,
       },
     },
   ],
@@ -535,17 +571,6 @@ export const jobSlice = createSlice({
   reducers: {
     setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
       state.jobDetails = action.payload;
-    },
-    setAnalytics: (
-      state,
-      action: PayloadAction<{ jobId: string; statistics: Analytics }>
-    ) => {
-      const job = state.jobDetails.find(
-        (job) => job.jobId === action.payload.jobId
-      );
-      if (job) {
-        job.statistics = action.payload.statistics;
-      }
     },
     addJobAppliedCount(
       state,
@@ -589,7 +614,6 @@ export const jobSlice = createSlice({
 
 export const {
   setJobDetails,
-  setAnalytics,
   updateJobDetails,
   appendInternalToJobIds,
   addJobAppliedCount,
