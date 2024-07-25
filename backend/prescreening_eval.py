@@ -106,13 +106,11 @@ async def evaluate_prescreening_bulk(ansList:EvaluatePrescreenRequest):
     
     response["result"] = result
 
-    print(response)
     return response
 
 async def get_prescreen_evaluation(request:EvaluatePrescreenRequest):
     try:
         result =  await evaluate_prescreening_bulk(request)
-        print(result)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
