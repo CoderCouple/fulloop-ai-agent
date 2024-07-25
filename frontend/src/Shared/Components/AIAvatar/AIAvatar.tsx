@@ -3,9 +3,11 @@ import {
   SpeakerXMarkIcon,
   StopCircleIcon,
 } from "@heroicons/react/20/solid";
+import { AiAvatarNames, aiAvatars } from "@src/Shared/const";
 import clsx from "clsx";
 
 interface AIAvatarProps {
+  aiAvatarName: AiAvatarNames;
   isAIAvatarSpeaking: boolean;
   stopAvatarSpeaking: () => void;
   interviewStart?: boolean;
@@ -23,13 +25,17 @@ const AIAvatar = ({
   onClickMute,
   onClickUnMute,
   ttsLoading,
+  aiAvatarName,
 }: AIAvatarProps) => {
+  const imgSrc =
+    aiAvatars.find((avatar) => avatar.name === aiAvatarName)?.image || "";
+
   return (
     <div className="px-4 py-2 bg-main-color-800 rounded-t-3xl flex items-center gap-2">
       <img
         width={40}
         height={0}
-        src="/assets/LandingPage/PayalImage.png"
+        src={imgSrc}
         alt=""
         className={clsx("rounded-full bg-white-50", {
           "animate-blinkingBg": isAIAvatarSpeaking && interviewStart,

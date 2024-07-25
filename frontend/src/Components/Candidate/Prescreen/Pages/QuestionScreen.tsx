@@ -10,6 +10,7 @@ import { NO_FOLLOW_UP_QUESTION_CODE, STEP } from "../Const";
 import Button from "@src/Shared/Button/Button";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
 import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
+import { AiAvatarNames } from "@src/Shared/const";
 
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -20,7 +21,8 @@ const jobId = "job_3";
 
 const preScreenQuestion = [{ question: "", questionId: "" }];
 
-const expiry = 30;
+const expiry = 120;
+const LOOPER_NAME = AiAvatarNames.OLIVE;
 
 const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   useEffect(() => {
@@ -38,6 +40,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   const { playAudio, stopAudio, isAvatarSpeaking } = useTTS({
     isMute,
     text: inputTextToSpeech,
+    aiAvatarName: LOOPER_NAME,
   });
   const [isFollowUpQuestion, setIsFollowUpQuestion] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(true);
@@ -174,8 +177,10 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     return "00";
   }, []);
 
-  const SECONDS = TimeText(seconds);
-  const MINUTES = TimeText(Math.floor(seconds / 60));
+  const HOURS = Math.floor(seconds / 3600);
+  const remMinutes = seconds - HOURS * 3600;
+  const MINUTES = Math.floor(remMinutes / 60);
+  const SECONDS = seconds - MINUTES * 60 - HOURS * 3600;
 
   const onClickNextQuestion = () => {
     nextQuestion();
@@ -312,6 +317,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     <div className="mx-8 mt-4">
       <div className="flex items-center justify-between mb-4">
         <AIAvatar
+          aiAvatarName={LOOPER_NAME}
           isAIAvatarSpeaking={isAvatarSpeaking}
           stopAvatarSpeaking={stopAudio}
           interviewStart={true}
@@ -329,7 +335,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
             logEvents(event, sessionId);
           }}
         />
-        <Timer seconds={SECONDS} minutes={MINUTES} />
+        <Timer seconds={TimeText(SECONDS)} minutes={TimeText(MINUTES)} />
         <div className="justify-end mt-4">
           <Button title="EXIT INTERVIEW" onClick={onExitInterview} />
         </div>

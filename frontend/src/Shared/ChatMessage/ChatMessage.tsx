@@ -36,7 +36,7 @@ const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
             <img
               width={40}
               height={0}
-              src="/assets/LandingPage/PayalImage.png"
+              src="/assets/Loopers/LooperChip.png"
               alt=""
               className="rounded-full h-7 w-7"
             />
@@ -46,7 +46,7 @@ const ChatMessage = ({ text, isAIAgent, time, userName }: ChatMessageProps) => {
             <UserCircleIcon className="-ml-0.5 h-7 w-7 text-slate-500" />
           )}
           <div className="text-sm font-medium">
-            {isAIAgent ? "Preptor" : userName}
+            {isAIAgent ? "Looper" : userName}
           </div>
         </div>
         <div

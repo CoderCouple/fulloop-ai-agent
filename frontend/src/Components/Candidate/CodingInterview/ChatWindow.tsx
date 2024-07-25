@@ -14,6 +14,9 @@ import { addMessage } from "@src/store/features/sessionSlice";
 import usePreptor from "../common/Preptor/Preptor2";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/TextToSpeech";
+import { AiAvatarNames } from "@src/Shared/const";
+
+const LOOPER_NAME = AiAvatarNames.CHIP;
 
 const ChatWindow = () => {
   const messages = useSelector(
@@ -36,7 +39,11 @@ const ChatWindow = () => {
     stopAudio,
     loading: ttsLoading,
     isAvatarSpeaking,
-  } = useTTS({ summary: latestSummary, isMute });
+  } = useTTS({
+    summary: latestSummary,
+    isMute,
+    aiAvatarName: LOOPER_NAME,
+  });
 
   const {
     isListening,
@@ -130,6 +137,7 @@ const ChatWindow = () => {
   return (
     <div className="flex-col rounded-3xl border border-solid h-full justify-between flex bg-main-color-50 w-full">
       <AIAvatar
+        aiAvatarName={LOOPER_NAME}
         isAIAvatarSpeaking={isAvatarSpeaking}
         stopAvatarSpeaking={stopAudio}
         interviewStart={isInterviewStart}
