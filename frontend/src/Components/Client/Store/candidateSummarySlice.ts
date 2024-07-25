@@ -4,7 +4,7 @@ import { State } from "../b2bStore";
 export interface Analytics {
   applied: number;
   resumeReviewed: number;
-  shortListed: number;
+  shortlisted: number;
   rejected: number;
 }
 
@@ -275,12 +275,11 @@ const initialCandidateSummaryState: JobApplication = {
       isVisible: true,
       order: 0,
     },
-    // Add more candidate summaries as needed...
   ],
   statistics: {
     applied: 0,
     resumeReviewed: 5,
-    shortListed: 0,
+    shortlisted: 0,
     rejected: 0,
   },
 };
@@ -309,7 +308,7 @@ export const candidateSummarySlice = createSlice({
             break;
           }
           case "SHORTLISTED": {
-            state.statistics.shortListed = state.statistics.shortListed - 1;
+            state.statistics.shortlisted = state.statistics.shortlisted - 1;
             break;
           }
           case "REJECTED": {
@@ -328,7 +327,7 @@ export const candidateSummarySlice = createSlice({
             break;
           }
           case "SHORTLISTED": {
-            state.statistics.shortListed = state.statistics.shortListed + 1;
+            state.statistics.shortlisted = state.statistics.shortlisted + 1;
             break;
           }
           case "REJECTED": {
@@ -356,7 +355,7 @@ export const candidateSummarySlice = createSlice({
       const statistics = {
         applied: 0,
         resumeReviewed: 0,
-        shortListed: 0,
+        shortlisted: 0,
         rejected: 0,
       };
 
@@ -371,7 +370,7 @@ export const candidateSummarySlice = createSlice({
             break;
           }
           case "SHORTLISTED": {
-            statistics.shortListed = statistics.shortListed + 1;
+            statistics.shortlisted = statistics.shortlisted + 1;
             break;
           }
           case "REJECTED": {

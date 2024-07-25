@@ -1,3 +1,5 @@
+import { EMPLOYMENT_TYPE, WORKPLACE_TYPE } from "./Enums/enums";
+
 export const renderScore = (score: number | null) => {
   if (score === null || score === undefined) {
     return <span className="text-red-500 text-4xl">-</span>;
@@ -109,11 +111,31 @@ export const getStatusStyles = (status: string): string => {
 //   REJECTED: [],
 // };
 export const statusOptions: Record<string, string[]> = {
-  RESUME_REVIEWED: ["SHORTLISTED", "REJECTED", "PRE_SCREEN_REQUESTED", "CODING_INTERVIEW_REQUESTED"],
-  SHORTLISTED: ["RESUME_REVIEWED", "REJECTED", "PRE_SCREEN_REQUESTED", "CODING_INTERVIEW_REQUESTED"],
-  REJECTED: ["RESUME_REVIEWED", "SHORTLISTED", "PRE_SCREEN_REQUESTED", "CODING_INTERVIEW_REQUESTED"],
-  PRE_SCREEN_REQUESTED: ["RESUME_REVIEWED", "SHORTLISTED", "REJECTED", "CODING_INTERVIEW_REQUESTED"],
-  CODING_INTERVIEW_REQUESTED: ["RESUME_REVIEWED", "SHORTLISTED", "REJECTED",],
+  RESUME_REVIEWED: [
+    "SHORTLISTED",
+    "REJECTED",
+    "PRE_SCREEN_REQUESTED",
+    "CODING_INTERVIEW_REQUESTED",
+  ],
+  SHORTLISTED: [
+    "RESUME_REVIEWED",
+    "REJECTED",
+    "PRE_SCREEN_REQUESTED",
+    "CODING_INTERVIEW_REQUESTED",
+  ],
+  REJECTED: [
+    "RESUME_REVIEWED",
+    "SHORTLISTED",
+    "PRE_SCREEN_REQUESTED",
+    "CODING_INTERVIEW_REQUESTED",
+  ],
+  PRE_SCREEN_REQUESTED: [
+    "RESUME_REVIEWED",
+    "SHORTLISTED",
+    "REJECTED",
+    "CODING_INTERVIEW_REQUESTED",
+  ],
+  CODING_INTERVIEW_REQUESTED: ["RESUME_REVIEWED", "SHORTLISTED", "REJECTED"],
 };
 
 export const formatStatusDisplay = (status: string): string => {
@@ -140,3 +162,32 @@ export const formatStatusDisplay = (status: string): string => {
       return status;
   }
 };
+
+export function getEmploymentType(employmentType: string): EMPLOYMENT_TYPE {
+  const employmentTypeMap: { [key: string]: EMPLOYMENT_TYPE } = {
+    FULL_TIME: EMPLOYMENT_TYPE.FULL_TIME,
+    PART_TIME: EMPLOYMENT_TYPE.PART_TIME,
+    CONTRACT: EMPLOYMENT_TYPE.CONTRACT,
+    INTERN: EMPLOYMENT_TYPE.INTERN,
+  };
+
+  if (employmentType in employmentTypeMap) {
+    return employmentTypeMap[employmentType];
+  } else {
+    return employmentTypeMap["FULL_TIME"];
+  }
+}
+
+export function getWorkplaceType(workplaceType: string): WORKPLACE_TYPE {
+  const workplaceTypeMap: { [key: string]: WORKPLACE_TYPE } = {
+    HYBRID: WORKPLACE_TYPE.HYBRID,
+    ONSITE: WORKPLACE_TYPE.ONSITE,
+    REMOTE: WORKPLACE_TYPE.REMOTE,
+  };
+
+  if (workplaceType in workplaceTypeMap) {
+    return workplaceTypeMap[workplaceType];
+  } else {
+    return workplaceTypeMap["HYBRID"];
+  }
+}
