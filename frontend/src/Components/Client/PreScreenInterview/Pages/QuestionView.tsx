@@ -22,21 +22,23 @@ const QuestionView: React.FC<QuestionViewProps> = ({
   onClick,
 }) => {
   return (
-    <div className="flex flex-col gap-y-5 overflow-y-auto border-r hover:bg-gray-50 border-gray-200 bg-white-50 px-6 border">
+    <div className="flex flex-col w-full gap-y-5 overflow-y-auto border-r hover:bg-gray-50 border-gray-200 bg-white-50 px-6 border">
       <nav className="flex flex-col">
         <ul role="list" className="flex flex-col gap-y-2">
           <li>
             <ul role="list" className="-mx-5">
               <li key={questionNumber}>
-                <QuestionButton
-                  question={question}
-                  questionTags={questionTags}
-                  questionNumber={questionNumber}
-                  questionSource={questionSource}
-                  current={current}
-                  isQuestionAnswered={isQuestionAnswered}
-                  onClick={onClick}
-                />
+                <div className="ml-1 mr-1">
+                  <QuestionButton
+                    question={question}
+                    questionTags={questionTags}
+                    questionNumber={questionNumber}
+                    questionSource={questionSource}
+                    current={current}
+                    isQuestionAnswered={isQuestionAnswered}
+                    onClick={onClick}
+                  />
+                </div>
               </li>
             </ul>
           </li>

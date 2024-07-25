@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { B2BRootState } from "../../b2bStore";
 import QuestionView from "./QuestionView";
-import FollowUpQuestionView from "./FollowUpQuestionView";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import {
   getInterviewDetailsApi,
@@ -28,6 +27,7 @@ import {
   EndInterviewResponse,
 } from "../../api/API";
 import useSpeechToText from "@src/Shared/Hooks/SpeechToText/speech";
+import FollowUpQuestionCard from "./FollowUpQuestionCard";
 
 interface InterviewerMainScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -55,7 +55,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   const [showCurrentFollowUpQuestions, setShowCurrentFollowUpQuestions] =
     useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isNextDisabled, setIsNextDisabled] = useState(false);
   const {
     isListening,
     startListening,
@@ -103,7 +102,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       setMicrophoneActive(false);
     }
     setIsExpanded(false);
-    setIsNextDisabled(false);
     setShowCurrentFollowUpQuestions(false);
     if (
       currentInterviewDetails.interview[questionId]?.parentQuestion
@@ -111,29 +109,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
     ) {
       dispatch(setCurrentParentQuestionId(questionId));
       console.log("parent ID updated");
-    }
-  };
-
-  const onNextButtonClick = () => {
-    if (isListening) {
-      stopVoiceRecognition();
-      setMicrophoneActive(false);
-    }
-    setShowCurrentFollowUpQuestions(false);
-    const questions = Object.values(currentInterviewDetails.interview);
-    const currentIndex = questions.findIndex(
-      (interview) =>
-        interview.parentQuestion.questionId ===
-        currentInterviewDetails.currentParentQuestionId
-    );
-
-    if (currentIndex !== -1 && currentIndex < questions.length - 1) {
-      const nextQuestion = questions[currentIndex + 1];
-      dispatch(
-        setCurrentParentQuestionId(nextQuestion.parentQuestion.questionId)
-      );
-    } else {
-      setIsNextDisabled(true);
     }
   };
 
@@ -187,7 +162,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
         if (!currentQuestion?.isAnswered) {
           setIsExpanded(true);
         }
-        setIsNextDisabled(true);
       }
     } catch (error) {
       console.log(error);
@@ -242,7 +216,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
         }
         setIsExpanded(false);
         setShowCurrentFollowUpQuestions(true);
-        setIsNextDisabled(false);
       }
     } catch (error) {
       console.log(error);
@@ -301,150 +274,138 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
           <Spinner height={28} width={28} />
         </div>
       ) : (
-        <div className="flex h-screen">
-          <div className="flex-2 ml-4 mt-4 rounded-lg w-1/4 bg-white-50 overflow-y-auto">
-            {Object.values(currentInterviewDetails.interview).map(
-              (interview, index) => (
-                <QuestionView
-                  key={interview.parentQuestion.questionId}
-                  question={interview.parentQuestion.question}
-                  questionNumber={`Question ${index + 1}`}
-                  questionSource={interview.parentQuestion.questionSource}
-                  questionTags={interview.parentQuestion.questionTags}
-                  questionId={interview.parentQuestion.questionId}
-                  current={
-                    interview.parentQuestion.questionId ===
-                    currentInterviewDetails.currentParentQuestionId
-                  }
-                  isQuestionAnswered={interview.parentQuestion.isAnswered}
-                  onClick={() =>
-                    handleQuestionClick(interview.parentQuestion.questionId)
-                  }
-                />
-              )
-            )}
-          </div>
-          <div className="flex-1 m-4 overflow-y-auto">
-            <div className="py-2 mb-2 flex">
-              <div className="ml-auto">
-                <Button
-                  title="EXIT INTERVIEW"
-                  className="ms-2"
-                  onClick={onExitInterview}
-                />
-              </div>
+        <div>
+          <div className="flex h-screen">
+            <div className="flex-2 ml-4 mt-4 rounded-lg w-1/4 bg-white-50 overflow-y-auto">
+              {Object.values(currentInterviewDetails.interview).map(
+                (interview, index) => (
+                  <QuestionView
+                    key={interview.parentQuestion.questionId}
+                    question={interview.parentQuestion.question}
+                    questionNumber={`Question ${index + 1}`}
+                    questionSource={interview.parentQuestion.questionSource}
+                    questionTags={interview.parentQuestion.questionTags}
+                    questionId={interview.parentQuestion.questionId}
+                    current={
+                      interview.parentQuestion.questionId ===
+                      currentInterviewDetails.currentParentQuestionId
+                    }
+                    isQuestionAnswered={interview.parentQuestion.isAnswered}
+                    onClick={() =>
+                      handleQuestionClick(interview.parentQuestion.questionId)
+                    }
+                  />
+                )
+              )}
             </div>
-            {currentQuestion && (
-              <>
-                <div>
-                  <QuestionAnswerCard
-                    key={currentQuestion.questionId}
-                    question={currentQuestion.question}
-                    addAskQuestionButton={true}
-                    disable={currentQuestion.isAnswered}
-                    disableMicrophone={currentQuestion.isAnswered}
-                    isMicrophoneActive={microphoneActive}
-                    onMicClick={onMicrophoneClick}
-                    isExpanded={isExpanded}
-                    initialAnswer={showAnswer(
-                      currentQuestion,
-                      answer,
-                      transcript
-                    )}
-                    setAnswer={handleAnswerChange}
-                    onAskButtonClick={() =>
-                      askQuestion(
-                        interviewCode,
-                        currentQuestion.questionId,
-                        currentQuestion.question,
-                        currentParentQuestionId !== currentQuestion.questionId
-                          ? currentParentQuestionId
-                          : undefined
-                      )
-                    }
-                    onSendButtonClick={() =>
-                      saveAnswer(
-                        answer + transcript,
-                        interviewCode,
-                        currentQuestion.questionId,
-                        currentQuestion.question,
-                        currentParentQuestionId
-                      )
-                    }
-                  />
-                </div>
-                <div className="mt-4">
-                  {askedFollowUpQuestions &&
-                    Object.values(askedFollowUpQuestions).map(
-                      (followUpQuestion) => (
-                        <div className="mt-4">
-                          <QuestionAnswerCard
-                            key={followUpQuestion.questionId}
-                            question={followUpQuestion.question}
-                            addAskQuestionButton={false}
-                            disable={followUpQuestion.isAnswered}
-                            disableMicrophone={followUpQuestion.isAnswered}
-                            isMicrophoneActive={microphoneActive}
-                            onMicClick={onMicrophoneClick}
-                            initialAnswer={
-                              followUpQuestion.answer
-                                ? followUpQuestion.answer
-                                : transcript
-                                ? followUpQuestion.answer + transcript
-                                : answer
-                            }
-                            setAnswer={handleAnswerChange}
-                            isExpanded={!followUpQuestion.isAnswered}
-                            onAskButtonClick={() =>
-                              askQuestion(
-                                interviewCode,
-                                followUpQuestion.questionId,
-                                followUpQuestion.question,
-                                currentParentQuestionId !==
-                                  followUpQuestion.questionId
-                                  ? currentParentQuestionId
-                                  : undefined
-                              )
-                            }
-                            onSendButtonClick={() =>
-                              saveAnswer(
-                                answer + transcript,
-                                interviewCode,
-                                followUpQuestion.questionId,
-                                followUpQuestion.question,
-                                currentParentQuestionId
-                              )
-                            }
-                          />
-                        </div>
-                      )
-                    )}
-                </div>
-                <div>
-                  {showCurrentFollowUpQuestions && (
-                    <FollowUpQuestionView
-                      interviewCode={interviewCode}
-                      parentQuestionId={currentParentQuestionId}
-                      handleAnswerChange={handleAnswerChange}
-                      askQuestion={askQuestion}
-                      saveAnswer={saveAnswer}
-                    />
-                  )}
-                </div>
-              </>
-            )}
-            {currentQuestion && (
-              <div className="mt-4 flex">
-                <div className="ml-auto mr-1">
+            <div className="flex-1 m-4">
+              <div className="py-2 mb-2 flex sticky top-0">
+                <div className="ml-auto">
                   <Button
-                    title="Next"
+                    title="EXIT INTERVIEW"
                     className="ms-2"
-                    disabled={isNextDisabled}
-                    onClick={onNextButtonClick}
+                    onClick={onExitInterview}
                   />
                 </div>
               </div>
-            )}
+              {currentQuestion && (
+                <>
+                  <div className="overflow-y-auto">
+                    <QuestionAnswerCard
+                      key={currentQuestion.questionId}
+                      question={currentQuestion.question}
+                      addAskQuestionButton={true}
+                      disable={currentQuestion.isAnswered}
+                      disableMicrophone={currentQuestion.isAnswered}
+                      isMicrophoneActive={microphoneActive}
+                      onMicClick={onMicrophoneClick}
+                      isExpanded={isExpanded}
+                      initialAnswer={showAnswer(
+                        currentQuestion,
+                        answer,
+                        transcript
+                      )}
+                      setAnswer={handleAnswerChange}
+                      onAskButtonClick={() =>
+                        askQuestion(
+                          interviewCode,
+                          currentQuestion.questionId,
+                          currentQuestion.question,
+                          currentParentQuestionId !== currentQuestion.questionId
+                            ? currentParentQuestionId
+                            : undefined
+                        )
+                      }
+                      onSendButtonClick={() =>
+                        saveAnswer(
+                          answer + transcript,
+                          interviewCode,
+                          currentQuestion.questionId,
+                          currentQuestion.question,
+                          currentParentQuestionId
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="mt-4 mb-4">
+                    {askedFollowUpQuestions &&
+                      Object.values(askedFollowUpQuestions).map(
+                        (followUpQuestion) => (
+                          <div className="mt-4">
+                            <QuestionAnswerCard
+                              key={followUpQuestion.questionId}
+                              question={followUpQuestion.question}
+                              addAskQuestionButton={false}
+                              disable={followUpQuestion.isAnswered}
+                              disableMicrophone={followUpQuestion.isAnswered}
+                              isMicrophoneActive={microphoneActive}
+                              onMicClick={onMicrophoneClick}
+                              initialAnswer={
+                                followUpQuestion.answer
+                                  ? followUpQuestion.answer
+                                  : transcript
+                                  ? followUpQuestion.answer + transcript
+                                  : answer
+                              }
+                              setAnswer={handleAnswerChange}
+                              isExpanded={!followUpQuestion.isAnswered}
+                              onAskButtonClick={() =>
+                                askQuestion(
+                                  interviewCode,
+                                  followUpQuestion.questionId,
+                                  followUpQuestion.question,
+                                  currentParentQuestionId !==
+                                    followUpQuestion.questionId
+                                    ? currentParentQuestionId
+                                    : undefined
+                                )
+                              }
+                              onSendButtonClick={() =>
+                                saveAnswer(
+                                  answer + transcript,
+                                  interviewCode,
+                                  followUpQuestion.questionId,
+                                  followUpQuestion.question,
+                                  currentParentQuestionId
+                                )
+                              }
+                            />
+                          </div>
+                        )
+                      )}
+                  </div>
+                  <div>
+                    {showCurrentFollowUpQuestions && (
+                      <FollowUpQuestionCard
+                        interviewCode={interviewCode}
+                        parentQuestionId={currentParentQuestionId}
+                        askQuestion={askQuestion}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
