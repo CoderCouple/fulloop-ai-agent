@@ -7,7 +7,8 @@ from preScreening.prompts.QuestionPrompt import get_question_prompt
 from preScreening.QuestionResponse import get_question_response
 from preScreening.textExtractor import extract_text_from_doc, extract_text_from_pdf
 import prescreening_eval
-from schemas import EvaluatePrescreenRequest
+from eval_metrics_controller import get_ai_metrics
+from schemas import EvaluatePrescreenRequest, AIMetricsRequest
 
 app3 = FastAPI()
 
@@ -20,6 +21,10 @@ class PreScreeningRequest(BaseModel):
 @app3.post("/evaluate")
 async def get_prescreen_evaluation(request: EvaluatePrescreenRequest):
     return await prescreening_eval.get_prescreen_evaluation(request=request)
+
+@app3.post("/evaluationMetrics")
+async def get_eval_metrics(request: AIMetricsRequest):
+    return await get_ai_metrics(request)
 
 @app3.post("/resumeQuestions")
 async def pre_screen(request: PreScreeningRequest):
