@@ -7,7 +7,7 @@ from preScreening.prompts.QuestionPrompt import get_question_prompt
 from preScreening.QuestionResponse import get_question_response
 from preScreening.textExtractor import extract_text_from_doc, extract_text_from_pdf
 import prescreening_eval
-from eval_metrics_controller import get_ai_metrics
+from eval_metrics_service import get_ai_metrics
 from schemas import EvaluatePrescreenRequest, AIMetricsRequest
 
 app3 = FastAPI()
