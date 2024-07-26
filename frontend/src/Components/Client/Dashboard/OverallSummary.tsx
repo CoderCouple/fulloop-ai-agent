@@ -3,21 +3,19 @@ import { useSelector } from "react-redux";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import { B2BRootState } from "../b2bStore";
 
-// const preScreenScore = 78;
-// const codingScore = 82;
-// const resumeScore = 90;
-
 const menuItems = [
   { label: "Option 1", href: "#option1_link" },
   { label: "Option 2", href: "#option2_link" },
   { label: "Option 3", href: "#option3_link" },
 ];
-// const selectedCandidateId = useSelector((state: B2BRootState) => state.candidateSummary.selectedCandidateId)
 
 export default function OverallSummary() {
-  const selectedCandidateId = useSelector(
+  let selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
+  selectedCandidateId =
+    localStorage.getItem("candidateID") ?? selectedCandidateId;
+
   const candidate = useSelector(
     (state: B2BRootState) =>
       state.candidateSummary.candidateSummaries.filter(
@@ -148,16 +146,30 @@ export default function OverallSummary() {
     },
   ];
 
-  const hasResumeScore = candidate.evaluationScores.resumeScores?.overall !== null && candidate.evaluationScores.resumeScores?.overall !== undefined && candidate.evaluationScores.resumeScores?.overall !== 0;
-  const hasPreScreenScore = candidate.evaluationScores.preScreeningScores?.overall !== null && candidate.evaluationScores.preScreeningScores?.overall !== undefined && candidate.evaluationScores.preScreeningScores?.overall !== 0;
-  const hasCodingScore = candidate.evaluationScores.codingScores?.overall !== null && candidate.evaluationScores.codingScores?.overall !== undefined && candidate.evaluationScores.codingScores?.overall !== 0;
+  const hasResumeScore =
+    candidate?.evaluationScores.resumeScores?.overall !== null &&
+    candidate?.evaluationScores.resumeScores?.overall !== undefined &&
+    candidate?.evaluationScores.resumeScores?.overall !== 0;
+  const hasPreScreenScore =
+    candidate?.evaluationScores.preScreeningScores?.overall !== null &&
+    candidate?.evaluationScores.preScreeningScores?.overall !== undefined &&
+    candidate?.evaluationScores.preScreeningScores?.overall !== 0;
+  const hasCodingScore =
+    candidate?.evaluationScores.codingScores?.overall !== null &&
+    candidate?.evaluationScores.codingScores?.overall !== undefined &&
+    candidate?.evaluationScores.codingScores?.overall !== 0;
 
-  const scoreCount = [hasResumeScore, hasPreScreenScore, hasCodingScore].filter(Boolean).length;
-  const widthClass = scoreCount === 1 ? 'w-1/3' : scoreCount === 2 ? 'w-2/3' : 'w-full';
+  const scoreCount = [hasResumeScore, hasPreScreenScore, hasCodingScore].filter(
+    Boolean
+  ).length;
+  const widthClass =
+    scoreCount === 1 ? "w-1/3" : scoreCount === 2 ? "w-2/3" : "w-full";
 
   return (
     <>
-      <div className={`flex flex-col lg:flex-row w-full space-y-4 lg:space-y-0 lg:space-x-4`}>
+      <div
+        className={`flex flex-col lg:flex-row w-full space-y-4 lg:space-y-0 lg:space-x-4`}
+      >
         {hasPreScreenScore && (
           <div className={`flex flex-1 ${widthClass}`}>
             <FeedbackCard
@@ -192,7 +204,7 @@ export default function OverallSummary() {
           </div>
         )}
       </div>
-      {candidate.evaluationScores.preScreeningScores?.overall && (
+      {candidate?.evaluationScores.preScreeningScores?.overall && (
         <div className="bg-white-50 rounded-lg p-4 mb-4 ">
           <div className="flex justify-between items-start mb-2 ">
             <div className="min-w-0 flex-1">
@@ -237,7 +249,7 @@ export default function OverallSummary() {
         </div>
       )}
 
-      {candidate.evaluationScores.codingScores?.overall && (
+      {candidate?.evaluationScores.codingScores?.overall && (
         <div className="bg-white-50 rounded-lg p-4 mb-4 ">
           <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
             <div className="min-w-0 flex-1">
@@ -280,7 +292,7 @@ export default function OverallSummary() {
         </div>
       )}
 
-      {candidate.evaluationScores.resumeScores.overall && (
+      {candidate?.evaluationScores.resumeScores.overall && (
         <div className="bg-white-50 rounded-lg p-4 mb-4 ">
           <div className="flex flex-col lg:flex-row justify-between items-start mb-2">
             <div className="min-w-0 flex-1">

@@ -6,6 +6,10 @@ export interface Analytics {
   resumeReviewed: number;
   shortlisted: number;
   rejected: number;
+  preScreenRequested: number;
+  preScreenCompleted: number;
+  codingInterviewRequested: number;
+  codingInterviewCompleted: number;
 }
 
 export interface CandidateDetails {
@@ -131,156 +135,18 @@ export interface JobApplication extends State {
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
-  jobId: "x_job",
-  selectedCandidateId: "user_2eqSTiMbspYFCPaXOVlZypErEgQ",
-  candidateSummaries: [
-    {
-      candidateDetails: {
-        candidateId: "user_2eqSTiMbspYFCPaXOVlZypErEgQ",
-        name: "Payal Fofadiya",
-        email: "fofadiyapayal@gmail.com",
-        contact: "650-847-8211",
-        highestDegree: "M.Sc",
-        workExperience: 10,
-        topSkillExperience: 8,
-        status: "RESUME_REVIEWED",
-        resumeDetails: {
-          name: "Animesh Uttekar",
-          email: "animeshuttekar98@gmail.com",
-          contact: "+1 631-974-9665",
-          university: [
-            "Stony Brook University",
-            "Savitribai Phule Pune University",
-          ],
-          highestDegree: "Masters of Science in Computer Engineering",
-          course: [
-            "Cloud Computing",
-            "Machine Learning",
-            "Network Security",
-            "Computer Vision",
-            "Data Structures and Algorithms",
-            "System Programming and Operating System",
-            "Artificial Intelligence",
-          ],
-          workExperience: [
-            {
-              company: "Accenture Solutions Pvt. Ltd.",
-              dates: "Jan 2021 - Jan 2023",
-              jobTitle: "Application Development Analyst",
-              responsibilities: [
-                "Designed, developed, and deployed 3 applications (A2A and B2B) in the Pharmaceutical domain using Angular v10, Node.js, Python, MYSQL, AWS S3, and AWS CloudFormation.",
-                "Enhanced the Enterprise Datalake Services platform to optimize user experience and reduce latency for processing critical data.",
-                "Built an Automated Abbreviation and Synopsis Generator, resulting in an impressive 85% reduction in manual abbreviation and synopsis preparation time.",
-                "Conducted unit testing and regression testing on developed code to ensure high-quality and reliable applications.",
-                "Followed the SDLC and agile methodology to ensure project efficiency and alignment with business goals.",
-              ],
-            },
-          ],
-          topSkills: [
-            "Python",
-            "Java",
-            "JavaScript",
-            "TypeScript",
-            "C#",
-            "C++",
-            "Kubernetes",
-            "AWS CloudFormation",
-            "Docker",
-            "Postman",
-            "TortoiseSVN",
-            "Git",
-            "Jira",
-            "OpenCV",
-            "Angular",
-            "React.js",
-            "Node.js",
-            "React Native",
-            "Android",
-            "Bootstrap",
-            "MYSQL",
-            "Firebase",
-            "MongoDB",
-          ],
-          certifications: [],
-          yearsOfWorkExperience: 10,
-        },
-      },
-      evaluationScores: {
-        overallScore: 8,
-        resumeScores: {
-          overall: 9,
-          relevanceToJD: 9,
-          education: 8,
-          workExperience: 9,
-          certifications: 7,
-        },
-        preScreeningScores: {
-          overall: 7,
-          subjectMatterExpertise: 8,
-          primarySkillLevel: 7,
-          resumeAuthenticity: 8,
-          communication: 7,
-          conceptClarity: 7,
-        },
-        codingScores: {
-          overall: 8,
-          problemSolving: 9,
-          coding: 9,
-          timeManagement: 8,
-          debugging: 8,
-          optimization: 8,
-          communication: 8,
-        },
-      },
-      evaluationFeedbacks: {
-        overallFeedback: "Overall feedback",
-        resumeFeedback: {
-          positives: [
-            "Extensive experience in leading engineering teams and delivering impactful mobile applications for high-profile companies like Uber, Snap, and Facebook.",
-            "positive 2",
-          ],
-          negatives: [
-            "No clear emphasis on specific Android development achievements and metrics, and some sections, such as the skills and tools, could be more concise to improve readability and focus on the most relevant experience for the Senior Android Engineer role.",
-            "negative 2",
-          ],
-          overall:
-            "The resume effectively highlights significant leadership roles and technical expertise in Android development, making it well-suited for a Senior Android Engineer position. However, it could be more concise and focused on specific Android achievements to enhance clarity and impact.",
-          relevanceToJD: "",
-          education: "",
-          workExperience: "",
-          certifications: "",
-        },
-        preScreeningFeedback: {
-          positives: ["positive 1", "positive 2"],
-          negatives: ["negative 1", "negative 2"],
-          overall: "Pre-screening overall feedback will be displayed here",
-          subjectMatterExpertise: "",
-          primarySkillLevel: "",
-          resumeAuthenticity: "",
-          communication: "",
-          conceptClarity: "",
-        },
-        codingFeedback: {
-          positives: ["positive 1", "positive 2"],
-          negatives: ["negative 1", "negative 2"],
-          overall: "Coding overall feedback will be displayed here",
-          problemSolving: "",
-          coding: "",
-          timeManagement: "",
-          debugging: "",
-          optimization: "",
-          communication: "",
-        },
-      },
-      isVisible: true,
-      order: 0,
-    },
-  ],
+  jobId: "",
+  selectedCandidateId: "",
+  candidateSummaries: [],
   statistics: {
-    applied: 0,
-    resumeReviewed: 5,
-    shortlisted: 0,
-    rejected: 0,
+    applied: -1,
+    resumeReviewed: -1,
+    shortlisted: -1,
+    rejected: -1,
+    preScreenRequested: -1,
+    preScreenCompleted: -1,
+    codingInterviewRequested: -1,
+    codingInterviewCompleted: -1,
   },
 };
 
@@ -357,6 +223,10 @@ export const candidateSummarySlice = createSlice({
         resumeReviewed: 0,
         shortlisted: 0,
         rejected: 0,
+        preScreenRequested: 0,
+        preScreenCompleted: 0,
+        codingInterviewRequested: 0,
+        codingInterviewCompleted: 0,
       };
 
       state.candidateSummaries.forEach((candidate) => {

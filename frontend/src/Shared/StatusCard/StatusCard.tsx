@@ -1,9 +1,12 @@
-import { ChevronRightIcon } from "@heroicons/react/20/solid";
+import { ChevronRightIcon, UsersIcon } from "@heroicons/react/20/solid";
+import clsx from "clsx";
 import React from "react";
 
 interface StatusCardProps {
   bgColor?: string;
   hoverColor?: string;
+  IconClassName?: string;
+  IconBackgroundColor?: string;
   iconSrc?: string;
   count: number;
   label?: string;
@@ -13,7 +16,8 @@ interface StatusCardProps {
 const StatusCard: React.FC<StatusCardProps> = ({
   bgColor,
   hoverColor,
-  iconSrc,
+  IconClassName,
+  IconBackgroundColor,
   count,
   label,
   onClick,
@@ -23,8 +27,14 @@ const StatusCard: React.FC<StatusCardProps> = ({
       className={`gap-2 border rounded-md p-2 flex justify-center items-center cursor-pointer transition-all duration-300 ${bgColor} hover:${hoverColor}`}
       onClick={onClick}
     >
-      <div className="border rounded-md bg-white-50 p-2 flex justify-center items-center">
-        <img src={iconSrc} alt={label} />
+      <div
+        className={clsx(
+          "border rounded-md bg-white-50 p-2 flex justify-center items-center",
+          IconBackgroundColor
+        )}
+      >
+        {/* <img src={iconSrc} alt={label} /> */}
+        <UsersIcon className={IconClassName} />
       </div>
       <div className="flex flex-col">
         <span className="font-bold">{count >= 0 ? count : "-"}</span>

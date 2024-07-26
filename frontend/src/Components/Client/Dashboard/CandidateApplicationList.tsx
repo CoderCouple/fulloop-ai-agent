@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary } from "../api/API";
 import ResumeTab from "./ResumeTab";
@@ -22,9 +22,15 @@ const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
 > = ({}) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
-  const job_id = useSelector(
+  let job_id = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+
+  job_id = localStorage.getItem("jobID") ?? job_id;
+  useEffect(() => {
+    job_id = localStorage.getItem("jobID") ?? job_id;
+    refreshScores();
+  }, []);
 
   const dispatch = useDispatch();
   const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
@@ -50,7 +56,6 @@ const CandidateApplicationList: React.FC<
       setLoading(true);
       const summaries = await fetchCandidateSummary(job_id);
       setLoading(false);
-      console.log("Scores fetched successfully:", summaries);
       dispatch(setCandidateSummaries(summaries));
       filterAndSortCandidates(
         dispatch,
