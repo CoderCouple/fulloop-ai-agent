@@ -20,7 +20,7 @@ const stateMiddleware: Middleware = (storeApi) => (next) => (action) => {
 
   const result = next(action);
   const store = storeApi.getState() as unknown as IRootState;
-  const userId = store.user.id;
+  const userId = store.user.candidateId;
   const sessionId = store.session.id;
 
   // Use a type assertion to treat the action as PayloadAction<any> when needed
