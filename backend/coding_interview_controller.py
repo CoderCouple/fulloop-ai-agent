@@ -87,13 +87,13 @@ async def EvaluateCoding(usr_id: str):
     
     # Packaging into response format
     metrics = ["problemSolving", "coding", "timeManagement", "debugging", "optimization", "communication"]
-    result = {"result":{}}
-    response["evaluation"] = {k:v for k,v in response.items() if k in metrics}
-    for k in metrics: del(response[k])
-    result["result"] = response
-    result["result"]["userId"] = usr_id
+    evaluations = {"evaluations":[]}
+    evaluations["evaluations"].append(response)
+    evaluations["evaluations"][0]["candidateId"] = usr_id
+    response = {}
+    response["result"] = evaluations
 
-    return result
+    return response
 
 async def DemoData():
     result = {}
