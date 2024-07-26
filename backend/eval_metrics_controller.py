@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 import os
 from evaluation_constants import llm_metrics_prompt1, llm_metrics_output_format1
 from schemas import MetricsLLMOut1, AIMetricsRequest
-#import asyncio
+import asyncio
 
 
 
@@ -31,16 +31,16 @@ async def get_metrics(jd):
     
     return chain1.invoke({"JD":jd, "output_format":llm_metrics_output_format1})
 
-async def create_response(request:AIMetricsRequest):
+async def create_response(metrics):
     response = {"result":{}}
-    response["result"] = await get_metrics(request.jobDescription)
+    response["result"] = metrics
+    response["statusCode"] = 200
 
     return response
 
 async def get_ai_metrics(request:AIMetricsRequest):
     try:
-        response =  await create_response(request)
-        response["statusCode"] = 200
+        response =  await create_response(await get_metrics(request.jobDescription))
         return json.loads(json.dumps(response))
     except HTTPException as e:
         raise e
