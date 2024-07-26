@@ -35,6 +35,7 @@ export interface Language {
 // Define a type for the session slice state
 interface SessionState extends State {
   id: string;
+  interviewCode: string;
   interviewType: InterviewTypes | null;
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
@@ -53,6 +54,7 @@ interface SessionState extends State {
 // Define the initial state using that type
 const initialState: SessionState = {
   id: "",
+  interviewCode: "",
   interviewType: null,
   stateName: "SessionState",
   userName: "",
@@ -94,6 +96,9 @@ export const sessionSlice = createSlice({
   name: "session",
   initialState,
   reducers: {
+    setInterviewCodeInSlice: (state, action: PayloadAction<string>) => {
+      state.interviewCode = action.payload;
+    },
     setSessionId: (state, action: PayloadAction<string>) => {
       state.id = action.payload;
     },
@@ -191,6 +196,7 @@ export const {
   updateAIComplexity,
   addMessage,
   updateInterviewType,
+  setInterviewCodeInSlice,
   // More action creators here
 } = sessionSlice.actions;
 

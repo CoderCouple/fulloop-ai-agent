@@ -5,18 +5,26 @@ import { useLocation } from "react-router-dom";
 import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor2";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setTotalTime } from "@src/store/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
 import clsx from "clsx";
+import { endCodingInterview } from "../API";
+import { IRootState } from "@src/store/store";
 
 const MODE = import.meta.env.VITE_MODE || "";
 
 const TopBar = () => {
   const location = useLocation();
   const { exitInterview, interviewCompleted } = usePreptor();
+  const interviewCode = useSelector(
+    (state: IRootState) => state.session.interviewCode
+  );
+  const candidateId = useSelector(
+    (state: IRootState) => state.session.interviewCode
+  );
   const dispatch = useDispatch();
   const { signOut } = useAuth();
   const [showExitModal, setShowExitModal] = useState(false);
@@ -28,6 +36,7 @@ const TopBar = () => {
     exitInterview();
     dispatch(setTotalTime());
     endSession();
+    endCodingInterview(candidateId, interviewCode);
     //saveState("onClickExitInterview - TopBar");
     setShowExitModal(true);
   };

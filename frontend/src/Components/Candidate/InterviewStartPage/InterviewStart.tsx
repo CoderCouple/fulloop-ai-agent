@@ -10,8 +10,12 @@ import { useUser, useSession } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
 import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
-import { updateClerkUserInfo } from "@src/store/features/userSlice";
 import {
+  setCandidateId,
+  updateClerkUserInfo,
+} from "@src/store/features/userSlice";
+import {
+  setInterviewCodeInSlice,
   setSessionId,
   updateInterviewType,
 } from "@src/store/features/sessionSlice";
@@ -21,7 +25,9 @@ import { useSelector } from "react-redux";
 import { IRootState } from "@src/store/store";
 import usePreptor from "../common/Preptor/Preptor2";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
-import { applyCode, validateCode } from "@src/firebase/service/PromoService";
+import { applyCode } from "@src/firebase/service/PromoService";
+import Button from "@src/Shared/Button/Button";
+import { getCandidateId } from "../common/API";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
@@ -36,7 +42,7 @@ const InterviewStart = () => {
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const interviewCode = "";
+  const [interviewCode, setInterviewCode] = useState("");
   const { startInterview } = usePreptor();
   const [codeValidateResp, setCodeValidateResp] = useState({
     message: "",
@@ -106,10 +112,21 @@ const InterviewStart = () => {
     logEvents(event, session.session?.id!);
   };
 
-  //@ts-ignore
   const onClickVerifyCode = async () => {
-    const response = await validateCode(interviewCode);
-    setCodeValidateResp({ ...response, isRun: true });
+    // const response = await validateCode(interviewCode);
+    // setCodeValidateResp({ ...response, isRun: true });
+    try {
+      const candidateId = await getCandidateId(interviewCode);
+      setCodeValidateResp({ message: "", isRun: true, isCodeValid: true });
+      dispatch(setCandidateId(candidateId));
+      dispatch(setInterviewCodeInSlice(interviewCode));
+    } catch (error) {
+      setCodeValidateResp({
+        isRun: true,
+        message: "Code invalid",
+        isCodeValid: false,
+      });
+    }
   };
 
   return (
@@ -175,11 +192,11 @@ const InterviewStart = () => {
             )}
             <div className="grid grid-cols-2 gap-3">
               <ChooseLanguage />
-              {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
+              {currentTab === InterviewTypes.MOCK_INTERVIEW && (
                 <>
                   <div className="mt-9 flex gap-4">
                     <div className="relative mt-2 rounded-md flex w-full flex-col">
-                      {/* <input
+                      <input
                         type="email"
                         name="email"
                         className={clsx(
@@ -196,7 +213,7 @@ const InterviewStart = () => {
                         placeholder="Enter your interview code"
                         onChange={(e) => setInterviewCode(e.target.value)}
                         value={interviewCode}
-                      /> */}
+                      />
                       {isCodeInvalid && codeValidateResp.isRun && (
                         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-7">
                           <ExclamationCircleIcon
@@ -223,11 +240,11 @@ const InterviewStart = () => {
                         {codeValidateResp.message}
                       </div>
                     </div>
-                    {/* <Button
+                    <Button
                       title="Verify Code"
                       className="h-8 w-40 mt-2 justify-center"
                       onClick={onClickVerifyCode}
-                    /> */}
+                    />
                   </div>
                 </>
               )}
