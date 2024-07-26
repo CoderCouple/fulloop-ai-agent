@@ -85,7 +85,15 @@ async def EvaluateCoding(usr_id: str):
 
     response = chain.invoke(input= {"system_prompt":coding_system_prompt,"input_format":coding_eval_input_format,"output_format":coding_eval_output_format,"user_instruction":user_instruction})
     
-    return response
+    # Packaging into response format
+    metrics = ["problemSolving", "coding", "timeManagement", "debugging", "optimization", "communication"]
+    result = {"result":{}}
+    response["evaluation"] = {k:v for k,v in response.items() if k in metrics}
+    for k in metrics: del(response[k])
+    result["result"] = response
+    result["result"]["userId"] = usr_id
+
+    return result
 
 async def DemoData():
     result = {}
@@ -101,9 +109,10 @@ async def DemoData():
 
 
 @app1.get("/evaluation")
-async def get_coding_evaluation():
+async def get_coding_evaluation(usr_id:str = "user_2eqSTiMbspYFCPaXOVlZypErEgQ"):
     try:
-        result = await DemoData()
+        #result = await DemoData()
+        result = await EvaluateCoding(usr_id)
         result["statusCode"] = 200
         return json.loads(json.dumps(result))
     except HTTPException as e:
@@ -112,4 +121,4 @@ async def get_coding_evaluation():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-#print(asyncio.run(DemoData()))
+#print(asyncio.run(EvaluateCoding("user_2fRHdYswiyANe1f7szk8oqV0cLU")))
