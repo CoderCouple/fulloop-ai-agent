@@ -5,7 +5,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
-from evaluation_constants import llm_metrics_prompt1, llm_metrics_output_format1
+from evaluation_constants import llm_metrics_generation_prompt, llm_metrics_output_format
 from schemas import MetricsLLMOut, AIMetricsRequest
 #import asyncio
 
@@ -15,7 +15,7 @@ async def get_metrics(jd):
     load_dotenv()
     #tmplate1 for jd -> list of metrics
     prompt = ChatPromptTemplate.from_messages([
-            ("system", llm_metrics_prompt1),
+            ("system", llm_metrics_generation_prompt),
             ("system","{output_format}")
         ])
     llm = ChatOpenAI(
@@ -29,7 +29,7 @@ async def get_metrics(jd):
     
     chain = prompt | llm
     
-    return chain.invoke({"JD":jd, "output_format":llm_metrics_output_format1})
+    return chain.invoke({"JD":jd, "output_format":llm_metrics_output_format})
 
 async def create_response(metrics):
     response = {"result":{}}

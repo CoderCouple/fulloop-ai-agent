@@ -5,7 +5,7 @@ from langchain_core.prompts import ChatPromptTemplate, FewShotPromptTemplate, Pr
 from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
-from evaluation_constants import prescreen_eval_input_format2, prescreen_system_prompt, prescreen_eval_output_format2, llm_metrics_prompt1, llm_metrics_prompt2, prescreen_example2
+from evaluation_constants import prescreen_eval_input_format2, prescreen_system_prompt, prescreen_eval_output_format2, llm_metrics_evaluation_prompt, prescreen_example2
 from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput, MetricsEvalLLMOut
 #import asyncio 
 
@@ -41,7 +41,7 @@ def get_metrics_chain(metric_list, interview):
         return None
 
     #template2 for list of metrics + interview -> metric evaluations
-    metrics_prompt = PromptTemplate(input_variables=["metrics", "interview"] ,template=llm_metrics_prompt2)
+    metrics_prompt = PromptTemplate(input_variables=["metrics", "interview"] ,template=llm_metrics_evaluation_prompt)
     metrics_llm = ChatOpenAI(
             model="gpt-4o",
             temperature=0.1,
