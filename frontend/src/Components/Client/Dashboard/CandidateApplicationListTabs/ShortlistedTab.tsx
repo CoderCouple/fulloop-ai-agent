@@ -84,6 +84,7 @@ const ShortlistedTab = ({}: { jobId: string }) => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
       dispatch(setSelectedCandidateId(candidateId));
+      localStorage.setItem("candidateID", candidateId);
     }
   };
 

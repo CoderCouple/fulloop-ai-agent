@@ -23,13 +23,8 @@ const OverallTab = () => {
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
-  // @ts-ignore
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  // @ts-ignore
-
-  const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  // @ts-ignore
 
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof OverallScores>("overallScore");
@@ -38,7 +33,6 @@ const OverallTab = () => {
   const [hasAnyScores, setHasAnyScores] = useState(false);
 
   const handlePick = async (candidateId: string) => {
-    // const pdfPath = "/assets/resume/Resume_Payal_Fofadiya_2023.pdf";
     try {
       const response = await axios.get<{
         result: { preSignedUrl: string };
@@ -80,6 +74,7 @@ const OverallTab = () => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
       dispatch(setSelectedCandidateId(candidateId));
+      localStorage.setItem("candidateID", candidateId);
     }
   };
 

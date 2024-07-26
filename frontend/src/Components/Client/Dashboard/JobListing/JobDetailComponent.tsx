@@ -67,33 +67,38 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
         )}
         <div className="flex justify-between items-center mb-4">
           <StatusCard
-            bgColor="bg-green-100"
+            bgColor="bg-gray-50"
             hoverColor="bg-green-300"
-            iconSrc="/assets/shortlisted_users_icon.svg"
+            IconBackgroundColor="border-green-600"
+            IconClassName="w-6 h-6 text-green-600"
             count={job.statistics.applied}
             label="Applied"
             onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
-            bgColor="bg-purple-100"
+            bgColor="bg-gray-50"
             hoverColor="bg-purple-300"
-            iconSrc="/assets/interviewed_users_icon.png"
+            IconBackgroundColor="border-purple-600"
+            IconClassName="w-6 h-6 text-purple-600"
             count={job.statistics.preScreenCompleted}
-            label="Screening"
+            label="Screened"
             onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
-            bgColor="bg-red-100"
+            bgColor="bg-gray-50"
             hoverColor="bg-red-300"
+            IconBackgroundColor="border-red-600"
+            IconClassName="w-6 h-6 text-red-600"
             iconSrc="/assets/rejected_users_icon.svg"
             count={job.statistics.codingInterviewCompleted}
-            label="Coding"
+            label="Interviewed"
             onClick={() => handleJobClick(job.jobId)}
           />
           <StatusCard
-            bgColor="bg-yellow-100"
+            bgColor="bg-gray-50"
             hoverColor="bg-yellow-300"
-            iconSrc="/assets/shortlisted_users_icon.svg"
+            IconBackgroundColor="border-yellow-600"
+            IconClassName="w-6 h-6 text-yellow-600"
             count={job.statistics.shortlisted}
             label="Shortlisted"
             onClick={() => handleJobClick(job.jobId)}

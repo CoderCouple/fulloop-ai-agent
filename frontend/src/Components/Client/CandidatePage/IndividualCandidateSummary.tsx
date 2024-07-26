@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import IndividualCandidatePreScreen, {
@@ -12,7 +12,13 @@ import {
   PreScreenDetails,
   fetchPreScreenDetails,
   getCodingTabData,
+  fetchCandidateSummary,
 } from "../api/API";
+import {
+  setCandidateSummaries,
+  setJobId,
+  setSelectedCandidateId,
+} from "../Store/candidateSummarySlice";
 
 import { useTabPermissions } from "../Dashboard/WhiteList/Permission";
 import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
@@ -45,40 +51,55 @@ const IndividualCandidateSummary = () => {
     canViewCodingIndividualPage,
     canViewOverall,
   } = useTabPermissions();
-  const selectedCandidateId = useSelector(
+  let selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
-  const candidate = useSelector(
-    (state: B2BRootState) =>
-      state.candidateSummary.candidateSummaries.filter(
-        (candidateSummary) =>
-          candidateSummary.candidateDetails.candidateId === selectedCandidateId
-      )[0]
-  );
 
-  const selectedJobId = useSelector(
+  const dispatch = useDispatch();
+
+  let selectedJobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+
+  selectedJobId = localStorage.getItem("jobID") ?? selectedJobId;
+  selectedCandidateId =
+    localStorage.getItem("candidateID") ?? selectedCandidateId;
+
   const job = useSelector((state: B2BRootState) =>
     state.job.jobDetails.find(
       (jobSummary) => jobSummary.jobId === selectedJobId
     )
   );
 
-  const currentCandidate = useSelector(
-    (state: B2BRootState) =>
-      state.candidateSummary.candidateSummaries.filter(
-        (candidateSummary) =>
-          candidateSummary.candidateDetails.candidateId === selectedCandidateId
-      )[0]
+  const refreshScores = async () => {
+    try {
+      const summaries = await fetchCandidateSummary(selectedJobId);
+      dispatch(setCandidateSummaries(summaries));
+    } catch (error) {
+      console.error("Error fetching scores:", error);
+    }
+  };
+
+  useEffect(() => {
+    refreshScores();
+    selectedJobId = localStorage.getItem("jobID") ?? selectedJobId;
+    selectedCandidateId =
+      localStorage.getItem("candidateID") ?? selectedCandidateId;
+    dispatch(setJobId(selectedJobId));
+    dispatch(setSelectedCandidateId(selectedCandidateId));
+  }, []);
+
+  const candidate = useSelector((state: B2BRootState) =>
+    state.candidateSummary.candidateSummaries.find(
+      (candidateSummary) =>
+        candidateSummary.candidateDetails.candidateId === selectedCandidateId
+    )
   );
 
-  const resumeScore =
-    currentCandidate?.evaluationScores?.resumeScores.overall ?? 0;
+  const resumeScore = candidate?.evaluationScores?.resumeScores.overall ?? 0;
   const preScreenScore =
-    currentCandidate?.evaluationScores.preScreeningScores?.overall ?? 0;
-  const codingScore =
-    currentCandidate?.evaluationScores.codingScores?.overall ?? 0;
+    candidate?.evaluationScores.preScreeningScores?.overall ?? 0;
+  const codingScore = candidate?.evaluationScores.codingScores?.overall ?? 0;
 
   const scores = [resumeScore, preScreenScore, codingScore].filter(
     (score) => score > 0
@@ -396,8 +417,7 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
-                        {currentCandidate.evaluationScores.resumeScores
-                          .overall && (
+                        {candidate?.evaluationScores.resumeScores.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Resume Feedback:{" "}
@@ -410,7 +430,7 @@ const IndividualCandidateSummary = () => {
                             </p>
                           </div>
                         )}
-                        {currentCandidate.evaluationScores.preScreeningScores
+                        {candidate?.evaluationScores.preScreeningScores
                           ?.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
@@ -424,8 +444,7 @@ const IndividualCandidateSummary = () => {
                             </p>
                           </div>
                         )}
-                        {currentCandidate.evaluationScores.codingScores
-                          ?.overall && (
+                        {candidate?.evaluationScores.codingScores?.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Coding Feedback:{" "}

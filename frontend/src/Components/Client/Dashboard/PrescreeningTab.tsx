@@ -32,12 +32,8 @@ const PrescreeningTab = () => {
   const jobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
-  // @ts-ignore
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  // @ts-ignore
 
-  const [selectedScores, setSelectedScores] = useState<number[]>([]);
-  // @ts-ignore
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [currentScoreType, setCurrentScoreType] = useState<
     keyof PreScreeningScores
@@ -84,6 +80,7 @@ const PrescreeningTab = () => {
     if (jobApplications.length > 0) {
       navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
       dispatch(setSelectedCandidateId(candidateId));
+      localStorage.setItem("candidateID", candidateId);
     }
   };
 

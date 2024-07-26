@@ -14,7 +14,7 @@ import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { setJobDetails } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
-import { GOD_MODE_CLIENT_ID, GOD_MODE_JOB, IconEnum } from "./const";
+import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
 
 interface JobListProps {
@@ -35,18 +35,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const { isGodModeOn } = useTabPermissions();
 
-  useEffect(() => {
-    // const fetchInitialData = async () => {
-    //   if (jobs.length > 0) {
-    //     const initialJobId = selectedJobId;
-    //     await refreshScores(initialJobId);
-    //   }
-    // };
-    // fetchInitialData();
-    fetchJobDetails(selectedClientId);
-    dispatch(setJobId(selectedJobId));
-  }, []);
-
   let selectedJobId = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
@@ -56,7 +44,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   );
 
   useEffect(() => {
-    selectedJobId = isGodModeOn ? GOD_MODE_JOB : selectedJobId;
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
   }, []);
 
@@ -83,10 +70,22 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
   };
 
+  useEffect(() => {
+    // const fetchInitialData = async () => {
+    //   if (jobs.length > 0) {
+    //     const initialJobId = selectedJobId;
+    //     await refreshScores(initialJobId);
+    //   }
+    // };
+    // fetchInitialData();
+    fetchJobDetails(selectedClientId);
+    dispatch(setJobId(selectedJobId));
+  }, []);
+
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
-    console.log(jobId);
+    localStorage.setItem("jobID", jobId);
   };
 
   const location = useLocation();
@@ -101,12 +100,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       const response = await getJobDetailsApi(clientId);
       dispatch(setJobDetails(response.jobs));
       dispatch(setJobId(selectedJobId));
-
-      if (selectedJobId == "x_job") {
-        await refreshScores(response.jobs[0]?.jobId);
-      } else {
-        await refreshScores(selectedJobId);
-      }
+      await refreshScores(selectedJobId);
     } catch (error) {
       console.error("Error fetching job details", error);
     }
@@ -299,7 +293,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 )}
 
                 <div className="flex flex-col">
-                  <div className="flex justify-between items-center mt-4 w-[70%]">
+                  <div className="flex justify-between items-center mt-4 w-[80%]">
                     <div className="flex gap-2">
                       <div className="border rounded-md bg-green-100 p-2 flex justify-center items-center">
                         <UsersIcon className="w-6 h-6 text-green-600" />
@@ -315,7 +309,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                     </div>
                     <div className="flex gap-2">
                       <div className="border rounded-md bg-purple-100 p-2 flex justify-center items-center">
-                        <img src="/assets/interviewed_users_icon.png" alt="" />
+                        <UsersIcon className="w-6 h-6 text-purple-600" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
@@ -323,15 +317,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                             ? job.statistics.preScreenCompleted
                             : "-"}
                         </span>
-                        <span>Screening</span>
+                        <span>Screened</span>
                       </div>
                     </div>
                   </div>
-
-                  <div className="flex justify-between items-center mt-4 w-[70%]">
+                  <div className="flex justify-between items-center mt-4 w-[82%]">
                     <div className="flex gap-2">
                       <div className="border rounded-md bg-red-100 p-2 flex justify-center items-center">
-                        <img src="/assets/rejected_users_icon.svg" alt="" />
+                        <UsersIcon className="w-6 h-6 text-red-600" />
                       </div>
                       <div className="flex flex-col">
                         <span className="font-bold">
@@ -339,14 +332,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                             ? job.statistics.codingInterviewCompleted
                             : "-"}
                         </span>
-                        <span>Coding</span>
+                        <span>Interviewed</span>
                       </div>
                     </div>
-                    <div className="flex space-x-1">
+                    <div className="flex">
                       <div className="border rounded-md bg-yellow-100 p-2 flex justify-center items-center">
-                        <img src="/assets/shortlisted_users_icon.svg" alt="" />
+                        <UsersIcon className="w-6 h-6 text-yellow-600" />
                       </div>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col ml-2">
                         <span className="font-bold">
                           {job.statistics.shortlisted >= 0
                             ? job.statistics.shortlisted
