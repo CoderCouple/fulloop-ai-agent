@@ -6,30 +6,30 @@ from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
 from evaluation_constants import llm_metrics_prompt1, llm_metrics_output_format1
-from schemas import MetricsLLMOut1, AIMetricsRequest
-import asyncio
+from schemas import MetricsLLMOut, AIMetricsRequest
+#import asyncio
 
 
 
 async def get_metrics(jd):
     load_dotenv()
     #tmplate1 for jd -> list of metrics
-    prompt1 = ChatPromptTemplate.from_messages([
+    prompt = ChatPromptTemplate.from_messages([
             ("system", llm_metrics_prompt1),
             ("system","{output_format}")
         ])
-    llm1 = ChatOpenAI(
+    llm = ChatOpenAI(
             model="gpt-4o",
             temperature=0.3,
             max_tokens=None,
             timeout=None,
             max_retries=2,
             api_key=os.getenv('OPENAI_API_KEY')
-        ).with_structured_output(MetricsLLMOut1, method="json_mode")
+        ).with_structured_output(MetricsLLMOut, method="json_mode")
     
-    chain1 = prompt1 | llm1
+    chain = prompt | llm
     
-    return chain1.invoke({"JD":jd, "output_format":llm_metrics_output_format1})
+    return chain.invoke({"JD":jd, "output_format":llm_metrics_output_format1})
 
 async def create_response(metrics):
     response = {"result":{}}

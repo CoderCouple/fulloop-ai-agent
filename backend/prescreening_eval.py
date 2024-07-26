@@ -6,7 +6,7 @@ from langchain_core.runnables import RunnableSequence
 from dotenv import load_dotenv
 import os
 from evaluation_constants import prescreen_eval_input_format2, prescreen_system_prompt, prescreen_eval_output_format2, llm_metrics_prompt1, llm_metrics_prompt2, prescreen_example2
-from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput, MetricsLLMOut1, MetricsLLMOut2
+from schemas import EvaluatePrescreenRequest, PrescreenLLMOutput, MetricsEvalLLMOut
 #import asyncio 
 
 
@@ -41,20 +41,20 @@ def get_metrics_chain(metric_list, interview):
         return None
 
     #template2 for list of metrics + interview -> metric evaluations
-    prompt2 = PromptTemplate(input_variables=["metrics", "interview"] ,template=llm_metrics_prompt2)
-    llm2 = ChatOpenAI(
+    metrics_prompt = PromptTemplate(input_variables=["metrics", "interview"] ,template=llm_metrics_prompt2)
+    metrics_llm = ChatOpenAI(
             model="gpt-4o",
             temperature=0.1,
             max_tokens=None,
             timeout=None,
             max_retries=2,
             api_key=os.getenv('OPENAI_API_KEY')
-        ).with_structured_output(MetricsLLMOut2, method="json_mode")
+        ).with_structured_output(MetricsEvalLLMOut, method="json_mode")
     
-    chain2 = prompt2 | llm2
+    metrics_chain = metrics_prompt | metrics_llm
     #print("Invoking chain with input:", {"JD": jd})
     #print(chain.invoke({"JD":jd}))
-    llm_response = chain2.invoke({"metrics":json.dumps(metric_list), "interview":json.dumps(interview)})
+    llm_response = metrics_chain.invoke({"metrics":json.dumps(metric_list), "interview":json.dumps(interview)})
 
     return llm_response
     

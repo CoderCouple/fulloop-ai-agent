@@ -96,10 +96,10 @@ class CodingLLMOutput(BaseModel):
     overallScore: float
 
 # Pre-screen configurable metrics LLM structures
-class MetricsLLMOut1(BaseModel):
+class MetricsLLMOut(BaseModel):
     metrics: List[str]
 
-class MetricsLLMOut2(BaseModel):
+class MetricsEvalLLMOut(BaseModel):
     metric1 : Evaluation
     metric2 : Evaluation
     metric3 : Evaluation
