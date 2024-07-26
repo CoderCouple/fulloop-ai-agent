@@ -48,6 +48,7 @@ class Interview(BaseModel):
 class JobDetails(BaseModel):
     jobDescription: str
     topSkill: Optional[str] = None
+    evalMetrics: Optional[List[str]] = None
 
 class EvaluatePrescreenRequest(BaseModel):
     jobDetails: JobDetails
@@ -93,3 +94,17 @@ class CodingLLMOutput(BaseModel):
     negatives: List[str]
     summary: str 
     overallScore: float
+
+# Pre-screen configurable metrics LLM structures
+class MetricsLLMOut(BaseModel):
+    metrics: List[str]
+
+class MetricsEvalLLMOut(BaseModel):
+    metric1 : Evaluation
+    metric2 : Evaluation
+    metric3 : Evaluation
+    ...
+
+# AI generated metrics API
+class AIMetricsRequest(BaseModel):
+    jobDescription : str
