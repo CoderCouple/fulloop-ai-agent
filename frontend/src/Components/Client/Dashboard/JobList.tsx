@@ -14,6 +14,7 @@ import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { setJobDetails } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
+import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
 
@@ -204,21 +205,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               >
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
-                    <div className="border rounded-md p-1 ">
-                      <img
-                        src={`${
-                          !isGodModeOn
-                            ? "/assets/ebay_icon.png"
-                            : "/assets/logo.png"
-                        } `}
-                        // alt="ebay-icon"
-                        className={`${
-                          !isGodModeOn ? "w-8 h-8" : "w-10 h-10 "
-                        } `}
-                        // className="h-10 w-10"
-                        // width={100}
-                        // height={100}
-                      />
+                    <div>
+                      <CompanyLogoSection isGodModeOn={isGodModeOn}/>
                     </div>
                     <div>
                       <div className="font-bold text-lg">{job.title}</div>

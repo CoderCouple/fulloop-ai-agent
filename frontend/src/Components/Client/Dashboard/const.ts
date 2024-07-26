@@ -38,6 +38,27 @@ export enum Tab {
   Rejected = "rejected",
 }
 
+  interface Company {
+    id: string;
+    name: string;
+    logo: string;
+  }
+
+  export enum CompanyName {
+    PREPTO = "Prepto",
+    EBAY = "Ebay"
+  }
+  export enum CompanyID {
+    PREPTO = "client_prepto",
+    EBAY = "client_ebay"
+  }
+  
+  export const companies: Company[] = [
+    { id: CompanyID.PREPTO, name: CompanyName.PREPTO, logo: "/assets/logo.png" },
+    { id: CompanyID.EBAY, name: CompanyName.EBAY, logo: "/assets/ebay_icon.png"  },
+   
+  ];
+export const GOD_MODE_JOB = "x_job";
 export enum CandidateStatus {
   RESUME_REVIEWED = "RESUME_REVIEWED",
   PRE_SCREEN_REQUESTED = "PRE_SCREEN_REQUESTED",

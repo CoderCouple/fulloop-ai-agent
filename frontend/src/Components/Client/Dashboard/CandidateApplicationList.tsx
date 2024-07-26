@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchCandidateSummary } from "../api/API";
+import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
 import ResumeTab from "./ResumeTab";
 import { B2BRootState } from "../b2bStore";
 import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
-import { setCandidateSummaries } from "../Store/candidateSummarySlice";
+import { setCandidateSummaries, setJobId } from "../Store/candidateSummarySlice";
 import { useTabPermissions } from "./WhiteList/Permission";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
 import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
 import Spinner from "@src/Shared/Spinner/Spinner";
+
+import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
+import { setJobDetails } from "../Store/jobSlice";
+import { GOD_MODE_CLIENT_ID } from "./const";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -25,6 +29,9 @@ const CandidateApplicationList: React.FC<
   let job_id = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
   );
+  const job = useSelector((state: B2BRootState) =>
+    state.job.jobDetails.find((jobSummary) => jobSummary.jobId === job_id)
+  );
 
   job_id = localStorage.getItem("jobID") ?? job_id;
   useEffect(() => {
@@ -32,9 +39,34 @@ const CandidateApplicationList: React.FC<
     refreshScores();
   }, []);
 
+  let selectedClientId = useSelector(
+    (state: B2BRootState) => state.client.client_id
+  );
+
+  useEffect(() => {
+    selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
+    fetchJobDetails(selectedClientId);
+    dispatch(setJobId(job_id));
+  }, []);
+
+  const fetchJobDetails = async (clientId: string) => {
+    try {
+      const response = await getJobDetailsApi(clientId);
+      dispatch(setJobDetails(response.jobs));
+      dispatch(setJobId(job_id));
+    } catch (error) {
+      console.error("Error fetching job details", error);
+    }
+  };
+
   const dispatch = useDispatch();
-  const { canViewResume, canViewPrescreen, canViewCoding, canViewOverall } =
-    useTabPermissions();
+  const {
+    canViewResume,
+    canViewPrescreen,
+    canViewCoding,
+    canViewOverall,
+    isGodModeOn,
+  } = useTabPermissions();
 
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -57,6 +89,7 @@ const CandidateApplicationList: React.FC<
       const summaries = await fetchCandidateSummary(job_id);
       setLoading(false);
       dispatch(setCandidateSummaries(summaries));
+
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
@@ -111,26 +144,46 @@ const CandidateApplicationList: React.FC<
       ) : (
         <div>
           <div className="bg-white-50 rounded-md p-4 m-2">
-            <div className="flex space-x-8 mb-4">
-              {filteredTabs.map((tab) => (
-                <div
-                  key={tab.value}
-                  className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
-                    activeTab === tab.value
-                      ? "text-primary-700"
-                      : "hover:text-primary-700"
-                  }`}
-                  onClick={() => setActiveTab(tab.value)}
-                >
-                  <span>{tab.label}</span>
-                  {activeTab === tab.value && tab.value === "Prescreening" && (
-                    <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
-                  )}
-                  {activeTab === tab.value && tab.value !== "Prescreening" && (
-                    <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
-                  )}
-                </div>
-              ))}
+            <div className="flex items-center mb-5">
+              <div>
+                <CompanyLogoSection isGodModeOn={isGodModeOn} />
+              </div>
+              <div className=" font-bold text-black-950 text-2xl mt-1 mb-2">
+                <span className="px-2 py-0.5 bg-gradient-to-r from-black-950 via-black-950 to-black-950 text-transparent bg-clip-text">
+                  {job?.title}
+                </span>
+              </div>
+            </div>
+            <div className="flex justify-between">
+              <div className="flex space-x-8 mb-4">
+                {filteredTabs.map((tab) => (
+                  <div
+                    key={tab.value}
+                    className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
+                      activeTab === tab.value
+                        ? "text-primary-700"
+                        : "hover:text-primary-700"
+                    }`}
+                    onClick={() => setActiveTab(tab.value)}
+                  >
+                    <span>{tab.label}</span>
+                    {activeTab === tab.value &&
+                      tab.value === "Prescreening" && (
+                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
+                      )}
+                    {activeTab === tab.value &&
+                      tab.value !== "Prescreening" && (
+                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
+                      )}
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={refreshScores}
+                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
+              >
+                Refresh
+              </button>
             </div>
 
             {/* Search and Filters */}
@@ -177,12 +230,6 @@ const CandidateApplicationList: React.FC<
                 Generate Scores
               </button>
             )} */}
-                <button
-                  onClick={refreshScores}
-                  className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-                >
-                  Refresh
-                </button>
               </div>
             </div>
 
