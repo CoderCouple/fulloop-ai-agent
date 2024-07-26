@@ -4,24 +4,20 @@ export const BACKEND_API_BASE_URL = "https://api.preptor.ai/v1";
 
 export const CONTENT_TYPE = "application/json";
 
-import { BASE_URL_PYTHON } from "@src/Shared/const";
 import { JobDetails } from "../Store/jobSlice";
+import { CodingTabDataType } from "../CandidatePage/IndividualCandidateSummary";
 
-export interface CodingTabDataType {
-  code: string;
-  conversation: {
-    value: string;
-    time: string;
-    role: string;
-  }[];
+interface CodingInterviewConvsersationResponse {
+  result: CodingTabDataType,
+  statusCode: number
 }
 
 export const getCodingTabData = async (user_id: string) => {
   try {
-    const response = await axios.get<CodingTabDataType>(
-      `${BASE_URL_PYTHON}/coding/interview?usr_id=${user_id}`
+    const response = await axios.get<CodingInterviewConvsersationResponse>(
+      `${BACKEND_API_BASE_URL}/interview/conversation?candidateId=${user_id}`
     );
-    return response.data;
+    return response.data.result;
   } catch (error) {
     console.error(`Unable to get coding tab data: ${error}`);
   }

@@ -4,7 +4,7 @@ import CodingWindow from "./CodingWindow";
 import TranscriptTab from "./TranscriptTab";
 import { B2BRootState } from "../../b2bStore";
 import CodingMetric from "./CodingMetric";
-import { CodingTabDataType } from "../../api/API";
+import { CodingTabDataType } from "../IndividualCandidateSummary";
 
 interface IndividualCandidateCodingProps {
   CodingTabData: CodingTabDataType;

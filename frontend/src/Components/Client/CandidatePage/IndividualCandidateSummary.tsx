@@ -29,6 +29,15 @@ enum TABS {
   CODING = "Coding",
 }
 
+export interface CodingTabDataType {
+  code: string;
+  conversation: {
+    value: string;
+    time: string;
+    role: string;
+  }[];
+}
+
 const IndividualCandidateSummary = () => {
   const {
     canViewResumeIndividualPage,
