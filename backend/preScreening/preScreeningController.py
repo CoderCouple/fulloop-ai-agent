@@ -22,7 +22,7 @@ class PreScreeningRequest(BaseModel):
 async def get_prescreen_evaluation(request: EvaluatePrescreenRequest):
     return await prescreening_eval.get_prescreen_evaluation(request=request)
 
-@app3.post("/evalMetrics")
+@app3.post("/evaluationMetrics")
 async def get_eval_metrics(request: AIMetricsRequest):
     return await get_ai_metrics(request)
 
