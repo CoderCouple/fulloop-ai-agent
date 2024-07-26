@@ -54,8 +54,6 @@ export enum InterviewTypes {
   SCREENING_INTERVIEW = "PREPTO INTERN INTERVIEW",
 }
 
-export const BASE_URL_PYTHON = "http://13.57.54.224:8001";
-
 export enum ENV_MODES {
   DEMO = "DEMO",
   DEV = "DEV",
