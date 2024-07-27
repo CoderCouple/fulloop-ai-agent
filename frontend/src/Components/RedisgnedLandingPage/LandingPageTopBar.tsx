@@ -46,7 +46,7 @@ const LandingPageTopBar = () => {
                   {TopBarOptions.map((option) => (
                     <a
                       href={option.to}
-                      className="inline-flex items-center border-b-2 border-indigo-500 px-1 pt-1 text-sm font-medium text-gray-900"
+                      className="inline-flex items-center border-b-2 border-indigo-500 px-1 pt-1 text-md font-medium text-gray-900"
                     >
                       {option.title}
                     </a>
