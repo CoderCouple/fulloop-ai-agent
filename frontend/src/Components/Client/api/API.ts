@@ -441,3 +441,49 @@ export const getJobDetailsApi = async (
     throw error;
   }
 };
+
+          // POST A NEW JOB
+export interface JobPostResponse {
+
+}
+
+export const postJobDetails = async (jobDetails: JobDetails): Promise<JobPostResponse> => {
+  const jobData = {
+    clientId: jobDetails.clientId,
+    title: jobDetails.title,
+    employmentType: jobDetails.employmentType,
+    workplaceType: jobDetails.workplaceType,
+    workLevel: jobDetails.workLevel,
+    role: jobDetails.role,
+    location: jobDetails.location,
+    yearsOfExperience: jobDetails.yearsOfExperience,
+    salary: jobDetails.salary,
+    additionalSkills: jobDetails.additionalSkills,
+    topSkillRequired: jobDetails.topSkillRequired,
+    jobDescription: jobDetails.jobDescription,
+    requirements: jobDetails.requirements,
+  };
+
+  const options = {
+    method: "POST",
+    url: `${BACKEND_API_BASE_URL}/job/`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: jobData,
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error: unknown) {
+    console.error("Error saving job details:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error", error);
+    }
+    throw error;
+  }
+};

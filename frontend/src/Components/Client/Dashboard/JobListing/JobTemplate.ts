@@ -1,0 +1,32 @@
+import { JobDetails } from "../../Store/jobSlice";
+
+export const newJobTemplate: JobDetails = {
+  jobId: "",
+  title: "",
+  status: "Draft",
+  jobDescription: "",
+  employmentType: "FULL_TIME",
+  requiredSkills: [""],
+  workplaceType: "HYBRID",
+  role: "",
+  workLevel: "JUNIOR",
+  location: {},
+  salary: {},
+  applied: 0,
+  shortlisted: 0,
+  interviewed: 0,
+  rejected: 0,
+  yearsOfExperience: 0,
+  createdAt: "",
+  requirements: [""],
+  statistics: {
+    applied: -1,
+    resumeReviewed: -1,
+    shortlisted: -1,
+    rejected: -1,
+    preScreenRequested: -1,
+    preScreenCompleted: -1,
+    codingInterviewRequested: -1,
+    codingInterviewCompleted: -1,
+  },
+};

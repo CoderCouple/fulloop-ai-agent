@@ -1,27 +1,31 @@
 import { useState, useEffect } from "react";
 import { JobDetails } from "../../Store/jobSlice";
 
-export const UseJobDetails = (job: JobDetails) => {
-  const [editData, setEditData] = useState<JobDetails>({ ...job });
+const useJobDetails = (initialJob: JobDetails) => {
+  const [jobData, setJobData] = useState<JobDetails>({ ...initialJob });
   const [newSkillAdded, setNewSkillAdded] = useState(false);
-  const [newRequirementAdded, setNewRequirement] = useState(false);
+  const [newRequirementAdded, setNewRequirementAdded] = useState(false);
 
   useEffect(() => {
-    setEditData({ ...job });
-  }, [job]);
+    setJobData({ ...initialJob });
+  }, [initialJob]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setEditData((prevState) => ({ ...prevState, [name]: value }));
+    setJobData((prevState) => ({
+      ...prevState,
+      [name]: value,
+      location: name === "location" ? { ...prevState.location, city: value } : prevState.location, 
+    }));
   };
 
   const handleSkillChange = (index: number, value: string) => {
-    const updatedSkills = editData.requiredSkills.map((skill, i) => (i === index ? value : skill));
-    setEditData({ ...editData, requiredSkills: updatedSkills });
+    const updatedSkills = jobData.requiredSkills.map((skill, i) => (i === index ? value : skill));
+    setJobData((prevState) => ({ ...prevState, requiredSkills: updatedSkills }));
   };
 
   const addSkill = () => {
-    setEditData({ ...editData, requiredSkills: [...editData.requiredSkills, ""] });
+    setJobData((prevState) => ({ ...prevState, requiredSkills: [...prevState.requiredSkills, ""] }));
     setNewSkillAdded(true);
   };
 
@@ -30,38 +34,38 @@ export const UseJobDetails = (job: JobDetails) => {
   };
 
   const removeSkill = (index: number) => {
-    const updatedSkills = editData.requiredSkills.filter((_, i) => i !== index);
-    setEditData({ ...editData, requiredSkills: updatedSkills });
+    const updatedSkills = jobData.requiredSkills.filter((_, i) => i !== index);
+    setJobData((prevState) => ({ ...prevState, requiredSkills: updatedSkills }));
     setNewSkillAdded(false);
   };
 
   const handleRequirementChange = (index: number, value: string) => {
-    const updatedRequirements = editData.requirements.map((req, i) => (i === index ? value : req));
-    setEditData({ ...editData, requirements: updatedRequirements });
+    const updatedRequirements = jobData.requirements.map((req, i) => (i === index ? value : req));
+    setJobData((prevState) => ({ ...prevState, requirements: updatedRequirements }));
   };
 
   const addRequirement = () => {
-    setEditData({ ...editData, requirements: [...editData.requirements, ""] });
-    setNewRequirement(true);
+    setJobData((prevState) => ({ ...prevState, requirements: [...prevState.requirements, ""] }));
+    setNewRequirementAdded(true);
   };
 
   const saveNewRequirement = () => {
-    setNewRequirement(false);
+    setNewRequirementAdded(false);
   };
 
   const removeRequirement = (index: number) => {
-    const updatedRequirements = editData.requirements.filter((_, i) => i !== index);
-    setEditData({ ...editData, requirements: updatedRequirements });
-    setNewRequirement(false);
+    const updatedRequirements = jobData.requirements.filter((_, i) => i !== index);
+    setJobData((prevState) => ({ ...prevState, requirements: updatedRequirements }));
+    setNewRequirementAdded(false);
   };
 
   return {
-    editData,
-    setEditData,
+    jobData,
+    setJobData,
     newSkillAdded,
     setNewSkillAdded,
     newRequirementAdded,
-    setNewRequirement,
+    setNewRequirementAdded,
     handleInputChange,
     handleSkillChange,
     addSkill,
@@ -74,4 +78,4 @@ export const UseJobDetails = (job: JobDetails) => {
   };
 };
 
-export default UseJobDetails;
+export default useJobDetails;

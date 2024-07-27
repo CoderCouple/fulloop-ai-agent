@@ -1,6 +1,5 @@
 import { UsersIcon } from "@heroicons/react/20/solid";
-import { MapPinIcon } from "@heroicons/react/24/outline";
-// import { setJobId } from "@src/client/redux/candidateSummarySlice";
+import { MapPinIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
@@ -14,6 +13,8 @@ import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { setJobDetails } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
+import Button from "@src/Shared/Button/Button";
+import AddNewJobComponent from "./JobListing/AddNewJobComponent/AddNewJobComponent";
 import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
@@ -30,7 +31,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const jobs = useSelector((state: B2BRootState) => state.job.jobDetails);
 
-  const activeJobs = jobs.length;
+  let activeJobs = jobs.length;
 
   const [activeTab, setActiveTab] = useState("active");
 
@@ -40,13 +41,22 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     (state: B2BRootState) => state.candidateSummary.jobId
   );
 
+  const [addNewJob, setAddNewJob] = useState(false);
+
   let selectedClientId = useSelector(
     (state: B2BRootState) => state.client.client_id
   );
 
   useEffect(() => {
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
+    activeJobs = jobs.length;
   }, []);
+
+  const handleAddNewJob = () => {
+    setAddNewJob(!addNewJob);
+    dispatch(setJobDetails(jobs));
+    fetchJobDetails(isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId);
+  };
 
   const jobClicked = jobs.find((job) => job.jobId === selectedJobId);
 
@@ -72,13 +82,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   };
 
   useEffect(() => {
-    // const fetchInitialData = async () => {
-    //   if (jobs.length > 0) {
-    //     const initialJobId = selectedJobId;
-    //     await refreshScores(initialJobId);
-    //   }
-    // };
-    // fetchInitialData();
     fetchJobDetails(selectedClientId);
     dispatch(setJobId(selectedJobId));
   }, []);
@@ -86,6 +89,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
+    setAddNewJob(false);
     localStorage.setItem("jobID", jobId);
   };
 
@@ -109,19 +113,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   return (
     <div className="">
-      <div className="flex justify-between pl-4 pr-8">
-        {/* <div className="flex justify-center items-center">
-          <h1 className="font-semibold text-xl ml-1">My Jobs</h1>
-        </div>
-        <div className="flex gap-4">
-          <Button
-            title="Add Job"
-            className="bg-primary-700 hover:bg-primary-500"
-            StartIcon={PlusCircleIcon}
-            onClick={() => setSelectedIcon(3)}
-          />
-        </div> */}
-      </div>
+      <div className="flex justify-between pl-4 pr-8"></div>
       <div className="flex justify-between mt-4 ml-8 mr-4">
         <div className="flex gap-8">
           <div
@@ -136,59 +128,59 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
           >
             <span className="text-primary-700">{activeJobs} Active Jobs</span>
             {activeTab === "active" && (
-              <span className="absolute -left-3 right-4 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
+              <span className="absolute -left-3 right-4 mx-auto bottom-2 h-0.5 w-[125%] bg-primary-700"></span>
             )}
           </div>
-          {/* <div
-            className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
-              activeTab === "archived"
-                ? "text-primary-700 border-b-1 border-primary-700"
-                : "hover:text-primary-700"
-            }`}
-            onClick={() => setActiveTab("archived")}
-          >
-            {archivedJobs} Archived Jobs
-            {activeTab === "archived" && (
-              <span className="absolute -left-3 right-0 mx-auto -bottom-1 h-0.5 w-[120%] bg-primary-700"></span>
-            )}
-          </div> */}
         </div>
-        {/* <div>
+
+        <div className="">
           <Button
-            title="Add Job"
-            className="bg-primary-700 hover:bg-primary-500"
+            title={`${!addNewJob ? "Add New Job" : "Cancel"}`}
+            className={`${
+              !addNewJob
+                ? "bg-primary-700 hover:bg-primary-500 mt-3"
+                : "bg-white-250 text-primary-500 hover:text-white-50 hover:bg-primary-500"
+            } mt-3 transition-all duration-300`}
             StartIcon={PlusCircleIcon}
-            onClick={() => setSelectedIcon(3)}
+            onClick={handleAddNewJob}
           />
-        </div> */}
-      </div>
-      {activeJobs === 0 && activeTab === "active" && (
-        <div className="mt-24 flex w-full">
-          <div className="flex justify-center items-center mx-auto w-full bg-white-50 no-job">
-            <div className="flex flex-col items-center">
-              <img
-                src="/assets/noActiveJob.jpeg"
-                alt="No Active Jobs"
-                className="h-72 -mt-4"
-              />
-              <h1 className="mt-2 font-semibold text-lg">Finding Candidate?</h1>
-              <p>You don't have any active job, post a job and</p>
-              <div>
-                <p>find your candidate</p>
-              </div>
-              {/* <Button title="Post Now" className="px-20 rounded-xl mt-4"/> */}
-              <button
-                onClick={() => setSelectedIcon(3)}
-                className="bg-primary-700 text-white-50 rounded-full px-20 py-1.5 mt-4 hover:bg-primary-600 transition-all duration-300"
-              >
-                Post Now
-              </button>
-            </div>
-          </div>
         </div>
+      </div>
+      {addNewJob ? (
+        <AddNewJobComponent setAddNewJob={setAddNewJob} />
+      ) : (
+        <>
+          {activeJobs === 0 && activeTab === "active" && (
+            <div className="mt-24 flex w-full">
+              <div className="flex justify-center items-center mx-auto w-full bg-white-50 no-job">
+                <div className="flex flex-col items-center">
+                  <img
+                    src="/assets/noActiveJob.jpeg"
+                    alt="No Active Jobs"
+                    className="h-72 -mt-4"
+                  />
+                  <h1 className="mt-2 font-semibold text-lg">
+                    Finding Candidate?
+                  </h1>
+                  <p>You don't have any active job, post a job and</p>
+                  <div>
+                    <p>find your candidate</p>
+                  </div>
+                  {/* <Button title="Post Now" className="px-20 rounded-xl mt-4"/> */}
+                  <button
+                    onClick={() => setSelectedIcon(3)}
+                    className="bg-primary-700 text-white-50 rounded-full px-20 py-1.5 mt-4 hover:bg-primary-600 transition-all duration-300"
+                  >
+                    Post Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      {activeJobs > 0 && activeTab === "active" && (
+      {activeJobs > 0 && activeTab === "active" && !addNewJob && (
         <div className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen">
           <div className="p-4 bg-gray-50 border rounded-lg h-full mt-8 ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
             {jobs.map((job, index) => (
@@ -342,12 +334,13 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
             ))}
           </div>
 
-          {jobClicked && (
+          {jobClicked && !addNewJob && (
             <JobDetailComponent
               job={jobClicked}
               setSelectedIcon={setSelectedIcon}
             />
           )}
+          {/* {addNewJob && <AddNewJobComponent setAddNewJob={setAddNewJob} />} */}
         </div>
       )}
     </div>
