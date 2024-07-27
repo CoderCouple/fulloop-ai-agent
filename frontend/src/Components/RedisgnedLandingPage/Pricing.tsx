@@ -60,7 +60,7 @@ const tiers = [
 
 function PricingCards() {
   const [frequency, setFrequency] = useState(frequencies[0]);
-  const [selectedTier, setSelectedTier] = useState<string | null>(null);
+  const [selectedTier, setSelectedTier] = useState("tier-startup");
 
   return (
     <div className="bg-white-50 py-24 sm:py-32">
