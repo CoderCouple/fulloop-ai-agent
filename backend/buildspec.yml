@@ -31,7 +31,7 @@ phases:
       - yes | sudo apt-get install python3-pip --quiet
       - pip install -r requirements.txt
       - echo Start the server...
-      - uvicorn main:main_app
+      # - uvicorn main:main_app
       - REPOSITORY_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPOSITORY_NAME
       - IMAGE_TAG=build-$(echo $CODEBUILD_BUILD_ID | awk -F":" '{print $2}')
   build:
