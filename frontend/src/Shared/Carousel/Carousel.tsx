@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface CarouselProps {
   children: React.ReactNode[];
@@ -17,10 +17,17 @@ const Carousel: React.FC<CarouselProps> = ({ children }) => {
     setCurrentIndex((prevIndex) => (prevIndex + 1) % children.length);
   };
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      handleNext();
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div className="relative w-full overflow-hidden m-1">
-      <div className="flex justify-center items-center">
-        <div className="relative w-1/3 transition-transform duration-500 ease-in-out transform scale-75 opacity-40">
+      <div className="flex justify-center items-center transition-transform duration-500 ease-in-out">
+        <div className="relative w-1/3 transform scale-75 opacity-40">
           {React.cloneElement(
             children[
               (currentIndex - 1 + children.length) % children.length
@@ -28,12 +35,12 @@ const Carousel: React.FC<CarouselProps> = ({ children }) => {
             { isActive: false }
           )}
         </div>
-        <div className="relative w-1/3 transition-transform duration-500 ease-in-out transform scale-105">
+        <div className="relative w-1/3 transform scale-105">
           {React.cloneElement(children[currentIndex] as React.ReactElement, {
             isActive: true,
           })}
         </div>
-        <div className="relative w-1/3 transition-transform duration-500 ease-in-out transform scale-75 opacity-40">
+        <div className="relative w-1/3 transform scale-75 opacity-40">
           {React.cloneElement(
             children[
               (currentIndex + 1) % children.length
