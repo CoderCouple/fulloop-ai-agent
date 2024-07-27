@@ -1,4 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector} from 'react-redux';
+import { B2BRootState } from '../../b2bStore';
+import { fetchCandidateSummary } from '../../api/API';
+import { setCandidateSummaries } from '../../Store/candidateSummarySlice';
+import { filterAndSortCandidates } from '../../Dashboard/FilterSort/FilterAndSort';
 
 interface CandidateDetails {
   candidateId: string;
@@ -22,6 +27,34 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
   formatStatusDisplay,
   statusOptions,
 }) => {
+  const dispatch = useDispatch();
+  const client_redux = useSelector((state: B2BRootState) => state.client);
+
+  const refreshScores = async () => {
+    try {
+      const jobID = useSelector((state: B2BRootState) => state.candidateSummary.jobId)
+      const summaries = await fetchCandidateSummary(jobID);
+      dispatch(setCandidateSummaries(summaries));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      filterAndSortCandidates(
+        dispatch,
+        client_redux.candidateSummaries,
+        "relevanceToJD",
+        "No Condition",
+        "",
+        "",
+        "ascending"
+      );
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
+
+  useEffect(() => {
+    refreshScores();
+  }, [])
+
   return (
     <td className="p-2 text-center relative">
       <div className="group relative w-max inline-block">
