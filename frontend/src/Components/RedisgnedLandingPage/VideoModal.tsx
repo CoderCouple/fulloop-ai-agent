@@ -1,11 +1,7 @@
 import { PlayIcon } from "@heroicons/react/16/solid";
-import React, { useState } from "react";
+import { useState } from "react";
 
-interface VideoComponentProps {
-  url: string;
-}
-
-const VideoComponent: React.FC<VideoComponentProps> = ({ url }) => {
+const VideoComponent = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const openModal = () => {
@@ -42,10 +38,10 @@ const VideoComponent: React.FC<VideoComponentProps> = ({ url }) => {
       </div>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-white-50"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-white-50 w-full"
           onClick={handleClickOutside}
         >
-          <div className="relative w-[50%] h-[600px] bg-black-950 rounded-lg">
+          <div className="relative bg-black-950 rounded-lg flex w-[85%] md:h-[85%] max-md:h-[50%]">
             <button
               onClick={closeModal}
               className="absolute top-0 right-0 mt-2 mr-2 text-white-50 text-2xl"
@@ -53,12 +49,14 @@ const VideoComponent: React.FC<VideoComponentProps> = ({ url }) => {
               &times;
             </button>
             <iframe
-              src={url}
+              src="https://www.youtube.com/embed/MIMZ0eiDLXM?si=3nKk1YnXtQteHVqX&rel=0&autoplay=1"
               frameBorder="0"
               allowFullScreen
               title="Loom Video"
-              className="rounded-lg w-full h-full"
-            ></iframe>
+              width="100%"
+              height="100%"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
           </div>
         </div>
       )}
