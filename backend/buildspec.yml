@@ -1,0 +1,61 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_ACCOUNT_ID: 637423334649
+    AWS_DEFAULT_REGION: us-west-2
+    ECR_REPOSITORY_NAME: fulloop-backend-ecr-repo
+  secrets-manager:
+    GITHUB_TOKEN: PREPTO-BACKEND-GITHUB-TOKEN
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      - set -e
+      - echo Installing dependencies...
+      - apt-get update
+      - apt-get install -y unzip jq
+      - echo Installing AWS CLI...
+      - curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
+      - unzip -q awscliv2.zip
+      - ./aws/install --update
+  pre_build:
+    commands:
+      - set -e
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - echo Install python and dependencies...
+      - sudo apt-get install python3
+      - sudo apt-get install python3-pip
+      - pip install -r requirements.txt
+      - echo Start the server...
+      - uvicorn main:main_app
+      - REPOSITORY_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPOSITORY_NAME
+      - IMAGE_TAG=build-$(echo $CODEBUILD_BUILD_ID | awk -F":" '{print $2}')
+  build:
+    commands:
+      - set -e
+      - echo Build started on `date`
+      - export GITHUB_TOKEN=$(aws secretsmanager get-secret-value --secret-id PREPTO-BACKEND-GITHUB-TOKEN --query SecretString --output text | jq -r '."PREPTO-BACKEND-GITHUB-TOKEN"')
+      - echo Building Docker image...
+      - docker build -t $REPOSITORY_URI:latest .
+      - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$IMAGE_TAG
+  post_build:
+    commands:
+      - set -e
+      - echo Build completed on `date`
+      - echo Pushing the Docker image...
+      - docker push $REPOSITORY_URI:latest
+      - docker push $REPOSITORY_URI:$IMAGE_TAG
+      - echo Writing image definitions file...
+      - DOCKER_CONTAINER_NAME=fastapi-container
+      - printf '[{"name":"%s","imageUri":"%s"}]' $DOCKER_CONTAINER_NAME $REPOSITORY_URI:$IMAGE_TAG > imagedefinitions.json
+      - echo $DOCKER_CONTAINER_NAME
+      - echo printing imagedefinitions.json
+      - cat imagedefinitions.json
+
+artifacts:
+  files:
+    - '**/*'
