@@ -8,7 +8,9 @@ const WelcomeToFulloop: React.FC = () => {
       <div className="flex flex-col justify-center items-center bg-white-50 mb-4">
         <div className="bg-white-50 w-2/3 mb-4 pt-10">
           <p className="font-sans font-semibold text-[42px] leading-[48px] text-center">
-            Conduct tech interviews to hire in months days with our AI Loopers
+            <span>Conduct tech interviews to hire in </span>
+            <span className="line-through text-gray-300">months</span>
+            <span> days with our AI Loopers</span>
           </p>
         </div>
         <div className="bg-white-50 w-2/3">
