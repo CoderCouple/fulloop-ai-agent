@@ -52,10 +52,10 @@ const faqs = [
 function FAQSection() {
   return (
     <div className="bg-white-50">
-      <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8 lg:py-40">
+      <div className="mx-auto max-w-7xl md:w-[85%] py-24 sm:py-32 max-md:px-8 lg:py-40">
         <div className="mx-auto w-full divide-y divide-gray-900/10">
           <h2 className="text-4xl font-bold leading-10 tracking-tight text-gray-900 text-center">
-            Frequently asked questions
+            Frequently Asked Questions
           </h2>
           <p className="mt-4 pt-5 text-lg leading-5 text-gray-500 text-center">
             Can’t find the answer you’re looking for?{" "}

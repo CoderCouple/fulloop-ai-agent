@@ -1,3 +1,4 @@
+import { PlayIcon } from "@heroicons/react/16/solid";
 import React, { useState } from "react";
 
 interface VideoComponentProps {
@@ -24,29 +25,21 @@ const VideoComponent: React.FC<VideoComponentProps> = ({ url }) => {
   };
 
   return (
-    <div className="flex items-center justify-center bg-white-50">
-      <div className="relative w-[65%] h-[40em] max-sm:w-[85%] max-sm:h-[200px] flex items-center justify-center rounded-3xl mt-10 mb-10 border-2 border-primary-600">
+    <div className="flex items-center justify-center bg-white-50 w-full ">
+      <div className="relative w-[85%] max-sm:w-[85%] max-sm:h-[200px] rounded-3xl mt-10 mb-10 flex justify-center items-center">
         <img
           src="assets/Dashboard.png"
           alt="Video Thumbnail"
-          className="absolute w-full h-[97%] object-fill rounded-3xl max-lg:object-cover"
+          width="85%"
+          className="rounded-3xl max-lg:object-cover border-2 border-primary-600 pt-2"
         />
         <button
           onClick={openModal}
-          className="w-16 h-16 bg-main-color-800 rounded-xl flex items-center justify-center focus:outline-none z-10"
+          className="absolute items-center w-12 h-12 rounded-xl flex justify-center focus:outline-none z-10 bg-primary-600 cursor-pointer"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-8 h-8 text-white"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path d="M8 5v14l11-7z" />
-          </svg>
+          <PlayIcon className="h-5 w-5 text-white-50" />
         </button>
       </div>
-
-      {/* Modal */}
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-white-50"

@@ -7,6 +7,12 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/20/solid";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
+const TopBarOptions = [
+  { title: "Home", to: "/" },
+  { title: "About", to: "/" },
+  { title: "Pricing", to: "/pricing" },
+];
+
 const LandingPageTopBar = () => {
   const navigate = useNavigate();
 
@@ -16,10 +22,10 @@ const LandingPageTopBar = () => {
         {({ open }) => (
           <>
             <nav
-              className="mx-auto px-4 sm:px-6 lg:px-8 bg-white-50"
+              className="mx-auto px-4 sm:px-6 lg:px-8 bg-white-50 flex justify-center"
               aria-label="Global"
             >
-              <div className="flex h-16 justify-between items-center">
+              <div className="flex h-16 justify-between items-center md:w-[85%] max-md:w-full">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
                     <a href="#">
@@ -37,30 +43,14 @@ const LandingPageTopBar = () => {
                   </div>
                 </div>
                 <div className="hidden md:flex md:space-x-8 justify-center flex-grow">
-                  <a
-                    href="#"
-                    className="inline-flex items-center border-b-2 border-indigo-500 px-1 pt-1 text-sm font-medium text-gray-900"
-                  >
-                    Home
-                  </a>
-                  <a
-                    href="#"
-                    className="inline-flex items-center border-b-2 border-transparent px-1 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                  >
-                    About
-                  </a>
-                  <a
-                    href="#"
-                    className="inline-flex items-center border-b-2 border-transparent px-1 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                  >
-                    Community
-                  </a>
-                  <a
-                    href="#"
-                    className="inline-flex items-center border-b-2 border-transparent px-1 pt-1 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                  >
-                    Blog
-                  </a>
+                  {TopBarOptions.map((option) => (
+                    <a
+                      href={option.to}
+                      className="inline-flex items-center border-b-2 border-indigo-500 px-1 pt-1 text-sm font-medium text-gray-900"
+                    >
+                      {option.title}
+                    </a>
+                  ))}
                 </div>
                 <div className="hidden md:flex justify-end">
                   <div className="">
@@ -85,34 +75,16 @@ const LandingPageTopBar = () => {
             </nav>
             <Disclosure.Panel className="md:hidden bg-white-50 mb-2 rounded-md">
               <div className="space-y-1 pb-3 pt-2">
-                <Disclosure.Button
-                  as="a"
-                  href="#"
-                  className="block border-l-4 border-indigo-500 bg-indigo-50 py-2 pl-3 pr-4 text-base font-medium text-indigo-700 sm:pl-5 sm:pr-6"
-                >
-                  Home
-                </Disclosure.Button>
-                <Disclosure.Button
-                  as="a"
-                  href="#"
-                  className="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700 sm:pl-5 sm:pr-6"
-                >
-                  About
-                </Disclosure.Button>
-                <Disclosure.Button
-                  as="a"
-                  href="#"
-                  className="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700 sm:pl-5 sm:pr-6"
-                >
-                  Community
-                </Disclosure.Button>
-                <Disclosure.Button
-                  as="a"
-                  href="#"
-                  className="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700 sm:pl-5 sm:pr-6"
-                >
-                  Blog
-                </Disclosure.Button>
+                {TopBarOptions.map((option) => (
+                  <Disclosure.Button
+                    as="a"
+                    href={option.to}
+                    className="block border-l-4 border-indigo-500 bg-indigo-50 py-2 pl-3 pr-4 text-base font-medium text-indigo-700 sm:pl-5 sm:pr-6"
+                  >
+                    {option.title}
+                  </Disclosure.Button>
+                ))}
+
                 <Disclosure.Button
                   as="a"
                   href="#"

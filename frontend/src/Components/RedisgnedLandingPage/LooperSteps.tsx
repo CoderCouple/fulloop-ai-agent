@@ -10,9 +10,9 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
   const [scrollHeight, setScrollHeight] = useState(0);
 
   const getScrollFactor = (width_: number) => {
-    if (1024 <= width_ && width_ < 1800) {
-      return 480;
-    } else if (width_ >= 1800) {
+    if (1024 <= width_ && width_ < 1300) {
+      return 420;
+    } else if (width_ >= 1300) {
       return 550;
     }
     return 1;
@@ -84,9 +84,23 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
 
   return (
     <>
-      <div className="justify-center flex bg-white-50">
+      <div className="flex flex-col items-center bg-white-50">
+        <div className="flex flex-col mt-14">
+          <h3 className="text-center text-primary-700 font-semibold">
+            Want Full Automation?
+          </h3>
+          <h1 className="text-center font-semibold text-2xl md:text-3xl my-3 md:mx-auto mx-10">
+            You configure the job description,{" "}
+            <span className="text-primary-600">Loopers</span> will do everything
+            else.
+          </h1>
+          <p className="text-center mx-10 md:mx-auto max-w-xl">
+            Experience the power and precision of AI conducting interviews and
+            evaluating candidates
+          </p>
+        </div>
         <div className="flex flex-row mx-8 w-[70%]  justify-center" ref={ref}>
-          <div className="lg:w-[40%] lg:sticky lg:top-0  lg:h-[15%] lg: min-h-[500px] lg:mr-3 lg:mt-24 pt-28">
+          <div className="lg:w-[40%] lg:sticky lg:top-0  lg:h-[15%] lg: min-h-[500px] lg:mr-3 pt-28">
             <div className="relative w-full lg:border-l-2 border-l-black-300 ease-in ">
               {STEPS.map((step) => (
                 <div className="flex items-center pt-6 max-lg:mb-5">
@@ -123,7 +137,7 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
               ))}
             </div>
           </div>
-          <div className="w-[60%] flex justify-center items-center flex-col mt-24 max-lg:hidden pt-24 pb-16">
+          <div className="w-[60%] flex justify-center items-center flex-col max-lg:hidden pt-24 pb-16">
             {STEPS.map((step, index) => (
               <>
                 <div
