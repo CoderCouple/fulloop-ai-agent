@@ -28,7 +28,7 @@ phases:
       - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
       - echo Install python and dependencies...
       - sudo apt-get install python3
-      - sudo apt-get install python3-pip --quiet
+      - yes | sudo apt-get install python3-pip --quiet
       - pip install -r requirements.txt
       - echo Start the server...
       - uvicorn main:main_app
