@@ -105,6 +105,10 @@ export const jobSlice = createSlice({
         return job;
       });
     },
+
+    addNewJob: (state, action: PayloadAction<JobDetails>) => {
+      state.jobDetails.push(action.payload);
+    },
     setGodMode: (state, action: PayloadAction<boolean>) => {
       state.isGodModeOn = action.payload;
       state.jobDetails = action.payload
@@ -119,6 +123,7 @@ export const {
   updateJobDetails,
   appendInternalToJobIds,
   addJobAppliedCount,
+  addNewJob,
   setGodMode,
 } = jobSlice.actions;
 export default jobSlice.reducer;

@@ -3,7 +3,7 @@ import React from "react";
 interface DropDownSelectComponentProps {
   label: string;
   name: string;
-  value: string;
+  value?: string;
   options: { value: string; label: string }[];
   onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }

@@ -16,7 +16,7 @@ const TextAreaComponent: React.FC<TextAreaComponentProps> = ({ label, name, valu
         name={name}
         value={value}
         onChange={onChange}
-        className="p-2 border rounded-md w-full"
+        className="p-2 border rounded-md w-full outline-none focus:border-b-2 focus:border-primary-500"
         rows={rows}
       />
     </div>
