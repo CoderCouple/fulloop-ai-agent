@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 interface CarouselProps {
   children: React.ReactNode[];
@@ -6,6 +6,8 @@ interface CarouselProps {
 
 const Carousel: React.FC<CarouselProps> = ({ children }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
 
   const handlePrev = () => {
     setCurrentIndex(
@@ -24,8 +26,31 @@ const Carousel: React.FC<CarouselProps> = ({ children }) => {
     return () => clearInterval(interval);
   }, []);
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current - touchEndX.current > 50) {
+      handleNext();
+    }
+
+    if (touchStartX.current - touchEndX.current < -50) {
+      handlePrev();
+    }
+  };
+
   return (
-    <div className="relative w-full overflow-hidden m-1">
+    <div
+      className="relative w-full overflow-hidden m-1"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="flex justify-center items-center transition-transform duration-500 ease-in-out">
         <div className="relative w-1/3 transform scale-75 opacity-40">
           {React.cloneElement(
