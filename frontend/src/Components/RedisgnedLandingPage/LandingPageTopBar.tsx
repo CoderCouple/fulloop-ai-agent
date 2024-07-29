@@ -1,6 +1,7 @@
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
+//@ts-ignore used for sign-in button
 import { ENV_MODES, PATHS } from "@src/Shared/const";
-import Button from "@src/Shared/Button/Button";
+// import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { Disclosure } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/20/solid";
@@ -14,7 +15,7 @@ const TopBarOptions = [
 ];
 
 const LandingPageTopBar = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   return (
     <>
@@ -52,7 +53,7 @@ const LandingPageTopBar = () => {
                     </a>
                   ))}
                 </div>
-                <div className="hidden md:flex justify-end">
+                {/* <div className="hidden md:flex justify-end">
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
                       <Button
@@ -61,7 +62,7 @@ const LandingPageTopBar = () => {
                       />
                     )}
                   </div>
-                </div>
+                </div> */}
                 <div className="-ml-48 mr-2 flex items-center md:hidden">
                   <Disclosure.Button className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
                     {open ? (
@@ -85,7 +86,7 @@ const LandingPageTopBar = () => {
                   </Disclosure.Button>
                 ))}
 
-                <Disclosure.Button
+                {/* <Disclosure.Button
                   as="a"
                   href="#"
                   className="block border-l-4 border-transparent py-2 pl-3 pr-4 text-base font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700 sm:pl-5 sm:pr-6"
@@ -99,7 +100,7 @@ const LandingPageTopBar = () => {
                       />
                     )}
                   </div>
-                </Disclosure.Button>
+                </Disclosure.Button> */}
               </div>
             </Disclosure.Panel>
           </>
