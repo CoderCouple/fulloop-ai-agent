@@ -1,21 +1,20 @@
 export enum ImageSources {
-    MessageIcon = '/assets/messageIcon.png',
-    CopilotImage = '/assets/copilotImage.png',
-    DeliverAnswersIcon = '/assets/deliverAnswersIcon.png',
-    CopilotImage2 = '/assets/copilotImage2.png'
+    MessageIcon = '/assets/LandingPage/ProductModeIcon.png',
+    CopilotImage = '/assets/LandingPage/AutoPilot.png',
+    CopilotImage2 = '/assets/LandingPage/CoPilot.png'
   }
   
   export enum TextContent {
-    ShareTeamInboxesH1 = 'Share team inboxes',
-    ShareTeamInboxesP = 'Whether you have a team of 2 or 200, our shared team inboxes keep everyone on the same page and in the loop.',
-    ShareTeamInboxesL1 = 'Leverage automation to move fast',
-    ShareTeamInboxesL2 = 'Always give customers a human to chat to',
-    ShareTeamInboxesL3 = 'Automate customer support and close leads faster',
+    ShareTeamInboxesH1 = 'Auto Pilot: AI powered tech interviews',
+    ShareTeamInboxesP = 'AI handle your tech interviews from start to finish.',
+    ShareTeamInboxesL1 = '100% automated tech interviews',
+    ShareTeamInboxesL2 = 'Consistent and unbiased assessments',
+    ShareTeamInboxesL3 = 'Reduces hiring time by 70%',
   
-    DeliverInstantAnswersH1 = 'Deliver instant answers',
-    DeliverInstantAnswersP = 'An all-in-one customer service platform that helps you balance everything your customers need to be happy.',
-    DeliverInstantAnswersL1 = 'Keep your customers in the loop with live chat',
-    DeliverInstantAnswersL2 = 'Embed help articles right on your website',
-    DeliverInstantAnswersL3 = 'Customers never have to leave the page to find an answer'
+    DeliverInstantAnswersH1 = 'Co Pilot: AI assisted tech interviews',
+    DeliverInstantAnswersP = 'Combine the power of AI with human expertise to streamline your tech interview process.',
+    DeliverInstantAnswersL1 = 'AI-assisted interviews with human oversight',
+    DeliverInstantAnswersL2 = 'Adaptive questioning based on responses',
+    DeliverInstantAnswersL3 = 'Cost-effective solution'
   }
   
