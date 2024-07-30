@@ -40,11 +40,11 @@ const DemoBookingForm = () => {
             onChange={handleInputChange}
             placeholder={DEMO_BOOKING_PLACEHOLDER_MESSAGE}
             required
-            className="p-2 w-[20em] rounded-3xl border-none outline-none text-base pr-24"
+            className="p-2 px-6 w-[20em] rounded-3xl border-none outline-none text-base pr-24"
           />
           <button
             type="submit"
-            className="absolute right-0 top-0 bottom-0 bg-primary-700 text-white-50 p-2 px-4 rounded-3xl text-base cursor-pointer outline-none"
+            className="absolute right-0 top-0 bottom-0 bg-primary-900 text-white-50 p-2 px-4 rounded-3xl text-base cursor-pointer outline-none"
           >
             {DEMO_BOOKING_BUTTON_MESSAGE}
           </button>
