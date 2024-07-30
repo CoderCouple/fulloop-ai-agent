@@ -18,6 +18,7 @@ import AddNewJobComponent from "./JobListing/AddNewJobComponent/AddNewJobCompone
 import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
+import { setClientId } from "../Store/clientSlice";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -49,6 +50,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   useEffect(() => {
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
+    dispatch(setClientId(selectedClientId));
+    console.log(selectedClientId)
     activeJobs = jobs.length;
   }, []);
 

@@ -41,9 +41,15 @@ export const clientSlice = createSlice({
     ) => {
       state.candidateSummaries = action.payload;
     },
+    setClientId: (
+      state,
+      action: PayloadAction<string>
+    ) => {
+      state.client_id = action.payload
+    }
   },
 });
 
-export const { setClientDetails, setJobDetails, setCandidateSummaries } =
+export const { setClientDetails, setJobDetails, setCandidateSummaries, setClientId } =
   clientSlice.actions;
 export default clientSlice.reducer;
