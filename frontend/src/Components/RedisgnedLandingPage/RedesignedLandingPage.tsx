@@ -7,6 +7,7 @@ import WelcomeToFulloop from "./WelcomeToFulloop";
 import InterviewerCopilot from "./InterviewerCopilot/InterviewerCopilot";
 import FAQSection from "./FAQ";
 import FooterComponent from "./Footer";
+import DemoBookingForm from "./DemoBookingForm";
 
 const RedesignedLandingPage = () => {
   const [width, setWidth] = useState(window.innerWidth);
@@ -27,6 +28,7 @@ const RedesignedLandingPage = () => {
       <LandingPageTopBar />
       <WelcomeToFulloop />
       <Stats />
+      <DemoBookingForm />
       <VideoSection />
       <LooperSteps width={width} />
       <InterviewerCopilot />
