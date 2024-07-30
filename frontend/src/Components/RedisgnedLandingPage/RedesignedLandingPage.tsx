@@ -30,8 +30,8 @@ const RedesignedLandingPage = () => {
       <Stats />
       <DemoBookingForm />
       <VideoSection />
-      <LooperSteps width={width} />
       <InterviewerCopilot />
+      <LooperSteps width={width} />
       <FAQSection />
       <FooterComponent />
     </>
