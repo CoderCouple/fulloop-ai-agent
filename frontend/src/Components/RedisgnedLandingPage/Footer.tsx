@@ -3,16 +3,25 @@ import ContactCard from "./ContactCard";
 
 const navigation = {
   product: [
-    { name: "Full Automation", href: "#" },
-    { name: "Half Automation", href: "#" },
+    { name: "Auto Pilot", href: "#autopilot" },
+    { name: "Co-Pilot", href: "#co-pilot" },
   ],
   other: [
-    { name: "About", href: "#" },
     { name: "Integration", href: "#" },
-    { name: "Pricing", href: "#" },
-    { name: "Support", href: "#" },
+    { name: "Community", href: "#" },
+    { name: "FAQs", href: "#" },
+    { name: "Contact Us", href: "#" },
   ],
   social: [
+    {
+      name: "LinkedIn",
+      href: "https://linkedin.com/company/fulloop",
+      icon: (props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>) => (
+        <svg fill="white" viewBox="2 2 20 22" {...props}>
+          <path d="M20.447 20.452H16.89v-5.568c0-1.328-.026-3.039-1.848-3.039-1.849 0-2.133 1.447-2.133 2.942v5.665H9.354V9h3.41v1.561h.048c.475-.899 1.637-1.848 3.37-1.848 3.6 0 4.264 2.368 4.264 5.448v6.291zM5.337 7.433c-1.096 0-1.984-.888-1.984-1.983 0-1.097.888-1.984 1.984-1.984 1.096 0 1.984.887 1.984 1.984 0 1.096-.888 1.983-1.984 1.983zM7.119 20.452H3.558V9h3.561v11.452zM22.225 0H1.771C.79 0 0 .77 0 1.727v20.546C0 23.23.79 24 1.771 24h20.453C23.206 24 24 23.23 24 22.273V1.727C24 .77 23.206 0 22.225 0z" />
+        </svg>
+      ),
+    },
     {
       name: "X",
       href: "https://x.com/fulloopAI",
@@ -36,15 +45,6 @@ const navigation = {
         </svg>
       ),
     },
-    {
-      name: "LinkedIn",
-      href: "https://linkedin.com/company/fulloop",
-      icon: (props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>) => (
-        <svg fill="white" viewBox="2 2 20 22" {...props}>
-          <path d="M20.447 20.452H16.89v-5.568c0-1.328-.026-3.039-1.848-3.039-1.849 0-2.133 1.447-2.133 2.942v5.665H9.354V9h3.41v1.561h.048c.475-.899 1.637-1.848 3.37-1.848 3.6 0 4.264 2.368 4.264 5.448v6.291zM5.337 7.433c-1.096 0-1.984-.888-1.984-1.983 0-1.097.888-1.984 1.984-1.984 1.096 0 1.984.887 1.984 1.984 0 1.096-.888 1.983-1.984 1.983zM7.119 20.452H3.558V9h3.561v11.452zM22.225 0H1.771C.79 0 0 .77 0 1.727v20.546C0 23.23.79 24 1.771 24h20.453C23.206 24 24 23.23 24 22.273V1.727C24 .77 23.206 0 22.225 0z" />
-        </svg>
-      ),
-    },
   ],
 };
 
@@ -63,9 +63,8 @@ function FooterComponent() {
               className="h-auto w-28 mb-5"
             />
             <div>
-              <h3 className="text-sm leading-6 text-gray-400">
-                Design amazing digital experiences that create more happy in the
-                world.
+              <h3 className="text-sm leading-6 text-gray-400 whitespace-nowrap">
+                AI Powered Tech Interviews
               </h3>
             </div>
             <div className="flex space-x-6 md:order-2 mt-5 mb-5">
@@ -103,7 +102,7 @@ function FooterComponent() {
                 </div>
                 <div className="mt-10 md:mt-0">
                   <h3 className="text-sm font-semibold leading-6 text-white-50">
-                    Other
+                    Connect
                   </h3>
                   <ul role="list" className="mt-6 space-y-4">
                     {navigation.other.map((item) => (
@@ -125,10 +124,9 @@ function FooterComponent() {
                 Subscribe to our newsletter
               </h3>
               <p className="mt-2 text-sm leading-6 text-gray-300">
-                Stay up to date with the latest news, articles, and resources,
-                sent to your inbox.
+                Contact us to get Looped in.
               </p>
-              <form className="mt-6 sm:flex sm:max-w-md">
+              <form className="mt-4 sm:flex sm:max-w-md">
                 <label htmlFor="email-address" className="sr-only">
                   Email address
                 </label>
@@ -146,7 +144,7 @@ function FooterComponent() {
                     type="submit"
                     className="flex w-full items-center justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
                   >
-                    Subscribe
+                    Request Demo
                   </button>
                 </div>
               </form>
