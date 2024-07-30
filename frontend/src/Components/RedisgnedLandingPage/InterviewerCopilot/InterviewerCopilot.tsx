@@ -21,7 +21,7 @@ export default function InterviewerCopilot() {
       <div className="-mt-20 md:-mt-12"></div>
 
       <MainComponent
-        featureImage={ImageSources.DeliverAnswersIcon}
+        featureImage={ImageSources.MessageIcon}
         mainImage={ImageSources.CopilotImage2}
         h1={TextContent.DeliverInstantAnswersH1}
         p={TextContent.DeliverInstantAnswersP}
