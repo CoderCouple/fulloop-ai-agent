@@ -1,8 +1,8 @@
 const stats = [
-  { id: 1, name: "Number of Users", value: "1000+" },
+  { id: 1, name: "Shortlisted Candidates Get Hired", value: "50%" },
   { id: 2, name: "Interviews Conducted", value: "2000+" },
-  { id: 3, name: "Avg Engagement Time", value: "10+ minutes" },
-  { id: 4, name: "Avg Time Saving", value: "90%" },
+  { id: 3, name: "Hiring Cost Savings", value: "50%" },
+  { id: 4, name: "Reduced Human Involvement", value: "70%" },
 ];
 
 const Stats = () => {
@@ -43,7 +43,7 @@ const Stats = () => {
                   <div className="order-first text-2xl font-bold text-main-color-900 tracking-tight sm:text-4xl">
                     {stat.value}
                   </div>
-                  <div className="text-xl leading-7 text-black-950 mt-2">
+                  <div className="text-xl leading-7 text-black-950 mt-2 text-center">
                     {stat.name}
                   </div>
                 </div>
