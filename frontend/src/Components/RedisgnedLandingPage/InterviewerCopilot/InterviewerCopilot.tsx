@@ -4,7 +4,7 @@ import MainComponent from "./MainComponent";
 
 export default function InterviewerCopilot() {
   return (
-    <div className="flex justify-center flex-col bg-white-50">
+    <div id="autopilot" className="flex justify-center flex-col bg-white-50">
       <div>
         <CopilotHeading />
       </div>
@@ -18,7 +18,7 @@ export default function InterviewerCopilot() {
         l2={TextContent.ShareTeamInboxesL2}
         l3={TextContent.ShareTeamInboxesL3}
       />
-      <div className="-mt-20 md:-mt-12"></div>
+      <div id="co-pilot" className="-mt-20 md:-mt-12"></div>
 
       <MainComponent
         featureImage={ImageSources.MessageIcon}
