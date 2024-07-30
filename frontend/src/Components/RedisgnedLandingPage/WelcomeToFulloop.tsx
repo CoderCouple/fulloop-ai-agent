@@ -7,8 +7,8 @@ const WelcomeToFulloop: React.FC = () => {
     {
       imageUrl: "assets/Loopers/LooperChip.png",
       iconUrl: "assets/Icons/LaptopIcon.png",
-      looperName: "Looper Chip",
-      looperRole: "Coding Interviewer",
+      looperName: "Chip",
+      looperRole: "Coding Interview Looper",
       topLabel: "MAANG Level Questions",
       bottomLeftLabel: "Algorithm Optimization",
       bottomRightLabel: "Problem Solving",
@@ -17,8 +17,8 @@ const WelcomeToFulloop: React.FC = () => {
     {
       imageUrl: "assets/Loopers/LooperPoppy.png",
       iconUrl: "assets/Icons/DocIcon.png",
-      looperName: "Looper Poppy",
-      looperRole: "Resume Evaluation Expert",
+      looperName: "Poppy",
+      looperRole: "Resume Evaluation Looper",
       topLabel: "Job Relevance",
       bottomLeftLabel: "Skills Relevance",
       bottomRightLabel: "Work Experience",
@@ -27,8 +27,8 @@ const WelcomeToFulloop: React.FC = () => {
     {
       imageUrl: "assets/Loopers/LooperOlive.png",
       iconUrl: "assets/Icons/ConversationIcon.png",
-      looperName: "Looper Olive",
-      looperRole: "Tech Screening Expert",
+      looperName: "Olive",
+      looperRole: "Tech Screening Looper",
       topLabel: "Subject Matter Expert",
       bottomLeftLabel: "Resume Authenticity",
       bottomRightLabel: "Communication",
@@ -37,8 +37,8 @@ const WelcomeToFulloop: React.FC = () => {
     {
       imageUrl: "assets/Loopers/LooperCherry.png",
       iconUrl: "assets/Icons/LaptopIcon.png",
-      looperName: "Looper Cherry",
-      looperRole: "System Design Interviewer",
+      looperName: "Cherry",
+      looperRole: "System Design Looper",
       topLabel: "System Architecture",
       bottomLeftLabel: "Scalability",
       bottomRightLabel: "Distributed Network",
@@ -47,24 +47,33 @@ const WelcomeToFulloop: React.FC = () => {
   ];
   return (
     <div className="bg-white-50 flex justify-center">
-      <div className=" pb-1 md:w-[85%]">
+      <div className="md:w-[85%]">
         <div className="flex flex-col justify-center items-center bg-white-50 mb-4">
           <div className="bg-white-50 w-2/3 mb-4 pt-10">
-            <p className="font-sans font-semibold text-[42px] leading-[48px] text-center">
-              <span>Conduct tech interviews to hire in </span>
-              <span className="line-through text-gray-300">months</span>
-              <span> days with our AI Loopers</span>
+            <p className="font-sans font-semibold text-center text-4xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl">
+              AI Powered Tech Interviewers
             </p>
           </div>
           <div className="bg-white-50 w-2/3">
-            <p className="font-sans font-semibold text-center">
-              AI Loopers can take live technical interviews, like screening and
-              coding, to provide comprehensive feedback on each candidate and
-              help you make smart hiring decisions quickly.
+            <p className="font-sans font-normal text-center text-xl sm:text-xl md:text-2xl lg:text-3xl xl:text-3xl">
+              <span>
+                Accelerate hiring with automated tech interviews by our AI
+                Loopers, featuring both
+              </span>
+              <span className="text-primary-900 font-semibold">
+                {" "}
+                auto-pilot{" "}
+              </span>
+              and{" "}
+              <span className="text-primary-900 font-semibold">
+                {" "}
+                co-pilot
+              </span>{" "}
+              modes.
             </p>
           </div>
         </div>
-        <div className="flex justify-center items-center gap-x-4 bg-white-50 mb-4">
+        <div className="flex justify-center items-center gap-x-4 bg-white-50">
           <Carousel>
             {LooperOptions.map((option) => (
               <LooperCard

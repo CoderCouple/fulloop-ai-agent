@@ -27,13 +27,13 @@ const AvatarFrame: React.FC<AvatarFrameProps> = ({
           />
         </div>
       </div>
-      <div className="mt-2 font-semibold text-center">
-        <p className="text-black-950 text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl">
+      <div className="mt-4 font-semibold text-center">
+        <p className="text-gray-700 text-sm sm:text-md md:text-lg lg:text-xl xl:text-2xl">
           {looperName}
         </p>
       </div>
       <div className="mt-2 font-medium text-center">
-        <p className="text-gray-700 text-sm sm:text-md md:text-lg lg:text-xl xl:text-2xl">
+        <p className="text-black-950 text-md sm:text-lg md:text-xl lg:text-2xl xl:text-3xl">
           {looperRole}
         </p>
       </div>

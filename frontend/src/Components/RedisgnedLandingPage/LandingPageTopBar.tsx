@@ -4,7 +4,7 @@ import { ENV_MODES, PATHS } from "@src/Shared/const";
 // import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
 import { Disclosure } from "@headlessui/react";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/20/solid";
+// import { Bars3Icon, XMarkIcon } from "@heroicons/react/20/solid";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -20,6 +20,7 @@ const LandingPageTopBar = () => {
   return (
     <>
       <Disclosure as="header" className="bg-white">
+        {/* @ts-ignore commented the menu button */}
         {({ open }) => (
           <>
             <nav
@@ -33,7 +34,7 @@ const LandingPageTopBar = () => {
                       <img
                         src={clsx(
                           MODE === ENV_MODES.DEV
-                            ? "/assets/fullloopLogo.png"
+                            ? "/assets/fulloop.png"
                             : "/assets/prepto_logo.svg"
                         )}
                         alt="Prepto Logo"
@@ -43,8 +44,6 @@ const LandingPageTopBar = () => {
                     </a>
                   </div>
                 </div>
-
-                {/* Commented out Top Bar menu */}
                 {/* <div className="hidden md:flex md:space-x-8 justify-center flex-grow">
                   {TopBarOptions.map((option) => (
                     <a
@@ -55,7 +54,6 @@ const LandingPageTopBar = () => {
                     </a>
                   ))}
                 </div> */}
-
                 {/* <div className="hidden md:flex justify-end">
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
@@ -67,13 +65,13 @@ const LandingPageTopBar = () => {
                   </div>
                 </div> */}
                 <div className="-ml-48 mr-2 flex items-center md:hidden">
-                  <Disclosure.Button className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                  {/* <Disclosure.Button className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
                     {open ? (
                       <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
                     ) : (
                       <Bars3Icon className="block h-6 w-6" aria-hidden="true" />
                     )}
-                  </Disclosure.Button>
+                  </Disclosure.Button> */}
                 </div>
               </div>
             </nav>
