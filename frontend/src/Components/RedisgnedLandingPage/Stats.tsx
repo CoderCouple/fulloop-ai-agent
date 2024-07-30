@@ -7,7 +7,7 @@ const stats = [
 
 const Stats = () => {
   return (
-    <div className="bg-gray-100 py-12 sm:py-10 flex w-full">
+    <div className="bg-gray-50 py-12 sm:py-10 flex w-full">
       <div className="mx-auto max-w-full flex px-4 lg:px-6 w-[85%]">
         <div className="justify-center flex w-full">
           <div

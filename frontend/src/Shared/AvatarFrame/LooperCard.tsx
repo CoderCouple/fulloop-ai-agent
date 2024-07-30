@@ -23,7 +23,7 @@ const LooperCard: React.FC<LooperCardProps> = ({
   isActive,
 }) => {
   return (
-    <div className="relative bg-white-50 py-6 shadow-xl rounded-3xl mt-14 max-w-sm mx-auto mb-10">
+    <div className="relative bg-white-50 py-6 shadow-2xl shadow-primary-700 rounded-3xl mt-14 max-w-sm mx-auto mb-10">
       {isActive && topLabel && (
         <div className="absolute opacity-85 top-0 left-14 transform -translate-x-1/2 -translate-y-1/2 text-xs sm:text-xs sm:left-14 md:text-sm lg:text-md xl:text-lg">
           <div className="relative rounded-full shadow-md bg-white-50 px-4 py-2 border border-primary-900">
