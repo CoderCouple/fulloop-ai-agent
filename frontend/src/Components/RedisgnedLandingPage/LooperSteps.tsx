@@ -22,46 +22,35 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
 
   const STEPS = [
     {
-      step: "Configure Job & Interview Loop",
-      description: "",
+      step: "Resume Review",
+      description:
+        "Analyze resumes with AI precision, highlighting key sections for quick insights.",
       fromHeight: 0,
-      toHeight: SCROLL_FACTOR,
-      src: "/assets/LandingPage/jobListVid.mp4",
+      toHeight: 0.5 * SCROLL_FACTOR,
+      src: "/assets/LandingPage/ResumeReviewScreenshot.png",
     },
     {
-      step: "Get resumes evaluated by AI",
-      description: "",
-      fromHeight: SCROLL_FACTOR,
-      toHeight: 2 * SCROLL_FACTOR,
-      src: "/assets/LandingPage/jobListVid.mp4",
+      step: "Tech Screening",
+      description:
+        "Conduct dynamic interviews with job specific questions based on each candidate's resume.",
+      fromHeight: 0.5 * SCROLL_FACTOR,
+      toHeight: 1.5 * SCROLL_FACTOR,
+      src: "/assets/LandingPage/TechScreeningScreenshot.png",
     },
     {
-      step: "Analyze resumes wither AI precision, highlight key sections for quick insights",
-      description: "",
-      fromHeight: 2 * SCROLL_FACTOR,
-      toHeight: 3 * SCROLL_FACTOR,
-      src: "/assets/LandingPage/resumeDemoVid.mp4",
+      step: "Coding Interview",
+      description:
+        "Experience seamless coding interviews with real-time follow up questions and feedback.",
+      fromHeight: 1.5 * SCROLL_FACTOR,
+      toHeight: 2.5 * SCROLL_FACTOR,
+      src: "/assets/LandingPage/CodingInterviewScreenshot.png",
     },
     {
-      step: "Loopers will screen candidates",
-      description: "",
-      fromHeight: 3 * SCROLL_FACTOR,
-      toHeight: 4 * SCROLL_FACTOR,
-      src: "/assets/LandingPage/prescreeningVid.mp4",
-    },
-    {
-      step: "Loopers will be coding round interviewers",
-      description: "",
-      fromHeight: 4 * SCROLL_FACTOR,
-      toHeight: 5 * SCROLL_FACTOR,
-      src: "/assets/LandingPage/codingVid.mp4",
-    },
-    {
-      step: "Hire with detailed candidate reviews",
-      description: "",
-      fromHeight: 5 * SCROLL_FACTOR,
-      toHeight: 50 * SCROLL_FACTOR,
-      src: "/assets/LandingPage/feedbackVid.mp4",
+      step: "Candidate Evaluation",
+      description: "Detailed insights and recommendations for each interview.",
+      fromHeight: 2.5 * SCROLL_FACTOR,
+      toHeight: 3.5 * SCROLL_FACTOR,
+      src: "/assets/LandingPage/CandidateEvaluationScreenshot.png",
     },
   ];
 
@@ -86,12 +75,12 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
     <>
       <div className="flex flex-col items-center bg-white-50">
         <div className="flex flex-col mt-14">
-          <h3 className="text-center text-primary-700 font-semibold">
+          <h3 className="text-center text-primary-900 font-semibold">
             Want Full Automation?
           </h3>
           <h1 className="text-center font-semibold text-2xl md:text-3xl my-3 md:mx-auto mx-10">
             You configure the job description,{" "}
-            <span className="text-primary-600">Loopers</span> will do everything
+            <span className="text-primary-900">Loopers</span> will do everything
             else.
           </h1>
           <p className="text-center mx-10 md:mx-auto max-w-xl">
@@ -100,18 +89,18 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
           </p>
         </div>
         <div className="flex flex-row mx-8 w-[70%]  justify-center" ref={ref}>
-          <div className="lg:w-[40%] lg:sticky lg:top-0  lg:h-[15%] lg: min-h-[500px] lg:mr-3 pt-28">
+          <div className="lg:w-[40%] lg:sticky lg:top-32  lg:h-[15%] lg: min-h-[500px] lg:mr-3 pt-28">
             <div className="relative w-full lg:border-l-2 border-l-black-300 ease-in ">
               {STEPS.map((step) => (
-                <div className="flex items-center pt-6 max-lg:mb-5">
+                <div className="flex items-center mb-6 max-lg:mb-5">
                   {step.fromHeight <= scrollHeight &&
                     scrollHeight < step.toHeight && (
-                      <div className=" absolute -left-1 h-8 w-1.5 bg-primary-600 rounded-full max-lg:hidden" />
+                      <div className="absolute -left-1 h-14 w-1.5 bg-primary-900 rounded-full max-lg:hidden" />
                     )}
                   <div
                     className={clsx(
                       {
-                        "lg:text-2xl lg:font-bold lg:text-primary-600":
+                        "lg:text-2xl lg:font-bold lg:text-primary-900":
                           step.fromHeight <= scrollHeight &&
                           scrollHeight < step.toHeight,
                       },
@@ -121,8 +110,14 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                     <div className="max-lg:mb-3 max-lg:text-xl max-lg:font-semibold">
                       {step.step}
                     </div>
+                    {step.fromHeight <= scrollHeight &&
+                      scrollHeight < step.toHeight && (
+                        <div className="text-sm font-normal max-lg:mb-3 max-lg:text-sm max-lg:font-light text-gray-400">
+                          {step.description}
+                        </div>
+                      )}
                     <div className="lg:hidden  flex justify-center">
-                      <video
+                      {/* <video
                         src={step.src}
                         autoPlay
                         loop
@@ -130,6 +125,12 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                         muted
                         width="100%"
                         className="h-auto min-w-[250px] border-2"
+                      /> */}
+                      <img
+                        className="h-auto min-w-[250px] border-2"
+                        alt=""
+                        src={step.src}
+                        width="100%"
                       />
                     </div>
                   </div>
@@ -145,7 +146,7 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                     "mb-48": index < STEPS.length - 1,
                   })}
                 >
-                  <video
+                  {/* <video
                     src={step.src}
                     autoPlay
                     loop
@@ -153,6 +154,12 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                     muted
                     width="100%"
                     className="h-auto min-w-[250px] border-2"
+                  /> */}
+                  <img
+                    className="h-auto min-w-[250px] border-2"
+                    alt=""
+                    src={step.src}
+                    width="100%"
                   />
                 </div>
               </>
