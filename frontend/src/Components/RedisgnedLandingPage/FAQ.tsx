@@ -5,47 +5,42 @@ const faqs = [
   {
     question: "What is Fulloop?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. It offers resume review, pre-screening, and coding interview functionalities, helping you identify MAANG level talent quickly and efficiently while ensuring a positive candidate experience. Try Fulloop: AI powered tech interviewer.",
+    "At Fulloop, we uses AI to streamline and enhance the technical interview process. We offer multi-round tech interviews using various AI avatars called Loopers, each specializing in different technical domains such as resume review, tech screen, coding, system design, etc. These loopers provide structured and detailed feedback for each interview round, making a comprehensive interview process accessible to companies of all sizes."
   },
   {
     question:
       "How can Fulloop help me streamline the technical interview process?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. ",
+      "Fulloop automates the entire multi-round technical interview process typically seen in large tech companies. By utilizing AI avatars to conduct different rounds of interviews, it saves time and resources while ensuring consistent and efficient candidate assessments. This allows hiring teams to focus on other critical aspects of the recruitment process.",
   },
   {
     question: "What are the benefits of Fulloop?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. ",
+      "Efficiency: Automates multiple rounds of technical interviews, saving time and resources. \n Consistency: Ensures standardized evaluation for all candidates. \nComprehensive Feedback: Each AI Looper specializes in different technical areas, providing detailed feedback. \nScalability: Makes structured, multi-round interviews feasible for companies of all sizes. \nAccessibility: Allows small and medium-sized enterprises to conduct thorough technical assessments similar to those used by large tech companies.",
   },
   {
     question: "How can Fulloop help me reduce bias in the interview process?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. ",
+      "Fulloop's AI Loopers conduct interviews based on predefined criteria and standardized questions, reducing the potential for human bias. This consistent approach ensures that all candidates are evaluated on the same metrics, promoting fairness and objectivity in the hiring process.",
   },
   {
     question: "Does Fulloop have a Co-Pilot option for my organization?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. ",
+      "Yes, Fulloop offers a Co-Pilot option designed to assist human interviewers in conducting interviews. The Looper co-pilot suggests the right questions, follow-ups, hints and finally evaluates the candidates, thus enabling anyone including recruiters to conduct technical interviews leaving the engineering team free to focus on the impactful projects.",
   },
   {
     question:
       "Does Fulloop offer any reporting or analytics on candidate performance?",
     answer:
-      "Fulloop is an AI-powered platform designed to streamline your tech hiring process. ",
-  },
-  {
-    question:
-      "Does Fulloop integrate with my existing Applicant Tracking System (ATS)?",
-    answer: "",
+      "Yes, Fulloop provides detailed reporting and analytics on candidate performance in each round. This includes insights into candidates' strengths and weaknesses, and scores based on various metrics relevant to each round of interview, allowing hiring teams to make informed decisions based on comprehensive data.",
   },
   {
     question: "Is there a free trial available?",
-    answer: "",
+    answer: "Yes, Fulloop offers a free trial to try out resume reviews and tech screening interviews to enable organizations to experience the platform's capabilities before making a commitment. You can sign up for the demo on our website and we will reach out to you with more information.",
   },
   {
     question: "How can I learn more about Fulloop?",
-    answer: "",
+    answer: "To learn more about Fulloop, you can visit our website and request a demo. We are happy to provide additional information and answer any questions you may have.",
   },
 ];
 
