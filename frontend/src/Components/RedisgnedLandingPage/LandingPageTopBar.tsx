@@ -43,7 +43,9 @@ const LandingPageTopBar = () => {
                     </a>
                   </div>
                 </div>
-                <div className="hidden md:flex md:space-x-8 justify-center flex-grow">
+
+                {/* Commented out Top Bar menu */}
+                {/* <div className="hidden md:flex md:space-x-8 justify-center flex-grow">
                   {TopBarOptions.map((option) => (
                     <a
                       href={option.to}
@@ -52,7 +54,8 @@ const LandingPageTopBar = () => {
                       {option.title}
                     </a>
                   ))}
-                </div>
+                </div> */}
+
                 {/* <div className="hidden md:flex justify-end">
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
