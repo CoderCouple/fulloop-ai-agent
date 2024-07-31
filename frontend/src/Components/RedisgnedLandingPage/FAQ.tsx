@@ -5,7 +5,7 @@ const faqs = [
   {
     question: "What is Fulloop?",
     answer:
-    "At Fulloop, we uses AI to streamline and enhance the technical interview process. We offer multi-round tech interviews using various AI avatars called Loopers, each specializing in different technical domains such as resume review, tech screen, coding, system design, etc. These loopers provide structured and detailed feedback for each interview round, making a comprehensive interview process accessible to companies of all sizes."
+      "At Fulloop, we uses AI to streamline and enhance the technical interview process. We offer multi-round tech interviews using various AI avatars called Loopers, each specializing in different technical domains such as resume review, tech screen, coding, system design, etc. These loopers provide structured and detailed feedback for each interview round, making a comprehensive interview process accessible to companies of all sizes.",
   },
   {
     question:
@@ -36,11 +36,13 @@ const faqs = [
   },
   {
     question: "Is there a free trial available?",
-    answer: "Yes, Fulloop offers a free trial to try out resume reviews and tech screening interviews to enable organizations to experience the platform's capabilities before making a commitment. You can sign up for the demo on our website and we will reach out to you with more information.",
+    answer:
+      "Yes, Fulloop offers a free trial to try out resume reviews and tech screening interviews to enable organizations to experience the platform's capabilities before making a commitment. You can sign up for the demo on our website and we will reach out to you with more information.",
   },
   {
     question: "How can I learn more about Fulloop?",
-    answer: "To learn more about Fulloop, you can visit our website and request a demo. We are happy to provide additional information and answer any questions you may have.",
+    answer:
+      "To learn more about Fulloop, you can visit our website and request a demo. We are happy to provide additional information and answer any questions you may have.",
   },
 ];
 
@@ -48,7 +50,7 @@ function FAQSection() {
   return (
     <div className="bg-white-50">
       <div className="mx-auto max-w-7xl md:w-[85%] py-24 sm:py-32 max-md:px-8 lg:py-40">
-        <div className="mx-auto w-full divide-y divide-gray-900/10">
+        <div id="faq" className="mx-auto w-full divide-y divide-gray-900/10">
           <h2 className="text-4xl font-bold leading-10 tracking-tight text-gray-900 text-center">
             Frequently Asked Questions
           </h2>

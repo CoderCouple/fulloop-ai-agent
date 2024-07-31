@@ -7,10 +7,13 @@ const navigation = {
     { name: "Co-Pilot", href: "#co-pilot" },
   ],
   other: [
-    { name: "Integration", href: "#" },
-    { name: "Community", href: "#" },
-    { name: "FAQs", href: "#" },
-    { name: "Contact Us", href: "#" },
+    { name: "Integration", href: "#integration" },
+    {
+      name: "Community",
+      href: "https://join.slack.com/t/fulloop/shared_invite/zt-2egy3lmmb-X19PDmkNv_mPpuBLjHrJDA",
+    },
+    { name: "FAQs", href: "#faq" },
+    { name: "Contact Us", href: "#contactUs" },
   ],
   social: [
     {
@@ -36,7 +39,7 @@ const navigation = {
       href: "https://www.youtube.com/@fulloop",
       title: "Youtube",
       icon: (props: JSX.IntrinsicAttributes & SVGProps<SVGSVGElement>) => (
-        <svg fill="white" viewBox="0 0 24 24" {...props}>
+        <svg fill="white" viewBox="0 0 20 24" {...props}>
           <path
             fillRule="evenodd"
             d="M19.812 5.418c.861.23 1.538.907 1.768 1.768C21.998 8.746 22 12 22 12s0 3.255-.418 4.814a2.504 2.504 0 0 1-1.768 1.768c-1.56.419-7.814.419-7.814.419s-6.255 0-7.814-.419a2.505 2.505 0 0 1-1.768-1.768C2 15.255 2 12 2 12s0-3.255.417-4.814a2.507 2.507 0 0 1 1.768-1.768C5.744 5 11.998 5 11.998 5s6.255 0 7.814.418ZM15.194 12 10 15V9l5.194 3Z"
@@ -58,10 +61,11 @@ function FooterComponent() {
         <div className="flex mx-auto px-6 pb-8 pt-20 sm:pt-0 lg:px-8  max-md:flex-col">
           <div>
             <img
-              src="/assets/fulloop.png"
+              src="/assets/final footer logo.png"
               alt="Fulloop"
-              className="h-auto w-28 mb-5"
+              className="h-35 w-40 transform scale-110"
             />
+
             <div>
               <h3 className="text-sm leading-6 text-gray-400 whitespace-nowrap">
                 AI Powered Tech Interviews
@@ -142,7 +146,7 @@ function FooterComponent() {
                 <div className="mt-4 sm:ml-4 sm:mt-0 sm:flex-shrink-0">
                   <button
                     type="submit"
-                    className="flex w-full items-center justify-center rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                    className="flex w-full items-center justify-center rounded-md bg-primary-800 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
                   >
                     Request Demo
                   </button>

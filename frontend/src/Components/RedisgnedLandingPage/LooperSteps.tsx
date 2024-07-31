@@ -74,7 +74,7 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
   return (
     <>
       <div className="flex flex-col items-center bg-white-50">
-        <div className="flex flex-col mt-14">
+        <div id="integration" className="flex flex-col mt-14">
           <h3 className="text-center text-primary-900 font-semibold">
             Want Full Automation?
           </h3>

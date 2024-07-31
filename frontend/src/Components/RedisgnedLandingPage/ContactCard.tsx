@@ -8,6 +8,7 @@ interface ContactCardProps {
 const ContactCard: React.FC<ContactCardProps> = ({ className }) => {
   return (
     <div
+      id="contactUs"
       className={clsx(
         "bg-primary-700 text-white p-10 rounded-md flex flex-col md:flex-row justify-between items-center w-full",
         className
