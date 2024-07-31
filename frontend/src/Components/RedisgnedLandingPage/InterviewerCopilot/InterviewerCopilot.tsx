@@ -29,6 +29,7 @@ export default function InterviewerCopilot() {
         l2={TextContent.DeliverInstantAnswersL2}
         l3={TextContent.DeliverInstantAnswersL3}
         reverse
+        biggerParagraph
       />
     </div>
   );
