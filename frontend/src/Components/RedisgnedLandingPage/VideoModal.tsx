@@ -69,7 +69,7 @@ const VideoComponent = () => {
               &times;
             </button>
             <iframe
-              src="https://www.youtube.com/embed/MIMZ0eiDLXM?si=3nKk1YnXtQteHVqX&rel=0&autoplay=1"
+              src="https://www.youtube.com/embed/hHIU2DaED98?si=p1eq08fEjDTK1-QF&rel=0&autoplay=1"
               frameBorder="0"
               allowFullScreen
               title="Loom Video"
