@@ -24,10 +24,10 @@ const LandingPageTopBar = () => {
         {({ open }) => (
           <>
             <nav
-              className="mx-auto px-4 sm:px-6 lg:px-8 bg-white-50 flex justify-center"
+              className="mx-auto px-4 sm:px-6 lg:px-1 bg-white-50 flex justify-center"
               aria-label="Global"
             >
-              <div className="flex h-16 justify-between items-center md:w-[85%] max-md:w-full">
+              <div className="flex h-32 justify-between items-center md:w-[95%] max-md:w-full">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
                     <a href="#">
@@ -38,7 +38,7 @@ const LandingPageTopBar = () => {
                             : "/assets/prepto_logo.svg"
                         )}
                         alt="Prepto Logo"
-                        width={150}
+                        width={250}
                         height={50}
                       />
                     </a>
