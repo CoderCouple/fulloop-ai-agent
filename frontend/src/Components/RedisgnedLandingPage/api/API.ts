@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BACKEND_API_BASE_URL = "https://api.preptor.ai/v1";
+export const BACKEND_API_BASE_URL = "https://api.fulloop.ai/v1";
 
 export const JSON_CONTENT_TYPE = "application/json"; 
 
