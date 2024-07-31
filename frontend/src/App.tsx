@@ -12,6 +12,7 @@ import { Provider } from "react-redux";
 import CandidateSignedInRoutes from "./Components/Candidate/CandidateSignedInRoutes";
 import b2bStore from "./Components/Client/b2bStore";
 import ClientSignedInRoutes from "./Components/Client/ClientSignedInRoutes";
+import "@fontsource/poppins";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_PUBLISHABLE_KEY as string;
 if (!PUBLISHABLE_KEY) {

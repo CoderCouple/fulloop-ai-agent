@@ -15,7 +15,7 @@ const AvatarFrame: React.FC<AvatarFrameProps> = ({
 }) => {
   return (
     <div className="relative bg-white-50 py-10 rounded-lg max-w-sm mx-auto">
-      <div className="absolute h-[15%] w-[15%] top-0 right-4 text-main-color-700">
+      <div className="absolute h-[15%] w-[15%] top-0 right-4 text-primary-900">
         <img src={iconUrl} />
       </div>
       <div className="flex justify-center -mt-4">
@@ -28,12 +28,12 @@ const AvatarFrame: React.FC<AvatarFrameProps> = ({
         </div>
       </div>
       <div className="mt-4 font-semibold text-center">
-        <p className="text-gray-700 text-sm sm:text-md md:text-lg lg:text-xl xl:text-2xl">
+        <p className="text-gray-700 font-poppins text-sm sm:text-md md:text-lg lg:text-xl xl:text-2xl">
           {looperName}
         </p>
       </div>
-      <div className="mt-2 font-medium text-center">
-        <p className="text-black-950 text-md sm:text-lg md:text-xl lg:text-2xl xl:text-3xl">
+      <div className="mt-2 ml-2 mr-2 font-medium text-center">
+        <p className="text-black-950 font-poppins text-md sm:text-md md:text-lg lg:text-2xl xl:text-3xl">
           {looperRole}
         </p>
       </div>

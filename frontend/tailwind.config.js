@@ -16,6 +16,9 @@ export default {
       animation: {
         blinkingBg: "blinkingBg 2s ease-in-out infinite",
       },
+      fontFamily: {
+        poppins: ["Poppins", "sans-serif"],
+      },
     },
   },
   plugins: [require("tailwind-scrollbar")],

@@ -18,7 +18,7 @@ const WelcomeToFulloop: React.FC = () => {
       imageUrl: "assets/Loopers/LooperPoppy.png",
       iconUrl: "assets/Icons/DocIcon.png",
       looperName: "Poppy",
-      looperRole: "Resume Evaluation Looper",
+      looperRole: "Resume Review Looper",
       topLabel: "Job Relevance",
       bottomLeftLabel: "Skills Relevance",
       bottomRightLabel: "Work Experience",
@@ -36,7 +36,7 @@ const WelcomeToFulloop: React.FC = () => {
     },
     {
       imageUrl: "assets/Loopers/LooperCherry.png",
-      iconUrl: "assets/Icons/LaptopIcon.png",
+      iconUrl: "",
       looperName: "Cherry",
       looperRole: "System Design Looper",
       topLabel: "System Architecture",
@@ -50,22 +50,25 @@ const WelcomeToFulloop: React.FC = () => {
       <div className="md:w-[85%]">
         <div className="flex flex-col justify-center items-center bg-white-50 mb-4">
           <div className="bg-white-50 w-2/3 mb-4 pt-10">
-            <p className="font-sans font-semibold text-center text-4xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl">
+            <p className="font-poppins font-semibold text-center text-3xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
+              <span className="text-primary-900 font-poppins font-semibold">
+                Loopers:
+              </span>{" "}
               AI Powered Tech Interviewers
             </p>
           </div>
           <div className="bg-white-50 w-2/3">
-            <p className="font-sans font-normal text-center text-xl sm:text-xl md:text-2xl lg:text-3xl xl:text-3xl">
-              <span>
+            <p className="font-poppins text-center text-lg sm:text-lg md:text-xl lg:text-2xl xl:text-3xl">
+              <span className="font-poppins">
                 Accelerate hiring with automated tech interviews by our AI
                 Loopers, featuring both
               </span>
-              <span className="text-primary-900 font-semibold">
+              <span className="text-primary-900 font-semibold font-poppins">
                 {" "}
                 auto-pilot{" "}
               </span>
               and{" "}
-              <span className="text-primary-900 font-semibold">
+              <span className="text-primary-900 font-semibold font-poppins">
                 {" "}
                 co-pilot
               </span>{" "}
@@ -78,7 +81,7 @@ const WelcomeToFulloop: React.FC = () => {
             {LooperOptions.map((option) => (
               <LooperCard
                 imageUrl={option.imageUrl}
-                // iconUrl={option.iconUrl}
+                iconUrl={option.iconUrl}
                 looperName={option.looperName}
                 looperRole={option.looperRole}
                 // topLabel={option.topLabel}
