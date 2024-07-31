@@ -23,9 +23,14 @@ main_app.add_middleware(
 )
 
 # Mount app1 and app2
-main_app.mount("/coding", app1)
-main_app.mount("/resume", app2)
-main_app.mount("/preScreen", app3)
+main_app.mount("/v1/coding", app1)
+main_app.mount("/v1/resume", app2)
+main_app.mount("/v1/preScreen", app3)
+
+# Health Check API
+@main_app.get("/v1")
+def health_check():
+    return {"result":"OK", "statusCode":200}
 
 # Run the application
 if __name__ == "__main__":
