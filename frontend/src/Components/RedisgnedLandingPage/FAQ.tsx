@@ -56,7 +56,7 @@ function FAQSection() {
           </h2>
           <p className="mt-4 pt-5 text-lg leading-5 text-gray-500 text-center">
             Can’t find the answer you’re looking for?{" "}
-            <a href="#" className="text-indigo-600">
+            <a href="#contactUs" className="text-indigo-600">
               Contact Us
             </a>
           </p>
