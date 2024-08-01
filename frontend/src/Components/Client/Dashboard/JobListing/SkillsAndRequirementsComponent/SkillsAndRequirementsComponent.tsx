@@ -46,14 +46,14 @@ const SkillsAndRequirementsComponent: React.FC<
         <div className="flex gap-4">
           <button
             onClick={addItem}
-            className="bg-green-500 text-white-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-green-600 transition duration-300"
+            className="bg-primary-500 text-white-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-primary-600 transition duration-300"
           >
             Add {itemName}
           </button>
           {newItemAdded && (
             <button
               onClick={saveNewItem}
-              className="bg-primary-500 text-white-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-primary-600 transition duration-300"
+              className="bg-red-500 text-white-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-red-600 transition duration-300"
             >
               Save {itemName}
             </button>
