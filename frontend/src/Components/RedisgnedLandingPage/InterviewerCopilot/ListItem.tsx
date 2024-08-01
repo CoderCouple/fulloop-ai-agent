@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface ListItemProps {
   text: string;
@@ -23,7 +23,7 @@ const ListItem: React.FC<ListItemProps> = ({ text }) => {
           ></path>
         </svg>
       </div>
-      <span>{text}</span>
+      <span className="font-poppins">{text}</span>
     </li>
   );
 };

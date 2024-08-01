@@ -1,5 +1,6 @@
 import React from "react";
 import ListItem from "./ListItem";
+import { fontSizes } from "@src/Shared/fontSizes";
 
 interface FeatureComponentProps {
   src: string;
@@ -21,31 +22,31 @@ const FeatureComponent: React.FC<FeatureComponentProps> = ({
   biggerParagraph,
 }) => {
   return (
-    <div className="flex flex-col gap-4 lg:text-left max-w-md items-center">
-      <div className="w-full">
+    <div className="flex flex-col gap-4 lg:text-left max-w-2xl items-center relative">
+      <div className="absolute top-0 sm:left-0 left-10">
         <img
           src={src}
           alt="Feature content logo"
           className={`${
-            biggerParagraph ? "ml-2 sm:ml-5 lg:-ml-1" : "lg:-ml-1"
+            biggerParagraph ? "sm:ml-28 lg:-ml-1" : "lg:-ml-1"
           }`}
         />
       </div>
 
-      <div>
-        <h1 className={`font-bold text-2xl lg:text-left xl:text-3xl ${biggerParagraph ? 'text-center' : ""}`}>{h1}</h1>
+      <div className="mt-16">
+        <h1 className={` font-bold lg:text-left  ${fontSizes["heading-2"]} ${biggerParagraph ? 'text-center' : ""}`}>{h1}</h1>
       </div>
 
       <div
-        className={`text-lg md:text-xl xl:text-2xl ${
+        className={`${fontSizes["heading-4"]} ${
           biggerParagraph ? "text-center sm:ml-6 sm:text-left lg:ml-0" : ""
         }`}
       >
-        <p>{p}</p>
+        <p className="font-poppins">{p}</p>
       </div>
 
-      <div className="text-lg lg:text-2xl ml-5 sm:ml-0">
-        <ul className="">
+      <div className={` ml-5 sm:ml-0 ${fontSizes["heading-4"]}`}>
+        <ul>
           <ListItem text={l1} />
           <ListItem text={l2} />
           <ListItem text={l3} />
