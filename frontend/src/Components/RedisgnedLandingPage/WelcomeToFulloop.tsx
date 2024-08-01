@@ -1,5 +1,6 @@
 import LooperCard from "@src/Shared/AvatarFrame/LooperCard";
 import Carousel from "@src/Shared/Carousel/Carousel";
+import { fontSizes } from "@src/Shared/fontSizes";
 import React from "react";
 
 const WelcomeToFulloop: React.FC = () => {
@@ -48,17 +49,17 @@ const WelcomeToFulloop: React.FC = () => {
   return (
     <div className="bg-white-50 flex justify-center">
       <div className="md:w-[85%]">
-        <div className="flex flex-col justify-center items-center bg-white-50 mb-4">
-          <div className="bg-white-50 w-2/3 mb-4 pt-10">
-            <p className="font-poppins font-semibold text-center text-3xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
+        <div className="flex flex-col justify-center items-center bg-white-50 mt-1 mb-4">
+          <div className="bg-white-50 px-2 mb-4 pt-10">
+            <p className={`${fontSizes["landing-page-title"]} text-center`}>
               <span className="text-primary-900 font-poppins font-semibold">
                 Loopers:
               </span>{" "}
-              AI Powered Tech Interviewers
+              Tech Interviewers by AI
             </p>
           </div>
           <div className="bg-white-50 w-2/3">
-            <p className="font-poppins text-center text-lg sm:text-lg md:text-xl lg:text-2xl xl:text-3xl">
+            <p className={`${fontSizes["heading-4"]} text-center`}>
               <span className="font-poppins">
                 Accelerate hiring with automated tech interviews by our AI
                 Loopers, featuring both
