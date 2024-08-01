@@ -1,0 +1,3 @@
+# Configurable Metrics prompts
+llm_metrics_generation_prompt = "You are an expert at hiring the best talent. Given a job description give a list of five technologies/skills to evaluate the candidate on. These should be one word each. A technical pre-screening interview of the candidate has been conducted and the question-answers have been recorded. An evaluation will be done on the basis of these. Here is an example- [Java, CI/CD, Android, ...]. Give the output in a simple json format.Here is the job description: {JD}"
+llm_metrics_output_format = """The output must be a JSON of the following format: {"metrics":[<text>, <text>, ...]}"""
