@@ -6,6 +6,11 @@ interface ContactCardProps {
 }
 
 const ContactCard: React.FC<ContactCardProps> = ({ className }) => {
+  const handleContactClick = () => {
+    window.location.href =
+      "mailto:support@prepto.com?subject=I%20want%20to%20know%20more.";
+  };
+
   return (
     <div
       id="contactUs"
@@ -23,7 +28,10 @@ const ContactCard: React.FC<ContactCardProps> = ({ className }) => {
           Join the revolution of AI interviews for smarter and seamless hiring.
         </p>
       </div>
-      <button className="bg-white-50 text-indigo-600 py-2 px-4 rounded-full font-semibold hover:bg-gray-100 ml-4">
+      <button
+        className="bg-white-50 text-indigo-600 py-2 px-4 rounded-full font-semibold hover:bg-gray-100 ml-4"
+        onClick={handleContactClick}
+      >
         Contact Us
       </button>
     </div>
