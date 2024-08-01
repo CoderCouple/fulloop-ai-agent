@@ -8,7 +8,7 @@ interface ContactCardProps {
 const ContactCard: React.FC<ContactCardProps> = ({ className }) => {
   const handleContactClick = () => {
     window.location.href =
-      "mailto:support@prepto.com?subject=I%20want%20to%20know%20more.";
+      "mailto:support@fulloop.ai?subject=I%20want%20to%20know%20more.";
   };
 
   return (
