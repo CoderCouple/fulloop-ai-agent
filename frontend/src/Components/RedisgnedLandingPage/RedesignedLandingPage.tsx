@@ -8,9 +8,11 @@ import InterviewerCopilot from "./InterviewerCopilot/InterviewerCopilot";
 import FAQSection from "./FAQ";
 import FooterComponent from "./Footer";
 import DemoBookingForm from "./DemoBookingForm";
+import PricingCards from "./Pricing";
 
 const RedesignedLandingPage = () => {
   const [width, setWidth] = useState(window.innerWidth);
+  const [activeTab, setActiveTab] = useState<string>("Home");
 
   useEffect(() => {
     const handleResize = () => {
@@ -23,17 +25,26 @@ const RedesignedLandingPage = () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
   return (
     <>
-      <LandingPageTopBar />
-      <WelcomeToFulloop />
-      <Stats />
-      <DemoBookingForm />
-      <VideoSection />
-      <InterviewerCopilot />
-      <LooperSteps width={width} />
-      <FAQSection />
-      <FooterComponent />
+      <LandingPageTopBar setActiveTab={setActiveTab} activeTab={activeTab} />
+      {activeTab === "Pricing" ? (
+        <div className="-mt-24">
+          <PricingCards />
+        </div>
+      ) : (
+        <>
+          <WelcomeToFulloop />
+          <Stats />
+          <DemoBookingForm />
+          <VideoSection />
+          <InterviewerCopilot />
+          <LooperSteps width={width} />
+          <FAQSection />
+          <FooterComponent />
+        </>
+      )}
     </>
   );
 };

@@ -1,3 +1,4 @@
+import { fontSizes } from "@src/Shared/fontSizes";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 
@@ -74,16 +75,17 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
   return (
     <>
       <div className="flex flex-col items-center bg-white-50">
-        <div id="integration" className="flex flex-col mt-14">
-          <h3 className="text-center text-primary-900 font-semibold">
-            Want Full Automation?
-          </h3>
-          <h1 className="text-center font-semibold text-2xl md:text-3xl my-3 md:mx-auto mx-10">
+        <div className="flex flex-col mt-14">
+          <h1
+            className={`${fontSizes["heading-2"]} text-center font-semibold text-2xl md:text-3xl my-3 md:mx-auto mx-10`}
+          >
             You configure the job description,{" "}
             <span className="text-primary-900">Loopers</span> will do everything
             else.
           </h1>
-          <p className="text-center mx-10 md:mx-auto max-w-xl">
+          <p
+            className={`${fontSizes["heading-5"]} text-center mx-10 md:mx-auto max-w-xl`}
+          >
             Experience the power and precision of AI conducting interviews and
             evaluating candidates
           </p>
@@ -100,19 +102,25 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                   <div
                     className={clsx(
                       {
-                        "lg:text-2xl lg:font-bold lg:text-primary-900":
+                        [`${fontSizes["heading-3"]} lg:font-bold lg:text-primary-900`]:
                           step.fromHeight <= scrollHeight &&
                           scrollHeight < step.toHeight,
                       },
                       " lg:ease-in lg:duration-300 lg:pl-3 flex flex-col w-full justify-center max-lg:text-lg"
                     )}
                   >
-                    <div className="max-lg:mb-3 max-lg:text-xl max-lg:font-semibold">
+                    <div
+                      className={
+                        "max-lg:mb-3 max-lg:text-xl max-lg:font-semibold"
+                      }
+                    >
                       {step.step}
                     </div>
                     {step.fromHeight <= scrollHeight &&
                       scrollHeight < step.toHeight && (
-                        <div className="text-sm font-normal max-lg:mb-3 max-lg:text-sm max-lg:font-light text-gray-400">
+                        <div
+                          className={`${fontSizes["heading-7"]} font-normal max-lg:mb-3 max-lg:font-light text-gray-400`}
+                        >
                           {step.description}
                         </div>
                       )}
@@ -127,7 +135,7 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                         className="h-auto min-w-[250px] border-2"
                       /> */}
                       <img
-                        className="h-auto min-w-[250px] border-2"
+                        className="h-auto min-w-[250px] rounded-lg border-2 border-primary-900"
                         alt=""
                         src={step.src}
                         width="100%"
@@ -156,7 +164,7 @@ const LooperSteps = ({ width }: LooperStepsProps) => {
                     className="h-auto min-w-[250px] border-2"
                   /> */}
                   <img
-                    className="h-auto min-w-[250px] border-2"
+                    className="h-auto min-w-[250px] rounded-lg border-2 border-primary-900"
                     alt=""
                     src={step.src}
                     width="100%"
