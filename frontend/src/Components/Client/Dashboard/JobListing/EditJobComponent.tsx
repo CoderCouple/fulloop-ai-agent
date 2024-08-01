@@ -7,6 +7,7 @@ import DropDownSelectComponent from "@src/Shared/DropDownSelectComponent/DropDow
 import InputComponent from "@src/Shared/InputComponent/InputComponent";
 import SkillsAndRequirementsComponent from "./SkillsAndRequirementsComponent/SkillsAndRequirementsComponent";
 import SaveCancelButtons from "@src/Shared/SaveCancelButtonsComponent/SaveCancelButtonsComponent";
+import { updateJobDetailsApi } from "../../api/API";
 
 interface EditJobComponentProps {
   job: JobDetails;
@@ -38,9 +39,17 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
     removeRequirement,
   } = useJobDetails(job);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     dispatch(updateJobDetails(editData));
     onSave();
+
+    try {
+      await updateJobDetailsApi(job.jobId, editData);
+      dispatch(updateJobDetails(editData));
+      onSave();
+    } catch (error) {
+      console.log("Error updating job details:", error)
+    }
   };
 
   const handleCancel = () => {
@@ -54,7 +63,7 @@ const EditJobComponent: React.FC<EditJobComponentProps> = ({
     <div className="flex flex-col">
       <TextAreaComponent
         label="Job Description"
-        name="jobSummary"
+        name="jobDescription"
         value={editData.jobDescription}
         onChange={handleInputChange}
         rows={8}

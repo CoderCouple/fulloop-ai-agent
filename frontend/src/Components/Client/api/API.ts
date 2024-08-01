@@ -8,8 +8,8 @@ import { JobDetails } from "../Store/jobSlice";
 import { CodingTabDataType } from "../CandidatePage/IndividualCandidateSummary";
 
 interface CodingInterviewConvsersationResponse {
-  result: CodingTabDataType,
-  statusCode: number
+  result: CodingTabDataType;
+  statusCode: number;
 }
 
 export const getCodingTabData = async (user_id: string) => {
@@ -442,12 +442,12 @@ export const getJobDetailsApi = async (
   }
 };
 
-          // POST A NEW JOB
-export interface JobPostResponse {
+// POST A NEW JOB
+export interface JobPostResponse {}
 
-}
-
-export const postJobDetails = async (jobDetails: JobDetails): Promise<JobPostResponse> => {
+export const postJobDetails = async (
+  jobDetails: JobDetails
+): Promise<JobPostResponse> => {
   const jobData = {
     clientId: jobDetails.clientId,
     title: jobDetails.title,
@@ -478,6 +478,57 @@ export const postJobDetails = async (jobDetails: JobDetails): Promise<JobPostRes
     return response.data;
   } catch (error: unknown) {
     console.error("Error saving job details:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error", error);
+    }
+    throw error;
+  }
+};
+
+// EDIT A JOB
+
+export interface JobUpdateResponse {
+  success: boolean;
+  message: string;
+}
+
+export const updateJobDetailsApi = async (
+  jobId: string,
+  jobDetails: Partial<JobDetails>
+): Promise<JobUpdateResponse> => {
+  const jobData = {
+    clientId: jobDetails.clientId,
+    title: jobDetails.title,
+    employmentType: jobDetails.employmentType,
+    workplaceType: jobDetails.workplaceType,
+    workLevel: jobDetails.workLevel,
+    role: jobDetails.role,
+    location: jobDetails.location,
+    yearsOfExperience: jobDetails.yearsOfExperience,
+    salary: jobDetails.salary,
+    additionalSkills: jobDetails.additionalSkills,
+    topSkillRequired: jobDetails.topSkillRequired,
+    jobDescription: jobDetails.jobDescription,
+    requirements: jobDetails.requirements,
+  };
+
+  const options = {
+    method: "PUT",
+    url: `${BACKEND_API_BASE_URL}/job/${jobId}`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: jobData,
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error: unknown) {
+    console.error("Error updating job details:", error);
     if (axios.isAxiosError(error)) {
       console.error("Axios error message:", error.message);
       console.error("Axios error response:", error.response);
