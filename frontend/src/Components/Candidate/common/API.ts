@@ -1,5 +1,5 @@
 import axios from "axios";
-import { BACKEND_API_BASE_URL } from "@src/Components/Client/api/API";
+import { BACKEND_URL } from "../Const";
 
 interface InterviewDetailsResponse {
   result: {
@@ -11,26 +11,39 @@ interface InterviewDetailsResponse {
   statusCode: number;
 }
 
-export const getCandidateId = async (code: string) => {
+export const getCandidateInterviewDetails = async (code: string) => {
   try {
     const response = await axios.get<InterviewDetailsResponse>(
-      `${BACKEND_API_BASE_URL}/interview/details?interviewCode=${code}`
+      `${BACKEND_URL}/interview/details?interviewCode=${code}`
     );
     if (response.data.statusCode !== 200) {
       throw new Error("get candidate id error");
     }
-    return response.data.result.candidateId;
+    return response.data.result;
   } catch (error) {
     throw new Error("get candidate id error");
   }
 };
 
-export const endCodingInterview = async (
+export const startInterviewApi = async (
   candidateId: string,
   interviewCode: string
 ) => {
   try {
-    await axios.put(`${BACKEND_API_BASE_URL}/interview/${interviewCode}/end`, {
+    return await axios.put(`${BACKEND_URL}/interview/${interviewCode}/start`, {
+      candidateId,
+    });
+  } catch (error) {
+    console.error("Start interview error");
+  }
+};
+
+export const endInterviewApi = async (
+  candidateId: string,
+  interviewCode: string
+) => {
+  try {
+    return await axios.put(`${BACKEND_URL}/interview/${interviewCode}/end`, {
       candidateId,
     });
   } catch (error) {

@@ -12,10 +12,12 @@ import { InterviewTypes, PATHS } from "@src/Shared/const";
 import { useDispatch } from "react-redux";
 import {
   setCandidateId,
+  setJobId,
   updateClerkUserInfo,
 } from "@src/store/features/userSlice";
 import {
   setInterviewCodeInSlice,
+  setInterviewStatus,
   setSessionId,
   updateInterviewType,
 } from "@src/store/features/sessionSlice";
@@ -27,11 +29,12 @@ import usePreptor from "../common/Preptor/Preptor2";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
 import { applyCode } from "@src/firebase/service/PromoService";
 import Button from "@src/Shared/Button/Button";
-import { getCandidateId } from "../common/API";
+import { getCandidateInterviewDetails, startInterviewApi } from "../common/API";
+import { INTERVIEW_STATUS } from "../Prescreen/Const";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
-  [InterviewTypes.MOCK_INTERVIEW]: "Coding",
+  [InterviewTypes.CODING]: "Coding",
 };
 
 const InterviewStart = () => {
@@ -44,11 +47,28 @@ const InterviewStart = () => {
   const navigate = useNavigate();
   const [interviewCode, setInterviewCode] = useState("");
   const { startInterview } = usePreptor();
-  const [codeValidateResp, setCodeValidateResp] = useState({
+  const [codingCodeValidateResp, setCodingCodeValidateResp] = useState({
     message: "",
-    isCodeValid: true,
+    isCodingCodeValid: false,
     isRun: false,
   });
+  const [preScreenCodeValidateResp, setIsPreScreenCodeValid] = useState({
+    message: "",
+    isPreScreenCodeValid: false,
+    isRun: false,
+  });
+  let currentCandidateId = useSelector(
+    (state: IRootState) => state.user.candidateId
+  );
+  let currentInterviewCode = useSelector(
+    (state: IRootState) => state.session.interviewCode
+  );
+  let currentInterviewStatus = useSelector(
+    (state: IRootState) => state.session.interviewStatus
+  );
+  let interviewType = useSelector(
+    (state: IRootState) => state.session.interviewType
+  );
   const { registerNewUser } = useFirebase();
   const [firstEffectDone, setFirstEffectDone] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
@@ -81,26 +101,37 @@ const InterviewStart = () => {
   }, [firstEffectDone]); // This runs when firstEffectDone or data changes
 
   const [loading, setLoading] = useState(false);
-  const isCodeInvalid = codeValidateResp.isRun
-    ? !codeValidateResp?.isCodeValid
+  const isCodingCodeInvalid = codingCodeValidateResp.isRun
+    ? !codingCodeValidateResp?.isCodingCodeValid
+    : true;
+  const isPreScreenCodeInvalid = preScreenCodeValidateResp.isRun
+    ? !preScreenCodeValidateResp?.isPreScreenCodeValid
     : true;
   //@ts-ignore
   const isButtonDisabled =
     (currentTab === InterviewTypes.SCREENING_INTERVIEW
-      ? isCodeInvalid || !user.user?.id
+      ? isCodingCodeInvalid || !user.user?.id
       : false) || !(language.id > 0);
 
   const onStartClick = async () => {
     setLoading(true);
-    let interviewType = InterviewTypes.SCREENING_INTERVIEW;
-    dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
+    // let interviewType = InterviewTypes.SCREENING_INTERVIEW;
+    // dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
     if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
       applyCode(interviewCode, user.user?.id);
     }
-    await startInterview(interviewType);
-    currentTab === InterviewTypes.SCREENING_INTERVIEW
-      ? navigate(PATHS.QUESTION)
-      : navigate(PATHS.HOME);
+    try {
+      if (currentTab === InterviewTypes.SCREENING_INTERVIEW) {
+        await startInterviewApi(currentCandidateId, currentInterviewCode);
+        navigate(PATHS.QUESTION);
+      } else {
+        await startInterview(interviewType);
+        await startInterviewApi(currentCandidateId, currentInterviewCode);
+        navigate(PATHS.HOME);
+      }
+    } catch (error) {
+      console.error("Error while starting the interview.");
+    }
 
     setLoading(false);
     const event = {
@@ -114,17 +145,61 @@ const InterviewStart = () => {
 
   const onClickVerifyCode = async () => {
     // const response = await validateCode(interviewCode);
-    // setCodeValidateResp({ ...response, isRun: true });
+    // setCodingCodeValidateResp({ ...response, isRun: true });
+    setIsPreScreenCodeValid({
+      message: "",
+      isPreScreenCodeValid: false,
+      isRun: false,
+    });
+    setCodingCodeValidateResp({
+      message: "",
+      isCodingCodeValid: false,
+      isRun: false,
+    });
     try {
-      const candidateId = await getCandidateId(interviewCode);
-      setCodeValidateResp({ message: "", isRun: true, isCodeValid: true });
-      dispatch(setCandidateId(candidateId));
+      const response = await getCandidateInterviewDetails(interviewCode);
+      dispatch(setCandidateId(response.candidateId));
+      dispatch(setJobId(response.jobId));
+      dispatch(setInterviewStatus(response.status));
       dispatch(setInterviewCodeInSlice(interviewCode));
+      if (response.interviewType === InterviewTypes.SCREENING_INTERVIEW) {
+        dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
+        interviewType = InterviewTypes.SCREENING_INTERVIEW;
+      } else if (response.interviewType === InterviewTypes.CODING) {
+        dispatch(updateInterviewType(InterviewTypes.CODING));
+        interviewType = InterviewTypes.CODING;
+      }
+      if (
+        currentTab === InterviewTypes.SCREENING_INTERVIEW &&
+        interviewType === InterviewTypes.SCREENING_INTERVIEW &&
+        currentInterviewStatus !== INTERVIEW_STATUS.INTERVIEW_ENDED
+      ) {
+        setIsPreScreenCodeValid({
+          message: "",
+          isRun: true,
+          isPreScreenCodeValid: true,
+        });
+      } else if (
+        currentTab === InterviewTypes.CODING &&
+        interviewType === InterviewTypes.CODING &&
+        currentInterviewStatus !== INTERVIEW_STATUS.INTERVIEW_ENDED
+      ) {
+        setCodingCodeValidateResp({
+          message: "",
+          isRun: true,
+          isCodingCodeValid: true,
+        });
+      }
     } catch (error) {
-      setCodeValidateResp({
+      setIsPreScreenCodeValid({
         isRun: true,
         message: "Code invalid",
-        isCodeValid: false,
+        isPreScreenCodeValid: false,
+      });
+      setCodingCodeValidateResp({
+        isRun: true,
+        message: "Code invalid",
+        isCodingCodeValid: false,
       });
     }
   };
@@ -166,34 +241,97 @@ const InterviewStart = () => {
                 title="Embedded youtube"
               />
             </div>
-            {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
-              <>
-                {/* <ul className="list-decimal mx-4 my-5 text-black-950 text-base">
-                  <li>Please use chrome for a better experience</li>
-                  <li>
-                    This is a 45 minute coding interview asking a Data Structure
-                    and Algorithm question
-                  </li>
-                  <li>
-                    Our AI Preptor Pi will conduct this interview. Feel free to
-                    interact with the Preptor and ask questions as needed.
-                  </li>
-                  <li>
-                    Make sure that all other tabs and browser windows are
-                    closed. COPYING or CHEATING is severely discouraged.
-                  </li>
-                  <li>
-                    Using any tools like chatGpt or any other AI tools or
-                    sources is banned. We calculate an integrity score and rate
-                    you according to that.
-                  </li>
-                </ul> */}
-              </>
-            )}
+            <div className="flex justify-end">
+              <div className="w-3/6">
+                {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
+                  <>
+                    <div className="mt-9 flex gap-4">
+                      <div className="relative mt-2 rounded-md flex w-full flex-col">
+                        <input
+                          type="email"
+                          name="email"
+                          className={clsx(
+                            "block w-full rounded-md outline-black-100 ring-black-100 ring-1 outline-2 border-0 px-1.5 py-1.5 pr-10",
+                            {
+                              "text-red-900 ring-red-300 ring-1 placeholder:text-red-300 focus:ring-1 focus:ring-inset focus:ring-red-500":
+                                isPreScreenCodeInvalid &&
+                                preScreenCodeValidateResp.isRun,
+                              "ring-1 ring-inset ring-green-400 placeholder:text-green-400 focus:ring-1 focus:ring-inset focus:ring-green-500":
+                                !isPreScreenCodeInvalid &&
+                                !!interviewCode &&
+                                preScreenCodeValidateResp.isRun,
+                            }
+                          )}
+                          placeholder="Enter your interview code"
+                          onChange={(e) => setInterviewCode(e.target.value)}
+                          value={interviewCode}
+                        />
+                        {isPreScreenCodeInvalid &&
+                          preScreenCodeValidateResp.isRun && (
+                            <div className="pointer-events-none absolute -top-10 inset-y-0 right-0 flex items-center pr-3 pb-7">
+                              <ExclamationCircleIcon
+                                className="h-5 w-5 text-red-500"
+                                aria-hidden="true"
+                              />
+                            </div>
+                          )}
+                        {!isPreScreenCodeInvalid &&
+                          !!interviewCode &&
+                          preScreenCodeValidateResp.isRun && (
+                            <div className="pointer-events-none absolute -top-10 inset-y-0 right-0 flex items-center pr-3 pb-7">
+                              <CheckCircleIcon className="h-5 w-5 text-green-400" />
+                            </div>
+                          )}
+
+                        <div
+                          className={clsx(
+                            "mt-2 text-sm  flex justify-start",
+                            isPreScreenCodeInvalid
+                              ? "text-red-600"
+                              : "text-green-600"
+                          )}
+                          id="email-error"
+                        >
+                          {preScreenCodeValidateResp.message}
+                        </div>
+                      </div>
+                      <div>
+                        <div>
+                          <Button
+                            title="Verify Code"
+                            className="h-9 w-40 mt-2 justify-center"
+                            onClick={onClickVerifyCode}
+                          />
+                        </div>
+                        <div className="ml-auto w-full mt-8">
+                          <button
+                            type="button"
+                            className="bg-main-color-900 gap-2 w-full inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
+                            disabled={
+                              !preScreenCodeValidateResp?.isPreScreenCodeValid
+                            }
+                            onClick={onStartClick}
+                          >
+                            {loading ? (
+                              <>
+                                <Spinner />
+                                Loading
+                              </>
+                            ) : (
+                              "Start Interview"
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <ChooseLanguage />
-              {currentTab === InterviewTypes.MOCK_INTERVIEW && (
+              {currentTab === InterviewTypes.CODING && (
                 <>
+                  <ChooseLanguage />
                   <div className="mt-9 flex gap-4">
                     <div className="relative mt-2 rounded-md flex w-full flex-col">
                       <input
@@ -203,29 +341,30 @@ const InterviewStart = () => {
                           "block w-full rounded-md outline-black-100 ring-black-100 ring-1 outline-2 border-0 px-1.5 py-1.5 pr-10",
                           {
                             "text-red-900 ring-red-300 ring-1 placeholder:text-red-300 focus:ring-1 focus:ring-inset focus:ring-red-500":
-                              isCodeInvalid && codeValidateResp.isRun,
+                              isCodingCodeInvalid &&
+                              codingCodeValidateResp.isRun,
                             "ring-1 ring-inset ring-green-400 placeholder:text-green-400 focus:ring-1 focus:ring-inset focus:ring-green-500":
-                              !isCodeInvalid &&
+                              !isCodingCodeInvalid &&
                               !!interviewCode &&
-                              codeValidateResp.isRun,
+                              codingCodeValidateResp.isRun,
                           }
                         )}
                         placeholder="Enter your interview code"
                         onChange={(e) => setInterviewCode(e.target.value)}
                         value={interviewCode}
                       />
-                      {isCodeInvalid && codeValidateResp.isRun && (
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-7">
+                      {isCodingCodeInvalid && codingCodeValidateResp.isRun && (
+                        <div className="pointer-events-none absolute -top-10 inset-y-0 right-0 flex items-center pr-3 pb-7">
                           <ExclamationCircleIcon
                             className="h-5 w-5 text-red-500"
                             aria-hidden="true"
                           />
                         </div>
                       )}
-                      {!isCodeInvalid &&
+                      {!isCodingCodeInvalid &&
                         !!interviewCode &&
-                        codeValidateResp.isRun && (
-                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 pb-7">
+                        codingCodeValidateResp.isRun && (
+                          <div className="pointer-events-none absolute -top-10 inset-y-0 right-0 flex items-center pr-3 pb-7">
                             <CheckCircleIcon className="h-5 w-5 text-green-400" />
                           </div>
                         )}
@@ -233,38 +372,44 @@ const InterviewStart = () => {
                       <div
                         className={clsx(
                           "mt-2 text-sm  flex justify-start",
-                          isCodeInvalid ? "text-red-600" : "text-green-600"
+                          isCodingCodeInvalid
+                            ? "text-red-600"
+                            : "text-green-600"
                         )}
                         id="email-error"
                       >
-                        {codeValidateResp.message}
+                        {codingCodeValidateResp.message}
                       </div>
                     </div>
-                    <Button
-                      title="Verify Code"
-                      className="h-8 w-40 mt-2 justify-center"
-                      onClick={onClickVerifyCode}
-                    />
+                    <div>
+                      <div>
+                        <Button
+                          title="Verify Code"
+                          className="h-9 w-40 mt-2 justify-center"
+                          onClick={onClickVerifyCode}
+                        />
+                      </div>
+                      <div className="ml-auto w-full mt-8">
+                        <button
+                          type="button"
+                          className="bg-main-color-900 gap-2 w-full inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
+                          disabled={!codingCodeValidateResp?.isCodingCodeValid}
+                          onClick={onStartClick}
+                        >
+                          {loading ? (
+                            <>
+                              <Spinner />
+                              Loading
+                            </>
+                          ) : (
+                            "Start Interview"
+                          )}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
-            </div>
-            <div className="flex justify-end gap-2 items-center mt-5 ">
-              <button
-                type="button"
-                className="bg-main-color-900 gap-2 inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
-                disabled={false}
-                onClick={onStartClick}
-              >
-                {loading ? (
-                  <>
-                    <Spinner />
-                    Loading
-                  </>
-                ) : (
-                  "Start Interview"
-                )}
-              </button>
             </div>
           </div>
         </div>

@@ -50,8 +50,8 @@ export const languagesMap = [
 ];
 
 export enum InterviewTypes {
-  MOCK_INTERVIEW = "MOCK INTERVIEW",
-  SCREENING_INTERVIEW = "PREPTO INTERN INTERVIEW",
+  CODING = "CODING",
+  SCREENING_INTERVIEW = "PRE_SCREENING_COLLAB",
 }
 
 export enum ENV_MODES {

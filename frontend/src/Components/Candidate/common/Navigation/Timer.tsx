@@ -18,7 +18,7 @@ const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
     (state: IRootState) => state.session.interviewType
   );
   const sessionId = useSelector((state: IRootState) => state.session.id);
-  const isMockInterview = interviewType === InterviewTypes.MOCK_INTERVIEW;
+  const isMockInterview = interviewType === InterviewTypes.CODING;
   const [pause, setPause] = useState(false);
   const [seconds, setSeconds] = useState(isMockInterview ? 0 : 2700);
   const HOURS = Math.floor(seconds / 3600);

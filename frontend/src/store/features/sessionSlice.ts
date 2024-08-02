@@ -36,6 +36,7 @@ export interface Language {
 interface SessionState extends State {
   id: string;
   interviewCode: string;
+  interviewStatus:string;
   interviewType: InterviewTypes | null;
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
@@ -55,6 +56,7 @@ interface SessionState extends State {
 const initialState: SessionState = {
   id: "",
   interviewCode: "",
+  interviewStatus:"",
   interviewType: null,
   stateName: "SessionState",
   userName: "",
@@ -104,6 +106,9 @@ export const sessionSlice = createSlice({
     },
     setInterviewMode: (state, action: PayloadAction<string>) => {
       state.interviewMode = action.payload;
+    },
+    setInterviewStatus: (state, action: PayloadAction<string>) => {
+      state.interviewStatus = action.payload;
     },
     setLanguage: (state, action: PayloadAction<Language>) => {
       state.language = action.payload;
@@ -197,6 +202,7 @@ export const {
   addMessage,
   updateInterviewType,
   setInterviewCodeInSlice,
+  setInterviewStatus,
   // More action creators here
 } = sessionSlice.actions;
 
