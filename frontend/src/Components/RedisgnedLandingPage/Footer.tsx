@@ -1,5 +1,7 @@
-import { SVGProps } from "react";
+import { SVGProps, useState } from "react";
 import ContactCard from "./ContactCard";
+import { saveClientEmailForDemo } from "./api/API";
+import SubmissionFeedbackView from "../Client/Common/SubmissionFeedbackView/SubmissionFeedbackView";
 
 const navigation = {
   product: [
@@ -52,6 +54,26 @@ const navigation = {
 };
 
 function FooterComponent() {
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleInputChange = (event: { target: { value: string } }) => {
+    setEmail(event.target.value);
+  };
+
+  const handleButtonClick = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (email) {
+      saveClientEmailForDemo(email);
+      setSubmitted(true);
+    }
+  };
+
+  const handleContactClick = () => {
+    window.location.href =
+      "mailto:support@prepto.com?subject=I%20want%20to%20know%20more.";
+  };
+
   return (
     <footer className="relative bg-black-950 flex justify-center">
       <div className="max-w-[85%]">
@@ -111,12 +133,22 @@ function FooterComponent() {
                   <ul role="list" className="mt-6 space-y-4">
                     {navigation.other.map((item) => (
                       <li key={item.name}>
-                        <a
-                          href={item.href}
-                          className="text-sm leading-6 text-gray-300 hover:text-white-50"
+                        {item.name === "Contact Us" ? (
+                          <a
+                          onClick={handleContactClick}
+                          className="text-sm leading-6 text-gray-300 hover:text-white-50 hover:cursor-pointer"
                         >
                           {item.name}
                         </a>
+                        ) : (
+                            <a
+                            href={item.href}
+                            className="text-sm leading-6 text-gray-300 hover:text-white-50"
+                          >
+                            {item.name}
+                          </a>
+                        )}
+                        
                       </li>
                     ))}
                   </ul>
@@ -130,28 +162,37 @@ function FooterComponent() {
               <p className="mt-2 text-sm leading-6 text-gray-300">
                 Contact us to get Looped in.
               </p>
-              <form className="mt-4 sm:flex sm:max-w-md">
-                <label htmlFor="email-address" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="email-address"
-                  name="email-address"
-                  type="email"
-                  required
-                  placeholder="Enter your email"
-                  autoComplete="email"
-                  className="w-full min-w-0 appearance-none rounded-md border-0 bg-white/5 px-3 py-1.5 text-base text-white shadow-sm ring-1 ring-inset ring-white/10 placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-indigo-500 sm:w-64 sm:text-sm sm:leading-6 xl:w-full"
-                />
-                <div className="mt-4 sm:ml-4 sm:mt-0 sm:flex-shrink-0">
-                  <button
-                    type="submit"
-                    className="flex w-full items-center justify-center rounded-md bg-primary-800 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-                  >
-                    Request Demo
-                  </button>
-                </div>
-              </form>
+              {submitted ? (
+                <SubmissionFeedbackView />
+              ) : (
+                <form
+                  className="mt-4 sm:flex sm:max-w-md"
+                  onSubmit={handleButtonClick}
+                >
+                  <label htmlFor="email-address" className="sr-only">
+                    Email address
+                  </label>
+                  <input
+                    id="email-address"
+                    name="email-address"
+                    type="email"
+                    value={email}
+                    onChange={handleInputChange}
+                    required
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    className="w-full min-w-0 appearance-none rounded-md border-0 bg-white/5 px-3 py-1.5 text-base text-white shadow-sm ring-1 ring-inset ring-white/10 placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-indigo-500 sm:w-64 sm:text-sm sm:leading-6 xl:w-full"
+                  />
+                  <div className="mt-4 sm:ml-4 sm:mt-0 sm:flex-shrink-0">
+                    <button
+                      type="submit"
+                      className="flex w-full items-center justify-center rounded-md bg-primary-800 px-3 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                    >
+                      Request Demo
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         </div>
