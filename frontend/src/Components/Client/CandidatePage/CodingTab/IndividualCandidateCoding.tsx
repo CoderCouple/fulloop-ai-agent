@@ -24,28 +24,50 @@ const IndividualCandidateCoding = ({
       )[0]?.evaluationScores.codingScores
   );
 
+  const codingFeedback = useSelector(
+    (state: B2BRootState) =>
+      state.candidateSummary.candidateSummaries.find(
+        (candidateSummary) =>
+          candidateSummary.candidateDetails.candidateId === selectedCandidateId
+      )?.evaluationFeedbacks.codingFeedback
+  );
+
   const CodingMetricsData = [
     {
       title: "Problem Solving",
       idealScore: 7,
       score: codingScores?.problemSolving ?? 0,
+      feedback: codingFeedback?.problemSolving ?? "",
     },
-    { title: "Coding", idealScore: 7, score: codingScores?.coding ?? 0 },
-    { title: "Debugging", idealScore: 6, score: codingScores?.debugging ?? 0 },
+    {
+      title: "Coding",
+      idealScore: 7,
+      score: codingScores?.coding ?? 0,
+      feedback: codingFeedback?.coding ?? "",
+    },
+    {
+      title: "Debugging",
+      idealScore: 6,
+      score: codingScores?.debugging ?? 0,
+      feedback: codingFeedback?.debugging ?? "",
+    },
     {
       title: "Optimization",
       idealScore: 7,
       score: codingScores?.optimization ?? 0,
+      feedback: codingFeedback?.optimization ?? "",
     },
     {
       title: "Communication",
       idealScore: 7,
       score: codingScores?.communication ?? 0,
+      feedback: codingFeedback?.communication ?? "",
     },
     {
       title: "Time Management",
       idealScore: 7,
       score: codingScores?.timeManagement ?? 0,
+      feedback: codingFeedback?.timeManagement ?? "",
     },
   ];
 
@@ -58,7 +80,7 @@ const IndividualCandidateCoding = ({
               title={metric.title}
               idealScore={metric.idealScore}
               score={metric.score}
-              feedback={""}
+              feedback={metric.feedback}
             />
           ))}
         </div>
