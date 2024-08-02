@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RadioGroup } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
+import PopupModal from "../Client/Common/Modal/PopupModal";
 
 const frequencies = [
   { value: "monthly", label: "Monthly", priceSuffix: "/month" },
@@ -61,6 +62,25 @@ const tiers = [
 function PricingCards() {
   const [frequency, setFrequency] = useState(frequencies[0]);
   const [selectedTier, setSelectedTier] = useState("tier-startup");
+
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const openModal = () => {
+    setIsModalOpen(true);
+    setSelectedTier("tier-startup");
+  };
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedTier("tier-startup");
+  };
+
+  const handleContactClick = () => {
+    window.location.href =
+      "mailto:support@prepto.com?subject=I%20want%20to%20know%20more.";
+  };
+
+  useEffect(() => {
+      setSelectedTier("tier-startup");
+  }, []);
 
   return (
     <div className="bg-white-50 py-24 sm:py-32">
@@ -141,18 +161,26 @@ function PricingCards() {
                     {frequency.priceSuffix}
                   </span>
                 </p>
-                <a
-                  href={tier.href}
-                  aria-describedby={tier.id}
-                  className={clsx(
+                {/* <div onClick={openModal}> */}
+
+                <button
+                  onClick={openModal}
+                  className={`${
                     selectedTier === tier.id
                       ? "bg-indigo-600 text-white-50 shadow-sm hover:bg-indigo-500"
-                      : "bg-white text-indigo-600 ring-1 ring-inset ring-indigo-200 hover:ring-indigo-300",
-                    "mt-6 block rounded-md px-3 py-2 text-center text-sm font-semibold leading-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                  )}
+                      : "bg-white text-indigo-600 ring-1 ring-inset ring-indigo-200 hover:ring-indigo-300"
+                  } w-full mt-6 block rounded-md px-3 py-2 text-center text-sm font-semibold leading-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`}
                 >
-                  Buy plan
-                </a>
+                  Request Pricing
+                </button>
+
+                <PopupModal
+                  isOpen={isModalOpen}
+                  onClose={closeModal}
+                  title="Request Pricing"
+                />
+                {/* </div> */}
+
                 <ul
                   role="list"
                   className="mt-8 space-y-3 text-sm leading-6 text-gray-600 xl:mt-10"
@@ -178,7 +206,10 @@ function PricingCards() {
             <h3 className="text-2xl font-bold text-gray-900 mb-4 flex justify-start mr-auto">
               Start your journey into the Loop. Now.
             </h3>
-            <button className="bg-indigo-600 text-white-50 py-2 px-4 rounded font-semibold hover:bg-indigo-500">
+            <button
+              onClick={handleContactClick}
+              className="bg-indigo-600 text-white-50 py-2 px-4 rounded font-semibold hover:bg-indigo-500"
+            >
               Contact Us
             </button>
           </div>

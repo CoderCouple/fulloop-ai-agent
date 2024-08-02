@@ -22,7 +22,7 @@ const DemoBookingForm = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 flex items-center border-2 border-gray-500 shadow-md rounded-full z-10">
+    <div className="lg:hidden fixed bottom-5 right-5 flex items-center border-2 border-gray-500 shadow-md rounded-full z-10">
       {submitted ? (
         <div className="flex items-center bg-white-50 p-4 rounded-full shadow-md">
           <div className="bg-green-500 text-white-50 p-3 rounded-full flex-shrink-0">

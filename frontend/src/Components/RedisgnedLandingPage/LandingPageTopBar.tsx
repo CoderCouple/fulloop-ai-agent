@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
@@ -10,6 +10,7 @@ import {
   ChevronDownIcon,
 } from "@heroicons/react/20/solid";
 import { fontSizes } from "@src/Shared/fontSizes";
+import PopupModal from "../Client/Common/Modal/PopupModal";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -42,6 +43,10 @@ const LandingPageTopBar = ({
       navigate(to);
     }
   };
+
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -160,8 +165,14 @@ const LandingPageTopBar = ({
                       </a>
                     )
                   )}
+                
                 </div>
-                <div className="hidden md:flex justify-end">
+                <div className="hidden md:flex justify-end gap-4">
+                <div className="">
+                  <Button title="Request Demo" className="hidden lg:flex" onClick={openModal}/>
+                </div>
+                <PopupModal isOpen={isModalOpen} onClose={closeModal} title="Request Demo" />
+
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
                       <Button
