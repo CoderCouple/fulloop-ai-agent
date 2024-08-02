@@ -15,9 +15,9 @@ const SignInChoice = () => {
   return (
     <div className="flex flex-col items-center justify-center h-screen">
       <div className="p-28 bg-white-50 rounded-xl flex flex-col justify-center items-center">
-        <img src="/assets/prepto_logo.svg" alt="" className="w-1/3 my-10" />
+        <img src="/assets/fulloop.png" alt="" className="w-1/3 my-10" />
         <h1 className="mb-14 text-3xl">Sign In As</h1>
-        <div className="flex space-x-8">
+        <div className="flex gap-8 justify-center flex-col sm:flex-row items-center">
           {/* <button
           onClick={() => navigate("/user-sign-in")}
           className="px-4 py-2 bg-blue-500 text-white rounded"
@@ -26,12 +26,12 @@ const SignInChoice = () => {
           </button> */}
           <div
             onClick={() => handleUserChoice("candidate")}
-            className="mx-4 flex flex-col items-center justify-center px-12 py-24 bg-primary-500 text-white-50 rounded-lg shadow-md hover:bg-primary-700 cursor-pointer transition duration-300"
+            className="sm:mx-4 mx-0 flex flex-col items-center justify-center px-16 sm:px-12 py-24 bg-primary-500 text-white-50 rounded-lg shadow-md hover:bg-primary-700 cursor-pointer transition duration-300"
           >
             {/* <div className="text-4xl mb-2">
               <i className="fas fa-user-graduate"></i>
             </div> */}
-            <div className="text-lg font-semibold">
+            <div className="text-lg font-semibold text-center">
               I am a <span className="font-bold">Candidate</span>
             </div>
           </div>
@@ -43,7 +43,7 @@ const SignInChoice = () => {
             {/* <div className="text-4xl mb-2">
               <i className="fas fa-briefcase"></i>
             </div> */}
-            <div className="text-lg font-semibold">
+            <div className="text-lg font-semibold text-center">
               I am a <span className="font-bold">Client</span>
             </div>
           </div>
