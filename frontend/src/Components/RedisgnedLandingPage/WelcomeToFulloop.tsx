@@ -37,7 +37,7 @@ const WelcomeToFulloop: React.FC = () => {
     },
     {
       imageUrl: "assets/Loopers/LooperCherry.png",
-      iconUrl: "",
+      iconUrl: "assets/SystemDesignIcon.png",
       looperName: "Cherry",
       looperRole: "System Design Looper",
       topLabel: "System Architecture",
@@ -55,7 +55,7 @@ const WelcomeToFulloop: React.FC = () => {
               <span className="text-primary-900 font-poppins font-semibold">
                 Loopers:
               </span>{" "}
-              Tech Interviewers by AI
+              AI Interviewers For Tech 
             </p>
           </div>
           <div className="bg-white-50 w-2/3">
