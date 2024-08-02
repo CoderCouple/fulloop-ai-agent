@@ -11,13 +11,10 @@ import Button from "@src/Shared/Button/Button";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
 import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
 import { AiAvatarNames } from "@src/Shared/const";
-
+import { endInterviewApi } from "../../common/API";
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
 }
-
-const candidateId = "user_2eqSTiMbspYFCPaXOVlZypErEgQ";
-const jobId = "job_3";
 
 const preScreenQuestion = [{ question: "", questionId: "" }];
 
@@ -28,6 +25,16 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   useEffect(() => {
     nextQuestion();
   }, []);
+
+  const interviewCode = useSelector(
+    (state: IRootState) => state.session.interviewCode
+  );
+
+  const candidateId = useSelector(
+    (state: IRootState) => state.user.candidateId
+  );
+
+  const jobId = useSelector((state: IRootState) => state.user.jobId);
 
   const [answer, setAnswerChange] = useState("");
   const [microphoneActive, setMicrophoneActive] = useState(false);
@@ -194,8 +201,13 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     }
   };
 
-  const onExitInterview = () => {
-    setPage(STEP.END_PAGE);
+  const onExitInterview = async () => {
+    try {
+      await endInterviewApi(candidateId, interviewCode);
+      setPage(STEP.END_PAGE);
+    } catch (error) {
+      console.error("Error while ending the interview");
+    }
   };
 
   // For follow-up question answers pass questionId and question.

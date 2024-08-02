@@ -10,6 +10,7 @@ interface UserStats {
 interface User extends State {
   id: string;
   candidateId: string;
+  jobId: string;
   name: string;
   email: string;
   phoneNo: string;
@@ -24,6 +25,7 @@ interface User extends State {
 const initialState: User = {
   id: "",
   candidateId: "",
+  jobId: "",
   name: "",
   email: "",
   phoneNo: "",
@@ -77,10 +79,18 @@ export const userSlice = createSlice({
     setCandidateId: (state, action: PayloadAction<string>) => {
       state.candidateId = action.payload;
     },
+    setJobId: (state, action: PayloadAction<string>) => {
+      state.jobId = action.payload;
+    },
     // Additional reducers for updating specific user attributes can be added here
   },
 });
 
-export const { updateUser, setUserId, updateClerkUserInfo, setCandidateId } =
-  userSlice.actions;
+export const {
+  updateUser,
+  setUserId,
+  updateClerkUserInfo,
+  setCandidateId,
+  setJobId,
+} = userSlice.actions;
 export default userSlice.reducer;

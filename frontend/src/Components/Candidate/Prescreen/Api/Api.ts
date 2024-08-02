@@ -23,7 +23,7 @@ export const postAnswer = async (
 ): Promise<postAnswerResponse> => {
   const options = {
     method: "POST",
-    url: `${BACKEND_URL}/v1/question/answer`,
+    url: `${BACKEND_URL}/question/answer`,
     headers: {
       "Content-Type": CONTENT_TYPE,
     },
@@ -62,7 +62,7 @@ export const getQuestionsApi = async (
     // );
     // COMMENT FOLLOWING BEFORE COMMIT
     const response = await axios.get(
-      `${BACKEND_URL}/v1/question/preScreenQuestions`,
+      `${BACKEND_URL}/question/preScreenQuestions`,
       { params: { candidateId, jobId } }
     );
     return response;

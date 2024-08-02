@@ -11,8 +11,8 @@ import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
 import clsx from "clsx";
-import { endCodingInterview } from "../API";
 import { IRootState } from "@src/store/store";
+import { endInterviewApi } from "../API";
 
 const MODE = import.meta.env.VITE_MODE || "";
 
@@ -23,7 +23,7 @@ const TopBar = () => {
     (state: IRootState) => state.session.interviewCode
   );
   const candidateId = useSelector(
-    (state: IRootState) => state.session.interviewCode
+    (state: IRootState) => state.user.candidateId
   );
   const dispatch = useDispatch();
   const { signOut } = useAuth();
@@ -36,7 +36,7 @@ const TopBar = () => {
     exitInterview();
     dispatch(setTotalTime());
     endSession();
-    endCodingInterview(candidateId, interviewCode);
+    endInterviewApi(candidateId, interviewCode);
     //saveState("onClickExitInterview - TopBar");
     setShowExitModal(true);
   };
