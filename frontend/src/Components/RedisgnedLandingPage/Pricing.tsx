@@ -6,54 +6,59 @@ import PopupModal from "../Client/Common/Modal/PopupModal";
 
 const frequencies = [
   { value: "monthly", label: "Monthly", priceSuffix: "/month" },
-  { value: "annually", label: "Annually", priceSuffix: "/year" },
+  { value: "annually", label: "Annually", priceSuffix: "/month" },
 ];
 const tiers = [
   {
-    name: "Freelancer",
-    id: "tier-freelancer",
+    name: "Basic",
+    id: "tier-basic",
     href: "#",
-    price: { monthly: "$15", annually: "$144" },
-    description: "The essentials to provide your best work for clients.",
+    originalPrice: { monthly: "$250", annually: "$250" },
+    price: { monthly: "$99", annually: "$89" },
+    description: "",
+    billDescription: "Billed annually",
     features: [
-      "5 products",
-      "Up to 1,000 subscribers",
-      "Basic analytics",
-      "48-hour support response time",
-      "Option 5",
-      "Option 6",
+      "60 free interviews",
+      "$25 / interview (after free limit)",
+      "Trained on 500+ questions",
+      "AI generated questions",
+      "Basic Candidate Report",
+      "Webcam & Microphone recording",
     ],
     mostPopular: false,
   },
   {
-    name: "Startup",
-    id: "tier-startup",
+    name: "Standard",
+    id: "tier-standard",
     href: "#",
-    price: { monthly: "$30", annually: "$288" },
-    description: "A plan that scales with your rapidly growing business.",
+    originalPrice: { monthly: "$2499", annually: "$2499" },
+    price: { monthly: "$999", annually: "$899" },
+    description: "",
+    billDescription: "Billed annually",
     features: [
-      "25 products",
-      "Up to 10,000 subscribers",
-      "Advanced analytics",
-      "24-hour support response time",
-      "Marketing automations",
-      "Option 6",
+      "600 free interviews",
+      "$20 / interview (after free limit)",
+      "Trained on 500+ questions",
+      "AI generated questions",
+      "Basic Candidate Report",
+      "Webcam & Microphone recording",
     ],
     mostPopular: true,
   },
   {
-    name: "Enterprise",
-    id: "tier-enterprise",
+    name: "Custom",
+    id: "tier-custom",
     href: "#",
-    price: { monthly: "$60", annually: "$576" },
-    description: "Dedicated support and infrastructure for your company.",
+    // orignalPrice: { monthly: "$60", annually: "$576" },
+    // price: { monthly: "$60", annually: "$576" },
+    description: "Contact sales team for dedicated support to your company",
+    billDescription: "Billed annually",
     features: [
-      "Unlimited products",
-      "Unlimited subscribers",
-      "Advanced analytics",
-      "1-hour, dedicated support response time",
-      "Marketing automations",
-      "Custom reporting tools",
+      "Trained on 3000+ questions",
+      "4 difficulty level questions",
+      "AI + Custom questions",
+      "Detailed Candidate Report",
+      "Advanced Cheating Detection",
     ],
     mostPopular: false,
   },
@@ -61,16 +66,14 @@ const tiers = [
 
 function PricingCards() {
   const [frequency, setFrequency] = useState(frequencies[0]);
-  const [selectedTier, setSelectedTier] = useState("tier-startup");
+  const [selectedTier, setSelectedTier] = useState("tier-standard");
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const openModal = () => {
     setIsModalOpen(true);
-    setSelectedTier("tier-startup");
   };
   const closeModal = () => {
     setIsModalOpen(false);
-    setSelectedTier("tier-startup");
   };
 
   const handleContactClick = () => {
@@ -79,8 +82,8 @@ function PricingCards() {
   };
 
   useEffect(() => {
-      setSelectedTier("tier-startup");
-  }, []);
+    setSelectedTier("tier-standard");
+  }, [isModalOpen]);
 
   return (
     <div className="bg-white-50 py-24 sm:py-32">
@@ -123,80 +126,109 @@ function PricingCards() {
         </div>
         <div className="isolate mx-auto mt-10 grid max-w-md grid-cols-1 gap-8 lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {tiers.map((tier) => (
-            <button
+            <div
               key={tier.id}
               onClick={() => setSelectedTier(tier.id)}
               className={clsx(
                 selectedTier === tier.id
                   ? "ring-2 ring-indigo-600"
                   : "ring-1 ring-black-400",
-                "rounded-3xl p-8 xl:p-10 text-left"
+                "rounded-3xl p-8 xl:p-10 text-left flex flex-col justify-between cursor-pointer"
               )}
             >
-              <div className="flex items-center justify-between gap-x-4">
-                <h3
-                  id={tier.id}
-                  className={clsx(
-                    tier.mostPopular ? "text-indigo-600" : "text-gray-900",
-                    "text-lg font-semibold leading-8"
-                  )}
-                >
-                  {tier.name}
-                </h3>
-                {tier.mostPopular ? (
-                  <p className="rounded-full bg-indigo-600/10 px-2.5 py-1 text-xs font-semibold leading-5 text-indigo-600">
-                    Most popular
+              <div className="flex flex-col justify-center">
+                <div className="flex items-center justify-between gap-x-4">
+                  <h3
+                    id={tier.id}
+                    className={clsx(
+                      tier.mostPopular ? "text-indigo-600" : "text-gray-900",
+                      "text-lg font-semibold leading-8"
+                    )}
+                  >
+                    {tier.name}
+                  </h3>
+                  {tier.mostPopular ? (
+                    <p className="rounded-full bg-indigo-600/10 px-2.5 py-1 text-xs font-semibold leading-5 text-indigo-600">
+                      Most popular
+                    </p>
+                  ) : null}
+                </div>
+                <div className="">
+                  <p
+                    className={`"text-sm leading-6 text-gray-600" ${
+                      tier.id === "tier-custom" &&
+                      frequency.value === "annually"
+                        ? "text-lg mt-10"
+                        : "text-lg mt-5"
+                    }`}
+                  >
+                    {tier.description}
                   </p>
-                ) : null}
+                  {tier.id !== "tier-custom" && (
+                    <p className="mt-2 flex items-baseline gap-x-1">
+                      <span className="text-lg font-semibold leading-6 text-gray-600 line-through">
+                        {
+                          tier.originalPrice?.[
+                            frequency.value as "monthly" | "annually"
+                          ]
+                        }
+                      </span>
+                      <span className="text-4xl font-bold tracking-tight text-gray-900">
+                        {
+                          tier.price?.[
+                            frequency.value as "monthly" | "annually"
+                          ]
+                        }
+                      </span>
+                      {tier.price && (
+                        <span className="text-sm font-semibold leading-6 text-gray-600">
+                          {frequency.priceSuffix}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                  {tier.id !== "tier-custom" &&
+                    frequency.value === "annually" && (
+                      <p className="">{tier.billDescription}</p>
+                    )}
+                </div>
+                {tier.features.length > 0 && (
+                  <ul
+                    role="list"
+                    className="mt-8 space-y-3 text-sm leading-6 text-gray-600 xl:mt-10"
+                  >
+                    {tier.features.map((feature, index) => (
+                      <li key={feature} className="flex gap-x-3">
+                        <CheckIcon
+                          aria-hidden="true"
+                          className="h-6 w-5 flex-none text-indigo-600"
+                        />
+                        {feature}
+                        {tier.id !== "tier-custom" &&
+                          index === 0 &&
+                          frequency.value === "annually" && <span className="-ml-2">(no monthly limit)</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <div className="mt-4">
-                <p className="text-sm leading-6 text-gray-600">
-                  {tier.description}
-                </p>
-                <p className="mt-6 flex items-baseline gap-x-1">
-                  <span className="text-4xl font-bold tracking-tight text-gray-900">
-                    {tier.price[frequency.value as "monthly" | "annually"]}
-                  </span>
-                  <span className="text-sm font-semibold leading-6 text-gray-600">
-                    {frequency.priceSuffix}
-                  </span>
-                </p>
-                {/* <div onClick={openModal}> */}
-
-                <button
-                  onClick={openModal}
-                  className={`${
-                    selectedTier === tier.id
-                      ? "bg-indigo-600 text-white-50 shadow-sm hover:bg-indigo-500"
-                      : "bg-white text-indigo-600 ring-1 ring-inset ring-indigo-200 hover:ring-indigo-300"
-                  } w-full mt-6 block rounded-md px-3 py-2 text-center text-sm font-semibold leading-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600`}
-                >
-                  Request Pricing
-                </button>
-
-                <PopupModal
-                  isOpen={isModalOpen}
-                  onClose={closeModal}
-                  title="Request Pricing"
-                />
-                {/* </div> */}
-
-                <ul
-                  role="list"
-                  className="mt-8 space-y-3 text-sm leading-6 text-gray-600 xl:mt-10"
-                >
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex gap-x-3">
-                      <CheckIcon
-                        aria-hidden="true"
-                        className="h-6 w-5 flex-none text-indigo-600"
-                      />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </button>
+              <button
+                onClick={openModal}
+                className={clsx(
+                  selectedTier === tier.id
+                    ? "bg-indigo-600 text-white-50 shadow-sm hover:bg-indigo-500"
+                    : "bg-white text-indigo-600 ring-1 ring-inset ring-indigo-200 hover:ring-indigo-300",
+                  "w-full mt-6 block rounded-md px-3 py-2 text-center text-sm font-semibold leading-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                )}
+              >
+                {tier.id === "tier-custom" ? "Schedule a call" : "Request Pricing"}
+              </button>
+              <PopupModal
+                title="Contact Sales Team"
+                isOpen={isModalOpen}
+                onClose={closeModal}
+              />
+            </div>
           ))}
         </div>
       </div>
