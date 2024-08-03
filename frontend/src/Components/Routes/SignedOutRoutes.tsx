@@ -5,6 +5,7 @@ import SignInChoice from "./SignInChoice/SignInChoice";
 import RedesignedLandingPage from "../RedisgnedLandingPage/RedesignedLandingPage";
 import PricingPage from "../RedisgnedLandingPage/PricingPage";
 import { ENV_MODES } from "@src/Shared/const";
+import CandidateApplicationForm from "../CandidateApplication/Pages/candidateApplicationForm";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -20,6 +21,10 @@ const SignedOutRoutes = () => {
         />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="sign-in-choice" element={<SignInChoice />} />
+        <Route
+          path="candidate-application"
+          element={<CandidateApplicationForm />}
+        />
         <Route
           path="sign-in"
           element={
