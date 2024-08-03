@@ -3,10 +3,13 @@ import { MapPinIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { JobDetails } from "../../Store/jobSlice";
 import { useNavigate } from "react-router-dom";
-import { PATHS } from "@src/Shared/const";
+import { EllipsisMenuOptions, PATHS } from "@src/Shared/const";
 import EllipsisMenu from "@src/Shared/EllipsisMenu/EllipsisMenu";
 import EditJobComponent from "./EditJobComponent";
 import { getEmploymentType } from "../utils";
+import { getDomainUrl } from "@src/Shared/Utils";
+import PopupModal from "../../Common/Modal/PopupModal";
+import JobApplicationLink from "../../Common/JobApplicationLink/JobApplicationLink";
 
 interface JobDetailComponentProps {
   job: JobDetails;
@@ -38,6 +41,18 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
     setIsEditing(false);
   };
 
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
+  const [jobLink, setJobLink] = useState("");
+
+  const generateJobApplicationLink = (jobId: string) => {
+    const url = getDomainUrl();
+    const link = url + `/candidate-application?jobId=${jobId}`;
+    setJobLink(link);
+    openModal();
+  };
+
   return (
     <div className="flex-1 p-4 bg-white-50 h-screen border rounded-lg mt-8 ml-4 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
       <div>
@@ -52,7 +67,15 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
                 />
               </div>
             )}
-            <EllipsisMenu options={[{ text: "Resume Bulk Upload" }]} />
+            <EllipsisMenu
+              options={[
+                { text: EllipsisMenuOptions.RESUME_BULK_UPLOAD },
+                {
+                  text: EllipsisMenuOptions.JOB_APPLICATION_LINK,
+                  onClickFunction: () => generateJobApplicationLink(job.jobId),
+                },
+              ]}
+            />
           </div>
         </div>
         {(job.location.city || job.location.state || job.location.country) && (
@@ -147,6 +170,13 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
           </div>
         )}
       </div>
+      <PopupModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        title="Job Application Link"
+      >
+        <JobApplicationLink link={jobLink} />
+      </PopupModal>
     </div>
   );
 };

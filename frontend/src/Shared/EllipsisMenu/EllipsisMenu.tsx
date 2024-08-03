@@ -4,9 +4,11 @@ import FileUpload from "@src/Components/Client/Dashboard/JobListing/FileUpload";
 import { addJobAppliedCount } from "@src/Components/Client/Store/jobSlice";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { EllipsisMenuOptions } from "../const";
 
 interface MenuOption {
   text: string;
+  onClickFunction?: () => void;
 }
 
 interface EllipsisMenuProps {
@@ -20,7 +22,7 @@ const EllipsisMenu: React.FC<EllipsisMenuProps> = ({ options }) => {
   );
 
   const updateJobAppliedCount = (count: number) => {
-    dispatch(addJobAppliedCount({jobId: selectedJobId, addCount: count}))
+    dispatch(addJobAppliedCount({ jobId: selectedJobId, addCount: count }));
   };
 
   const {
@@ -30,7 +32,7 @@ const EllipsisMenu: React.FC<EllipsisMenuProps> = ({ options }) => {
     bulkUploadFileId,
     dropdownRef,
     fileInputRef,
-    handleFileUploadClick
+    handleFileUploadClick,
   } = FileUpload(updateJobAppliedCount);
 
   return (
@@ -43,17 +45,29 @@ const EllipsisMenu: React.FC<EllipsisMenuProps> = ({ options }) => {
       {bulkUploadFileId === selectedJobId && isOpen && (
         <div className="absolute bg-white-50 shadow-lg rounded-lg mt-2 right-0 text-black-950 z-10 w-44 border border-black-800">
           {options.map((option, index) => (
-            <div
-              key={index}
-              className="cursor-pointer hover:bg-gray-100 p-2"
-              onClick={() => {
-                
-                toggleBulkUploadDropdown; // Close the dropdown after click
-              }}
-            >
-              <div onClick={handleFileUploadClick}>
-                {option.text}
-              </div>
+            <div className="">
+              {option.text == EllipsisMenuOptions.RESUME_BULK_UPLOAD && (
+                <div
+                  key={index}
+                  className="cursor-pointer hover:bg-gray-100 hover:rounded-lg p-2"
+                  onClick={() => {
+                    toggleBulkUploadDropdown; // Close the dropdown after click
+                  }}
+                >
+                  <div onClick={handleFileUploadClick}>{option.text}</div>
+                </div>
+              )}
+              {option.text == EllipsisMenuOptions.JOB_APPLICATION_LINK && (
+                <div
+                  key={index}
+                  className="cursor-pointer border-t hover:bg-gray-100 hover:rounded-lg p-2"
+                  onClick={() => {
+                    toggleBulkUploadDropdown; // Close the dropdown after click
+                  }}
+                >
+                  <div onClick={option.onClickFunction}>{option.text}</div>
+                </div>
+              )}
             </div>
           ))}
         </div>

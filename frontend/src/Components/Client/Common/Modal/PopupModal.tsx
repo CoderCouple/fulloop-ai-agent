@@ -1,29 +1,19 @@
-import { saveClientEmailForDemo } from "@src/Components/RedisgnedLandingPage/api/API";
-import React, { useState } from "react";
-import SubmissionFeedbackView from "../SubmissionFeedbackView/SubmissionFeedbackView";
+import React from "react";
 
 interface PopupModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  children: React.ReactNode;
 }
 
-const PopupModal: React.FC<PopupModalProps> = ({ isOpen, onClose, title }) => {
+const PopupModal: React.FC<PopupModalProps> = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+}) => {
   if (!isOpen) return null;
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleInputChange = (event: { target: { value: string } }) => {
-    setEmail(event.target.value);
-  };
-
-  const handleButtonClick = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (email) {
-      saveClientEmailForDemo(email);
-      setSubmitted(true);
-    }
-  };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-gray-700 bg-opacity-50">
@@ -35,7 +25,7 @@ const PopupModal: React.FC<PopupModalProps> = ({ isOpen, onClose, title }) => {
           <button
             onClick={onClose}
             type="button"
-            className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white-50 transition-all duration-300"
+            className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white transition-all duration-300"
           >
             <svg
               className="w-3 h-3"
@@ -55,38 +45,7 @@ const PopupModal: React.FC<PopupModalProps> = ({ isOpen, onClose, title }) => {
             <span className="sr-only">Close modal</span>
           </button>
         </div>
-        <div className="p-4">
-          {submitted ? (
-            <SubmissionFeedbackView popupModal/>
-          ) : (
-            <form className="space-y-4" onSubmit={handleButtonClick}>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                >
-                  Your email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  id="email"
-                  value={email}
-                  onChange={handleInputChange}
-                  className="bg-gray-50 border outline-none border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white-50"
-                  placeholder="name@company.com"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full text-white-50 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all duration-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-              >
-                Submit
-              </button>
-            </form>
-          )}
-        </div>
+        <div className="p-4">{children}</div>
       </div>
     </div>
   );

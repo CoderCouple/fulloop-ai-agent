@@ -84,3 +84,8 @@ export const aiAvatars = [
     voice: AiVoices.NOVA,
   },
 ];
+
+export enum EllipsisMenuOptions {
+  RESUME_BULK_UPLOAD = "Resume Bulk Upload",
+  JOB_APPLICATION_LINK = "Job Application Link",
+}
