@@ -11,6 +11,7 @@ import {
 } from "@heroicons/react/20/solid";
 import { fontSizes } from "@src/Shared/fontSizes";
 import PopupModal from "../Client/Common/Modal/PopupModal";
+import EmailSubmissionForm from "../Client/Common/EmailSubmissionForm/EmailSubmissionForm";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -165,14 +166,22 @@ const LandingPageTopBar = ({
                       </a>
                     )
                   )}
-                
                 </div>
                 <div className="hidden md:flex justify-end gap-4">
-                <div className="">
-                  <Button title="Request Demo" className="hidden lg:flex" onClick={openModal}/>
-                </div>
-                <PopupModal isOpen={isModalOpen} onClose={closeModal} title="Request Demo" />
-
+                  <div className="">
+                    <Button
+                      title="Request Demo"
+                      className="hidden lg:flex"
+                      onClick={openModal}
+                    />
+                  </div>
+                  <PopupModal
+                    isOpen={isModalOpen}
+                    onClose={closeModal}
+                    title="Request Demo"
+                  >
+                    <EmailSubmissionForm />
+                  </PopupModal>
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
                       <Button

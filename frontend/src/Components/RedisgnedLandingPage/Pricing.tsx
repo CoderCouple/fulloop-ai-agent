@@ -3,6 +3,7 @@ import { RadioGroup } from "@headlessui/react";
 import { CheckIcon } from "@heroicons/react/20/solid";
 import clsx from "clsx";
 import PopupModal from "../Client/Common/Modal/PopupModal";
+import EmailSubmissionForm from "../Client/Common/EmailSubmissionForm/EmailSubmissionForm";
 
 const frequencies = [
   { value: "monthly", label: "Monthly", priceSuffix: "/month" },
@@ -206,7 +207,9 @@ function PricingCards() {
                         {feature}
                         {tier.id !== "tier-custom" &&
                           index === 0 &&
-                          frequency.value === "annually" && <span className="-ml-2">(no monthly limit)</span>}
+                          frequency.value === "annually" && (
+                            <span className="-ml-2">(no monthly limit)</span>
+                          )}
                       </li>
                     ))}
                   </ul>
@@ -221,13 +224,17 @@ function PricingCards() {
                   "w-full mt-6 block rounded-md px-3 py-2 text-center text-sm font-semibold leading-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                 )}
               >
-                {tier.id === "tier-custom" ? "Schedule a call" : "Request Pricing"}
+                {tier.id === "tier-custom"
+                  ? "Schedule a call"
+                  : "Request Pricing"}
               </button>
               <PopupModal
-                title="Contact Sales Team"
                 isOpen={isModalOpen}
                 onClose={closeModal}
-              />
+                title="Request Demo"
+              >
+                <EmailSubmissionForm />
+              </PopupModal>
             </div>
           ))}
         </div>
