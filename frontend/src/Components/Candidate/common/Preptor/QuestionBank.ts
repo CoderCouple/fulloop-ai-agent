@@ -1,7 +1,32 @@
-import {Question, QuestionBank} from "./QuestionBankTools";
+export class Question {
+    public name: string;
+    public warmup: string[];
+    public warmupAnswers: string[];
+    public question: string;
+    public starterCode: string;
+    public example: string;
+    public answer: string;
+    public followup: string;
+    public difficulty: string;
+    public testcases: string;
+    public testcaseAnswers: string;
 
+    constructor (){
+        this.name = "";
+        this.warmup = [];
+        this.warmupAnswers = [];
+        this.question = "";
+        this.starterCode = "";
+        this.example = "";
+        this.answer = "";
+        this.followup = "";
+        this.difficulty = "";
+        this.testcases = "";
+        this.testcaseAnswers = "";
+    }
+}
 
-let QB = new QuestionBank();
+let QUESTIONS: Question[] = [];
 let q = new Question();
 
 q.name = "Merge Interval Into Array";
@@ -46,7 +71,7 @@ q.testcaseAnswers = `["[[1, 5], [6, 9]]", "[[1, 2], [3, 10], [12, 16]]", "[[1, 5
 q.followup = "How do I make this O(n) runtime and O(1) space?";
 
 
-QB.questions.push(q);
+QUESTIONS.push(q);
 
 //------------------------------------
 q = new Question();
@@ -107,7 +132,7 @@ Input String = 78",
 Input String = 456"]`;
 q.testcaseAnswers = `["["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]", "["pt", "pu", "pv", "qt", "qu", "qv", "rt", "ru", "rv", "st", "su", "sv"]", "["gjm", "gjn", "gjo", "gkm", "gkn", "gko", "glm", "gln", "glo", "hjm", "hjn", "hjo", "hkm", "hkn", "hko", "hlm", "hln", "hlo", "ijm", "ijn", "ijo", "ikm", "ikn", "iko", "ilm", "iln", "ilo"]"]`;
 
-QB.questions.push(q);
+QUESTIONS.push(q);
 
 //------------------------------------
 q = new Question();
@@ -132,6 +157,6 @@ q.testcases = `["[[0, 30],[5, 10],[15, 20]]", "[[10, 15],[20, 30],[5, 10],[0, 5]
 q.testcaseAnswers = `["2", "2", "3"]`;
 q.followup = "Go into detail about why your solution is correct.";
 
-QB.questions.push(q);
+QUESTIONS.push(q);
 
-export {QB};
+export {QUESTIONS};

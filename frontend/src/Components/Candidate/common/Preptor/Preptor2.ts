@@ -17,9 +17,9 @@ import {
   updateOtherSolutions,
   updateYourSolution,
 } from "@src/store/features/solutionSlice";
-import { InterviewTypes } from "@src/Shared/const";
-import { proctor_prompt } from "./Assistant";
+import { getProctorPrompt } from "./Assistant";
 import { getUTCNow } from "@src/Shared/Utils";
+import { QuestionBank } from "./QuestionBankTools";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
@@ -28,6 +28,7 @@ const usePreptor = () => {
   const [latestSummary, setLatestSummary] = useState(
     "Please read the problem and explain your approach. Let me know if you have any questions."
   );
+  const [questionBank] = useState(new QuestionBank())
   const dispatch = useDispatch();
   const session = useSelector((state: IRootState) => state.session);
   //const firebase = useFirebase();
@@ -43,16 +44,12 @@ const usePreptor = () => {
     },
   });
 
-  const startInterview = async (interviewType: string | null) => {
+  const startInterview = async () => {
     setIsWaiting(true);
     //console.log(`startInterview : ${session.interviewType} : ${interviewType}`)
     //console.log(`session.language.nam : ${session.language.name}`)
-    const message =
-      interviewType === InterviewTypes.SCREENING_INTERVIEW
-        ? `${proctor_prompt} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
-        : proctor_prompt +
-          " Now, Start the interview and provide the skeleton code in programming language " +
-          session.language.name;
+    const message =`${getProctorPrompt(questionBank)} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
+       
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
     //console.log(message);
     await getPreptorMessage(message, "system");
@@ -252,6 +249,7 @@ const usePreptor = () => {
     startInterview,
     exitInterview,
     interviewCompleted,
+    questionBank
   };
 };
 

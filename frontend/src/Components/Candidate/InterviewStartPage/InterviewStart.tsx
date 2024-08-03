@@ -31,6 +31,9 @@ import { applyCode } from "@src/firebase/service/PromoService";
 import Button from "@src/Shared/Button/Button";
 import { getCandidateInterviewDetails, startInterviewApi } from "../common/API";
 import { INTERVIEW_STATUS } from "../Prescreen/Const";
+import { getCandidateId } from "../common/API";
+import QuestionSelection from "./QuestionSelection";
+import { isGodMode } from "@src/Components/Client/Dashboard/WhiteList/WhiteList";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
@@ -41,12 +44,12 @@ const InterviewStart = () => {
   const [currentTab, setCurrentTab] = useState(
     InterviewTypes.SCREENING_INTERVIEW
   );
-  const user = useUser();
+  const { user } = useUser();
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [interviewCode, setInterviewCode] = useState("");
-  const { startInterview } = usePreptor();
+  const { startInterview, questionBank } = usePreptor();
   const [codingCodeValidateResp, setCodingCodeValidateResp] = useState({
     message: "",
     isCodingCodeValid: false,
@@ -78,11 +81,11 @@ const InterviewStart = () => {
     //console.log("Running first effect");
     dispatch(
       updateClerkUserInfo({
-        id: user.user?.id || "",
-        email: user.user?.primaryEmailAddress?.emailAddress || "",
-        name: user.user?.fullName || "",
-        phoneNo: user?.user?.primaryPhoneNumber?.phoneNumber || "",
-        profilePic: user?.user?.imageUrl || "",
+        id: user?.id || "",
+        email: user?.primaryEmailAddress?.emailAddress || "",
+        name: user?.fullName || "",
+        phoneNo: user?.primaryPhoneNumber?.phoneNumber || "",
+        profilePic: user?.imageUrl || "",
       })
     );
     dispatch(setSessionId(session.session?.id!));
@@ -94,8 +97,8 @@ const InterviewStart = () => {
   //Second useEffect that depends on the first
   useEffect(() => {
     if (firstEffectDone) {
-      createSession(user.user?.id!, session.session?.id!);
-      registerNewUser(user.user);
+      createSession(user?.id!, session.session?.id!);
+      registerNewUser(user);
       //saveState("useEffect - InterviewStart");
     }
   }, [firstEffectDone]); // This runs when firstEffectDone or data changes
@@ -110,22 +113,24 @@ const InterviewStart = () => {
   //@ts-ignore
   const isButtonDisabled =
     (currentTab === InterviewTypes.SCREENING_INTERVIEW
-      ? isCodingCodeInvalid || !user.user?.id
+      ? isCodingCodeInvalid || !user?.id
       : false) || !(language.id > 0);
+
+  const email = user?.primaryEmailAddress?.emailAddress || "";
 
   const onStartClick = async () => {
     setLoading(true);
     // let interviewType = InterviewTypes.SCREENING_INTERVIEW;
     // dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
-    if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user.user?.id) {
-      applyCode(interviewCode, user.user?.id);
+    if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user?.id) {
+      applyCode(interviewCode, user?.id);
     }
     try {
       if (currentTab === InterviewTypes.SCREENING_INTERVIEW) {
         await startInterviewApi(currentCandidateId, currentInterviewCode);
         navigate(PATHS.QUESTION);
       } else {
-        await startInterview(interviewType);
+        await startInterview();
         await startInterviewApi(currentCandidateId, currentInterviewCode);
         navigate(PATHS.HOME);
       }
@@ -332,6 +337,7 @@ const InterviewStart = () => {
               {currentTab === InterviewTypes.CODING && (
                 <>
                   <ChooseLanguage />
+                  {isGodMode(email) && (<QuestionSelection questionBank={questionBank}/>)}
                   <div className="mt-9 flex gap-4">
                     <div className="relative mt-2 rounded-md flex w-full flex-col">
                       <input
