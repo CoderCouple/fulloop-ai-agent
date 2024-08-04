@@ -1,19 +1,11 @@
 import concurrent.futures
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from pydantic import BaseModel
-import os
-import pdfplumber
-import requests
 import json
-import boto3
-from io import BytesIO
-import resumeReview.prompts.ResumeParsingPrompt as ResumeParsingPrompt
-import resumeReview.prompts.EducationRatingPrompt as EducationRatingPrompt
-import resumeReview.prompts.OverallPrompt as OverallPrompt
-import resumeReview.prompts.CertificationPrompt as CertificationPrompt
-import resumeReview.prompts.WorkExperiencePrompt as WorkExperiencePrompt
-import resumeReview.prompts.RelevanceToJDPrompt as RelevanceToJDPrompt
-from docx import Document
+from resumeReview.prompts import OverallPrompt
+from services import AIService as aiService
+import resumeReview.prompts.PromptsManager as promptsManager
+import utils.Util as util
 
 app2 = FastAPI()
 
@@ -26,167 +18,71 @@ class ResumeProcessingRequest(BaseModel):
 
 @app2.post("/evaluateIndividual")
 async def process_resumes(request: ResumeProcessingRequest):
-    # Fetch AWS credentials from environment variables
-    aws_access_key_id = os.getenv("aws_access_key_id")
-    aws_secret_access_key = os.getenv("aws_secret_access_key")
-    aws_session_token = os.getenv("aws_session_token")
-    aws_region = 'us-west-1'
-
-    # Initialize S3 client
-    s3 = boto3.client(
-        's3',
-        region_name=aws_region,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        aws_session_token=aws_session_token
-    )
-
-    fileNameAbs = request.filePath+"/"+request.fileName
-    # Fetch list of PDF files from S3 based on the directory prefix
-    try:
-        response = s3.list_objects_v2(Bucket=request.bucketName, Prefix=fileNameAbs)
-        #print(response)
-        if 'Contents' not in response:
-            raise HTTPException(status_code=404, detail="No files found in specified directory")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to list files in S3: {str(e)}")
-
-    # Map file extensions to their corresponding text extraction functions
-    extract_text_functions = {
-        '.pdf': extract_text_from_pdf,
-        '.doc': extract_text_from_doc,
-        '.docx': extract_text_from_doc
-    }
-
+    print("Resume evaluation request received. request = ", request)
+    resumesAsText = util.getFilesInS3AsText(request.bucketName, request.filePath, request.fileName)
     results = []
-    print(request.examples)
     examples = request.examples
-    print("=1=")
-    print(examples)
-    for item in response['Contents']:
-        file_extension = os.path.splitext(item['Key'])[1].lower()
-        if file_extension in extract_text_functions:
-            #print(item['Key'])
-            obj = s3.get_object(Bucket=request.bucketName, Key=item['Key'])
-            with BytesIO(obj['Body'].read()) as file_stream:
-                resume_text = extract_text_functions[file_extension](file_stream)
-                if resume_text:
-                    api_key = os.getenv("OPENAI_API_KEY")
-                    endpoint = os.getenv("OPENAI_ENDPOINT")
-                    process_result = process_resume_data(api_key, endpoint, resume_text, request.jobDescription, request.fileName, examples)
-                    #print(process_result)
-                    final_output = final_ratings(process_result, request.jobDescription)
-                    results.append(final_output)
-                else:
-                    results.append({"error": "Failed to extract text", "fileName": item['Key']})
-        else:
-            results.append({"error": "Unsupported file type", "fileName": item['Key']})
+
+    for resumeText in resumesAsText:
+        processedResumeData = processResumeData(resumeText, request.jobDescription, request.fileName, examples)
+        processResumeDataWithOverallEvaluation = appendOverallEvaluation(processedResumeData, request.jobDescription)
+        results.append(processResumeDataWithOverallEvaluation)
 
     return {"result": {"evaluations": results}, "statusCode": 200}
-     
 
-def extract_text_from_pdf(pdf_file):
-    """Extracts text from a PDF file stream."""
-    text = ""
-    try:
-        with pdfplumber.open(pdf_file) as pdf:
-            for page in pdf.pages:
-                extracted_text = page.extract_text()
-                if extracted_text:
-                    text += extracted_text + "\n"
-    except Exception as e:
-        print(f"Failed to read PDF file: {e}")
-        return None
-    return text
-
-def extract_text_from_doc(doc_file):
-    """Extracts text from a DOC or DOCX file stream."""
-    text = ""
-    try:
-        document = Document(doc_file)
-        for paragraph in document.paragraphs:
-            text += paragraph.text + "\n"
-    except Exception as e:
-        print(f"Failed to read DOC file: {e}")
-        return None
-    return text
-
-def processExamples(examples):
-    return {}
-
-def remove_prefix_suffix(filename, prefix):
-    """Remove the prefix and suffix from the filename."""
-    if filename.startswith(prefix):
-        filename = filename[len(prefix):]
-
-    dot_index = filename.rfind('.')
-    if dot_index != -1:
-        filename = filename[:dot_index]
-
-    return filename
-
-def getPromptResponse(prompt_name, prompt_text, resume_text, job_description, endpoint, api_key):
-    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
-
-    messages = [
-        {"role": "system", "content": prompt_text},
-        {"role": "user", "content": resume_text},
-        {"role": "user", "content": job_description}
-    ]
-    payload = {'model': 'gpt-4-turbo', 'messages': messages, 'max_tokens': 1500, 'response_format': {'type': 'json_object'}}
-    try:
-        response = requests.post(endpoint, headers=headers, json=payload)
-        response.raise_for_status()
-        api_result = response.json()
-        content = api_result['choices'][0]['message']['content'].strip()
-        if content:
-            prompt_response = json.loads(content)
-            return {"prompt_name": prompt_name, "prompt_response": prompt_response}
-        else:
-            return {"prompt_name": prompt_name, "prompt_response": None}
-    except requests.exceptions.RequestException as e:
-        return {"prompt_name": prompt_name, "error": str(e)}
-    except json.JSONDecodeError as e:
-        return {"prompt_name": prompt_name, "error": "Invalid JSON response"}
-
-
-def process_resume_data(api_key, endpoint, resume_text, job_description, file_name, examples):
+def processResumeData(resumeText, jobDescription, fileName, examples):
     """Processes the resume using the OpenAI API with specified prompts."""
-    prompts = generate_prompts(examples)
+    prompts = promptsManager.generatePrompts(examples)
     evaluations = {}
+    aiResponse = aiService.getAIResponse(promptName = promptsManager.PromptName.RESUME_PARSING.value, 
+                                         LLMOutput = promptsManager.getLLMOutputSchema(promptsManager.PromptName.RESUME_PARSING.value), 
+                                         systemPrompt = prompts[promptsManager.PromptName.RESUME_PARSING.value], 
+                                         systemInput = None, userInputs = [resumeText])
 
-   # Use ThreadPoolExecutor to process prompts concurrently
+    resumeDetails = aiResponse['promptResponse']
+    
+    print("resumeDetails = ", resumeDetails)
+
+    metricPrompts = promptsManager.getMetricPrompts(prompts)
+
+    # Use ThreadPoolExecutor to process prompts concurrently
     with concurrent.futures.ThreadPoolExecutor() as executor:
         future_to_prompt = {
-            executor.submit(getPromptResponse, name, text, resume_text, job_description, endpoint, api_key): name 
-            for name, text in prompts.items()
-        }        
+            executor.submit(aiService.getAIResponse, promptName, promptsManager.getLLMOutputSchema(promptName), systemPrompt, None, 
+            promptsManager.getUserInputsForMetricPrompts(promptName, resumeDetails, jobDescription)): promptName 
+            for promptName, systemPrompt in metricPrompts.items()
+        }
 
         for future in concurrent.futures.as_completed(future_to_prompt):
             result = future.result()
-            if "prompt_response" in result and result["prompt_response"]:
-                #print(result["prompt_response"])
-                for item in result["prompt_response"]:
-                    #print("Item: "+item)
-                    evaluations[item] = result["prompt_response"][item]
+            print("Resume metric evaluation response = ", result)
+            if "promptResponse" in result and result["promptResponse"]:
+                for item in result["promptResponse"]:
+                    evaluations[item] = result["promptResponse"][item]
             else:
-                evaluations= {"error": result.get("error", "Unknown error"), "fileName": file_name}
+                evaluations= {"error": result.get("error", "Unknown error"), "fileName": fileName}
 
-    #print("evaluation ")
-    #print(evaluations)
-    processed_data = {
-        "fileName": file_name,
+    processed_data = processResumeEvaluationResponse(fileName, resumeDetails, evaluations)
+    print("Processed data")
+    print(processed_data)
+
+    return processed_data
+
+def processResumeEvaluationResponse(fileName, resumeDetails, evaluations):
+    return {
+        "fileName": fileName,
         "resumeDetails": {
-            "name": evaluations["name"] if "name" in evaluations else None,
-            "email": evaluations["email"] if "email" in evaluations else None,
-            "contact": evaluations["contact"] if "contact" in evaluations else None,
-            "university": evaluations["university"] if "university" in evaluations else None,
-            "highestDegree": evaluations["highestDegree"] if "highestDegree" in evaluations else None,
-            "course": evaluations["course"] if "course" in evaluations else None,
-            "yearsOfWorkExperience": evaluations["yearsOfWorkExperience"] if "yearsOfWorkExperience" in evaluations else None,
-            "workExperience": evaluations["workExperience"] if "workExperience" in evaluations else None,
-            "topSkills": evaluations["topSkills"] if "topSkills" in evaluations else None,
-            "certifications": evaluations["certifications"] if "certifications" in evaluations else None
+            "name": resumeDetails["name"] if "name" in resumeDetails else None,
+            "email": resumeDetails["email"] if "email" in resumeDetails else None,
+            "contact": resumeDetails["contact"] if "contact" in resumeDetails else None,
+            "university": resumeDetails["university"] if "university" in resumeDetails else None,
+            "highestDegree": resumeDetails["highestDegree"] if "highestDegree" in resumeDetails else None,
+            "course": resumeDetails["course"] if "course" in resumeDetails else None,
+            "yearsOfWorkExperience": resumeDetails["yearsOfWorkExperience"] if "yearsOfWorkExperience" in resumeDetails else None,
+            "yearsOfRelevantWorkExperience": resumeDetails["yearsOfRelevantWorkExperience"] if "yearsOfRelevantWorkExperience" in resumeDetails else None,
+            "workExperience": resumeDetails["workExperience"] if "workExperience" in resumeDetails else None,
+            "topSkills": resumeDetails["topSkills"] if "topSkills" in resumeDetails else None,
+            "certifications": resumeDetails["certifications"] if "certifications" in resumeDetails else None
         },
         "resumeScores": {
             "relevanceToJD": evaluations["relevanceToJDScore"] if "relevanceToJDScore" in evaluations else None,
@@ -205,87 +101,20 @@ def process_resume_data(api_key, endpoint, resume_text, job_description, file_na
             "certifications": evaluations["certificationsSummary"] if "certificationsSummary" in evaluations else None
         }
     }
-    #print("Processed data")
-    #print(processed_data)
 
-    return processed_data
-
-def create_example(processed_data):
-    example_dict = {
-        "resumeDetails": json.dumps(processed_data["resumeDetails"]),
-
-        "relevanceToJDScore": str(processed_data["resumeScores"]["relevanceToJD"]),
-        "workExperienceScore": str(processed_data["resumeScores"]["workExperience"]),
-        "educationScore": str(processed_data["resumeScores"]["education"]),
-        "certificationsScore": str(processed_data["resumeScores"]["certifications"]),
-
-        "relevanceToJDFeedback":processed_data["resumeFeedbacks"]["relevanceToJD"],
-        "workExperienceFeedback":processed_data["resumeFeedbacks"]["workExperience"],
-        "educationFeedback":processed_data["resumeFeedbacks"]["workExperience"],
-        "certificationsFeedback":processed_data["resumeFeedbacks"]["certifications"]
-    }
+def appendOverallEvaluation(resumeEvaluations, jobDescription):
+    """This function takes the resume details and the evaluations on all metrics and returns the overall evaluation."""
+    aiResponse = aiService.getAIResponse(promptName = "resume_overall", LLMOutput = promptsManager.getLLMOutputSchema(promptsManager.PromptName.OVERALL_EVALUATION.value), 
+        systemPrompt = OverallPrompt.getOverallRatingPrompt(jobDescription), systemInput = None, 
+        userInputs = [json.dumps(resumeEvaluations).replace('{', '{{').replace('}', '}}')])
     
-    return example_dict
+    overallEvaluation = aiResponse['promptResponse']
 
-def generate_prompts(examples):
-    print(examples)
-    print("====")
-    processed_examples = [create_example(ex) for ex in examples]
-    print(processed_examples)
-    print("===================")
-    return {
-  "resume_parsing": json.dumps(ResumeParsingPrompt.RESUME_PARSING_PROMPT),
+    print("overallEvalation = ", overallEvaluation)
 
-  "relevance_to_jd": RelevanceToJDPrompt.getRelavanceToJDPrompt(processed_examples),
+    resumeEvaluations["resumeScores"]["overall"] = overallEvaluation["overallScore"] if "overallScore" in overallEvaluation else None
+    resumeEvaluations["resumeFeedbacks"]["overall"] = overallEvaluation["overallEvaluation"] if "overallEvaluation" in overallEvaluation else None
+    resumeEvaluations["resumeFeedbacks"]["positives"] = overallEvaluation["positives"] if "positives" in overallEvaluation else None
+    resumeEvaluations["resumeFeedbacks"]["negatives"] = overallEvaluation["negatives"] if "negatives" in overallEvaluation else None
 
-  "education_rating": EducationRatingPrompt.getEducationRatingPrompt(processed_examples),
-
-  "work_experience_rating": WorkExperiencePrompt.getWorkExperiencePrompt(processed_examples),
-
-  "certifications_rating": CertificationPrompt.getCertificationPrompt(processed_examples)
-    }
-
-def final_ratings(data, job_description):
-    """This function takes the processed data and returns the output from another function."""
-    # Construct the prompt using the provided template
-    prompt = json.dumps(OverallPrompt.getOverallRatingPrompt(job_description)) 
-
-    #print("Processed data")
-    #print(data)
-    payload = {
-        "model": "gpt-4-turbo",
-        "messages": [
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": json.dumps(data)}
-        ],
-        "max_tokens": 1500,
-        "response_format": {"type": "json_object"}
-    }
-
-    api_key = os.getenv("OPENAI_API_KEY")
-    endpoint = os.getenv("OPENAI_ENDPOINT")
-    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
-
-    try:
-        response = requests.post(endpoint, headers=headers, json=payload)
-        response.raise_for_status()
-        api_result = response.json()
-        #print("Api result: ")
-        #print(api_result)
-        content = api_result['choices'][0]['message']['content'].strip()
-        #for item in content:
-            #print(item)
-        #print(content)
-        result_data = json.loads(content)
-        data["resumeScores"]["overall"] = result_data["overallScore"] if "overallScore" in result_data else None
-        data["resumeFeedbacks"]["overall"] = result_data["overallEvaluation"] if "overallEvaluation" in result_data else None
-        data["resumeFeedbacks"]["positives"] = result_data["positives"] if "positives" in result_data else None
-        data["resumeFeedbacks"]["negatives"] = result_data["negatives"] if "negatives" in result_data else None
-        return data
-
-    except requests.exceptions.RequestException as e:
-        print(f"Error calling API: {e}")
-        return {"error": str(e)}
-    except json.JSONDecodeError as e:
-        print(f"JSON parsing error: {e}")
-        return {"error": "Invalid JSON response"}
+    return resumeEvaluations
