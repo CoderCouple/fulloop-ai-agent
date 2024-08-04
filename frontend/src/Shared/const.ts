@@ -50,7 +50,7 @@ export const languagesMap = [
 ];
 
 export enum InterviewTypes {
-  CODING = "CODING",
+  CODING = "CODING_AI",
   SCREENING_INTERVIEW = "PRE_SCREENING_COLLAB",
 }
 
