@@ -119,7 +119,7 @@ def appendOverallEvaluation(resumeEvaluationsWithDetails, jobDescription):
     print("overallEvaluation = ", overallEvaluation)
 
     resumeEvaluationsWithDetails["resumeScores"]["overall"] = overallEvaluation["overallScore"] if "overallScore" in overallEvaluation else None
-    resumeEvaluationsWithDetails["resumeFeedbacks"]["overall"] = overallEvaluation["overallScoreReason"] if "overallScoreReason" in overallEvaluation else None
+    resumeEvaluationsWithDetails["resumeFeedbacks"]["overall"] = overallEvaluation["overallSummary"] if "overallSummary" in overallEvaluation else None
     resumeEvaluationsWithDetails["resumeFeedbacks"]["positives"] = overallEvaluation["positives"] if "positives" in overallEvaluation else None
     resumeEvaluationsWithDetails["resumeFeedbacks"]["negatives"] = overallEvaluation["negatives"] if "negatives" in overallEvaluation else None
 

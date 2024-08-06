@@ -8,7 +8,7 @@ class ResumeOverallEvaluationOutput:
 
 OVERALL_RATING_OUTPUT_STRUCTURE = {
     "overallScore": "double:",
-    "overallScoreReason": "the reason for the overall score, summarizing only the negatives in case of scores less than 5, and positives for scores higher than 5 in one line",
+    "overallSummary": "the reason for the overall score, summarizing only the negatives in case of scores less than 5, and positives for scores higher than 5, concisely",
     "positives": ["positive feedback"],
     "negatives": ["negative feedback"],
 }
