@@ -44,7 +44,7 @@ def getCertificationPrompt(examples):
       - Training Depth: 20%
 
     4. Summary:
-    Generate an overall two line summary for each candidate for the work experience of the candidate to the JD.
+    Generate an overall one line summary for each candidate for the work experience of the candidate to the JD.
 
     5. Output Format:
     - Provide a structured JSON output containing a numeric rating between 1 and 10, rounded to the nearest multiple of 0.25 in the following format:
