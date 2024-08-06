@@ -47,7 +47,7 @@ def createExample(processed_data):
 
         "relevanceToJDFeedback":processed_data["resumeFeedbacks"]["relevanceToJD"],
         "workExperienceFeedback":processed_data["resumeFeedbacks"]["workExperience"],
-        "educationFeedback":processed_data["resumeFeedbacks"]["workExperience"],
+        "educationFeedback":processed_data["resumeFeedbacks"]["education"],
         "certificationsFeedback":processed_data["resumeFeedbacks"]["certifications"]
     }
     
