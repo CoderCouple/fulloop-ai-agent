@@ -4,5 +4,5 @@ class CertificationsFeedbackOutput:
 
 CERTIFICATIONS_RATING_OUTPUT_STRUCTURE = {
         "certificationsScore": "double",
-        "certificationsSummary": "string"
+        "certificationsSummary": "one line summary for the work experience of the candidate to the JD."
     }
