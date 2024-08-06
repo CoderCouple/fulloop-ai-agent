@@ -73,7 +73,7 @@ def getRelavanceToJDPrompt(examples):
     Provide a final relevance rating as a single number between 1 and 10. Give me all the calculated ratings, up to 2 decimal places. The decimal places should be multiples of 25 only. 
 
     5. Summary
-    Generate an overall two line summary for each candidate for the relevance of the candidate to the JD. 
+    Generate an overall one line summary for each candidate for the relevance of the candidate to the JD. 
 
     6. Output Format:
     ONLY the following should be the output-

@@ -41,7 +41,7 @@ def getWorkExperiencePrompt(examples):
     Do not consider the educational institutes the candidate has attended.
 
     Summary:
-    Generate an overall two line summary for each candidate for the work experience of the candidate to the JD.
+    Generate an overall one line summary for each candidate for the work experience of the candidate to the JD.
 
     Output:
     Only give me the rating for previous work experience. This should be in JSON format:

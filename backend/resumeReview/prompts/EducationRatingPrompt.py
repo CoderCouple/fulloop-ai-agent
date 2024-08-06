@@ -50,7 +50,7 @@ def getEducationRatingPrompt(examples):
     Highest Level of Education: 30%
 
     4. Summary:
-    Generate an overall two line summary for each candidate for the education of the candidate to the JD. 
+    Generate an overall one line summary for each candidate for the education of the candidate to the JD. 
 
     5. Output Format:
     Provide a structured JSON output containing a numeric rating between 1 and 10. Round off the rating to the nearest multiple of 0.25. It should be in the following format:

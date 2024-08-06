@@ -78,8 +78,8 @@ def processResumeEvaluationResponse(fileName, resumeDetails, evaluations):
             "university": resumeDetails["university"] if "university" in resumeDetails else None,
             "highestDegree": resumeDetails["highestDegree"] if "highestDegree" in resumeDetails else None,
             "course": resumeDetails["course"] if "course" in resumeDetails else None,
-            "yearsOfWorkExperience": resumeDetails["yearsOfWorkExperience"] if "yearsOfWorkExperience" in resumeDetails else None,
-            "yearsOfRelevantWorkExperience": resumeDetails["yearsOfRelevantWorkExperience"] if "yearsOfRelevantWorkExperience" in resumeDetails else None,
+            "yearsOfWorkExperience": float(resumeDetails["yearsOfWorkExperience"]) if "yearsOfWorkExperience" in resumeDetails else None,
+            "yearsOfRelevantWorkExperience": float(resumeDetails["yearsOfRelevantWorkExperience"]) if "yearsOfRelevantWorkExperience" in resumeDetails else None,
             "workExperience": resumeDetails["workExperience"] if "workExperience" in resumeDetails else None,
             "topSkills": resumeDetails["topSkills"] if "topSkills" in resumeDetails else None,
             "certifications": resumeDetails["certifications"] if "certifications" in resumeDetails else None
@@ -102,19 +102,25 @@ def processResumeEvaluationResponse(fileName, resumeDetails, evaluations):
         }
     }
 
-def appendOverallEvaluation(resumeEvaluations, jobDescription):
+def appendOverallEvaluation(resumeEvaluationsWithDetails, jobDescription):
     """This function takes the resume details and the evaluations on all metrics and returns the overall evaluation."""
+
+    resumeEvaluations = {
+        "resumeScores": resumeEvaluationsWithDetails['resumeScores'],
+        "resumeFeedbacks": resumeEvaluationsWithDetails['resumeFeedbacks']
+    }
+
     aiResponse = aiService.getAIResponse(promptName = "resume_overall", LLMOutput = promptsManager.getLLMOutputSchema(promptsManager.PromptName.OVERALL_EVALUATION.value), 
         systemPrompt = OverallPrompt.getOverallRatingPrompt(jobDescription), systemInput = None, 
         userInputs = [json.dumps(resumeEvaluations).replace('{', '{{').replace('}', '}}')])
     
     overallEvaluation = aiResponse['promptResponse']
 
-    print("overallEvalation = ", overallEvaluation)
+    print("overallEvaluation = ", overallEvaluation)
 
-    resumeEvaluations["resumeScores"]["overall"] = overallEvaluation["overallScore"] if "overallScore" in overallEvaluation else None
-    resumeEvaluations["resumeFeedbacks"]["overall"] = overallEvaluation["overallEvaluation"] if "overallEvaluation" in overallEvaluation else None
-    resumeEvaluations["resumeFeedbacks"]["positives"] = overallEvaluation["positives"] if "positives" in overallEvaluation else None
-    resumeEvaluations["resumeFeedbacks"]["negatives"] = overallEvaluation["negatives"] if "negatives" in overallEvaluation else None
+    resumeEvaluationsWithDetails["resumeScores"]["overall"] = overallEvaluation["overallScore"] if "overallScore" in overallEvaluation else None
+    resumeEvaluationsWithDetails["resumeFeedbacks"]["overall"] = overallEvaluation["overallScoreReason"] if "overallScoreReason" in overallEvaluation else None
+    resumeEvaluationsWithDetails["resumeFeedbacks"]["positives"] = overallEvaluation["positives"] if "positives" in overallEvaluation else None
+    resumeEvaluationsWithDetails["resumeFeedbacks"]["negatives"] = overallEvaluation["negatives"] if "negatives" in overallEvaluation else None
 
-    return resumeEvaluations
+    return resumeEvaluationsWithDetails
