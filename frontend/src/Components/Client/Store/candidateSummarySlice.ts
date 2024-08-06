@@ -217,6 +217,7 @@ export const candidateSummarySlice = createSlice({
           ),
         order: index,
       }));
+    
 
       const statistics = {
         applied: 0,
@@ -251,6 +252,79 @@ export const candidateSummarySlice = createSlice({
       });
       state.statistics = statistics;
     },
+
+    updateCandidateSummaries: (
+      state,
+      action: PayloadAction<CandidateSummary[]>
+    ) => {
+      const newSummaries = action.payload;
+
+      newSummaries.forEach((candidate) => {
+        const existingCandidateIndex = state.candidateSummaries.findIndex(
+          (c) => c.candidateDetails.candidateId === candidate.candidateDetails.candidateId
+        );
+    
+        if (existingCandidateIndex !== -1) {
+          // Update the existing candidate
+          state.candidateSummaries[existingCandidateIndex] = {
+            ...candidate,
+            isVisible: candidate.candidateDetails.name !== null && 
+              Object.values(candidate.evaluationScores.resumeScores).some(
+                (score) => score !== null
+              ),
+            order: existingCandidateIndex,
+          };
+        } else {
+          // Add new candidate
+          state.candidateSummaries.push({
+            ...candidate,
+            isVisible: candidate.candidateDetails.name !== null && 
+              Object.values(candidate.evaluationScores.resumeScores).some(
+                (score) => score !== null
+              ),
+            order: state.candidateSummaries.length,
+          });
+        }
+
+      });
+
+      const statistics = {
+        applied: 0,
+        resumeReviewed: 0,
+        shortlisted: 0,
+        rejected: 0,
+        preScreenRequested: 0,
+        preScreenCompleted: 0,
+        codingInterviewRequested: 0,
+        codingInterviewCompleted: 0,
+      };
+
+      state.candidateSummaries.forEach((candidate) => {
+        switch (candidate.candidateDetails.status) {
+          case "APPLIED": {
+            statistics.applied = statistics.applied + 1;
+            break;
+          }
+          case "RESUME_REVIEWED": {
+            statistics.resumeReviewed = statistics.resumeReviewed + 1;
+            break;
+          }
+          case "SHORTLISTED": {
+            statistics.shortlisted = statistics.shortlisted + 1;
+            break;
+          }
+          case "REJECTED": {
+            statistics.rejected = statistics.rejected + 1;
+            break;
+          }
+        }
+      });
+      state.statistics = statistics;
+
+
+
+    },
+
     updateCandidateDetails: (
       state,
       action: PayloadAction<{
@@ -341,6 +415,7 @@ export const candidateSummarySlice = createSlice({
 
 export const {
   setCandidateSummaries,
+  updateCandidateSummaries,
   setJobId,
   updateCandidateStatus,
   setSelectedCandidateId,

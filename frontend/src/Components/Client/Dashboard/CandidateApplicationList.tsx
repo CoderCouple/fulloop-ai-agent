@@ -6,7 +6,7 @@ import { B2BRootState } from "../b2bStore";
 import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
-import { setCandidateSummaries, setJobId } from "../Store/candidateSummarySlice";
+import { setCandidateSummaries, setJobId, updateCandidateSummaries } from "../Store/candidateSummarySlice";
 import { useTabPermissions } from "./WhiteList/Permission";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
@@ -15,16 +15,16 @@ import Spinner from "@src/Shared/Spinner/Spinner";
 
 import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
 import { setJobDetails } from "../Store/jobSlice";
-import { GOD_MODE_CLIENT_ID } from "./const";
+import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
-  setSelectedIcon?: (iconId: number) => void;
+  setSelectedIcon: (iconId: number) => void;
 }
 
 const CandidateApplicationList: React.FC<
   CandidateApplicationListProps
-> = ({}) => {
+> = ({setSelectedIcon}) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
   let job_id = useSelector(
     (state: B2BRootState) => state.candidateSummary.jobId
@@ -35,9 +35,17 @@ const CandidateApplicationList: React.FC<
 
   job_id = localStorage.getItem("jobID") ?? job_id;
   useEffect(() => {
+    setSelectedIcon(IconEnum.ICON2)
     job_id = localStorage.getItem("jobID") ?? job_id;
-    refreshScores();
-  }, []);
+
+    refreshScores()
+
+    const intervalId = setInterval(() => {
+      updateScores();
+    }, 20000);
+
+    return () => clearInterval(intervalId)
+  }, [job_id]);
 
   let selectedClientId = useSelector(
     (state: B2BRootState) => state.client.client_id
@@ -82,6 +90,25 @@ const CandidateApplicationList: React.FC<
   ];
 
   const filteredTabs = tabs.filter((tab) => tab.canView);
+
+  const updateScores = async() => {
+    try {
+      const summaries = await fetchCandidateSummary(job_id);
+      dispatch(updateCandidateSummaries(summaries));
+
+      filterAndSortCandidates(
+        dispatch,
+        client_redux.candidateSummaries,
+        "relevanceToJD",
+        "No Condition",
+        "",
+        "",
+        "ascending"
+      );
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  }
 
   const refreshScores = async () => {
     try {
@@ -178,12 +205,6 @@ const CandidateApplicationList: React.FC<
                   </div>
                 ))}
               </div>
-              <button
-                onClick={refreshScores}
-                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-              >
-                Refresh
-              </button>
             </div>
 
             {/* Search and Filters */}
