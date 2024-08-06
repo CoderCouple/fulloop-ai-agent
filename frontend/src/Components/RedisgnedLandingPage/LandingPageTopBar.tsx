@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import clsx from "clsx";
@@ -16,7 +16,7 @@ import EmailSubmissionForm from "../Client/Common/EmailSubmissionForm/EmailSubmi
 const MODE = import.meta.env.VITE_MODE as string;
 
 const TopBarOptions = [
-  { title: "Home", to: "#" },
+  { title: "Home", to: "/" },
   { title: "Product", to: "#" },
   { title: "Pricing", to: "#" },
 ];
@@ -71,7 +71,7 @@ const LandingPageTopBar = ({
               <div className="flex h-16 justify-between items-center md:w-[80%] max-md:w-full">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
-                    <a href="#">
+                    <Link to="/">
                       <img
                         src={clsx(
                           MODE === ENV_MODES.DEV
@@ -82,7 +82,7 @@ const LandingPageTopBar = ({
                         width={150}
                         height={50}
                       />
-                    </a>
+                    </Link>
                   </div>
                 </div>
                 <div className="hidden md:flex md:space-x-14 justify-center flex-grow">
@@ -151,8 +151,8 @@ const LandingPageTopBar = ({
                         </Menu.Items>
                       </Menu>
                     ) : (
-                      <a
-                        href={option.to}
+                      <Link
+                        to={option.to}
                         className={clsx(
                           "inline-flex items-center px-2 pt-1 font-medium text-black-950",
                           fontSizes["heading-6"],
@@ -163,7 +163,7 @@ const LandingPageTopBar = ({
                         key={option.title}
                       >
                         {option.title}
-                      </a>
+                      </Link>
                     )
                   )}
                 </div>

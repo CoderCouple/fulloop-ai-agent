@@ -3,9 +3,11 @@ import { Route, Routes } from "react-router-dom";
 import LandingPage from "../LandingPage/LandingPage";
 import SignInChoice from "./SignInChoice/SignInChoice";
 import RedesignedLandingPage from "../RedisgnedLandingPage/RedesignedLandingPage";
-import PricingPage from "../RedisgnedLandingPage/PricingPage";
 import { ENV_MODES } from "@src/Shared/const";
 import CandidateApplicationForm from "../CandidateApplication/Pages/candidateApplicationForm";
+import PrivacyPolicyPage from "../RedisgnedLandingPage/PrivacyPolicyPage";
+import TermsAndConditions from "../RedisgnedLandingPage/TermsAndConditions";
+import PricingPage from "../RedisgnedLandingPage/PricingPage";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -20,6 +22,8 @@ const SignedOutRoutes = () => {
           element={isDevMode ? <RedesignedLandingPage /> : <LandingPage />}
         />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/tnc" element={<TermsAndConditions />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="sign-in-choice" element={<SignInChoice />} />
         <Route
           path="candidate-application"

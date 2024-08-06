@@ -13,6 +13,8 @@ export enum PATHS {
   INDIVIDUAL_CANDIDATE_PAGE = "/candidate-page",
   CANDIDATES_SUMMARY = "/candidates-summary",
   PRESCREEN_INTERVIEW = "/prescreen-interview",
+  PRIVACY_POLICY = "/privacy",
+  TERMS_AND_CONDITIONS = "/tnc"
 }
 
 export type StatusToProgress = {

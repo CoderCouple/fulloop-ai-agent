@@ -2,6 +2,7 @@ import { SVGProps, useState } from "react";
 import ContactCard from "./ContactCard";
 import { saveClientEmailForDemo } from "./api/API";
 import SubmissionFeedbackView from "../Client/Common/SubmissionFeedbackView/SubmissionFeedbackView";
+import { Link } from "react-router-dom";
 
 const navigation = {
   product: [
@@ -16,6 +17,8 @@ const navigation = {
     },
     { name: "FAQs", href: "#faq" },
     { name: "Contact Us", href: "#contactUs" },
+    { name: "Privacy Policy", href: "/privacy" },
+    { name: "Terms & Conditions", href: "/tnc" },
   ],
   social: [
     {
@@ -135,20 +138,28 @@ function FooterComponent() {
                       <li key={item.name}>
                         {item.name === "Contact Us" ? (
                           <a
-                          onClick={handleContactClick}
-                          className="text-sm leading-6 text-gray-300 hover:text-white-50 hover:cursor-pointer"
-                        >
-                          {item.name}
-                        </a>
+                            onClick={handleContactClick}
+                            className="text-sm leading-6 text-gray-300 hover:text-white-50 hover:cursor-pointer"
+                          >
+                            {item.name}
+                          </a>
+                        ) : item.href.startsWith("/") ? (
+                          // Internal link
+                          <Link
+                            to={item.href}
+                            className="text-sm leading-6 text-gray-300 hover:text-white-50"
+                          >
+                            {item.name}
+                          </Link>
                         ) : (
-                            <a
+                          // External link or anchor link
+                          <a
                             href={item.href}
                             className="text-sm leading-6 text-gray-300 hover:text-white-50"
                           >
                             {item.name}
                           </a>
                         )}
-                        
                       </li>
                     ))}
                   </ul>
