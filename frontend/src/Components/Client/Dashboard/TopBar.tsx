@@ -39,10 +39,10 @@ export default function TopBar() {
           <img
             src={clsx(
               MODE === ENV_MODES.DEV
-                ? "/assets/fullloopLogo.png"
+                ? "/assets/fulloopFinalLogo.png"
                 : "/assets/prepto_logo.svg"
             )}
-            className="w-28 sm:w-36 md:w-40 cursor-pointer"
+            className="w-28 sm:w-36 md:w-36 cursor-pointer"
             onClick={() => navigate("/")}
           />
         </div>
