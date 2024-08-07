@@ -75,7 +75,7 @@ const LandingPageTopBar = ({
                       <img
                         src={clsx(
                           MODE === ENV_MODES.DEV
-                            ? "/assets/fulloop.png"
+                            ? "/assets/fulloopFinalLogo.png"
                             : "/assets/prepto_logo.svg"
                         )}
                         alt="Prepto Logo"

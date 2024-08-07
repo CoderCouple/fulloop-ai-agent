@@ -15,7 +15,11 @@ const SignInChoice = () => {
   return (
     <div className="flex flex-col items-center justify-center h-screen">
       <div className="p-28 bg-white-50 rounded-xl flex flex-col justify-center items-center">
-        <img src="/assets/fulloop.png" alt="" className="w-1/3 my-10" />
+        <img
+          src="/assets/fulloopFinalLogo.png"
+          alt=""
+          className="w-1/3 my-10"
+        />
         <h1 className="mb-14 text-3xl">Sign In As</h1>
         <div className="flex gap-8 justify-center flex-col sm:flex-row items-center">
           {/* <button
