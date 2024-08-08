@@ -55,10 +55,10 @@ const WelcomeToFulloop: React.FC = () => {
               <span className="text-primary-900 font-poppins font-semibold">
                 Loopers:
               </span>{" "}
-              AI Interviewers For Tech 
+              AI Interviewers For Tech
             </p>
           </div>
-          <div className="bg-white-50 w-2/3">
+          <div id="redirectToFirstPage" className="bg-white-50 w-2/3">
             <p className={`${fontSizes["heading-4"]} text-center`}>
               <span className="font-poppins">
                 Accelerate hiring with automated tech interviews by our AI
