@@ -114,65 +114,79 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
             ))}
           </div>
         )}
-        <InputComponent
-          label="Job Title *"
-          name="title"
-          value={newJob.title}
-          onChange={handleInputChange}
-        />
-        <TextAreaComponent
-          label="Job Description"
-          name="jobDescription"
-          value={newJob.jobDescription}
-          onChange={handleInputChange}
-          rows={8}
-        />
-
-        <InputComponent
-          label="Years of Experience"
-          name="yearsOfExperience"
-          value={newJob.yearsOfExperience}
-          onChange={handleInputChange}
-        />
-        <h1 className="my-4 font-bold text-lg">Location</h1>
-        <div className="flex gap-4">
+        <div className="mb-2 w-3/5">
+          <div className="mt-8">
+            <InputComponent
+              label="Job Title *"
+              name="title"
+              value={newJob.title}
+              onChange={handleInputChange}
+            />
+          </div>
+          <div className="mt-8 w-140">
+            <TextAreaComponent
+              label="Job Description"
+              name="jobDescription"
+              value={newJob.jobDescription}
+              onChange={handleInputChange}
+              rows={8}
+            />
+          </div>
+        </div>
+        <div className="mt-2 w-[19.5%]">
           <InputComponent
-            label="City"
-            name="city"
-            value={newJob.location.city}
-            onChange={(e) =>
-              setNewJob({
-                ...newJob,
-                location: { ...newJob.location, city: e.target.value },
-              })
-            }
-          />
-          <InputComponent
-            label="State"
-            name="state"
-            value={newJob.location.state}
-            onChange={(e) =>
-              setNewJob({
-                ...newJob,
-                location: { ...newJob.location, state: e.target.value },
-              })
-            }
-          />
-          <InputComponent
-            label="Country"
-            name="country"
-            value={newJob.location.country}
-            onChange={(e) =>
-              setNewJob({
-                ...newJob,
-                location: { ...newJob.location, country: e.target.value },
-              })
-            }
+            label="Years of Experience"
+            name="yearsOfExperience"
+            value={newJob.yearsOfExperience}
+            onChange={handleInputChange}
           />
         </div>
 
+        <h1 className="my-4 font-bold text-lg">Location</h1>
+        <div className="flex gap-4 w-3/5">
+          <div className="flex-1">
+            <InputComponent
+              label="City"
+              name="city"
+              value={newJob.location.city}
+              onChange={(e) =>
+                setNewJob({
+                  ...newJob,
+                  location: { ...newJob.location, city: e.target.value },
+                })
+              }
+            />
+          </div>
+          <div className="flex-1">
+            <InputComponent
+              label="State"
+              name="state"
+              value={newJob.location.state}
+              onChange={(e) =>
+                setNewJob({
+                  ...newJob,
+                  location: { ...newJob.location, state: e.target.value },
+                })
+              }
+            />
+          </div>
+          <div className="flex-1">
+            <InputComponent
+              label="Country"
+              name="country"
+              value={newJob.location.country}
+              onChange={(e) =>
+                setNewJob({
+                  ...newJob,
+                  location: { ...newJob.location, country: e.target.value },
+                })
+              }
+            />
+          </div>
+        </div>
+
         <div className="mb-2 w-3/5">
-          <div className="mt-8">
+          <div className="mt-8 w-[32.5%]">
             <DropDownSelectComponent
               label="Employment Type *"
               name="employmentType"
@@ -187,7 +201,7 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
             />
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 w-[32.5%]">
             <DropDownSelectComponent
               label="Workplace Type *"
               name="workplaceType"
@@ -201,7 +215,7 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
             />
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 w-[32.5%]">
             <DropDownSelectComponent
               label="Work Level Type *"
               name="workLevel"
@@ -215,7 +229,7 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
             />
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 w-[32.5%]">
             <InputComponent
               label="Role"
               name="role"
@@ -226,96 +240,85 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
 
           <div className="flex gap-4 flex-col mt-8">
             <h1 className="font-bold text-lg">Salary</h1>
-            <div className="flex justify-between gap-10 ">
-              <DropDownSelectComponent
-                label="Salary Type"
-                name="type"
-                value={newJob.salary.type}
-                options={[
-                  { value: "RANGE", label: "Range" },
-                  { value: "STARTING_AT", label: "Starting At" },
-                  { value: "UPTO", label: "Up To" },
-                  { value: "EXACT", label: "Exact" },
-                ]}
-                onChange={(e) =>
-                  setNewJob({
-                    ...newJob,
-                    salary: { ...newJob.salary, type: e.target.value },
-                  })
-                }
-              />
-              <DropDownSelectComponent
-                label="Salary Frequency"
-                name="frequency"
-                value={newJob.salary.frequency}
-                options={[
-                  { value: "YEARLY", label: "Yearly" },
-                  { value: "MONTHLY", label: "Monthly" },
-                  { value: "HOURLY", label: "Hourly" },
-                ]}
-                onChange={(e) =>
-                  setNewJob({
-                    ...newJob,
-                    salary: { ...newJob.salary, frequency: e.target.value },
-                  })
-                }
-              />
+            <div className="flex justify-start gap-8">
+              <div className=" w-[32.5%]">
+                <DropDownSelectComponent
+                  label="Salary Frequency"
+                  name="frequency"
+                  value={newJob.salary.frequency}
+                  options={[
+                    { value: "YEARLY", label: "Yearly" },
+                    { value: "MONTHLY", label: "Monthly" },
+                    { value: "HOURLY", label: "Hourly" },
+                  ]}
+                  onChange={(e) =>
+                    setNewJob({
+                      ...newJob,
+                      salary: { ...newJob.salary, frequency: e.target.value },
+                    })
+                  }
+                />
+              </div>
             </div>
-            <div className="flex justify-between gap-8">
-              <InputComponent
-                label="Minimum Salary Amount"
-                name="minAmount"
-                value={newJob.salary.minAmount}
-                onChange={(e) =>
-                  setNewJob({
-                    ...newJob,
-                    salary: {
-                      ...newJob.salary,
-                      minAmount: parseFloat(e.target.value),
-                    },
-                  })
-                }
-              />
-              <InputComponent
-                label="Maximum Salary Amount"
-                name="maxAmount"
-                value={newJob.salary.maxAmount}
-                onChange={(e) =>
-                  setNewJob({
-                    ...newJob,
-                    salary: {
-                      ...newJob.salary,
-                      maxAmount: parseFloat(e.target.value),
-                    },
-                  })
-                }
-              />
+            <div className="flex gap-4">
+              <div className="w-[32.5%]">
+                <InputComponent
+                  label="Minimum Salary Amount"
+                  name="minAmount"
+                  value={newJob.salary.minAmount}
+                  onChange={(e) =>
+                    setNewJob({
+                      ...newJob,
+                      salary: {
+                        ...newJob.salary,
+                        minAmount: parseFloat(e.target.value),
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="w-[32.5%]">
+                <InputComponent
+                  label="Maximum Salary Amount"
+                  name="maxAmount"
+                  value={newJob.salary.maxAmount}
+                  onChange={(e) =>
+                    setNewJob({
+                      ...newJob,
+                      salary: {
+                        ...newJob.salary,
+                        maxAmount: parseFloat(e.target.value),
+                      },
+                    })
+                  }
+                />
+              </div>
             </div>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 w-[105%]">
             <SkillsAndRequirementsComponent
               items={newJob.requiredSkills}
-              itemName="Skill"
+              itemName="Skills"
               newItemAdded={newSkillAdded}
               handleItemChange={handleSkillChange}
               addItem={addSkill}
               saveNewItem={saveNewSkill}
               removeItem={removeSkill}
             />
+
+            <SkillsAndRequirementsComponent
+              items={newJob.requirements}
+              itemName="Requirements"
+              newItemAdded={newRequirementAdded}
+              handleItemChange={handleRequirementChange}
+              addItem={addRequirement}
+              saveNewItem={saveNewRequirement}
+              removeItem={removeRequirement}
+            />
           </div>
         </div>
-        <SkillsAndRequirementsComponent
-          items={newJob.requirements}
-          itemName="Requirement"
-          newItemAdded={newRequirementAdded}
-          handleItemChange={handleRequirementChange}
-          addItem={addRequirement}
-          saveNewItem={saveNewRequirement}
-          removeItem={removeRequirement}
-        />
       </div>
-
       <SaveCancelButtons handleSave={handleSave} handleCancel={handleCancel} />
     </div>
   );
