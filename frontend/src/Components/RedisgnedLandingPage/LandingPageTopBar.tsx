@@ -71,7 +71,7 @@ const LandingPageTopBar = ({
               <div className="flex h-16 justify-between items-center md:w-[80%] max-md:w-full">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
-                    <Link to="/">
+                    <a href="#redirectToFirstPage">
                       <img
                         src={clsx(
                           MODE === ENV_MODES.DEV
@@ -82,7 +82,7 @@ const LandingPageTopBar = ({
                         width={150}
                         height={50}
                       />
-                    </Link>
+                    </a>
                   </div>
                 </div>
                 <div className="hidden md:flex md:space-x-14 justify-center flex-grow">
