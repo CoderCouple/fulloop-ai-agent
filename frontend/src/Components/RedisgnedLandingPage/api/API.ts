@@ -1,6 +1,10 @@
 import axios from "axios";
+import { ENV_MODES } from "@src/Shared/const";
 
-export const BACKEND_API_BASE_URL = "https://api.fulloop.ai/v1";
+const MODE = import.meta.env.VITE_MODE || "";
+const isDevMode = MODE === ENV_MODES.DEV;
+
+export const BACKEND_API_BASE_URL = isDevMode ? "https://api.fulloop.ai/v1" : "https://api.preptor.ai/v1";
 
 export const JSON_CONTENT_TYPE = "application/json"; 
 
