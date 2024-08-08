@@ -47,7 +47,7 @@ const SkillsAndRequirementsComponent: React.FC<
         <div className="flex gap-4">
           <button
             onClick={addItem}
-            className="bg-primary-900 font-medium text-white-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-primary-800 transition duration-300"
+            className="bg-primary-900 font-medium text-white-50 px-2 py-1 rounded-md w-[31%] mt-2 mb-2 hover:bg-primary-800 transition duration-300"
           >
             Add {itemName}
           </button>
@@ -55,7 +55,7 @@ const SkillsAndRequirementsComponent: React.FC<
             <SecondaryButton
               title={`Save ${itemName}`}
               onClick={saveNewItem}
-              className="text-primary-900 font-semibold border border-primary-900 bg-secondary-50 px-2 py-1 rounded-md w-3/12 mt-2 mb-2 hover:bg-opacity-90 transition duration-300"
+              className="text-primary-900 font-semibold border border-primary-900 bg-secondary-50 px-2 py-1 rounded-md w-[31%] mt-2 mb-2 hover:bg-opacity-90 transition duration-300"
             ></SecondaryButton>
           )}
         </div>
