@@ -1,4 +1,4 @@
-import { postBulkUpload } from "@src/Components/Client/api/API";
+import { postCandidateApplication } from "@src/Components/Client/api/API";
 import Button from "@src/Shared/Button/Button";
 import { getQueryParameter } from "@src/Shared/Utils";
 import React, { useState } from "react";
@@ -29,8 +29,9 @@ const CandidateApplicationForm: React.FC = () => {
       setIsResumeUploaded(false);
       return;
     }
+    const file = files[0];
     try {
-      const response = await postBulkUpload(jobId, files);
+      const response = await postCandidateApplication(jobId, file);
       console.log(response);
       if (response.result === "success") {
         alert("Resume have been successfully uploaded");
