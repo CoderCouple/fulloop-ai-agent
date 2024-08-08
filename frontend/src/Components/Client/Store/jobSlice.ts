@@ -54,17 +54,20 @@ export interface JobDetails {
 export interface JobState extends State {
   jobDetails: JobDetails[];
   isGodModeOn: boolean;
+  selectedJobId: string;
 }
 
 const initialJobState: JobState = {
   stateName: "JobState",
   isGodModeOn: false,
   jobDetails: [],
+  selectedJobId: "",
 };
 const initialJobStateGodMode: JobState = {
   stateName: "JobState",
   isGodModeOn: true,
   jobDetails: [],
+  selectedJobId: "",
 };
 
 export const jobSlice = createSlice({
@@ -73,7 +76,13 @@ export const jobSlice = createSlice({
   reducers: {
     setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
       state.jobDetails = action.payload;
+      state.selectedJobId = state.jobDetails[0].jobId
+      
     },
+    setJobId: (state, action: PayloadAction<string>) => {
+      state.selectedJobId = action.payload;
+    },
+
     addJobAppliedCount(
       state,
       action: PayloadAction<{
@@ -120,6 +129,7 @@ export const jobSlice = createSlice({
 
 export const {
   setJobDetails,
+  setJobId,
   updateJobDetails,
   appendInternalToJobIds,
   addJobAppliedCount,

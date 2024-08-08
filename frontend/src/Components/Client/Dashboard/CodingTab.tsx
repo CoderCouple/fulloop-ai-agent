@@ -51,7 +51,7 @@ const CodingTab = () => {
   const [hasAnyScores, setHasAnyScores] = useState(false);
 
   const jobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const handleStatusChange = async (candidateId: string, status: string) => {

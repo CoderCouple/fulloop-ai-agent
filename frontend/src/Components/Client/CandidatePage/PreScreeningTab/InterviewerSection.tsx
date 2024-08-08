@@ -34,7 +34,7 @@ export const InterviewerSection: React.FC = () => {
   );
 
   const jobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
   const candidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId

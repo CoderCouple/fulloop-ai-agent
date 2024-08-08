@@ -21,7 +21,7 @@ const OverallTab = () => {
       (state: B2BRootState) => state.candidateSummary.candidateSummaries
     ) || [];
   const jobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const [isModalOpen, setIsModalOpen] = useState(false);

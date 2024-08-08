@@ -127,7 +127,6 @@ export interface CandidateSummary {
 }
 
 export interface JobApplication extends State {
-  jobId: string;
   selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
   statistics: Analytics;
@@ -135,7 +134,6 @@ export interface JobApplication extends State {
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
-  jobId: "",
   selectedCandidateId: "",
   candidateSummaries: [],
   statistics: {
@@ -379,9 +377,7 @@ export const candidateSummarySlice = createSlice({
         };
       }
     },
-    setJobId: (state, action: PayloadAction<string>) => {
-      state.jobId = action.payload;
-    },
+    
     setSelectedCandidateId: (state, action: PayloadAction<string>) => {
       state.selectedCandidateId = action.payload;
     },
@@ -416,7 +412,6 @@ export const candidateSummarySlice = createSlice({
 export const {
   setCandidateSummaries,
   updateCandidateSummaries,
-  setJobId,
   updateCandidateStatus,
   setSelectedCandidateId,
   setCandidateVisibility,

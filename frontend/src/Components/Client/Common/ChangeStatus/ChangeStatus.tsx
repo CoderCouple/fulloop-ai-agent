@@ -32,7 +32,7 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
 
   const refreshScores = async () => {
     try {
-      const jobID = useSelector((state: B2BRootState) => state.candidateSummary.jobId)
+      const jobID = useSelector((state: B2BRootState) => state.job.selectedJobId)
       const summaries = await fetchCandidateSummary(jobID);
       dispatch(setCandidateSummaries(summaries));
       await new Promise((resolve) => setTimeout(resolve, 0));

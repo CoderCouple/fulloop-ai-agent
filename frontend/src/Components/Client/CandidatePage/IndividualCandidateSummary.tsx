@@ -16,13 +16,12 @@ import {
 } from "../api/API";
 import {
   setCandidateSummaries,
-  setJobId,
   setSelectedCandidateId,
 } from "../Store/candidateSummarySlice";
 
 import { useTabPermissions } from "../Dashboard/WhiteList/Permission";
 import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
-import { useNavigate } from "react-router-dom";
+import { setJobId } from "../Store/jobSlice";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -57,26 +56,16 @@ const IndividualCandidateSummary = () => {
   );
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   let selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
-
-  selectedJobId = localStorage.getItem("jobID") ?? selectedJobId;
 
   const job = useSelector((state: B2BRootState) =>
     state.job.jobDetails.find(
       (jobSummary) => jobSummary.jobId === selectedJobId
     )
   );
-
-  useEffect(() => {
-    if (sessionStorage.getItem('isReloaded') === 'true') {
-      navigate('/');
-      sessionStorage.removeItem('isReloaded');
-    }
-  }, [navigate]);
 
   const refreshScores = async () => {
     try {
@@ -89,8 +78,6 @@ const IndividualCandidateSummary = () => {
 
   useEffect(() => {
     refreshScores();
-    selectedJobId = localStorage.getItem("jobID") ?? selectedJobId;
-    
     dispatch(setJobId(selectedJobId));
     dispatch(setSelectedCandidateId(selectedCandidateId));
   }, []);

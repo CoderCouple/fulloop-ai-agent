@@ -12,7 +12,7 @@ const IndividualResumeTab = () => {
   );
 
   const selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const candidate = useSelector(
