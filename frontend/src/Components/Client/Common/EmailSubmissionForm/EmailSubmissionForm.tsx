@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { saveClientEmailForDemo } from "@src/Components/RedisgnedLandingPage/api/API";
 import SubmissionFeedbackView from "../SubmissionFeedbackView/SubmissionFeedbackView";
-import Button from "@src/Shared/Button/Button";
-
 const EmailSubmissionForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -11,8 +9,7 @@ const EmailSubmissionForm: React.FC = () => {
     setEmail(event.target.value);
   };
 
-  const handleButtonClick = (event: React.FormEvent) => {
-    event.preventDefault();
+  const handleButtonClick = () => {
     if (email) {
       saveClientEmailForDemo(email);
       setSubmitted(true);
@@ -24,7 +21,7 @@ const EmailSubmissionForm: React.FC = () => {
       {submitted ? (
         <SubmissionFeedbackView popupModal />
       ) : (
-        <form className="space-y-4" onSubmit={handleButtonClick}>
+        <form className="space-y-4">
           <div>
             <label
               htmlFor="email"
@@ -43,10 +40,13 @@ const EmailSubmissionForm: React.FC = () => {
               required
             />
           </div>
-          <Button
+          <button
             title="Submit"
-            className="w-full focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all duration-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-          ></Button>
+            onClick={handleButtonClick}
+            className="w-full focus:ring-4 bg-primary-900 text-white-50 hover:bg-primary-800 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-all duration-300"
+          >
+            Submit
+          </button>
         </form>
       )}
     </>
