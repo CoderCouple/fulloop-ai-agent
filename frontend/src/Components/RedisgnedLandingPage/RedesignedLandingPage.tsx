@@ -9,10 +9,12 @@ import FAQSection from "./FAQ";
 import FooterComponent from "./Footer";
 import DemoBookingForm from "./DemoBookingForm";
 import PricingCards from "./Pricing";
+import { useLocalStorageHook } from "../Client/Dashboard/localStorageHook";
 
 const RedesignedLandingPage = () => {
   const [width, setWidth] = useState(window.innerWidth);
   const [activeTab, setActiveTab] = useState<string>("Home");
+  const { clearLocalStorage } = useLocalStorageHook();
 
   useEffect(() => {
     const handleResize = () => {
@@ -20,10 +22,14 @@ const RedesignedLandingPage = () => {
     };
 
     window.addEventListener("resize", handleResize);
+    clearLocalStorage();
 
     return () => {
       window.removeEventListener("resize", handleResize);
     };
+
+
+
   }, []);
 
   return (

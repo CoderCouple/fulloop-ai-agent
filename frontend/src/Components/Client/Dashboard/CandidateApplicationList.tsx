@@ -6,7 +6,7 @@ import { B2BRootState } from "../b2bStore";
 import OverallTab from "./OverallTab";
 import PrescreeningTab from "./PrescreeningTab";
 import CodingTab from "./CodingTab";
-import { setCandidateSummaries, setJobId, updateCandidateSummaries } from "../Store/candidateSummarySlice";
+import { setCandidateSummaries, updateCandidateSummaries } from "../Store/candidateSummarySlice";
 import { useTabPermissions } from "./WhiteList/Permission";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
@@ -14,8 +14,9 @@ import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
 import Spinner from "@src/Shared/Spinner/Spinner";
 
 import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
-import { setJobDetails } from "../Store/jobSlice";
+import { setJobDetails, setJobId } from "../Store/jobSlice";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
+import { useLocalStorageHook } from "./localStorageHook";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -27,16 +28,16 @@ const CandidateApplicationList: React.FC<
 > = ({setSelectedIcon}) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
   let job_id = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
   const job = useSelector((state: B2BRootState) =>
     state.job.jobDetails.find((jobSummary) => jobSummary.jobId === job_id)
   );
 
-  job_id = localStorage.getItem("jobID") ?? job_id;
+  const { getLocalStorageAndDispatch } = useLocalStorageHook();
+  
   useEffect(() => {
     setSelectedIcon(IconEnum.ICON2)
-    job_id = localStorage.getItem("jobID") ?? job_id;
 
     refreshScores()
 
@@ -62,6 +63,7 @@ const CandidateApplicationList: React.FC<
       const response = await getJobDetailsApi(clientId);
       dispatch(setJobDetails(response.jobs));
       dispatch(setJobId(job_id));
+      getLocalStorageAndDispatch("jobID", dispatch, setJobId)
     } catch (error) {
       console.error("Error fetching job details", error);
     }

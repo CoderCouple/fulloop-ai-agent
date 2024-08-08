@@ -43,7 +43,7 @@ const ShortlistedTab = ({}: { jobId: string }) => {
   const [currentScoreType, setCurrentScoreType] =
     useState<keyof OverallScores>("overallScore");
   const jobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
   const [hasAnyScores, setHasAnyScores] = useState(false);
 

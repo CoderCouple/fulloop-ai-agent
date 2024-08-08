@@ -1,16 +1,13 @@
 import { UsersIcon } from "@heroicons/react/20/solid";
 import { MapPinIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
 import { B2BRootState } from "../b2bStore";
-import {
-  setCandidateSummaries,
-  setJobId,
-} from "../Store/candidateSummarySlice";
+import { setCandidateSummaries } from "../Store/candidateSummarySlice";
 import { useLocation } from "react-router-dom";
 import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
-import { setJobDetails } from "../Store/jobSlice";
+import { setJobDetails, setJobId } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
 import Button from "@src/Shared/Button/Button";
@@ -19,6 +16,7 @@ import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection"
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
 import { setClientId } from "../Store/clientSlice";
+import { useLocalStorageHook } from "./localStorageHook";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -37,9 +35,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const [activeTab, setActiveTab] = useState("active");
 
   const { isGodModeOn } = useTabPermissions();
+  const selectedJobRef = useRef<HTMLDivElement | null>(null);
 
   let selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const [addNewJob, setAddNewJob] = useState(false);
@@ -51,8 +50,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   useEffect(() => {
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
     dispatch(setClientId(selectedClientId));
-    console.log(selectedClientId)
+    console.log(selectedClientId);
     activeJobs = jobs.length;
+
   }, []);
 
   const handleAddNewJob = () => {
@@ -85,15 +85,24 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   };
 
   useEffect(() => {
+    if (selectedJobRef.current) {
+      selectedJobRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [selectedJobId]);
+  
+
+  useEffect(() => {
     fetchJobDetails(selectedClientId);
-    dispatch(setJobId(selectedJobId));
   }, []);
+
+  const { setLocalStorageAndDispatch, getLocalStorageAndDispatch } =
+    useLocalStorageHook();
 
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
     setAddNewJob(false);
-    localStorage.setItem("jobID", jobId);
+    setLocalStorageAndDispatch("jobID", jobId, dispatch, setJobId);
   };
 
   const location = useLocation();
@@ -106,8 +115,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const fetchJobDetails = async (clientId: string) => {
     try {
       const response = await getJobDetailsApi(clientId);
-      dispatch(setJobDetails(response.jobs));
-      dispatch(setJobId(selectedJobId));
+      await dispatch(setJobDetails(response.jobs));
+      getLocalStorageAndDispatch("jobID", dispatch, setJobId);
       await refreshScores(selectedJobId);
     } catch (error) {
       console.error("Error fetching job details", error);
@@ -136,7 +145,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
           </div>
         </div>
 
-        <div className="">
+        <div className="mb-2">
           <Button
             title={`${!addNewJob ? "Add New Job" : "Cancel"}`}
             className={`${
@@ -189,9 +198,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
             {jobs.map((job, index) => (
               <div
                 key={index}
+                ref={selectedJobId === job.jobId ? selectedJobRef : null}
                 className={`p-4 mb-4 bg-white border rounded-lg shadow-md cursor-pointer hover:bg-gray-100 transition-all duration-300 ${
                   selectedJobId === job.jobId
-                    ? "border-primary-500"
+                    ? "border-primary-500 border-2"
                     : "hover:shadow-lg"
                 }`}
                 onClick={() => {
@@ -201,7 +211,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-4">
                     <div>
-                      <CompanyLogoSection isGodModeOn={isGodModeOn}/>
+                      <CompanyLogoSection isGodModeOn={isGodModeOn} />
                     </div>
                     <div>
                       <div className="font-bold text-lg">{job.title}</div>

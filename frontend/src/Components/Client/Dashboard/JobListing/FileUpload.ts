@@ -8,7 +8,7 @@ const FileUpload = (updateFileUploadCount: (count: number) => void) => {
     const [bulkUploadFileId, setBulkUploadFileId] = useState<string | null>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const selectedJobId = useSelector((state: B2BRootState) => state.candidateSummary.jobId)
+    const selectedJobId = useSelector((state: B2BRootState) => state.job.selectedJobId)
     
     const toggleBulkUploadDropdown = () => {
       setBulkUploadFileId((prevJobId) => (prevJobId === selectedJobId ? null : selectedJobId));

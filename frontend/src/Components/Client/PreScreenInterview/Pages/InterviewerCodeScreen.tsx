@@ -26,7 +26,7 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
   );
 
   const currentJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const currentCandidateId = useSelector(

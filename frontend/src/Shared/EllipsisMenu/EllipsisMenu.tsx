@@ -18,7 +18,7 @@ interface EllipsisMenuProps {
 const EllipsisMenu: React.FC<EllipsisMenuProps> = ({ options }) => {
   const dispatch = useDispatch();
   const selectedJobId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.jobId
+    (state: B2BRootState) => state.job.selectedJobId
   );
 
   const updateJobAppliedCount = (count: number) => {
