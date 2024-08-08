@@ -69,7 +69,7 @@ const TopBar = () => {
               <img
                 src={clsx(
                   MODE === ENV_MODES.DEV
-                    ? "/assets/fulloopFinalLogo.png"
+                    ? "/assets/fulloop_final_logo.png"
                     : "/assets/prepto_logo.svg"
                 )}
                 alt="Prepto Logo"

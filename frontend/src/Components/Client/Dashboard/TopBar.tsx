@@ -39,7 +39,7 @@ export default function TopBar() {
           <img
             src={clsx(
               MODE === ENV_MODES.DEV
-                ? "/assets/fulloopFinalLogo.png"
+                ? "/assets/fulloop_final_logo.png"
                 : "/assets/prepto_logo.svg"
             )}
             className="w-28 sm:w-36 md:w-36 cursor-pointer"
