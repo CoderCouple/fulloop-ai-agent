@@ -12,6 +12,7 @@ import {
 import { fontSizes } from "@src/Shared/fontSizes";
 import PopupModal from "../Client/Common/Modal/PopupModal";
 import EmailSubmissionForm from "../Client/Common/EmailSubmissionForm/EmailSubmissionForm";
+import SecondaryButton from "@src/Shared/Button/SecondaryButton";
 
 const MODE = import.meta.env.VITE_MODE as string;
 
@@ -184,10 +185,10 @@ const LandingPageTopBar = ({
                   </PopupModal>
                   <div className="">
                     {(MODE === ENV_MODES.DEMO || MODE === ENV_MODES.DEV) && (
-                      <Button
+                      <SecondaryButton
                         title="Login"
                         onClick={() => navigate(PATHS.SIGN_IN_CHOICE)}
-                        className={fontSizes["heading-7"]}
+                        className={`${fontSizes["heading-7"]} h-9`}
                       />
                     )}
                   </div>
