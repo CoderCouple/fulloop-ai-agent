@@ -175,6 +175,36 @@ export const postBulkUpload = async (
   }
 };
 
+export const postCandidateApplication = async (
+  jobId: string,
+  file: File
+): Promise<SubmissionPostResponse> => {
+  const formData = new FormData();
+  formData.append("resumes", file);
+  const options = {
+    method: "POST",
+    url: `${BACKEND_API_BASE_URL}/jobApplication/${jobId}`,
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+    data: formData,
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error: unknown) {
+    console.error("Error uploading file:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error", error);
+    }
+    throw error;
+  }
+};
+
 export const fetchCandidateSummary = async (jobId: string) => {
   try {
     const response = await axios.get(
