@@ -14,9 +14,8 @@ const PopupModal: React.FC<PopupModalProps> = ({
   children,
 }) => {
   if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-gray-700 bg-opacity-50">
+    <div className="fixed inset-0 flex items-center justify-center z-50 bg-gray-700 bg-opacity-50 overflow-y-auto">
       <div className="relative bg-white-50 rounded-lg shadow dark:bg-gray-700 p-4 w-full max-w-md">
         <div className="flex items-center justify-between p-4 border-b rounded-t dark:border-gray-600">
           <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
