@@ -19,7 +19,6 @@ const ClientSignedInRoutes = () => {
     <Provider store={b2bStore}>
       <div className="h-screen flex flex-col">
         <TopBar />
-
         <div className="flex flex-1 overflow-hidden">
           {location.pathname !== "/prescreen-interview" && (
             <div className="sticky top-0 h-screen">

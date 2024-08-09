@@ -15,6 +15,7 @@ import usePreptor from "../common/Preptor/Preptor2";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/TextToSpeech";
 import { AiAvatarNames } from "@src/Shared/const";
+import VideoScreenSharing from "@src/Shared/Components/VideoScreenSharing/VideoScreenSharing";
 
 const LOOPER_NAME = AiAvatarNames.CHIP;
 
@@ -144,6 +145,7 @@ const ChatWindow = () => {
         isMute={isMute}
         onClickMute={onClickMute}
         ttsLoading={ttsLoading}
+        hasToggleVideoScreenSharing={true}
         onClickUnMute={() => {
           setIsMute(false);
           const event = {
@@ -155,6 +157,7 @@ const ChatWindow = () => {
           logEvents(event, sessionId);
         }}
       />
+      <VideoScreenSharing />
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>

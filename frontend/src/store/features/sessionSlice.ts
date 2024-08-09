@@ -36,7 +36,7 @@ export interface Language {
 interface SessionState extends State {
   id: string;
   interviewCode: string;
-  interviewStatus:string;
+  interviewStatus: string;
   interviewType: InterviewTypes | null;
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
@@ -50,13 +50,14 @@ interface SessionState extends State {
   debuggingTime: number; // time spent in seconds
   code: Code;
   conversations: Message[];
+  isVideoScreenSharingOn: boolean;
 }
 
 // Define the initial state using that type
 const initialState: SessionState = {
   id: "",
   interviewCode: "",
-  interviewStatus:"",
+  interviewStatus: "",
   interviewType: null,
   stateName: "SessionState",
   userName: "",
@@ -92,12 +93,16 @@ const initialState: SessionState = {
       time: getUTCNow(),
     },
   ],
+  isVideoScreenSharingOn: true,
 };
 
 export const sessionSlice = createSlice({
   name: "session",
   initialState,
   reducers: {
+    setIsVideoScreenSharingOn: (state, action: PayloadAction<boolean>) => {
+      state.isVideoScreenSharingOn = action.payload;
+    },
     setInterviewCodeInSlice: (state, action: PayloadAction<string>) => {
       state.interviewCode = action.payload;
     },
@@ -203,6 +208,7 @@ export const {
   updateInterviewType,
   setInterviewCodeInSlice,
   setInterviewStatus,
+  setIsVideoScreenSharingOn,
   // More action creators here
 } = sessionSlice.actions;
 
