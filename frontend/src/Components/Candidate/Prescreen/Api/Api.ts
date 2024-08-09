@@ -1,4 +1,4 @@
-import { BACKEND_URL } from "../../Const";
+import { BACKEND_URL } from "@src/Shared/const";
 import { CONTENT_TYPE } from "../Const";
 import axios from "axios";
 

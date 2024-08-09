@@ -54,7 +54,7 @@ export enum Tab {
   }
   
   export const companies: Company[] = [
-    { id: CompanyID.PREPTO, name: CompanyName.PREPTO, logo: "/assets/logo.png" },
+    { id: CompanyID.PREPTO, name: CompanyName.PREPTO, logo: "/assets/fulloop_favicon.svg" },
     { id: CompanyID.EBAY, name: CompanyName.EBAY, logo: "/assets/ebay_icon.png"  },
    
   ];
