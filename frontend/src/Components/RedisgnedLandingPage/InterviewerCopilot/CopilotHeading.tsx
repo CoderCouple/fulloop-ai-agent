@@ -9,7 +9,7 @@ export default function CopilotHeading() {
         Two Products. One Goal. Next Gen Tech Hiring.
       </h3>
       <h1
-        className={`${fontSizes["heading-2"]} text-center my-3 md:mx-auto mx-10 `}
+        className={`${fontSizes["heading-2"]} text-center my-3 md:mx-auto mx-10 font-semibold`}
       >
         Experience the power and precision of AI Hiring{" "}
       </h1>

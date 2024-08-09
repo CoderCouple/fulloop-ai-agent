@@ -64,13 +64,26 @@ const WelcomeToFulloop: React.FC = () => {
                 Accelerate hiring with automated tech interviews by our AI
                 Loopers, featuring both
               </span>
-              <span className="text-primary-900 font-semibold font-poppins">
+              <span
+                className="text-primary-900 font-semibold font-poppins cursor-pointer"
+                onClick={() =>
+                  document
+                    .getElementById("autopilot")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
                 {" "}
                 auto-pilot{" "}
               </span>
               and{" "}
-              <span className="text-primary-900 font-semibold font-poppins">
-                {" "}
+              <span
+                className="text-primary-900 font-semibold font-poppins cursor-pointer"
+                onClick={() =>
+                  document
+                    .getElementById("co-pilot")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
                 co-pilot
               </span>{" "}
               modes.
