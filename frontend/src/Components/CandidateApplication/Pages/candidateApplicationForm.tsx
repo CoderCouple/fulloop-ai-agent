@@ -9,6 +9,7 @@ import { fontSizes } from "@src/Shared/fontSizes";
 import PopupModal from "@src/Components/Client/Common/Modal/PopupModal";
 import ApplicationSuccessfulCard from "./ApplicationSuccessfulCard";
 import { useNavigate } from "react-router-dom";
+import { CheckCircleIcon } from "@heroicons/react/20/solid";
 
 const CandidateApplicationForm: React.FC = () => {
   const [name, setName] = useState("");
@@ -19,6 +20,7 @@ const CandidateApplicationForm: React.FC = () => {
   const [activeTab, setActiveTab] = useState("Overview");
   const [resume, setResume] = useState<File | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isApplicationSubmitted, setIsApplicationSubmitted] = useState(false);
   const navigate = useNavigate();
 
   const openModal = () => {
@@ -87,12 +89,14 @@ const CandidateApplicationForm: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    setIsApplicationSubmitted(true);
     try {
-      if (resume && jobId) {
+      if (!isApplicationSubmitted && resume && jobId) {
         await postCandidateApplication(jobId, resume);
         openModal();
       }
     } catch (error) {
+      setIsApplicationSubmitted(false);
       alert("Error uploading resume");
     }
   };
@@ -145,20 +149,35 @@ const CandidateApplicationForm: React.FC = () => {
             onDrop={handleDrop}
           >
             <div className="space-y-1 text-center">
-              <svg
-                className="mx-auto h-12 w-12 text-gray-400"
-                stroke="currentColor"
-                fill="none"
-                viewBox="0 0 48 48"
-                aria-hidden="true"
-              >
-                <path
-                  d="M28 8h-8v12H6v8h12v12h8V28h12v-8H28V8z"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              {!uploadedFileName && (
+                <label htmlFor="file-upload">
+                  <svg
+                    className="mx-auto h-12 w-12 text-gray-400"
+                    stroke="currentColor"
+                    fill="none"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M28 8h-8v12H6v8h12v12h8V28h12v-8H28V8z"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </label>
+              )}
+              {uploadedFileName && (
+                <p className={`${fontSizes["heading-7"]} text-gray-500`}>
+                  <span className="flex">
+                    <CheckCircleIcon className="h-8 w-8 text-green-600" />
+
+                    <span className={`${fontSizes["heading-7"]} mt-2 ml-1`}>
+                      {uploadedFileName}
+                    </span>
+                  </span>
+                </p>
+              )}
               <div className="flex text-sm text-gray-600">
                 <label
                   htmlFor="file-upload"
@@ -179,11 +198,6 @@ const CandidateApplicationForm: React.FC = () => {
                   or drag and drop here
                 </p>
               </div>
-              {uploadedFileName && (
-                <p className={`${fontSizes["heading-7"]} text-gray-500`}>
-                  {uploadedFileName}
-                </p>
-              )}
               <p className={`${fontSizes["heading-7"]} text-gray-500`}>
                 PDF, DOC, DOCX up to 5MB
               </p>
@@ -195,6 +209,9 @@ const CandidateApplicationForm: React.FC = () => {
             title="Submit"
             className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-900 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-900"
             onClick={handleSubmit}
+            disabled={
+              isApplicationSubmitted || !name || !email || !uploadedFileName
+            }
           ></Button>
         </div>
       </form>
