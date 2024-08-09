@@ -23,14 +23,13 @@ const ContactCard: React.FC<ContactCardProps> = ({ className }) => {
       <div
         id="contactUs"
         className={clsx(
-          "bg-primary-700 text-white p-10 rounded-md flex flex-col md:flex-row justify-between items-center w-full",
+          "bg-primary-900 text-white p-10 rounded-md flex flex-col md:flex-row justify-between items-center w-full",
           className
         )}
       >
         <div>
           <h2 className="text-2xl font-bold text-white-50">
-            Accelerate your hiring process. Save employees' time by joining the
-            Loopers.
+            Accelerate your hiring process. Join the Loop.
           </h2>
           <p className="mt-2 mb-5 text-white-50">
             Join the revolution of AI interviews for smarter and seamless
