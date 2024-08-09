@@ -9,6 +9,7 @@ import IndividualCandidateSummary from "./CandidatePage/IndividualCandidateSumma
 import CandidateApplicationList from "./Dashboard/CandidateApplicationList";
 import JobList from "./Dashboard/JobList";
 import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInterviewerScreen";
+import CandidateApplicationForm from "../CandidateApplication/Pages/candidateApplicationForm";
 
 const ClientSignedInRoutes = () => {
   const [selectedIcon, setSelectedIcon] = useState(IconEnum.ICON1);
@@ -18,60 +19,64 @@ const ClientSignedInRoutes = () => {
     <Provider store={b2bStore}>
       <div className="h-screen flex flex-col">
         <TopBar />
-        
-          <div className="flex flex-1 overflow-hidden">
-            {location.pathname !== "/prescreen-interview" && (
-              <div className="sticky top-0 h-screen">
-                <SideBar
-                  selectedIcon={selectedIcon}
-                  setSelectedIcon={setSelectedIcon}
-                />
-              </div>
-            )}
-            <div className="flex-1 overflow-y-auto">
-              <Routes>
-                <Route
-                  path="/client-home"
-                  element={
-                    <JobList
-                      selectedIcon={selectedIcon}
-                      setSelectedIcon={setSelectedIcon}
-                    />
-                  }
-                />
-                <Route
-                  path="/"
-                  element={
-                    <JobList
-                      selectedIcon={selectedIcon}
-                      setSelectedIcon={setSelectedIcon}
-                    />
-                  }
-                />
-                <Route
-                  path="/candidates-summary"
-                  element={
-                    <CandidateApplicationList
-                      selectedIcon={selectedIcon}
-                      setSelectedIcon={setSelectedIcon}
-                    />
-                  }
-                />
-                <Route
-                  path="/candidate-page"
-                  element={<IndividualCandidateSummary />}
-                />
-                <Route
-                  path="/prescreen-interview"
-                  element={
-                    <>
-                      <PreScreenInterviewerScreen />
-                    </>
-                  }
-                />
-              </Routes>
+
+        <div className="flex flex-1 overflow-hidden">
+          {location.pathname !== "/prescreen-interview" && (
+            <div className="sticky top-0 h-screen">
+              <SideBar
+                selectedIcon={selectedIcon}
+                setSelectedIcon={setSelectedIcon}
+              />
             </div>
+          )}
+          <div className="flex-1 overflow-y-auto">
+            <Routes>
+              <Route
+                path="/client-home"
+                element={
+                  <JobList
+                    selectedIcon={selectedIcon}
+                    setSelectedIcon={setSelectedIcon}
+                  />
+                }
+              />
+              <Route
+                path="/"
+                element={
+                  <JobList
+                    selectedIcon={selectedIcon}
+                    setSelectedIcon={setSelectedIcon}
+                  />
+                }
+              />
+              <Route
+                path="/candidates-summary"
+                element={
+                  <CandidateApplicationList
+                    selectedIcon={selectedIcon}
+                    setSelectedIcon={setSelectedIcon}
+                  />
+                }
+              />
+              <Route
+                path="/candidate-page"
+                element={<IndividualCandidateSummary />}
+              />
+              <Route
+                path="/prescreen-interview"
+                element={
+                  <>
+                    <PreScreenInterviewerScreen />
+                  </>
+                }
+              />
+              <Route
+                path="candidate-application"
+                element={<CandidateApplicationForm />}
+              />
+            </Routes>
           </div>
+        </div>
       </div>
     </Provider>
   );

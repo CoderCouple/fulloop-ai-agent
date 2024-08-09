@@ -1,5 +1,5 @@
+import { BACKEND_URL } from "@src/Shared/const";
 import axios from "axios";
-import { BACKEND_URL } from "../Const";
 
 interface InterviewDetailsResponse {
   result: {

@@ -14,7 +14,7 @@ export enum PATHS {
   CANDIDATES_SUMMARY = "/candidates-summary",
   PRESCREEN_INTERVIEW = "/prescreen-interview",
   PRIVACY_POLICY = "/privacy",
-  TERMS_AND_CONDITIONS = "/tnc"
+  TERMS_AND_CONDITIONS = "/tnc",
 }
 
 export type StatusToProgress = {
@@ -91,3 +91,9 @@ export enum EllipsisMenuOptions {
   RESUME_BULK_UPLOAD = "Resume Bulk Upload",
   JOB_APPLICATION_LINK = "Job Application Link",
 }
+
+const MODE = import.meta.env.VITE_MODE || "";
+const isDevMode = MODE === ENV_MODES.DEV;
+export const BACKEND_URL = isDevMode
+  ? "https://api.fulloop.ai/v1"
+  : "https://api.preptor.ai/v1";
