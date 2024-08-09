@@ -1,6 +1,6 @@
 export enum ImageSources {
   MessageIcon = "/assets/LandingPage/ProductModeIcon.png",
-  CopilotImage = "/assets/LandingPage/Autopilot.webp",
+  CopilotImage = "/assets/LandingPage/autopilot_final.webp",
   CopilotImage2 = "/assets/LandingPage/Co-pilot.webp",
 }
 
