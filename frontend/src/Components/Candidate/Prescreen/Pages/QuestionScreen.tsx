@@ -12,6 +12,7 @@ import { useTTS } from "@src/Shared/Hooks/TextToSpeech/preScreenTTS";
 import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCard";
 import { AiAvatarNames } from "@src/Shared/const";
 import { endInterviewApi } from "../../common/API";
+import VideoScreenSharing from "@src/Shared/Components/VideoScreenSharing/VideoScreenSharing";
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
 }
@@ -346,6 +347,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
             };
             logEvents(event, sessionId);
           }}
+          hasToggleVideoScreenSharing={true}
         />
         <Timer seconds={TimeText(SECONDS)} minutes={TimeText(MINUTES)} />
         <div className="justify-end mt-4">
@@ -405,6 +407,11 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
           onClick={onClickNextQuestion}
           disabled={isNextDisabled}
         />
+      </div>
+      <div className="flex justify-end pt-2">
+        <div className="w-[25%]">
+          <VideoScreenSharing />
+        </div>
       </div>
     </div>
   );
