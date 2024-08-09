@@ -73,7 +73,7 @@ const JobOverview: React.FC<JobOverviewProps> = ({
                 </span>
               </p>
             )}
-            {jobDetail?.salary && (
+            {(jobDetail?.salary.minAmount || jobDetail?.salary.maxAmount) && (
               <p className={`${fontSizes["heading-6"]} font-medium`}>
                 Compensation:{" "}
                 {jobDetail?.salary.minAmount && (

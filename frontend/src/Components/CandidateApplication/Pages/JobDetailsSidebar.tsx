@@ -37,24 +37,28 @@ const JobDetailsSidebar: React.FC<JobDetailsSidebarProps> = ({ jobDetail }) => {
           </p>
         </div>
       )}
-      <div>
-        <label className={`${fontSizes["heading-5"]} text-gray-700 font-bold`}>
-          Compensation
-        </label>
-        <p className="mt-1 text-gray-900">
-          {jobDetail?.salary.minAmount && (
-            <span className={`${fontSizes["heading-5"]}`}>
-              ${jobDetail?.salary.minAmount} -{" "}
-            </span>
-          )}
-          {jobDetail?.salary.maxAmount && (
-            <span className={`${fontSizes["heading-5"]}`}>
-              {" "}
-              ${jobDetail?.salary.maxAmount}
-            </span>
-          )}
-        </p>
-      </div>
+      {(jobDetail?.salary.minAmount || jobDetail?.salary.maxAmount) && (
+        <div>
+          <label
+            className={`${fontSizes["heading-5"]} text-gray-700 font-bold`}
+          >
+            Compensation
+          </label>
+          <p className="mt-1 text-gray-900">
+            {jobDetail?.salary.minAmount && (
+              <span className={`${fontSizes["heading-5"]}`}>
+                ${jobDetail?.salary.minAmount} -{" "}
+              </span>
+            )}
+            {jobDetail?.salary.maxAmount && (
+              <span className={`${fontSizes["heading-5"]}`}>
+                {" "}
+                ${jobDetail?.salary.maxAmount}
+              </span>
+            )}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
