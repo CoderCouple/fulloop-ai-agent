@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
 import ResumeTab from "./ResumeTab";
@@ -13,10 +13,12 @@ import ShortlistedTab from "./CandidateApplicationListTabs/ShortlistedTab";
 import RejectedTab from "./CandidateApplicationListTabs/RejectedTab";
 import Spinner from "@src/Shared/Spinner/Spinner";
 
-import CompanyLogoSection from "../Common/CompanyLogoSection/CompanyLogoSection";
 import { setJobDetails, setJobId } from "../Store/jobSlice";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { useLocalStorageHook } from "./localStorageHook";
+import JobTitleSection from "../Common/DashboardComponents/JobTitleSection";
+import ActiveTabs from "../Common/DashboardComponents/ActiveTabs";
+import { TabsEnum } from "../Common/DashboardComponents/const";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -78,17 +80,17 @@ const CandidateApplicationList: React.FC<
     isGodModeOn,
   } = useTabPermissions();
 
-  const initialTab = canViewOverall ? "Overall" : "Resume";
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const initialTab = canViewOverall ? TabsEnum.Overall : TabsEnum.Resume;
+  const [activeTab, setActiveTab] = useState<TabsEnum>(initialTab);
   const [loading, setLoading] = useState(false);
 
   const tabs = [
-    { label: "Overall", value: "Overall", canView: canViewOverall },
-    { label: "Resume", value: "Resume", canView: canViewResume },
-    { label: "Prescreening", value: "Prescreening", canView: canViewPrescreen },
-    { label: "Coding", value: "Coding", canView: canViewCoding },
-    { label: "Shortlisted", value: "Shortlisted", canView: canViewResume },
-    { label: "Rejected", value: "Rejected", canView: canViewResume },
+    { label: TabsEnum.Overall, value: TabsEnum.Overall, canView: canViewOverall },
+    { label: TabsEnum.Resume, value: TabsEnum.Resume, canView: canViewResume },
+    { label: TabsEnum.Prescreening, value: TabsEnum.Prescreening, canView: canViewPrescreen },
+    { label: TabsEnum.Coding, value: TabsEnum.Coding, canView: canViewCoding },
+    { label: TabsEnum.Shortlisted, value: TabsEnum.Shortlisted, canView: canViewResume },
+    { label: TabsEnum.Rejected, value: TabsEnum.Rejected, canView: canViewResume },
   ];
 
   const filteredTabs = tabs.filter((tab) => tab.canView);
@@ -134,36 +136,19 @@ const CandidateApplicationList: React.FC<
     }
   };
 
-  // const handleGenerateResumeScores = async () => {
-  //   try {
-  //     const response = await generateResumeScores(job_id);
-  //     console.log("Scores generated successfully:", response);
-  //   } catch (error) {
-  //     console.error("Error generating scores:", error);
-  //   }
-  // };
+  const topRef = useRef<HTMLDivElement>(null);
 
-  // const handleGeneratePrescreenScores = async () => {
-  //   try {
-  //     const response = await generatePreScreenScores(job_id);
-  //     console.log("Scores generated successfully:", response);
-  //   } catch (error) {
-  //     console.error("Error generating scores:", error);
-  //   }
-  // };
+  useEffect(() => {
+    const scrollToTop = () => {
+      if (topRef.current) {
+        topRef.current.scrollIntoView({ behavior: "auto" });
+      }
+    };
+  
+    setTimeout(scrollToTop, 0); 
+  }, [activeTab]);
+  
 
-  // const handleGenerateCodingScores = async () => {
-  //   try {
-  //     const response = await generateCodingScores(job_id);
-  //     console.log("Scores generated successfully:", response);
-  //   } catch (error) {
-  //     console.error("Error generating scores:", error);
-  //   }
-  // };
-
-  // const navigateToCandidatePage = () => {
-  //   navigate(PATHS.INDIVIDUAL_CANDIDATE_PAGE);
-  // };
   return (
     <>
       {loading ? (
@@ -171,43 +156,11 @@ const CandidateApplicationList: React.FC<
           <Spinner height={28} width={28} />
         </div>
       ) : (
-        <div>
+        <div ref={topRef}>
           <div className="bg-white-50 rounded-md p-4 m-2">
-            <div className="flex items-center mb-5">
-              <div>
-                <CompanyLogoSection isGodModeOn={isGodModeOn} />
-              </div>
-              <div className=" font-bold text-black-950 text-2xl mt-1 mb-2">
-                <span className="px-2 py-0.5 bg-gradient-to-r from-black-950 via-black-950 to-black-950 text-transparent bg-clip-text">
-                  {job?.title}
-                </span>
-              </div>
-            </div>
-            <div className="flex justify-between">
-              <div className="flex space-x-8 mb-4">
-                {filteredTabs.map((tab) => (
-                  <div
-                    key={tab.value}
-                    className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
-                      activeTab === tab.value
-                        ? "text-primary-700"
-                        : "hover:text-primary-700"
-                    }`}
-                    onClick={() => setActiveTab(tab.value)}
-                  >
-                    <span>{tab.label}</span>
-                    {activeTab === tab.value &&
-                      tab.value === "Prescreening" && (
-                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
-                      )}
-                    {activeTab === tab.value &&
-                      tab.value !== "Prescreening" && (
-                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
-                      )}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <JobTitleSection job={job} isGodModeOn={isGodModeOn}/>
+            
+            <ActiveTabs activeTab={activeTab} setActiveTab={setActiveTab} tabs={filteredTabs} />
 
             {/* Search and Filters */}
             <div className="flex justify-between items-center mb-4">
@@ -230,28 +183,7 @@ const CandidateApplicationList: React.FC<
 
               <div className="space-x-2">
                 {/* {activeTab === "Resume" && (
-              <button
-                onClick={handleGenerateResumeScores}
-                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-              >
-                Generate Scores
-              </button>
-            )}
-            {activeTab === "Prescreening" && (
-              <button
-                onClick={handleGeneratePrescreenScores}
-                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-              >
-                Generate Scores
-              </button>
-            )}
-            {activeTab === "Coding" && (
-              <button
-                onClick={handleGenerateCodingScores}
-                className="p-2 bg-primary-700 rounded-md text-white-50 hover:bg-primary-500 transition-all duration-300"
-              >
-                Generate Scores
-              </button>
+              
             )} */}
               </div>
             </div>

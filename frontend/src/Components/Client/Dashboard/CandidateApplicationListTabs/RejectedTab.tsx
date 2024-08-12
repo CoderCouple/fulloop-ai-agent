@@ -108,10 +108,10 @@ const RejectedTab = ({}: { jobId: string }) => {
   }, [jobApplications]);
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto xl:overflow-visible">
       {hasAnyScores && (
-        <table className="min-w-full bg-white">
-          <thead className="bg-gray-100">
+        <table className="min-w-full bg-white-50">
+          <thead className="bg-gray-100 sticky xl:top-[84px] left-0 xl:z-10">
             <tr>
               <th className="p-2 text-left">
                 <input type="checkbox" className="mr-2" /> Name

@@ -137,10 +137,10 @@ const ResumeTab = ({}: { jobId: string }) => {
           <Spinner height={28} width={28} />
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white">
-            <thead className="bg-gray-100">
-              <tr>
+        <div className="overflow-x-auto xl:overflow-visible">
+          <table className="min-w-full bg-white-50 table-fixed">
+            <thead className="bg-gray-100 sticky xl:top-[84px] left-0 xl:z-10">
+              <tr className="">
                 <th></th>
                 <th></th>
 
