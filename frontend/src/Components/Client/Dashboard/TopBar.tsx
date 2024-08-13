@@ -28,7 +28,7 @@ export default function TopBar() {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white-50 px-4 py-2 sm:px-8 sm:py-4 md:px-12 md:py-4">
+    <div className="bg-white-50 px-4 py-2 sm:px-8 sm:py-4 md:px-12 md:py-4 sticky top-0">
       <div className="flex justify-between items-center gap-2 sm:gap-4 ">
         <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 ml-8">
           {/* <img
