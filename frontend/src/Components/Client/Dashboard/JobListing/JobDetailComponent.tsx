@@ -138,14 +138,14 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
             <h3 className="text-xl font-semibold mb-2 mt-4">Job Description</h3>
             <p className="text-gray-700 mb-4">{job.jobDescription}</p>
             <div className="flex flex-wrap mb-2 w-4/5">
-              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+              {job.employmentType && <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
                 {getEmploymentType(job.employmentType)}
-              </span>
-              <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+              </span>}
+              {job.role && <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
                 {job.role}
-              </span>
+              </span>}
               {!!job.requiredSkills &&
-                job.requiredSkills.length > 0 &&
+                job.requiredSkills.length > 0 && job.requiredSkills[0] !== "" &&
                 job.requiredSkills?.map((skill, index) => (
                   <span
                     key={index}
@@ -155,7 +155,7 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
                   </span>
                 ))}
             </div>
-            {!!job.requirements && job.requirements.length > 0 && (
+            {!!job.requirements && job.requirements.length > 0 && job.requirements[0] !== "" && (
               <div>
                 <h3 className="text-xl font-semibold mb-2">Requirements</h3>
                 <ul className="list-none pl-6 text-gray-700">
