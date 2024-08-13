@@ -54,7 +54,7 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
   };
 
   return (
-    <div className="flex-1 p-4 bg-white-50 h-screen border rounded-lg mt-8 ml-4 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
+    <div className="flex-1 p-4 mr-4 bg-white-50 h-screen border rounded-lg overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
       <div>
         <div className="flex justify-between mb-2">
           <h2 className="text-2xl font-bold">{job.title}</h2>

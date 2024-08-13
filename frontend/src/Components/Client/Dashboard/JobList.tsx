@@ -52,7 +52,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     dispatch(setClientId(selectedClientId));
     console.log(selectedClientId);
     activeJobs = jobs.length;
-
   }, []);
 
   const handleAddNewJob = () => {
@@ -86,10 +85,12 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   useEffect(() => {
     if (selectedJobRef.current) {
-      selectedJobRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      selectedJobRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
     }
   }, [selectedJobId]);
-  
 
   useEffect(() => {
     fetchJobDetails(selectedClientId);
@@ -124,9 +125,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   };
 
   return (
-    <div className="">
-      <div className="flex justify-between pl-4 pr-8"></div>
-      <div className="flex justify-between mt-4 ml-8 mr-4">
+    <div className="relative mb-4">
+      <div className="flex justify-between items-center pl-10 px-4 sticky top-0 bg-white-50 border-t-2">
         <div className="flex gap-8">
           <div
             className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
@@ -138,10 +138,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
               setActiveTab("active");
             }}
           >
-            <span className="text-primary-700">{activeJobs} Active Jobs</span>
-            {activeTab === "active" && (
-              <span className="absolute -left-3 right-4 mx-auto bottom-2 h-0.5 w-[125%] bg-primary-700"></span>
-            )}
+            <span className="text-primary-700 border-b-2 pb-3 border-primary-700">
+              {activeJobs} Active Jobs
+            </span>
           </div>
         </div>
 
@@ -193,8 +192,8 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       )}
 
       {activeJobs > 0 && activeTab === "active" && !addNewJob && (
-        <div className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen">
-          <div className="p-4 bg-gray-50 border rounded-lg h-full mt-8 ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
+        <div className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen mt-2">
+          <div className="p-4 bg-gray-50 border rounded-lg h-full  ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
             {jobs.map((job, index) => (
               <div
                 key={index}
