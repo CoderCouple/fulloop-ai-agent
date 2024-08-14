@@ -572,3 +572,27 @@ export const updateJobDetailsApi = async (
     throw error;
   }
 };
+
+export const fetchPreSignedUrl = async (
+  jobId: string,
+  candidateId: string,
+  interviewType: string
+): Promise<string> => {
+  try {
+    const response = await axios.get(`${BACKEND_API_BASE_URL}/interview/preSignedUrl`, {
+      params: {
+        jobId,
+        candidateId,
+        interviewType,
+      },
+    });
+    if (response.status === 200) {
+      return response.data.result.preSignedUrl;
+    } else {
+      throw new Error('Failed to fetch pre-signed URL');
+    }
+  } catch (error) {
+    console.error('Error fetching pre-signed URL:', error);
+    throw error;
+  }
+};
