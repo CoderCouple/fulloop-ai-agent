@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapPinIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { JobDetails } from "../../Store/jobSlice";
@@ -10,6 +10,7 @@ import { getEmploymentType } from "../utils";
 import { getDomainUrl } from "@src/Shared/Utils";
 import PopupModal from "../../Common/Modal/PopupModal";
 import JobApplicationLink from "../../Common/JobApplicationLink/JobApplicationLink";
+import useDynamicHeight from "../../Common/UseDynamicHeight/UseDynamicHeight";
 
 interface JobDetailComponentProps {
   job: JobDetails;
@@ -53,8 +54,18 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
     openModal();
   };
 
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+useEffect(() => {
+  if (scrollRef.current) {
+    scrollRef.current.scrollTop = 0;
+  }
+}, [job]);
+
+  const height = useDynamicHeight();
+
   return (
-    <div className="flex-1 p-4 mr-4 bg-white-50 h-screen border rounded-lg overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
+    <div ref={scrollRef} style={{ height }} className="flex-1 p-4 mr-4 bg-white-50 h-screen border rounded-lg overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
       <div>
         <div className="flex justify-between mb-2">
           <h2 className="text-2xl font-bold">{job.title}</h2>

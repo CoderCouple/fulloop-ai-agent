@@ -28,7 +28,7 @@ const ClientSignedInRoutes = () => {
               />
             </div>
           )}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto ml-20">
             <Routes>
               <Route
                 path="/client-home"
