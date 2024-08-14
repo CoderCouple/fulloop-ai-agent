@@ -22,6 +22,8 @@ import {
 import { useTabPermissions } from "../Dashboard/WhiteList/Permission";
 import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
 import { setJobId } from "../Store/jobSlice";
+import { getQueryParameter } from "@src/Shared/Utils";
+import Spinner from "@src/Shared/Spinner/Spinner";
 
 const tabs = [
   { name: "Overall", value: "Overall" },
@@ -51,15 +53,11 @@ const IndividualCandidateSummary = () => {
     canViewCodingIndividualPage,
     canViewOverall,
   } = useTabPermissions();
-  const selectedCandidateId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
-  );
 
+  const selectedCandidateId = getQueryParameter("candidateId");
+  const selectedJobId = getQueryParameter("jobId");
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
-
-  let selectedJobId = useSelector(
-    (state: B2BRootState) => state.job.selectedJobId
-  );
 
   const job = useSelector((state: B2BRootState) =>
     state.job.jobDetails.find(
@@ -69,17 +67,26 @@ const IndividualCandidateSummary = () => {
 
   const refreshScores = async () => {
     try {
-      const summaries = await fetchCandidateSummary(selectedJobId);
-      dispatch(setCandidateSummaries(summaries));
+      if (selectedJobId) {
+        setLoading(true);
+        const summaries = await fetchCandidateSummary(selectedJobId);
+        dispatch(setCandidateSummaries(summaries));
+        setLoading(false);
+      }
     } catch (error) {
+      setLoading(false);
       console.error("Error fetching scores:", error);
     }
   };
 
   useEffect(() => {
     refreshScores();
-    dispatch(setJobId(selectedJobId));
-    dispatch(setSelectedCandidateId(selectedCandidateId));
+    if (selectedJobId) {
+      dispatch(setJobId(selectedJobId));
+    }
+    if (selectedCandidateId) {
+      dispatch(setSelectedCandidateId(selectedCandidateId));
+    }
   }, []);
 
   const candidate = useSelector((state: B2BRootState) =>
@@ -134,12 +141,17 @@ const IndividualCandidateSummary = () => {
   useEffect(() => {
     const getPreScreenDetails = async () => {
       try {
-        const preScreenData = await fetchPreScreenDetails(
-          selectedJobId,
-          selectedCandidateId
-        );
-        setPreScreenDetails(preScreenData.result.preScreenDetails);
+        if (selectedJobId && selectedCandidateId) {
+          setLoading(true);
+          const preScreenData = await fetchPreScreenDetails(
+            selectedJobId,
+            selectedCandidateId
+          );
+          setPreScreenDetails(preScreenData.result.preScreenDetails);
+          setLoading(false);
+        }
       } catch (error) {
+        setLoading(false);
         console.log("Erro fetching pre-screen details", error);
       }
     };
@@ -163,9 +175,13 @@ const IndividualCandidateSummary = () => {
 
   useEffect(() => {
     (async () => {
-      const codingTabAPIRes = await getCodingTabData(selectedCandidateId);
-      if (codingTabAPIRes) {
-        setCodingTabData(codingTabAPIRes);
+      if (selectedCandidateId) {
+        setLoading(true);
+        const codingTabAPIRes = await getCodingTabData(selectedCandidateId);
+        setLoading(false);
+        if (codingTabAPIRes) {
+          setCodingTabData(codingTabAPIRes);
+        }
       }
     })();
   }, [selectedCandidateId]);
@@ -238,6 +254,14 @@ const IndividualCandidateSummary = () => {
       </>
     );
   };
+
+  if (loading) {
+    return (
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+        <Spinner height={28} width={28} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -462,12 +486,14 @@ const IndividualCandidateSummary = () => {
                 <IndividualCandidateCoding CodingTabData={codingTabData} />
               )}
 
-              {activeTab === "Pre Screen" && (
-                <IndividualCandidatePreScreen
-                  jobId={selectedJobId}
-                  candidateId={selectedCandidateId}
-                />
-              )}
+              {activeTab === "Pre Screen" &&
+                selectedJobId &&
+                selectedCandidateId && (
+                  <IndividualCandidatePreScreen
+                    jobId={selectedJobId}
+                    candidateId={selectedCandidateId}
+                  />
+                )}
               {activeTab === "Overall" && <OverallSummary />}
             </div>
           </div>
