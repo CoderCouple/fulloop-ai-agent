@@ -37,6 +37,11 @@ enum TABS {
   CODING = "Coding",
 }
 
+enum INTERVIEW_TYPES {
+  CODING = "CODING",
+  PRE_SCREENING = "PRE_SCREENING",
+}
+
 export interface CodingTabDataType {
   code: string;
   conversation: {
@@ -483,7 +488,12 @@ const IndividualCandidateSummary = () => {
               {activeTab === TABS.RESUME && <IndividualResumeTab />}
 
               {activeTab === TABS.CODING && (
-                <IndividualCandidateCoding CodingTabData={codingTabData} />
+                <IndividualCandidateCoding
+                  CodingTabData={codingTabData}
+                  jobId={selectedJobId}
+                  candidateId={selectedCandidateId}
+                  interviewType={INTERVIEW_TYPES.CODING}
+                />
               )}
 
               {activeTab === "Pre Screen" &&
@@ -492,6 +502,7 @@ const IndividualCandidateSummary = () => {
                   <IndividualCandidatePreScreen
                     jobId={selectedJobId}
                     candidateId={selectedCandidateId}
+                    interviewType={INTERVIEW_TYPES.PRE_SCREENING}
                   />
                 )}
               {activeTab === "Overall" && <OverallSummary />}
