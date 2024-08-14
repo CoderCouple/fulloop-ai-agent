@@ -17,6 +17,7 @@ import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
 import { setClientId } from "../Store/clientSlice";
 import { useLocalStorageHook } from "./localStorageHook";
+import useDynamicHeight from "../Common/UseDynamicHeight/UseDynamicHeight";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -87,7 +88,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     if (selectedJobRef.current) {
       selectedJobRef.current.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "nearest",
       });
     }
   }, [selectedJobId]);
@@ -123,6 +124,9 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       console.error("Error fetching job details", error);
     }
   };
+
+  const height = useDynamicHeight();
+
 
   return (
     <div className="relative mb-4">
@@ -192,7 +196,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       )}
 
       {activeJobs > 0 && activeTab === "active" && !addNewJob && (
-        <div className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen mt-2">
+        <div style={{ height }} className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen mt-2">
           <div className="p-4 bg-gray-50 border rounded-lg h-full  ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
             {jobs.map((job, index) => (
               <div

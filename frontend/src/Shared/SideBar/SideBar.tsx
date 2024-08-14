@@ -6,8 +6,10 @@ interface SideBarProps {
   selectedIcon: number;
   setSelectedIcon: (iconId: number) => void;
 }
+
 const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
   const navigate = useNavigate();
+
   const topIcons = [
     {
       id: IconEnum.ICON1,
@@ -32,22 +34,11 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
       navigate(PATHS.CANDIDATES_SUMMARY);
       setSelectedIcon(iconId);
     }
-    if (iconId === IconEnum.ICON5) {
-      const currentPath = location.pathname;
-
-      if (currentPath === PATHS.INDIVIDUAL_CANDIDATE_PAGE) {
-        navigate(PATHS.CANDIDATES_SUMMARY);
-      } else if (currentPath === PATHS.CANDIDATES_SUMMARY) {
-        navigate(PATHS.CLIENT_HOME);
-      } else {
-        navigate(-1);
-      }
-    }
   };
 
   return (
-    <div className="flex flex-col h-[94vh] 3xl:h-[100vh] 4xl:h-[110vh] justify-between bg-white-50 p-4 ">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col min-h-screen absolute top-0 left-0 justify-start bg-white-50 w-20">
+      <div className="flex flex-col flex-1 justify-start items-center gap-4">
         {topIcons.map((icon) => (
           <button
             key={icon.id}
