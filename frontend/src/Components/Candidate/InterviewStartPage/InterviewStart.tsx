@@ -236,14 +236,21 @@ const InterviewStart = () => {
               </nav>
             </div>
             <div className="mt-4 flex justify-center">
-              <iframe
+              {currentTab === InterviewTypes.CODING ? (<iframe
                 width="853"
                 height="480"
-                src="https://www.youtube.com/embed/H6GmYama23E?si=NGgBKbojZZ5X1Dg1&autoplay=1&rel=0"
+                src="https://www.youtube.com/embed/eUmPAPtzdOw?autoplay=1"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 title="Embedded youtube"
-              />
+              />) : (<iframe
+                width="853"
+                height="480"
+                src="https://www.youtube.com/embed/zCouUNnFL-k?autoplay=1"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title="Embedded youtube"
+              />)}
             </div>
             <div className="flex justify-end">
               <div className="w-3/6">
