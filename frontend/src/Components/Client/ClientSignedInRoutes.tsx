@@ -6,10 +6,10 @@ import { IconEnum } from "./Dashboard/const";
 import b2bStore from "./b2bStore";
 import TopBar from "./Dashboard/TopBar";
 import IndividualCandidateSummary from "./CandidatePage/IndividualCandidateSummary";
-import CandidateApplicationList from "./Dashboard/CandidateApplicationList";
 import JobList from "./Dashboard/JobList";
 import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInterviewerScreen";
 import CandidateApplicationForm from "../CandidateApplication/Pages/candidateApplicationForm";
+import CandidateApplicationList from "./RedesignedDashboard/Pages/CandidateApplicationList";
 
 const ClientSignedInRoutes = () => {
   const [selectedIcon, setSelectedIcon] = useState(IconEnum.ICON1);

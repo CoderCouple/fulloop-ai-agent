@@ -24,9 +24,9 @@ interface CandidateApplicationListProps {
   setSelectedIcon: (iconId: number) => void;
 }
 
-const RedesignedCandidateApplicationList: React.FC<
-  CandidateApplicationListProps
-> = ({ setSelectedIcon }) => {
+const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
+  setSelectedIcon,
+}) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
   let job_id = useSelector((state: B2BRootState) => state.job.selectedJobId);
   console.log("JOB ID=", job_id);
@@ -350,4 +350,4 @@ const RedesignedCandidateApplicationList: React.FC<
   );
 };
 
-export default RedesignedCandidateApplicationList;
+export default CandidateApplicationList;
