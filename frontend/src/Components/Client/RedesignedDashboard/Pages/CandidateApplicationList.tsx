@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../../api/API";
 import {
@@ -7,7 +7,6 @@ import {
   updateCandidateSummaries,
 } from "../../Store/candidateSummarySlice";
 import Spinner from "@src/Shared/Spinner/Spinner";
-import CompanyLogoSection from "../../Common/CompanyLogoSection/CompanyLogoSection";
 import { setJobDetails, setJobId } from "../../Store/jobSlice";
 import { GOD_MODE_CLIENT_ID, IconEnum } from "../../Dashboard/const";
 import { useLocalStorageHook } from "../../Dashboard/localStorageHook";
@@ -19,9 +18,11 @@ import { getQueryParameter } from "@src/Shared/Utils";
 import { useNavigate } from "react-router-dom";
 import { B2BRootState } from "../../b2bStore";
 import CandidateSummaryCard from "./CandidateSummaryCard";
+import JobTitleSection from "../../Common/DashboardComponents/JobTitleSection";
 import Button from "@src/Shared/Button/Button";
 import { FunnelIcon } from "@heroicons/react/24/outline";
 import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
+
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -156,7 +157,19 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     }
   };
 
-  const handleApplyFilter = () => {
+  const topRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scrollToTop = () => {
+      if (topRef.current) {
+        topRef.current.scrollIntoView({ behavior: "auto" });
+      }
+    };
+  
+    setTimeout(scrollToTop, 0); 
+  }, [activeTab]);
+
+    const handleApplyFilter = () => {
     filterAndSortCandidates(
       dispatch,
       jobApplications,
@@ -176,19 +189,12 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
           <Spinner height={28} width={28} />
         </div>
       ) : (
-        <div>
+        <div ref={topRef}>
           <div className="bg-white-50 rounded-md p-4 m-2">
-            <div className="flex items-center mb-5">
-              <div>
-                <CompanyLogoSection isGodModeOn={isGodModeOn} />
-              </div>
-              <div className=" font-bold text-black-950 text-2xl mt-1 mb-2">
-                <span className="px-2 py-0.5 bg-gradient-to-r from-black-950 via-black-950 to-black-950 text-transparent bg-clip-text">
-                  {job?.title}
-                </span>
-              </div>
-            </div>
-            <div className="flex justify-between">
+            
+            <JobTitleSection job={job} isGodModeOn={isGodModeOn}/>
+
+            <div className="flex justify-between sticky top-[49.5px] z-20 bg-white-50">
               <div className="flex space-x-8 mb-4">
                 {filteredTabs.map((tab) => (
                   <div
