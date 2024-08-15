@@ -105,7 +105,7 @@ const AddNewJobComponent: React.FC<AddNewJobComponentProps> = ({
   };
 
   return (
-    <div className="flex-1 p-4 bg-white-50 h-screen border rounded-lg mt-8 ml-4 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
+    <div className="flex-1 p-4 bg-white-50 border rounded-lg mt-8 mx-4 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
       <div className="flex flex-col">
         {errors.length > 0 && (
           <div className="mb-4 p-2 bg-red-100 text-red-700 border border-red-300 rounded-md">
