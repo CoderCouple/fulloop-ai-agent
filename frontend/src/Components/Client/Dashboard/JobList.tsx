@@ -127,7 +127,6 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
 
   const height = useDynamicHeight();
 
-
   return (
     <div className="relative mb-4">
       <div className="flex justify-between items-center pl-10 px-4 sticky top-0 bg-white-50 border-t-2">
@@ -149,16 +148,16 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
         </div>
 
         <div className="mb-2">
-          <Button
-            title={`${!addNewJob ? "Add New Job" : "Cancel"}`}
-            className={`${
-              !addNewJob
-                ? "bg-primary-700 hover:bg-primary-500 mt-3"
-                : "bg-white-250 text-primary-500 hover:text-white-50 hover:bg-primary-500"
-            } mt-3 transition-all duration-300`}
-            StartIcon={PlusCircleIcon}
-            onClick={handleAddNewJob}
-          />
+          {!addNewJob ? (
+            <Button
+              title="Add New Job"
+              className="bg-primary-700 hover:bg-primary-500 mt-3 transition-all duration-300"
+              StartIcon={PlusCircleIcon}
+              onClick={handleAddNewJob}
+            />
+          ) : (
+            <div className="mt-10"></div>
+          )}
         </div>
       </div>
       {addNewJob ? (
@@ -196,7 +195,10 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
       )}
 
       {activeJobs > 0 && activeTab === "active" && !addNewJob && (
-        <div style={{ height }} className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen mt-2">
+        <div
+          style={{ height }}
+          className="flex gap-4 items-center overflow-y-hidden scrollbar-hide h-screen mt-2"
+        >
           <div className="p-4 bg-gray-50 border rounded-lg h-full  ml-4 w-1/3 overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
             {jobs.map((job, index) => (
               <div
