@@ -12,9 +12,6 @@ import Prescreen from "./Prescreen/Pages/Prescreen";
 const CandidateSignedInRoutes = () => {
   const { signOut } = useAuth();
 
-  const storedUserType = localStorage.getItem("userType");
-  console.log(storedUserType);
-
   useEffect(() => {
     window.onpopstate = () => {
       signOut();

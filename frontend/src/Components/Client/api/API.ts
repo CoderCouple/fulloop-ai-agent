@@ -4,7 +4,9 @@ import { ENV_MODES } from "@src/Shared/const";
 const MODE = import.meta.env.VITE_MODE || "";
 const isDevMode = MODE === ENV_MODES.DEV;
 
-export const BACKEND_API_BASE_URL = isDevMode ? "https://api.fulloop.ai/v1" : "https://api.preptor.ai/v1";
+export const BACKEND_API_BASE_URL = isDevMode
+  ? "https://api.fulloop.ai/v1"
+  : "https://api.preptor.ai/v1";
 
 export const CONTENT_TYPE = "application/json";
 
@@ -213,9 +215,7 @@ export const fetchCandidateSummary = async (jobId: string) => {
         params: { jobId },
       }
     );
-    console.log(response);
     if (response.status === 200) {
-      console.log(response.data.result.summary);
       return response.data.result.summary;
     } else {
       console.error("Failed to fetch job applications", response.status);
@@ -579,20 +579,23 @@ export const fetchPreSignedUrl = async (
   interviewType: string
 ): Promise<string> => {
   try {
-    const response = await axios.get(`${BACKEND_API_BASE_URL}/interview/preSignedUrl`, {
-      params: {
-        jobId,
-        candidateId,
-        interviewType,
-      },
-    });
+    const response = await axios.get(
+      `${BACKEND_API_BASE_URL}/interview/preSignedUrl`,
+      {
+        params: {
+          jobId,
+          candidateId,
+          interviewType,
+        },
+      }
+    );
     if (response.status === 200) {
       return response.data.result.preSignedUrl;
     } else {
-      throw new Error('Failed to fetch pre-signed URL');
+      throw new Error("Failed to fetch pre-signed URL");
     }
   } catch (error) {
-    console.error('Error fetching pre-signed URL:', error);
+    console.error("Error fetching pre-signed URL:", error);
     throw error;
   }
 };

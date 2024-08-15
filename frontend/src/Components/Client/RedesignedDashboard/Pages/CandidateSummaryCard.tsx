@@ -13,7 +13,7 @@ import { CandidateSummary } from "../../Store/candidateSummarySlice";
 import CompanyBadgesList from "./CompanyBadgesList";
 import ScoreListCard from "../../Common/ScoreCard/ScoreListCard";
 import { MAX_TOTAL_SCORE } from "../../Common/const";
-import { TabsEnum } from "../../Common/Enums";
+import { CandidateApplicationTabs } from "../../Common/Enums";
 
 interface CandidateSummaryCardProps {
   candidateSummary: CandidateSummary;
@@ -161,25 +161,25 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   const navigate = useNavigate();
 
   const navigateToIndividualCadidateSummary = (candidateId: string) => {
-    if (activeTab == TabsEnum.Resume) {
+    if (activeTab == CandidateApplicationTabs.Resume) {
       navigate(
-        `/candidate-page/?activeTab=${TabsEnum.Resume}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.Resume}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == TabsEnum.Prescreening) {
+    } else if (activeTab == CandidateApplicationTabs.Prescreening) {
       navigate(
-        `/candidate-page/?activeTab=${TabsEnum.Prescreening}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.Prescreening}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == TabsEnum.Rejected) {
+    } else if (activeTab == CandidateApplicationTabs.Rejected) {
       navigate(
-        `/candidate-page/?activeTab=${TabsEnum.Rejected}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.Rejected}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == TabsEnum.Shortlisted) {
+    } else if (activeTab == CandidateApplicationTabs.Shortlisted) {
       navigate(
-        `/candidate-page/?activeTab=${TabsEnum.Shortlisted}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.Shortlisted}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else {
       navigate(
-        `/candidate-page/?activeTab=${TabsEnum.Overall}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.Overall}&jobId=${jobId}&candidateId=${candidateId}`
       );
     }
   };
@@ -235,18 +235,21 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
             </div>
             <div className="mt-2">
               {activeTab &&
-                (activeTab == TabsEnum.Overall ||
-                  activeTab == TabsEnum.Shortlisted ||
-                  activeTab == TabsEnum.Rejected) && (
+                (activeTab == CandidateApplicationTabs.Overall ||
+                  activeTab == CandidateApplicationTabs.Shortlisted ||
+                  activeTab == CandidateApplicationTabs.Rejected) && (
                   <ScoreListCard scores={OverallScoresList}></ScoreListCard>
                 )}
-              {activeTab && activeTab == TabsEnum.Resume && (
+              {activeTab && activeTab == CandidateApplicationTabs.Resume && (
                 <ScoreListCard scores={ResumeTabScoresList}></ScoreListCard>
               )}
-              {activeTab && activeTab == TabsEnum.Prescreening && (
-                <ScoreListCard scores={PreScreenTabScoresList}></ScoreListCard>
-              )}
-              {activeTab && activeTab == TabsEnum.Coding && (
+              {activeTab &&
+                activeTab == CandidateApplicationTabs.Prescreening && (
+                  <ScoreListCard
+                    scores={PreScreenTabScoresList}
+                  ></ScoreListCard>
+                )}
+              {activeTab && activeTab == CandidateApplicationTabs.Coding && (
                 <ScoreListCard scores={CodingTabScoresList}></ScoreListCard>
               )}
             </div>

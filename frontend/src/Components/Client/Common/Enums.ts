@@ -9,7 +9,7 @@ export enum CANDIDATE_STATUS {
   REJECTED = "Rejected",
 }
 
-export enum TabsEnum {
+export enum CandidateApplicationTabs {
   Overall = "Overall",
   Resume = "Resume",
   Prescreening = "Prescreening",

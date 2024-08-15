@@ -1,7 +1,7 @@
 import { B2BAppDispatch } from "../../b2bStore";
 import {
   CandidateSummary,
-  setCandidateOrder,
+  // setCandidateOrder,
   setCandidateVisibility,
 } from "../../Store/candidateSummarySlice";
 import { CodingScores } from "../CodingTab";
@@ -16,7 +16,7 @@ type ScoreType =
   | "preScreenOverall"
   | "codingOverall"
   | keyof PreScreeningScores
-  | keyof CodingScores
+  | keyof CodingScores;
 
 export const filterAndSortCandidates = (
   dispatch: B2BAppDispatch,
@@ -31,7 +31,6 @@ export const filterAndSortCandidates = (
     const score = getScore(candidate, scoreType);
     return candidate.candidateDetails.name && score !== null;
   });
-
   // Apply filtering
   if (condition !== "No Condition") {
     filteredCandidates = filteredCandidates.filter((candidate) => {
@@ -69,7 +68,11 @@ export const filterAndSortCandidates = (
     const scoreB = getScore(b, scoreType) || 0;
     return sortOrder === "ascending" ? scoreA - scoreB : scoreB - scoreA;
   });
-
+  // dispatch(
+  //   setCandidateVisibility({
+  //     candidateSummaryList: filteredCandidates,
+  //   })
+  // );
   // Update visibility and order
   candidates.forEach((candidate) => {
     const isVisible = filteredCandidates.some(
@@ -83,19 +86,19 @@ export const filterAndSortCandidates = (
         isVisible,
       })
     );
-    if (isVisible) {
-      const order = filteredCandidates.findIndex(
-        (filtered) =>
-          filtered.candidateDetails.candidateId ===
-          candidate.candidateDetails.candidateId
-      );
-      dispatch(
-        setCandidateOrder({
-          candidateId: candidate.candidateDetails.candidateId,
-          order,
-        })
-      );
-    }
+    // if (isVisible) {
+    //   const order = filteredCandidates.findIndex(
+    //     (filtered) =>
+    //       filtered.candidateDetails.candidateId ===
+    //       candidate.candidateDetails.candidateId
+    //   );
+    //   dispatch(
+    //     setCandidateOrder({
+    //       candidateId: candidate.candidateDetails.candidateId,
+    //       order,
+    //     })
+    //   );
+    // }
   });
 };
 
@@ -113,16 +116,12 @@ const getScore = (candidate: CandidateSummary, scoreType: ScoreType) => {
   } else if (scoreType === "resumeOverall") {
     return candidate.evaluationScores?.resumeScores.overall;
   } else if (isResumeScoreType(scoreType)) {
-    return candidate.evaluationScores.resumeScores[scoreType]
-  }
-  else if (isPreScreeningScoreType(scoreType)) {
+    return candidate.evaluationScores.resumeScores[scoreType];
+  } else if (isPreScreeningScoreType(scoreType)) {
     return candidate.evaluationScores.preScreeningScores?.[scoreType];
-  } 
-  else if (isCodingScoreType(scoreType)) {
+  } else if (isCodingScoreType(scoreType)) {
     return candidate.evaluationScores.codingScores?.[scoreType];
-  } 
-   
-  
+  }
 };
 
 const isResumeScoreType = (
