@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchCandidateSummary, getJobDetailsApi } from "../../api/API";
 import {
   setCandidateSummaries,
+  setTab,
   updateCandidateSummaries,
 } from "../../Store/candidateSummarySlice";
 import Spinner from "@src/Shared/Spinner/Spinner";
@@ -13,11 +14,14 @@ import { useLocalStorageHook } from "../../Dashboard/localStorageHook";
 import { useTabPermissions } from "../../Dashboard/WhiteList/Permission";
 import { filterAndSortCandidates } from "../../Dashboard/FilterSort/FilterAndSort";
 import { getCandidateStatus } from "../../Common/Utils";
-import { CANDIDATE_STATUS, TabsEnum } from "../../Common/Enums";
+import { CANDIDATE_STATUS, CandidateApplicationTabs } from "../../Common/Enums";
 import { getQueryParameter } from "@src/Shared/Utils";
 import { useNavigate } from "react-router-dom";
 import { B2BRootState } from "../../b2bStore";
 import CandidateSummaryCard from "./CandidateSummaryCard";
+import Button from "@src/Shared/Button/Button";
+import { FunnelIcon } from "@heroicons/react/24/outline";
+import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -27,9 +31,18 @@ interface CandidateApplicationListProps {
 const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   setSelectedIcon,
 }) => {
-  const client_redux = useSelector((state: B2BRootState) => state.client);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const jobApplications = useSelector(
+    (state: B2BRootState) => state.candidateSummary.candidateSummaries
+  );
+  const currentTab = useSelector(
+    (state: B2BRootState) => state.candidateSummary.tab
+  );
+
+  const filterConditions = useSelector(
+    (state: B2BRootState) => state.candidateSummary.filterConditions
+  );
   let job_id = useSelector((state: B2BRootState) => state.job.selectedJobId);
-  console.log("JOB ID=", job_id);
 
   const job = useSelector((state: B2BRootState) =>
     state.job.jobDetails.find((jobSummary) => jobSummary.jobId === job_id)
@@ -44,13 +57,36 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   useEffect(() => {
     setSelectedIcon(IconEnum.ICON2);
     refreshScores();
+  }, [job_id]);
 
+  const updateScores = async () => {
+    try {
+      if (job_id) {
+        const summaries = await fetchCandidateSummary(job_id);
+        dispatch(updateCandidateSummaries(summaries));
+      }
+
+      filterAndSortCandidates(
+        dispatch,
+        jobApplications,
+        filterConditions.scoreType,
+        filterConditions.condition,
+        filterConditions.conditionValue,
+        filterConditions.conditionValue2,
+        filterConditions.sortOrder
+      );
+    } catch (error) {
+      console.error("Error generating scores:", error);
+    }
+  };
+
+  useEffect(() => {
     const intervalId = setInterval(() => {
       updateScores();
     }, 20000);
 
     return () => clearInterval(intervalId);
-  }, [job_id]);
+  }, [updateScores]);
 
   let selectedClientId = useSelector(
     (state: B2BRootState) => state.client.client_id
@@ -82,7 +118,9 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     isGodModeOn,
   } = useTabPermissions();
 
-  const initialTab = canViewOverall ? TabsEnum.Overall : TabsEnum.Resume;
+  const initialTab = canViewOverall
+    ? CandidateApplicationTabs.Overall
+    : CandidateApplicationTabs.Resume;
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -104,27 +142,6 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
 
   const filteredTabs = tabs.filter((tab) => tab.canView);
 
-  const updateScores = async () => {
-    try {
-      if (job_id) {
-        const summaries = await fetchCandidateSummary(job_id);
-        dispatch(updateCandidateSummaries(summaries));
-      }
-
-      filterAndSortCandidates(
-        dispatch,
-        client_redux.candidateSummaries,
-        "relevanceToJD",
-        "No Condition",
-        "",
-        "",
-        "ascending"
-      );
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
-
   const refreshScores = async () => {
     try {
       if (job_id) {
@@ -133,19 +150,23 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         setLoading(false);
         dispatch(setCandidateSummaries(summaries));
       }
-      filterAndSortCandidates(
-        dispatch,
-        client_redux.candidateSummaries,
-        "relevanceToJD",
-        "No Condition",
-        "",
-        "",
-        "ascending"
-      );
     } catch (error) {
       setLoading(false);
       console.error("Error generating scores:", error);
     }
+  };
+
+  const handleApplyFilter = () => {
+    filterAndSortCandidates(
+      dispatch,
+      jobApplications,
+      filterConditions.scoreType,
+      filterConditions.condition,
+      filterConditions.conditionValue,
+      filterConditions.conditionValue2,
+      filterConditions.sortOrder
+    );
+    setFilterOpen(false);
   };
 
   return (
@@ -173,11 +194,16 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   <div
                     key={tab.value}
                     className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
-                      activeTab === tab.value
+                      currentTab === tab.value
                         ? "text-primary-700"
                         : "hover:text-primary-700"
                     }`}
-                    onClick={() => setActiveTab(tab.value)}
+                    onClick={() => {
+                      dispatch(
+                        setTab({ tab: tab.value as CandidateApplicationTabs })
+                      );
+                      setActiveTab(tab.value);
+                    }}
                   >
                     <span>{tab.label}</span>
                     {activeTab === tab.value &&
@@ -192,23 +218,34 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                 ))}
               </div>
             </div>
-            {canViewOverall && activeTab === TabsEnum.Overall && (
-              <div>
-                {candidateSummaries.map((candidateSummary) => (
-                  <CandidateSummaryCard
-                    activeTab={activeTab}
-                    jobId={job_id}
-                    TotalScore={
-                      candidateSummary.evaluationScores.overallScore
-                        ? candidateSummary.evaluationScores.overallScore
-                        : null
-                    }
-                    candidateSummary={candidateSummary}
-                  />
-                ))}
-              </div>
-            )}
-            {canViewResume && activeTab === TabsEnum.Resume && (
+            <div className="py-3">
+              <Button
+                StartIcon={FunnelIcon}
+                onClick={() => setFilterOpen(true)}
+              />
+            </div>
+            {canViewOverall &&
+              activeTab === CandidateApplicationTabs.Overall && (
+                <div>
+                  {candidateSummaries.map((candidateSummary) => (
+                    <>
+                      {candidateSummary.isVisible && (
+                        <CandidateSummaryCard
+                          activeTab={activeTab}
+                          jobId={job_id}
+                          TotalScore={
+                            candidateSummary.evaluationScores.overallScore
+                              ? candidateSummary.evaluationScores.overallScore
+                              : null
+                          }
+                          candidateSummary={candidateSummary}
+                        />
+                      )}
+                    </>
+                  ))}
+                </div>
+              )}
+            {canViewResume && activeTab === CandidateApplicationTabs.Resume && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -217,55 +254,58 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   return (
                     <div>
                       {(status === CANDIDATE_STATUS.RESUME_REVIEWED ||
-                        status === CANDIDATE_STATUS.PRE_SCREEN_REQUESTED) && (
-                        <CandidateSummaryCard
-                          activeTab={activeTab}
-                          jobId={job_id}
-                          TotalScore={
-                            candidateSummary.evaluationScores.resumeScores
-                              .overall
-                              ? candidateSummary.evaluationScores.resumeScores
-                                  .overall
-                              : null
-                          }
-                          candidateSummary={candidateSummary}
-                        />
-                      )}
+                        status === CANDIDATE_STATUS.PRE_SCREEN_REQUESTED) &&
+                        candidateSummary.isVisible && (
+                          <CandidateSummaryCard
+                            activeTab={activeTab}
+                            jobId={job_id}
+                            TotalScore={
+                              candidateSummary.evaluationScores.resumeScores
+                                .overall
+                                ? candidateSummary.evaluationScores.resumeScores
+                                    .overall
+                                : null
+                            }
+                            candidateSummary={candidateSummary}
+                          />
+                        )}
                     </div>
                   );
                 })}
               </div>
             )}
-            {canViewPrescreen && activeTab === TabsEnum.Prescreening && (
-              <div>
-                {candidateSummaries.map((candidateSummary) => {
-                  const status = getCandidateStatus(
-                    candidateSummary.candidateDetails.status
-                  );
-                  return (
-                    <div>
-                      {(status === CANDIDATE_STATUS.PRE_SCREEN_COMPLETED ||
-                        status ===
-                          CANDIDATE_STATUS.CODING_INTERVIEW_REQUESTED) && (
-                        <CandidateSummaryCard
-                          activeTab={activeTab}
-                          jobId={job_id}
-                          TotalScore={
-                            candidateSummary.evaluationScores.preScreeningScores
-                              ?.overall
-                              ? candidateSummary.evaluationScores
+            {canViewPrescreen &&
+              activeTab === CandidateApplicationTabs.Prescreening && (
+                <div>
+                  {candidateSummaries.map((candidateSummary) => {
+                    const status = getCandidateStatus(
+                      candidateSummary.candidateDetails.status
+                    );
+                    return (
+                      <div>
+                        {(status === CANDIDATE_STATUS.PRE_SCREEN_COMPLETED ||
+                          status ===
+                            CANDIDATE_STATUS.CODING_INTERVIEW_REQUESTED) &&
+                          candidateSummary.isVisible && (
+                            <CandidateSummaryCard
+                              activeTab={activeTab}
+                              jobId={job_id}
+                              TotalScore={
+                                candidateSummary.evaluationScores
                                   .preScreeningScores?.overall
-                              : null
-                          }
-                          candidateSummary={candidateSummary}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {canViewCoding && activeTab === TabsEnum.Coding && (
+                                  ? candidateSummary.evaluationScores
+                                      .preScreeningScores?.overall
+                                  : null
+                              }
+                              candidateSummary={candidateSummary}
+                            />
+                          )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            {canViewCoding && activeTab === CandidateApplicationTabs.Coding && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -273,27 +313,27 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   );
                   return (
                     <div>
-                      {status ===
-                        CANDIDATE_STATUS.CODING_INTERVIEW_COMPLETED && (
-                        <CandidateSummaryCard
-                          activeTab={activeTab}
-                          jobId={job_id}
-                          TotalScore={
-                            candidateSummary.evaluationScores.preScreeningScores
-                              ?.overall
-                              ? candidateSummary.evaluationScores
-                                  .preScreeningScores?.overall
-                              : null
-                          }
-                          candidateSummary={candidateSummary}
-                        />
-                      )}
+                      {status === CANDIDATE_STATUS.CODING_INTERVIEW_COMPLETED &&
+                        candidateSummary.isVisible && (
+                          <CandidateSummaryCard
+                            activeTab={activeTab}
+                            jobId={job_id}
+                            TotalScore={
+                              candidateSummary.evaluationScores
+                                .preScreeningScores?.overall
+                                ? candidateSummary.evaluationScores
+                                    .preScreeningScores?.overall
+                                : null
+                            }
+                            candidateSummary={candidateSummary}
+                          />
+                        )}
                     </div>
                   );
                 })}
               </div>
             )}
-            {activeTab === TabsEnum.Shortlisted && (
+            {activeTab === CandidateApplicationTabs.Shortlisted && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -301,24 +341,25 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   );
                   return (
                     <div>
-                      {status === CANDIDATE_STATUS.SHORTLISTED && (
-                        <CandidateSummaryCard
-                          activeTab={activeTab}
-                          jobId={job_id}
-                          TotalScore={
-                            candidateSummary.evaluationScores.overallScore
-                              ? candidateSummary.evaluationScores.overallScore
-                              : null
-                          }
-                          candidateSummary={candidateSummary}
-                        />
-                      )}
+                      {status === CANDIDATE_STATUS.SHORTLISTED &&
+                        candidateSummary.isVisible && (
+                          <CandidateSummaryCard
+                            activeTab={activeTab}
+                            jobId={job_id}
+                            TotalScore={
+                              candidateSummary.evaluationScores.overallScore
+                                ? candidateSummary.evaluationScores.overallScore
+                                : null
+                            }
+                            candidateSummary={candidateSummary}
+                          />
+                        )}
                     </div>
                   );
                 })}
               </div>
             )}
-            {activeTab === TabsEnum.Rejected && (
+            {activeTab === CandidateApplicationTabs.Rejected && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -326,23 +367,29 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   );
                   return (
                     <div>
-                      {status === CANDIDATE_STATUS.REJECTED && (
-                        <CandidateSummaryCard
-                          activeTab={activeTab}
-                          jobId={job_id}
-                          TotalScore={
-                            candidateSummary.evaluationScores.overallScore
-                              ? candidateSummary.evaluationScores.overallScore
-                              : null
-                          }
-                          candidateSummary={candidateSummary}
-                        />
-                      )}
+                      {status === CANDIDATE_STATUS.REJECTED &&
+                        candidateSummary.isVisible && (
+                          <CandidateSummaryCard
+                            activeTab={activeTab}
+                            jobId={job_id}
+                            TotalScore={
+                              candidateSummary.evaluationScores.overallScore
+                                ? candidateSummary.evaluationScores.overallScore
+                                : null
+                            }
+                            candidateSummary={candidateSummary}
+                          />
+                        )}
                     </div>
                   );
                 })}
               </div>
             )}
+            <FilterModal
+              open={filterOpen}
+              onClose={() => setFilterOpen(false)}
+              onApply={handleApplyFilter}
+            />
           </div>
         </div>
       )}

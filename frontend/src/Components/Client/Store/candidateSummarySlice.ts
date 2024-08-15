@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { State } from "../b2bStore";
+import { CandidateApplicationTabs } from "../Common/Enums";
 
 export interface Analytics {
   applied: number;
@@ -126,16 +127,44 @@ export interface CandidateSummary {
   order: number;
 }
 
+type ScoreType =
+  | keyof ResumeScores
+  | "yearsOfExperience"
+  | "overallScore"
+  | "resumeOverall"
+  | "preScreenOverall"
+  | "codingOverall"
+  | keyof PreScreeningScores
+  | keyof CodingScores;
+
+export interface filterConditions {
+  scoreType: ScoreType;
+  condition: string;
+  conditionValue: string;
+  conditionValue2: string;
+  sortOrder: string;
+}
+
 export interface JobApplication extends State {
   selectedCandidateId: string;
   candidateSummaries: CandidateSummary[];
   statistics: Analytics;
+  filterConditions: filterConditions;
+  tab: CandidateApplicationTabs;
 }
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
+  tab: CandidateApplicationTabs.Overall,
   selectedCandidateId: "",
   candidateSummaries: [],
+  filterConditions: {
+    scoreType: "relevanceToJD",
+    condition: "",
+    conditionValue: "No Condition",
+    conditionValue2: "",
+    sortOrder: "ascending",
+  },
   statistics: {
     applied: -1,
     resumeReviewed: -1,
@@ -152,6 +181,12 @@ export const candidateSummarySlice = createSlice({
   name: "candidateSummary",
   initialState: initialCandidateSummaryState,
   reducers: {
+    setTab: (
+      state,
+      action: PayloadAction<{ tab: CandidateApplicationTabs }>
+    ) => {
+      state.tab = action.payload.tab;
+    },
     updateCandidateStatus: (
       state,
       action: PayloadAction<{ candidateId: string; status: string }>
@@ -215,7 +250,6 @@ export const candidateSummarySlice = createSlice({
           ),
         order: index,
       }));
-    
 
       const statistics = {
         applied: 0,
@@ -259,14 +293,17 @@ export const candidateSummarySlice = createSlice({
 
       newSummaries.forEach((candidate) => {
         const existingCandidateIndex = state.candidateSummaries.findIndex(
-          (c) => c.candidateDetails.candidateId === candidate.candidateDetails.candidateId
+          (c) =>
+            c.candidateDetails.candidateId ===
+            candidate.candidateDetails.candidateId
         );
-    
+
         if (existingCandidateIndex !== -1) {
           // Update the existing candidate
           state.candidateSummaries[existingCandidateIndex] = {
             ...candidate,
-            isVisible: candidate.candidateDetails.name !== null && 
+            isVisible:
+              candidate.candidateDetails.name !== null &&
               Object.values(candidate.evaluationScores.resumeScores).some(
                 (score) => score !== null
               ),
@@ -276,14 +313,14 @@ export const candidateSummarySlice = createSlice({
           // Add new candidate
           state.candidateSummaries.push({
             ...candidate,
-            isVisible: candidate.candidateDetails.name !== null && 
+            isVisible:
+              candidate.candidateDetails.name !== null &&
               Object.values(candidate.evaluationScores.resumeScores).some(
                 (score) => score !== null
               ),
             order: state.candidateSummaries.length,
           });
         }
-
       });
 
       const statistics = {
@@ -318,9 +355,6 @@ export const candidateSummarySlice = createSlice({
         }
       });
       state.statistics = statistics;
-
-
-
     },
 
     updateCandidateDetails: (
@@ -377,7 +411,7 @@ export const candidateSummarySlice = createSlice({
         };
       }
     },
-    
+
     setSelectedCandidateId: (state, action: PayloadAction<string>) => {
       state.selectedCandidateId = action.payload;
     },
@@ -406,6 +440,23 @@ export const candidateSummarySlice = createSlice({
         candidate.order = order;
       }
     },
+    setFilterConditions: (
+      state,
+      action: PayloadAction<{
+        condition: string;
+        conditionValue: string;
+        conditionValue2: string;
+        sortOrder: string;
+      }>
+    ) => {
+      state.filterConditions.condition = action.payload.condition;
+      state.filterConditions.conditionValue = action.payload.conditionValue;
+      state.filterConditions.conditionValue2 = action.payload.conditionValue2;
+      state.filterConditions.sortOrder = action.payload.sortOrder;
+    },
+    setScoreType: (state, action: PayloadAction<ScoreType>) => {
+      state.filterConditions.scoreType = action.payload;
+    },
   },
 });
 
@@ -416,6 +467,9 @@ export const {
   setSelectedCandidateId,
   setCandidateVisibility,
   setCandidateOrder,
+  setFilterConditions,
+  setTab,
+  setScoreType,
 } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };
