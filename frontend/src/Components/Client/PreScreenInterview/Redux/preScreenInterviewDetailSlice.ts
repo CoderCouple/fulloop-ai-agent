@@ -30,7 +30,7 @@ export interface PreScreenInterviewDetail {
 }
 
 const initialPreScreenInterviewDetailState: PreScreenInterviewDetail = {
-  interviewCode: "123",
+  interviewCode: "",
   status: INTERVIEW_STATUS.UNSTARTED,
   currentParentQuestionId: "",
   interview: {},
@@ -59,6 +59,7 @@ const preScreenInterviewDetailSlice = createSlice({
                 questionId: interview.questionId,
                 question: interview.question,
                 questionSource: interview.questionSource,
+                questionTags: interview.questionTags,
                 answer: interview.answer,
                 isAnswered: true,
               },

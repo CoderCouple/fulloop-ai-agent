@@ -2,7 +2,7 @@ import React from "react";
 import { Tab } from "../../Dashboard/const";
 
 interface NoDataProps {
-    tab: Tab
+  tab: Tab;
 }
 
 const SectionForNoData: React.FC<NoDataProps> = ({ tab }) => {
@@ -15,6 +15,6 @@ const SectionForNoData: React.FC<NoDataProps> = ({ tab }) => {
       </p>
     </div>
   );
-}
+};
 
 export default SectionForNoData;

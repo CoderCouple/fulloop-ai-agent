@@ -28,11 +28,11 @@ const QuestionButton: React.FC<QuestionButtonProps> = ({
       <button
         className={clsx(
           current
-            ? "bg-white-50 text-main-color-700"
+            ? "bg-white-50 text-primary-800"
             : isQuestionAnswered
             ? "text-green-600"
-            : "text-gray-700 hover:bg-gray-50 hover:text-main-color-700",
-          "group flex py-4 flex-col rounded-md w-full text-sm font-semibold leading-6 text-left"
+            : "text-gray-700 hover:text-primary-900",
+          "group flex py-4 flex-col rounded-md w-full hover:bg-gray-50 text-sm font-semibold leading-6 text-left"
         )}
         onClick={onClick}
       >

@@ -8,7 +8,7 @@ const QuestionSource: React.FC<QuestionSourceProps> = ({ questionSource }) => {
   return (
     <>
       {questionSource && (
-        <span className="inline-flex ml-1 rounded-md items-center gap-x-1.5 px-1.5 py-0.5 text-xs font-medium bg-gray-50 text-main-color-700">
+        <span className="inline-flex ml-1 rounded-md items-center gap-x-1.5 px-1.5 py-0.5 text-xs font-medium bg-gray-50 text-primary-900">
           {getQuestionSource(questionSource)}
         </span>
       )}

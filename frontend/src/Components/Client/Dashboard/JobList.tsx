@@ -52,7 +52,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   useEffect(() => {
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
     dispatch(setClientId(selectedClientId));
-    console.log(selectedClientId);
+    localStorage.setItem("clientId", selectedClientId);
     activeJobs = jobs.length;
   }, []);
 
@@ -126,7 +126,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
   };
 
-  const height = useDynamicHeight(LayoutOffsets.HeightOffset)
+  const height = useDynamicHeight(LayoutOffsets.HeightOffset);
 
   return (
     <div className="relative mb-4">

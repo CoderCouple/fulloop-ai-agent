@@ -10,6 +10,8 @@ import {
   StartInterviewResponse,
 } from "../../api/API";
 import { B2BRootState } from "../../b2bStore";
+import { getQueryParameter } from "@src/Shared/Utils";
+import Spinner from "@src/Shared/Spinner/Spinner";
 
 interface InterviewerCodeScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
@@ -19,39 +21,37 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dispatch = useDispatch();
 
-  const [code, setCode] = useState("");
+  const currentClientId = localStorage.getItem("clientId");
 
-  const currentClientId = useSelector(
-    (state: B2BRootState) => state.client.client_id
-  );
+  const currentJobId = getQueryParameter("jobId");
 
-  const currentJobId = useSelector(
-    (state: B2BRootState) => state.job.selectedJobId
-  );
-
-  const currentCandidateId = useSelector(
-    (state: B2BRootState) => state.candidateSummary.selectedCandidateId
-  );
+  const currentCandidateId = getQueryParameter("candidateId");
 
   const startInterviewRequest: StartInterviewRequest = {
-    clientId: currentClientId,
+    clientId: currentClientId ?? "",
   };
+
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchInterviewDetails = async () => {
       try {
-        const response = await getInterviewCodesAndStatusApi(
-          currentJobId,
-          currentCandidateId
-        );
-        const interview = response.interviews.find(
-          (interview) => interview.interviewType === "PRE_SCREENING_COLLAB"
-        );
-        if (interview) {
-          setCode(interview.interviewCode);
-          dispatch(setInterviewCode(interview.interviewCode));
+        setLoading(true);
+        if (currentJobId && currentCandidateId) {
+          const response = await getInterviewCodesAndStatusApi(
+            currentJobId,
+            currentCandidateId
+          );
+          const interview = response.interviews.find(
+            (interview) => interview.interviewType === "PRE_SCREENING_COLLAB"
+          );
+          if (interview) {
+            dispatch(setInterviewCode(interview.interviewCode));
+          }
+          setLoading(false);
         }
       } catch (error) {
+        setLoading(false);
         console.error("Error fetching interview details:", error);
       }
     };
@@ -63,10 +63,11 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
     (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
   );
 
-  const onClickSubmit = async (interviewCode: string) => {
+  const onClickSubmit = async () => {
     try {
+      setLoading(true);
       const response: StartInterviewResponse = await startInterviewApi(
-        interviewCode,
+        currentInterviewCode,
         startInterviewRequest
       );
       if (response && response.data.statusCode === SUCCESS_CODE) {
@@ -75,10 +76,20 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
       } else {
         setErrorMessage(response.data.result);
       }
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       setErrorMessage("Invalid Interview Code");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+        <Spinner height={28} width={28} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-8 mt-4">
@@ -97,15 +108,17 @@ const InterviewerCodeScreen = ({ setPage }: InterviewerCodeScreenProps) => {
                 <input
                   className="block w-72 rounded-md border-0 px-1.5 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-stone-400"
                   value={currentInterviewCode}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => {
+                    dispatch(setInterviewCode(e.target.value));
+                  }}
                 />
               </div>
             </div>
             <div className="flex justify-end flex-col">
               <Button
                 title="Submit"
-                disabled={code.length === 0}
-                onClick={() => onClickSubmit(code)}
+                disabled={currentInterviewCode.length === 0}
+                onClick={onClickSubmit}
               />
             </div>
           </div>
