@@ -4,9 +4,7 @@ import {
   // setCandidateOrder,
   setCandidateVisibility,
 } from "../../Store/candidateSummarySlice";
-import { CodingScores } from "../CodingTab";
-import { PreScreeningScores } from "../const";
-import { ResumeScores } from "../ResumeTab";
+import { CodingScores, PreScreeningScores, ResumeScores } from "../const";
 
 type ScoreType =
   | keyof ResumeScores

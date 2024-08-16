@@ -37,7 +37,7 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen absolute top-0 left-0 justify-start bg-white-50 w-20">
+    <div className="flex flex-col min-h-screen fixed top-0 left-0 justify-start bg-white-50 w-20 mt-[76px] ">
       <div className="flex flex-col flex-1 justify-start items-center gap-4">
         {topIcons.map((icon) => (
           <button
