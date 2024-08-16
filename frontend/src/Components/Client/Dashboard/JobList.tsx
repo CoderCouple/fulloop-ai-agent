@@ -17,7 +17,8 @@ import { GOD_MODE_CLIENT_ID, IconEnum } from "./const";
 import { getEmploymentType, getWorkplaceType } from "./utils";
 import { setClientId } from "../Store/clientSlice";
 import { useLocalStorageHook } from "./localStorageHook";
-import useDynamicHeight from "../Common/UseDynamicHeight/UseDynamicHeight";
+import { LayoutOffsets } from "../Common/GetScreenDimensions/const";
+import { useDynamicHeight } from "../Common/GetScreenDimensions/GetScreenDimensions";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -125,7 +126,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
     }
   };
 
-  const height = useDynamicHeight();
+  const height = useDynamicHeight(LayoutOffsets.HeightOffset)
 
   return (
     <div className="relative mb-4">

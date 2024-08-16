@@ -8,6 +8,8 @@ import CodingMetric from "./CodingMetric";
 import { CodingTabDataType } from "../IndividualCandidateSummary";
 import VideoPlayer from "../../Common/VideoPlayer/VideoPlayer";
 import { fetchPreSignedUrl } from "../../api/API";
+import { LayoutOffsets } from "../../Common/GetScreenDimensions/const";
+import { useDynamicWidth } from "../../Common/GetScreenDimensions/GetScreenDimensions";
 
 interface IndividualCandidateCodingProps {
   CodingTabData: CodingTabDataType;
@@ -113,8 +115,10 @@ const IndividualCandidateCoding = ({
     },
   ];
 
+  const width = useDynamicWidth(LayoutOffsets.WidthOffset)
+
   return (
-    <>
+    <div style={{ width: `${width}px` }} className="">
       <div>
         <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
           {CodingMetricsData.map((metric, index) => (
@@ -142,7 +146,7 @@ const IndividualCandidateCoding = ({
         </div>
       )}
       {!loading && error && <p>{error}</p>}
-    </>
+    </div>
   );
 };
 
