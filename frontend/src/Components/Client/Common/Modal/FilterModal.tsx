@@ -24,7 +24,12 @@ import { ScoreType } from "../const";
 interface FilterModalProps {
   open: boolean;
   onClose: () => void;
-  onApply: () => void;
+  onApply: (
+    condition: string,
+    conditionValue: string,
+    conditionValue2: string,
+    sortOrder: string
+  ) => void;
 }
 
 const TabToColumnsMap = {
@@ -103,7 +108,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
         sortOrder: sortOrder,
       })
     );
-    onApply();
+    onApply(condition, conditionValue, conditionValue2, sortOrder);
     onClose();
   };
 
