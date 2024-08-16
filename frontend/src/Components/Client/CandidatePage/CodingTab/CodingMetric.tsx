@@ -21,7 +21,7 @@ const CodingMetric = ({
   const percentVsIdeal = Math.floor((absoluteScoreDiff / idealScore) * 100);
 
   return (
-    <HoverModal feedback={feedback}>
+    <HoverModal feedback={feedback ? feedback : "Evaluation not available"}>
       <div className="overflow-hidden rounded-lg bg-white border">
         <div className="px-4 py-4">
           <div className="flex justify-between">

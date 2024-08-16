@@ -28,13 +28,13 @@ interface FilterModalProps {
 }
 
 const TabToColumnsMap = {
-  [CandidateApplicationTabs.Overall]: [
+  [CandidateApplicationTabs.OVERALL]: [
     "overallScore",
     "resumeOverall",
     "preScreenOverall",
     "codingOverall",
   ],
-  [CandidateApplicationTabs.Resume]: [
+  [CandidateApplicationTabs.RESUME]: [
     "yearsOfExperience",
     "overall",
     "relevanceToJD",
@@ -42,7 +42,7 @@ const TabToColumnsMap = {
     "workExperience",
     "certifications",
   ],
-  [CandidateApplicationTabs.Prescreening]: [
+  [CandidateApplicationTabs.PRESCREENING]: [
     "overall",
     "subjectMatterExpertise",
     "primarySkillLevel",
@@ -50,7 +50,7 @@ const TabToColumnsMap = {
     "communication",
     "conceptClarity",
   ],
-  [CandidateApplicationTabs.Coding]: [
+  [CandidateApplicationTabs.CODING]: [
     "overall",
     "problemSolving",
     "coding",
@@ -59,13 +59,13 @@ const TabToColumnsMap = {
     "optimization",
     "communication",
   ],
-  [CandidateApplicationTabs.Shortlisted]: [
+  [CandidateApplicationTabs.SHORTLISTED]: [
     "overallScore",
     "resumeOverall",
     "preScreenOverall",
     "codingOverall",
   ],
-  [CandidateApplicationTabs.Rejected]: [
+  [CandidateApplicationTabs.REJECTED]: [
     "overallScore",
     "resumeOverall",
     "preScreenOverall",

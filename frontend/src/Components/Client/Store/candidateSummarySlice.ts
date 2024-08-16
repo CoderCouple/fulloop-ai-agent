@@ -155,7 +155,7 @@ export interface JobApplication extends State {
 
 const initialCandidateSummaryState: JobApplication = {
   stateName: "JobApplicationState",
-  tab: CandidateApplicationTabs.Overall,
+  tab: CandidateApplicationTabs.OVERALL,
   selectedCandidateId: "",
   candidateSummaries: [],
   filterConditions: {

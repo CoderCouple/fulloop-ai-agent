@@ -1,30 +1,31 @@
 import React from "react";
 import HoverModal from "../Modal/FeedbackModal";
 import { MAX_TOTAL_SCORE } from "../const";
+import clsx from "clsx";
+import { getScoresColorClass } from "../Utils";
 
 type ScoreListCardProps = {
   scores: { [key: string]: { score: number; feedback: string } };
 };
 
-const getColorClass = (
-  value: number
-): { textColor: string; bgColor: string } => {
-  if (value && value <= 4) {
-    return { textColor: "text-red-500", bgColor: "bg-red-100" };
-  } else if (value >= 7) {
-    return { textColor: "text-green-500", bgColor: "bg-green-100" };
-  } else if (value > 4 && value < 7) {
-    return { textColor: "text-yellow-500", bgColor: "bg-yellow-100" };
-  } else {
-    return { textColor: "text-gray-900", bgColor: "bg-gray-100" };
-  }
-};
-
 const ScoreListCard: React.FC<ScoreListCardProps> = ({ scores }) => {
+  const hasValidScores = Object.values(scores).some(
+    (value) => value.score && value.score > 0
+  );
+
+  if (!hasValidScores) {
+    return (
+      <div className="space-x-4 flex">
+        <div className="text-gray-600 italic">
+          <p>Evaluation not available</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-x-4 flex">
       {Object.entries(scores).map(([key, value]) => {
-        const { textColor, bgColor } = getColorClass(value.score);
+        const { textColor } = getScoresColorClass(value.score);
 
         return (
           <>
@@ -37,9 +38,14 @@ const ScoreListCard: React.FC<ScoreListCardProps> = ({ scores }) => {
                 >
                   <div
                     key={key}
-                    className={`flex flex-row justify-between items-center ${bgColor} p-2 rounded-lg shadow-md ${
-                      value.score.toString().length < 3 ? "px-4" : "px-1.5"
-                    }`}
+                    className={clsx(
+                      "flex flex-row justify-between items-center",
+                      "p-2 rounded-lg bg-primary-100",
+                      {
+                        "px-4": value.score.toString().length < 3,
+                        "px-1.5": value.score.toString().length >= 3,
+                      }
+                    )}
                   >
                     <span className="font-medium text-sm text-gray-700">
                       {key} :

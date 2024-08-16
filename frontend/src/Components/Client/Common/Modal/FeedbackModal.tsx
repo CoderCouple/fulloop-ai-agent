@@ -1,79 +1,6 @@
-// import React, { useState, useRef, useEffect } from "react";
-// import { Modal } from "@mui/material";
-
-// interface HoverModalProps {
-//   feedback: string;
-//   children: React.ReactNode;
-// }
-
-// const HoverModal: React.FC<HoverModalProps> = ({ feedback, children }) => {
-//   const [isHovered, setIsHovered] = useState(false);
-//   const [position, setPosition] = useState({ top: 0, left: 0 });
-//   const hoverRef = useRef<HTMLDivElement | null>(null);
-//   const modalRef = useRef<HTMLDivElement | null>(null);
-
-//   const handleMouseEnter = () => {
-//     if (hoverRef.current) {
-//       const rect = hoverRef.current.getBoundingClientRect();
-//       setPosition({
-//         top: rect.bottom + window.scrollY,
-//         left: rect.right + window.scrollX - 20,
-//       });
-//     }
-//     setIsHovered(true);
-//   };
-
-//   const handleMouseLeave = (event: MouseEvent) => {
-//     if (
-//       !hoverRef.current?.contains(event.relatedTarget as Node) &&
-//       !modalRef.current?.contains(event.relatedTarget as Node)
-//     ) {
-//       setIsHovered(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     if (isHovered) {
-//       document.addEventListener("mousemove", handleMouseLeave);
-//     } else {
-//       document.removeEventListener("mousemove", handleMouseLeave);
-//     }
-//     return () => {
-//       document.removeEventListener("mousemove", handleMouseLeave);
-//     };
-//   }, [isHovered]);
-
-//   return (
-//     <div className="relative" onMouseEnter={handleMouseEnter} ref={hoverRef}>
-//       {children}
-//       <Modal
-//         open={isHovered}
-//         onClose={() => setIsHovered(false)}
-//         className="absolute cursor-pointer duration-1000"
-//         style={{
-//           top: `${position.top}px`,
-//           left: `${position.left}px`,
-//           transform: "none",
-//         }}
-//         BackdropProps={{ style: { backgroundColor: "transparent" } }}
-//       >
-//         <div
-//           className="flex items-center justify-center bg-white-50 w-60 h-auto p-2 rounded-lg border shadow-lg"
-//           ref={modalRef}
-//         >
-//           <p className="text-black-950 break-words overflow-hidden">
-//             {feedback}
-//           </p>
-//         </div>
-//       </Modal>
-//     </div>
-//   );
-// };
-
-// export default HoverModal;
-
 import React, { useState, useRef, useEffect } from "react";
-import { Modal } from "@mui/material";
+import clsx from "clsx";
+import { fontSizes } from "@src/Shared/fontSizes";
 
 interface HoverModalProps {
   feedback: string;
@@ -82,64 +9,69 @@ interface HoverModalProps {
 
 const HoverModal: React.FC<HoverModalProps> = ({ feedback, children }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState<"top" | "bottom">("bottom");
   const hoverRef = useRef<HTMLDivElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
 
   const handleMouseEnter = () => {
-    if (hoverRef.current) {
-      const rect = hoverRef.current.getBoundingClientRect();
-      setPosition({ top: rect.bottom, left: rect.left });
-    }
     setIsHovered(true);
   };
-  let hoverFeedback;
-  if (feedback !== null && feedback !== "" && feedback !== undefined) {
-    hoverFeedback = feedback
-  }
-  else hoverFeedback = "Evaluation not available"
 
-  const handleMouseLeave = (event: MouseEvent) => {
+  const handleMouseLeave = (event: React.MouseEvent) => {
+    const relatedTarget = event.relatedTarget as Node | null;
+
     if (
-      !hoverRef.current?.contains(event.relatedTarget as Node) &&
-      !modalRef.current?.contains(event.relatedTarget as Node)
+      !(
+        relatedTarget instanceof Node &&
+        (hoverRef.current?.contains(relatedTarget) ||
+          modalRef.current?.contains(relatedTarget))
+      )
     ) {
       setIsHovered(false);
     }
   };
 
   useEffect(() => {
-    if (isHovered) {
-      document.addEventListener("mousemove", handleMouseLeave);
-    } else {
-      document.removeEventListener("mousemove", handleMouseLeave);
+    if (isHovered && hoverRef.current && modalRef.current) {
+      const hoverRect = hoverRef.current.getBoundingClientRect();
+      const modalRect = modalRef.current.getBoundingClientRect();
+
+      const spaceBelow = window.innerHeight - hoverRect.bottom;
+      const spaceAbove = hoverRect.top;
+
+      if (spaceBelow < modalRect.height && spaceAbove >= modalRect.height) {
+        setPosition("top");
+      } else {
+        setPosition("bottom");
+      }
     }
-    return () => {
-      document.removeEventListener("mousemove", handleMouseLeave);
-    };
   }, [isHovered]);
 
   return (
-    <div className="relative" onMouseEnter={handleMouseEnter} ref={hoverRef}>
+    <div
+      className="relative cursor-default"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      ref={hoverRef}
+    >
       {children}
-      <Modal
-        open={isHovered}
-        onClose={() => setIsHovered(false)}
-        className="absolute cursor-pointer duration-1000"
-        style={{
-          top: `${position.top}px`,
-          left: `${position.left}px`,
-          transform: "none",
-        }}
-        BackdropProps={{ style: { backgroundColor: "transparent" } }}
-      >
+      {isHovered && feedback && (
         <div
-          className="flex items-center justify-center bg-white-50 w-60 h-auto p-2 rounded-lg border border-gray-300 shadow-lg"
+          className={clsx(
+            "absolute z-50 bg-white-50 p-4 rounded-lg shadow-lg",
+            "flex items-center justify-center h-auto",
+            "border border-gray-300",
+            "transition-opacity duration-300",
+            position === "top" ? "bottom-full mb-1" : "top-full mt-1",
+            feedback.length > 300 ? "w-80" : "w-60"
+          )}
           ref={modalRef}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={handleMouseLeave}
         >
-          <p className="text-black break-words">{hoverFeedback}</p>
+          <p className={` ${fontSizes["heading-7"]} break-words`}>{feedback}</p>
         </div>
-      </Modal>
+      )}
     </div>
   );
 };
