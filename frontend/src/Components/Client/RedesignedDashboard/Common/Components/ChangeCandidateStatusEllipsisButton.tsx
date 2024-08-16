@@ -8,6 +8,7 @@ import EllipsisMenuButton from "@src/Shared/EllipsisMenu/EllipsisMenuButton";
 import { updateCandidateStatusApi } from "@src/Components/Client/api/API";
 import { findCandidateStatusKey } from "@src/Components/Client/Common/Utils";
 import {
+  ChatBubbleLeftRightIcon,
   ClipboardDocumentCheckIcon,
   CodeBracketIcon,
   DocumentMagnifyingGlassIcon,
@@ -17,6 +18,8 @@ import {
 import { updateCandidateStatus } from "@src/Components/Client/Store/candidateSummarySlice";
 import { useDispatch } from "react-redux";
 import { B2BAppDispatch } from "@src/Components/Client/b2bStore";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@src/Shared/const";
 
 interface ChangeCandidateStatusEllipsisButtonProps {
   jobId?: string;
@@ -28,8 +31,18 @@ const ChangeCandidateStatusEllipsisButton: React.FC<
   ChangeCandidateStatusEllipsisButtonProps
 > = ({ jobId, candidateId, currentStatus }) => {
   const dispatch = useDispatch<B2BAppDispatch>();
+  const navigate = useNavigate();
 
-  const handleStatusSelect = async (status: CANDIDATE_STATUS) => {
+  const navigateToPreScreenCopilot = () => {
+    navigate(
+      `${PATHS.PRESCREEN_INTERVIEW}/?jobId=${jobId}&candidateId=${candidateId}`
+    );
+  };
+
+  const handleStatusSelect = async (status: CANDIDATE_STATUS_MENU_OPTIONS) => {
+    if (status === CANDIDATE_STATUS_MENU_OPTIONS.START_COPILOT_INTERVIEW) {
+      navigateToPreScreenCopilot();
+    }
     const statusKey = findCandidateStatusKey(status);
     if (jobId && candidateId && statusKey) {
       await updateCandidateStatusApi(jobId, [candidateId], statusKey);
@@ -49,6 +62,8 @@ const ChangeCandidateStatusEllipsisButton: React.FC<
         return StarIcon;
       case CANDIDATE_STATUS_MENU_OPTIONS.REJECTED:
         return XCircleIcon;
+      case CANDIDATE_STATUS_MENU_OPTIONS.START_COPILOT_INTERVIEW:
+        return ChatBubbleLeftRightIcon;
       default:
         return null;
     }
@@ -57,9 +72,12 @@ const ChangeCandidateStatusEllipsisButton: React.FC<
   return (
     <div>
       <EllipsisMenuButton
-        options={(statusOptions[currentStatus] as CANDIDATE_STATUS[]) || []}
+        options={
+          (statusOptions[currentStatus] as CANDIDATE_STATUS_MENU_OPTIONS[]) ||
+          []
+        }
         onSelect={handleStatusSelect}
-        formatOption={(status: CANDIDATE_STATUS) => status}
+        formatOption={(status: CANDIDATE_STATUS_MENU_OPTIONS) => status}
         getIconForOption={getIconForOption}
       />
     </div>

@@ -11,7 +11,6 @@ import {
   getCandidateStatus,
   getScoresColorClass,
   getStatusStyles,
-  tailwindColorToHex,
 } from "@src/Components/Client/Common/Utils";
 import ScoreListCard from "@src/Components/Client/Common/ScoreCard/ScoreListCard";
 import {
@@ -22,6 +21,8 @@ import CompanyBadgesList from "./CompanyBadgesList";
 import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
 import { CandidateApplicationTabs } from "@src/Components/Client/Common/Enums";
 import ChangeCandidateStatusEllipsisButton from "./ChangeCandidateStatusEllipsisButton";
+import { PATHS } from "@src/Shared/const";
+import { tailwindColorToHex } from "@src/Shared/Utils";
 
 interface CandidateSummaryCardProps {
   candidateSummary: CandidateSummary;
@@ -163,23 +164,23 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   const navigateToIndividualCadidateSummary = (candidateId: string) => {
     if (activeTab == CandidateApplicationTabs.RESUME) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.RESUME}&jobId=${jobId}&candidateId=${candidateId}`
+        `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${CandidateApplicationTabs.RESUME}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else if (activeTab == CandidateApplicationTabs.PRESCREENING) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.PRESCREENING}&jobId=${jobId}&candidateId=${candidateId}`
+        `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${CandidateApplicationTabs.PRESCREENING}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else if (activeTab == CandidateApplicationTabs.REJECTED) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.REJECTED}&jobId=${jobId}&candidateId=${candidateId}`
+        `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${CandidateApplicationTabs.REJECTED}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else if (activeTab == CandidateApplicationTabs.SHORTLISTED) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.SHORTLISTED}&jobId=${jobId}&candidateId=${candidateId}`
+        `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${CandidateApplicationTabs.SHORTLISTED}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.OVERALL}&jobId=${jobId}&candidateId=${candidateId}`
+        `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${CandidateApplicationTabs.OVERALL}&jobId=${jobId}&candidateId=${candidateId}`
       );
     }
   };

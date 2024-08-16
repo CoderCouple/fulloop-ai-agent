@@ -117,8 +117,6 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
       state.preScreenInterviewDetail.currentParentQuestionId
   );
 
-  console.log("currentPArentQuestionID = " + currentParentQuestionId);
-
   const currentQuestion = Object.values(currentInterviewDetails.interview)
     .map((interview) => interview.parentQuestion)
     .find(
