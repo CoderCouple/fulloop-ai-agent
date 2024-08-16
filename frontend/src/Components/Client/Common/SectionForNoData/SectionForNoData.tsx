@@ -1,13 +1,13 @@
 import React from "react";
-import { CandidateApplicationTabs } from "../Enums";
+import { Tab } from "../../Dashboard/const";
 
 interface NoDataProps {
-    tab: CandidateApplicationTabs
+    tab: Tab
 }
 
 const SectionForNoData: React.FC<NoDataProps> = ({ tab }) => {
   return (
-    <div className="flex justify-center flex-col items-center gap-8 h-[65vh]">
+    <div className="flex justify-center flex-col items-center gap-8">
       <img src="/assets/noCandidate.png" alt="" className="mt-12" />
       <h1 className="font-bold text-xl">Finding Candidate?</h1>
       <p className="mb-12 -mt-4 font-semibold">
