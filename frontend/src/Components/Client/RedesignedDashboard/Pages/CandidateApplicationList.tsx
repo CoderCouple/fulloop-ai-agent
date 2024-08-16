@@ -168,15 +168,20 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     setTimeout(scrollToTop, 0);
   }, [activeTab]);
 
-  const handleApplyFilter = () => {
+  const handleApplyFilter = (
+    condition: string,
+    conditionValue: string,
+    conditionValue2: string,
+    sortOrder: string
+  ) => {
     filterAndSortCandidates(
       dispatch,
       jobApplications,
       filterConditions.scoreType,
-      filterConditions.condition,
-      filterConditions.conditionValue,
-      filterConditions.conditionValue2,
-      filterConditions.sortOrder
+      condition,
+      conditionValue,
+      conditionValue2,
+      sortOrder
     );
     setFilterOpen(false);
   };
@@ -191,7 +196,6 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         <div ref={topRef}>
           <div className="bg-white-50 rounded-md p-4 m-2">
             <JobTitleSection job={job} isGodModeOn={isGodModeOn} />
-
             <div className="flex justify-between sticky top-[49.5px] z-20 bg-white-50">
               <div className="flex space-x-8 mb-4">
                 {filteredTabs.map((tab) => (
