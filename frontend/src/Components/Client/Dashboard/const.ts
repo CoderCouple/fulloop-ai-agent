@@ -29,25 +29,6 @@ export interface PreScreeningScores {
   overall: number | null;
 }
 
-export interface ResumeScores {
-  overall: number | null;
-  relevanceToJD: number | null;
-  education: number | null;
-  workExperience: number | null;
-  certifications: number | null;
-  yearsOfExperience: number | null;
-}
-
-export interface CodingScores {
-  problemSolving: number | null;
-  coding: number | null;
-  timeManagement: number | null;
-  debugging: number | null;
-  optimization: number | null;
-  communication: number | null;
-  overall: number | null;
-}
-
 export enum Tab {
   Overall = "Overall",
   Resume = "Resume",
