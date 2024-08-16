@@ -6,6 +6,12 @@ import {
 
 export const MAX_TOTAL_SCORE = 10;
 
+export const MAX_DISPLAYED_COMPANIES = 3;
+
+export const MAX_COMPANY_NAME_LENGTH = 32;
+
+export const CANDIDATE_SUMMARY_NOT_AVAILABLE = "No summary available";
+
 export type ScoreType =
   | keyof ResumeScores
   | "yearsOfExperience"

@@ -2,18 +2,26 @@ import React, { useState } from "react";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
-  EllipsisVerticalIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
 import ExpandedCandidateSummary from "./ExpandedCandidateSummary";
 import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
 import { useNavigate } from "react-router-dom";
-import { getCandidateStatus, getStatusStyles } from "../../Common/Utils";
-import { CandidateSummary } from "../../Store/candidateSummarySlice";
+import {
+  getCandidateStatus,
+  getScoresColorClass,
+  getStatusStyles,
+  tailwindColorToHex,
+} from "@src/Components/Client/Common/Utils";
+import ScoreListCard from "@src/Components/Client/Common/ScoreCard/ScoreListCard";
+import {
+  CANDIDATE_SUMMARY_NOT_AVAILABLE,
+  MAX_TOTAL_SCORE,
+} from "@src/Components/Client/Common/const";
 import CompanyBadgesList from "./CompanyBadgesList";
-import ScoreListCard from "../../Common/ScoreCard/ScoreListCard";
-import { MAX_TOTAL_SCORE } from "../../Common/const";
-import { CandidateApplicationTabs } from "../../Common/Enums";
+import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
+import { CandidateApplicationTabs } from "@src/Components/Client/Common/Enums";
+import ChangeCandidateStatusEllipsisButton from "./ChangeCandidateStatusEllipsisButton";
 
 interface CandidateSummaryCardProps {
   candidateSummary: CandidateSummary;
@@ -31,6 +39,9 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   const [expandedCards, setExpandedCards] = useState<{
     [key: string]: boolean;
   }>({});
+
+  const { textColor } = getScoresColorClass(TotalScore ?? 0);
+  const textColorHex = tailwindColorToHex[textColor] || "#000000";
 
   const toggleExpand = (candidateId: string) => {
     setExpandedCards((prevExpandedCards) => ({
@@ -132,12 +143,6 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
       score: candidateSummary.evaluationScores.codingScores?.coding ?? 0,
       feedback: candidateSummary.evaluationFeedbacks.codingFeedback.coding,
     },
-    "Time Management": {
-      score:
-        candidateSummary.evaluationScores.codingScores?.timeManagement ?? 0,
-      feedback:
-        candidateSummary.evaluationFeedbacks.codingFeedback.timeManagement,
-    },
     Debugging: {
       score: candidateSummary.evaluationScores.codingScores?.debugging ?? 0,
       feedback: candidateSummary.evaluationFeedbacks.codingFeedback.debugging,
@@ -146,11 +151,6 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
       score: candidateSummary.evaluationScores.codingScores?.optimization ?? 0,
       feedback:
         candidateSummary.evaluationFeedbacks.codingFeedback.optimization,
-    },
-    Communication: {
-      score: candidateSummary.evaluationScores.codingScores?.communication ?? 0,
-      feedback:
-        candidateSummary.evaluationFeedbacks.codingFeedback.communication,
     },
   };
 
@@ -161,26 +161,63 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   const navigate = useNavigate();
 
   const navigateToIndividualCadidateSummary = (candidateId: string) => {
-    if (activeTab == CandidateApplicationTabs.Resume) {
+    if (activeTab == CandidateApplicationTabs.RESUME) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.Resume}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.RESUME}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == CandidateApplicationTabs.Prescreening) {
+    } else if (activeTab == CandidateApplicationTabs.PRESCREENING) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.Prescreening}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.PRESCREENING}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == CandidateApplicationTabs.Rejected) {
+    } else if (activeTab == CandidateApplicationTabs.REJECTED) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.Rejected}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.REJECTED}&jobId=${jobId}&candidateId=${candidateId}`
       );
-    } else if (activeTab == CandidateApplicationTabs.Shortlisted) {
+    } else if (activeTab == CandidateApplicationTabs.SHORTLISTED) {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.Shortlisted}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.SHORTLISTED}&jobId=${jobId}&candidateId=${candidateId}`
       );
     } else {
       navigate(
-        `/candidate-page/?activeTab=${CandidateApplicationTabs.Overall}&jobId=${jobId}&candidateId=${candidateId}`
+        `/candidate-page/?activeTab=${CandidateApplicationTabs.OVERALL}&jobId=${jobId}&candidateId=${candidateId}`
       );
+    }
+  };
+
+  const getCandidateOverallSummary = (): string => {
+    switch (activeTab) {
+      case CandidateApplicationTabs.RESUME:
+        return (
+          candidateSummary.evaluationFeedbacks.resumeFeedback.overall ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      case CandidateApplicationTabs.PRESCREENING:
+        return (
+          candidateSummary.evaluationFeedbacks.preScreeningFeedback.overall ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      case CandidateApplicationTabs.CODING:
+        return (
+          candidateSummary.evaluationFeedbacks.codingFeedback.overall ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      case CandidateApplicationTabs.OVERALL:
+        return (
+          candidateSummary.evaluationFeedbacks.overallFeedback ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      case CandidateApplicationTabs.SHORTLISTED:
+        return (
+          candidateSummary.evaluationFeedbacks.overallFeedback ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      case CandidateApplicationTabs.REJECTED:
+        return (
+          candidateSummary.evaluationFeedbacks.overallFeedback ||
+          CANDIDATE_SUMMARY_NOT_AVAILABLE
+        );
+      default:
+        return CANDIDATE_SUMMARY_NOT_AVAILABLE;
     }
   };
 
@@ -235,21 +272,21 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
             </div>
             <div className="mt-2">
               {activeTab &&
-                (activeTab == CandidateApplicationTabs.Overall ||
-                  activeTab == CandidateApplicationTabs.Shortlisted ||
-                  activeTab == CandidateApplicationTabs.Rejected) && (
+                (activeTab == CandidateApplicationTabs.OVERALL ||
+                  activeTab == CandidateApplicationTabs.SHORTLISTED ||
+                  activeTab == CandidateApplicationTabs.REJECTED) && (
                   <ScoreListCard scores={OverallScoresList}></ScoreListCard>
                 )}
-              {activeTab && activeTab == CandidateApplicationTabs.Resume && (
+              {activeTab && activeTab == CandidateApplicationTabs.RESUME && (
                 <ScoreListCard scores={ResumeTabScoresList}></ScoreListCard>
               )}
               {activeTab &&
-                activeTab == CandidateApplicationTabs.Prescreening && (
+                activeTab == CandidateApplicationTabs.PRESCREENING && (
                   <ScoreListCard
                     scores={PreScreenTabScoresList}
                   ></ScoreListCard>
                 )}
-              {activeTab && activeTab == CandidateApplicationTabs.Coding && (
+              {activeTab && activeTab == CandidateApplicationTabs.CODING && (
                 <ScoreListCard scores={CodingTabScoresList}></ScoreListCard>
               )}
             </div>
@@ -260,7 +297,13 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
           {/* Top right icons */}
           <div className="absolute top-0 right-0 flex flex-col items-end gap-4">
             <div>
-              <EllipsisVerticalIcon className="-mr-0.5 w-6 h-6 text-gray-500 cursor-pointer" />
+              <ChangeCandidateStatusEllipsisButton
+                jobId={jobId}
+                candidateId={candidateSummary.candidateDetails.candidateId}
+                currentStatus={getCandidateStatus(
+                  candidateSummary.candidateDetails.status
+                )}
+              />
             </div>
             <div
               onClick={() =>
@@ -284,7 +327,6 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
             </div>
           </div>
 
-          {/* Main content */}
           <div className="flex items-center justify-between font-poppins font-semibold">
             <div
               className={`px-4 py-1 rounded-full -mt-20 text-xs font-bold ${statusStyles.bgColor} ${statusStyles.textColor}`}
@@ -292,7 +334,6 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
               {statusStyles.label}
             </div>
 
-            {/* CircularProgressbar or Placeholder */}
             <div className="flex items-center justify-center mr-10 min-h-[100px]">
               {TotalScore !== null ? (
                 <div style={{ width: 100, height: 100, marginLeft: 10 }}>
@@ -301,7 +342,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                     text={`${TotalScore}`}
                     styles={buildStyles({
                       pathColor: "#473BCE",
-                      textColor: "#1D2939",
+                      textColor: textColorHex,
                       trailColor: "#d6d6d6",
                       textSize: "24px",
                     })}
@@ -328,10 +369,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
       </div>
       {expandedCards[candidateSummary.candidateDetails.candidateId] && (
         <ExpandedCandidateSummary
-          overallSummary={
-            candidateSummary.evaluationFeedbacks.overallFeedback ||
-            "No summary available"
-          }
+          overallSummary={getCandidateOverallSummary()}
         />
       )}
     </div>

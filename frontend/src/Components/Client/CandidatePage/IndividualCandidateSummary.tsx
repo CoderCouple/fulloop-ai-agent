@@ -59,18 +59,18 @@ const IndividualCandidateSummary = () => {
     canViewOverall,
   } = useTabPermissions();
 
-  const selectedCandidateId = getQueryParameter("candidateId");
-  const selectedJobId = getQueryParameter("jobId");
+  // const selectedCandidateId = getQueryParameter("candidateId");
+  const urlCandidateId = getQueryParameter("candidateId");
+  // const selectedJobId = getQueryParameter("jobId");
+  const urlJobId = getQueryParameter("jobId");
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
   const job = useSelector((state: B2BRootState) =>
-    state.job.jobDetails.find(
-      (jobSummary) => jobSummary.jobId === selectedJobId
-    )
+    state.job.jobDetails.find((jobSummary) => jobSummary.jobId === urlJobId)
   );
 
-  const refreshScores = async () => {
+  const handleRefresh = async () => {
     try {
       if (selectedJobId) {
         setLoading(true);
@@ -85,13 +85,7 @@ const IndividualCandidateSummary = () => {
   };
 
   useEffect(() => {
-    refreshScores();
-    if (selectedJobId) {
-      dispatch(setJobId(selectedJobId));
-    }
-    if (selectedCandidateId) {
-      dispatch(setSelectedCandidateId(selectedCandidateId));
-    }
+    handleRefresh();
   }, []);
 
   const candidate = useSelector((state: B2BRootState) =>

@@ -17,12 +17,11 @@ import { CANDIDATE_STATUS, CandidateApplicationTabs } from "../../Common/Enums";
 import { getQueryParameter } from "@src/Shared/Utils";
 import { useNavigate } from "react-router-dom";
 import { B2BRootState } from "../../b2bStore";
-import CandidateSummaryCard from "./CandidateSummaryCard";
 import JobTitleSection from "../../Common/DashboardComponents/JobTitleSection";
 import Button from "@src/Shared/Button/Button";
 import { FunnelIcon } from "@heroicons/react/24/outline";
 import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
-
+import CandidateSummaryCard from "../Common/Components/CandidateSummaryCard";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -120,8 +119,8 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   } = useTabPermissions();
 
   const initialTab = canViewOverall
-    ? CandidateApplicationTabs.Overall
-    : CandidateApplicationTabs.Resume;
+    ? CandidateApplicationTabs.OVERALL
+    : CandidateApplicationTabs.RESUME;
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -165,11 +164,11 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         topRef.current.scrollIntoView({ behavior: "auto" });
       }
     };
-  
-    setTimeout(scrollToTop, 0); 
+
+    setTimeout(scrollToTop, 0);
   }, [activeTab]);
 
-    const handleApplyFilter = () => {
+  const handleApplyFilter = () => {
     filterAndSortCandidates(
       dispatch,
       jobApplications,
@@ -191,8 +190,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
       ) : (
         <div ref={topRef}>
           <div className="bg-white-50 rounded-md p-4 m-2">
-            
-            <JobTitleSection job={job} isGodModeOn={isGodModeOn}/>
+            <JobTitleSection job={job} isGodModeOn={isGodModeOn} />
 
             <div className="flex justify-between sticky top-[49.5px] z-20 bg-white-50">
               <div className="flex space-x-8 mb-4">
@@ -231,7 +229,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
               />
             </div>
             {canViewOverall &&
-              activeTab === CandidateApplicationTabs.Overall && (
+              activeTab === CandidateApplicationTabs.OVERALL && (
                 <div>
                   {candidateSummaries.map((candidateSummary) => (
                     <>
@@ -251,7 +249,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   ))}
                 </div>
               )}
-            {canViewResume && activeTab === CandidateApplicationTabs.Resume && (
+            {canViewResume && activeTab === CandidateApplicationTabs.RESUME && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -281,7 +279,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
               </div>
             )}
             {canViewPrescreen &&
-              activeTab === CandidateApplicationTabs.Prescreening && (
+              activeTab === CandidateApplicationTabs.PRESCREENING && (
                 <div>
                   {candidateSummaries.map((candidateSummary) => {
                     const status = getCandidateStatus(
@@ -311,7 +309,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   })}
                 </div>
               )}
-            {canViewCoding && activeTab === CandidateApplicationTabs.Coding && (
+            {canViewCoding && activeTab === CandidateApplicationTabs.CODING && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -339,7 +337,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                 })}
               </div>
             )}
-            {activeTab === CandidateApplicationTabs.Shortlisted && (
+            {activeTab === CandidateApplicationTabs.SHORTLISTED && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(
@@ -365,7 +363,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                 })}
               </div>
             )}
-            {activeTab === CandidateApplicationTabs.Rejected && (
+            {activeTab === CandidateApplicationTabs.REJECTED && (
               <div>
                 {candidateSummaries.map((candidateSummary) => {
                   const status = getCandidateStatus(

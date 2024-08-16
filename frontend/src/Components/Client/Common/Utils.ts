@@ -1,4 +1,4 @@
-import { CANDIDATE_STATUS } from "./Enums";
+import { CANDIDATE_STATUS, CANDIDATE_STATUS_MENU_OPTIONS } from "./Enums";
 
 export function getCandidateStatus(status: string): CANDIDATE_STATUS {
   const statusMap: { [key: string]: CANDIDATE_STATUS } = {
@@ -13,6 +13,17 @@ export function getCandidateStatus(status: string): CANDIDATE_STATUS {
   };
 
   return statusMap[status.toUpperCase()] || CANDIDATE_STATUS.REJECTED;
+}
+
+export function findCandidateStatusKey(
+  value: string
+): keyof typeof CANDIDATE_STATUS_MENU_OPTIONS | undefined {
+  const entry = Object.entries(CANDIDATE_STATUS_MENU_OPTIONS).find(
+    ([, statusValue]) => statusValue === value
+  );
+  return entry
+    ? (entry[0] as keyof typeof CANDIDATE_STATUS_MENU_OPTIONS)
+    : undefined;
 }
 
 export const getStatusStyles = (status: CANDIDATE_STATUS) => {
@@ -72,4 +83,26 @@ export const getStatusStyles = (status: CANDIDATE_STATUS) => {
         textColor: "text-gray-800",
       };
   }
+};
+
+export const getScoresColorClass = (
+  value: number
+): { textColor: string; bgColor: string } => {
+  switch (true) {
+    case value && value <= 4:
+      return { textColor: "text-red-500", bgColor: "bg-red-100" };
+    case value >= 7:
+      return { textColor: "text-green-500", bgColor: "bg-green-100" };
+    case value > 4 && value < 7:
+      return { textColor: "text-yellow-500", bgColor: "bg-yellow-100" };
+    default:
+      return { textColor: "text-gray-900", bgColor: "bg-gray-100" };
+  }
+};
+
+export const tailwindColorToHex: { [key: string]: string } = {
+  "text-red-500": "#EF4444",
+  "text-green-500": "#10B981",
+  "text-yellow-500": "#F59E0B",
+  "text-gray-900": "#111827",
 };
