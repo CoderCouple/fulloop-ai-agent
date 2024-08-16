@@ -59,9 +59,8 @@ const IndividualCandidateSummary = () => {
     canViewOverall,
   } = useTabPermissions();
 
-  // const selectedCandidateId = getQueryParameter("candidateId");
-  const urlCandidateId = getQueryParameter("candidateId");
-  // const selectedJobId = getQueryParameter("jobId");
+  const selectedCandidateId = getQueryParameter("candidateId");
+  const selectedJobId = getQueryParameter("jobId");
   const urlJobId = getQueryParameter("jobId");
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
@@ -86,6 +85,12 @@ const IndividualCandidateSummary = () => {
 
   useEffect(() => {
     handleRefresh();
+    if (urlJobId) {
+      dispatch(setJobId(urlJobId))
+    }
+    if (selectedCandidateId) {
+      dispatch(setSelectedCandidateId(selectedCandidateId))
+    }
   }, []);
 
   const candidate = useSelector((state: B2BRootState) =>
@@ -95,35 +100,26 @@ const IndividualCandidateSummary = () => {
     )
   );
 
+  const overallScore = candidate?.evaluationScores?.overallScore ?? 0;
+
   const resumeScore = candidate?.evaluationScores?.resumeScores.overall ?? 0;
   const preScreenScore =
-    candidate?.evaluationScores.preScreeningScores?.overall ?? 0;
-  const codingScore = candidate?.evaluationScores.codingScores?.overall ?? 0;
-
-  const scores = [resumeScore, preScreenScore, codingScore].filter(
-    (score) => score > 0
-  );
-  const averageScore =
-    scores.length > 0
-      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
-      : 0;
-  const roundedScore = parseFloat((averageScore * 10).toFixed(1));
-  let percentageValue = roundedScore;
-  const resumeOverallScore = parseFloat((resumeScore * 10).toFixed(1));
-  const codingOverallScore = parseFloat((codingScore * 10).toFixed(1));
-  const preScreenOverallScore = parseFloat((preScreenScore * 10).toFixed(1));
+    candidate?.evaluationScores?.preScreeningScores?.overall ?? 0;
+  const codingScore = candidate?.evaluationScores?.codingScores?.overall ?? 0;
 
   const initialTab = canViewOverall ? "Overall" : "Resume";
   const [activeTab, setActiveTab] = useState(initialTab);
 
+  let displayScore: string | number = overallScore;
+
   if (activeTab === "Resume") {
-    percentageValue = resumeOverallScore;
+    displayScore = resumeScore;
   } else if (activeTab === "Pre Screen") {
-    percentageValue = preScreenOverallScore;
+    displayScore = preScreenScore;
   } else if (activeTab === "Coding") {
-    percentageValue = codingOverallScore;
+    displayScore = codingScore;
   } else {
-    percentageValue = roundedScore;
+    displayScore = overallScore;
   }
 
   const filteredTabs = tabs.filter((tab) => {
@@ -186,12 +182,18 @@ const IndividualCandidateSummary = () => {
   }, [selectedCandidateId]);
 
   let hire = "";
-  if (percentageValue <= 39) {
+  if (
+    (typeof displayScore === "number" && displayScore <= 3.9) ||
+    (typeof displayScore === "string" && parseFloat(displayScore) <= 39)
+  ) {
     hire = "Low";
-  } else if (percentageValue > 39 && percentageValue < 70) {
-    hire = "Average";
-  } else if (percentageValue >= 70) {
+  } else if (
+    (typeof displayScore === "number" && displayScore > 7.0) ||
+    (typeof displayScore === "string" && parseFloat(displayScore) >= 70)
+  ) {
     hire = "High";
+  } else {
+    hire = "Average";
   }
 
   const formatStatusDisplay = (status: string): string => {
@@ -231,13 +233,17 @@ const IndividualCandidateSummary = () => {
         circularRatingTextColor = "gray";
         break;
     }
+
+    const displayValue = parseFloat(displayScore.toString());
+    const progressBarValue = displayValue * 10;
+
     return (
       <>
         <div className="flex justify-center my-4 font-bold text-center">
-          <div style={{ width: 100, height: 100 }}>
+          <div style={{ width: 100, height: 100, position: "relative" }}>
             <CircularProgressbar
-              value={percentageValue} // replace with your actual value
-              text={` ${percentageValue}% `} // replace with your actual value
+              value={progressBarValue}
+              text={` ${displayValue} `}
               styles={buildStyles({
                 pathColor: circularRatingPathColor,
                 textColor: circularRatingTextColor,
@@ -245,6 +251,12 @@ const IndividualCandidateSummary = () => {
                 textSize: "25px",
               })}
             />
+            <span
+              className="absolute bottom-5 transform -translate-x-1/2 text-xs text-gray-600"
+              style={{ fontSize: "0.75rem" }}
+            >
+              /10
+            </span>
           </div>
         </div>
         <div className="font-bold text-center text-xl">
@@ -263,11 +275,11 @@ const IndividualCandidateSummary = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen w-[100%] bg-gray-100">
       <div className="flex">
-        <div className="container mx-auto p-4 flex-1">
+        <div className="p-4 flex-1">
           <div className="flex space-x-4">
-            <div className="h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] w-[17em]">
+            <div className="sticky top-4 h-1/3 flex flex-col justify-center p-6 bg-white-50 rounded-lg leading-[160%] max-w-[17em] w-full mx-auto">
               <img
                 loading="lazy"
                 src="/assets/canidatePfp.jpg"
@@ -283,13 +295,13 @@ const IndividualCandidateSummary = () => {
               {/* Circular Rating Component */}
               <div>{circularRating(hire)}</div>
 
-              <div className="flex gap-2.5 mt-6 text- font-semibold text-gray-900 whitespace-nowrap">
+              <div className="flex gap-2.5 mt-6 font-semibold text-gray-900 whitespace-nowrap">
                 <img
                   loading="lazy"
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/c93ce699d5723e994761801e43c07c60f4d2e523f098e3a2708e696f4793b7af?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                   className="shrink-0 self-start w-5 aspect-square"
                 />
-                <div className="flex-1">
+                <div className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                   {candidate?.candidateDetails.email}
                 </div>
               </div>
@@ -299,15 +311,54 @@ const IndividualCandidateSummary = () => {
                   src="https://cdn.builder.io/api/v1/image/assets/TEMP/0db57233c848b54081873b07a594a8082b94c914381d11110124f6880eb3b8a2?apiKey=e5a6ffabf7484e4f9d9e5457ba2948eb&"
                   className="shrink-0 self-start w-5 aspect-square"
                 />
-                <div className="flex-1">
+                <div className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                   {candidate?.candidateDetails.contact}
                 </div>
               </div>
               <div className="shrink-0 mt-6 h-px bg-gray-100" />
+              {/* Work Experience */}
+              <div className="mt-3 text-left text-gray-600">
+                <span className="font-semibold text-black-950">
+                  Work Experience
+                </span>
+                <div>
+                  {candidate?.candidateDetails.workExperience ?? "N/A"} years
+                </div>
+              </div>
+
+              {/* Previous Companies */}
+              <div className="mt-4 text-left text-gray-600">
+                <span className="font-semibold text-black-950">
+                  Previous Companies
+                </span>
+                <ul className="list-disc pl-5">
+                  {candidate?.candidateDetails?.resumeDetails?.workExperience
+                    ?.slice(0, 3) // Limit to the first 3 companies
+                    .map((experience, index) => (
+                      <li key={index}>{experience.company}</li>
+                    )) || <li>N/A</li>}
+                </ul>
+              </div>
+
+              {/* Degree and University */}
+              <div className="mt-3 text-left text-gray-600">
+                <span className="font-semibold text-black-950">
+                  Degree
+                  <br />
+                </span>{" "}
+                {candidate?.candidateDetails.highestDegree ?? "N/A"}
+              </div>
+              <div className="text-left text-gray-600 mt-3">
+                <span className="font-semibold text-black-950">
+                  University
+                  <br />
+                </span>{" "}
+                {candidate?.candidateDetails.resumeDetails.university ?? "N/A"}
+              </div>
             </div>
 
             {/* Main Content */}
-            <div className="flex-1 space-y-4">
+            <div className="flex-1 w-full space-y-4">
               <div className="flex space-x-4">
                 <div className="w-full bg-white-50 p-4 rounded-lg">
                   <div className="flex space-x-8 mb-4">
@@ -337,7 +388,7 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
-                        <p className="text-gray-600">
+                        <p className="text-gray-600 break-words w-full">
                           {
                             candidate?.evaluationFeedbacks.resumeFeedback
                               .overall
@@ -351,10 +402,10 @@ const IndividualCandidateSummary = () => {
                             .positives &&
                           candidate.evaluationFeedbacks.resumeFeedback.positives
                             .length > 0 ? (
-                            <ul className="text-gray-600 list-disc pl-5">
+                            <ul className="text-gray-600 list-disc pl-5 break-words">
                               {candidate.evaluationFeedbacks.resumeFeedback.positives.map(
-                                (negative: string, idx: number) => (
-                                  <li key={idx}>{negative}</li>
+                                (positive: string, idx: number) => (
+                                  <li key={idx}>{positive}</li>
                                 )
                               )}
                             </ul>
@@ -370,7 +421,7 @@ const IndividualCandidateSummary = () => {
                             .negatives &&
                           candidate.evaluationFeedbacks.resumeFeedback.negatives
                             .length > 0 ? (
-                            <ul className="text-gray-600 list-disc pl-5">
+                            <ul className="text-gray-600 list-disc pl-5 break-words">
                               {candidate.evaluationFeedbacks.resumeFeedback.negatives.map(
                                 (negative: string, idx: number) => (
                                   <li key={idx}>{negative}</li>
@@ -396,7 +447,7 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
-                        <p className="text-gray-600">
+                        <p className="text-gray-600 break-words w-full">
                           {
                             candidate?.evaluationFeedbacks.codingFeedback
                               .overall
@@ -406,7 +457,7 @@ const IndividualCandidateSummary = () => {
                       <div className="space-y-4">
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Strengths</h4>
-                          <ul className="text-gray-600 list-disc pl-5">
+                          <ul className="text-gray-600 list-disc pl-5 break-words">
                             {candidate?.evaluationFeedbacks.codingFeedback.positives.map(
                               (positive: string, idx: number) => (
                                 <li key={idx}>{positive}</li>
@@ -416,7 +467,7 @@ const IndividualCandidateSummary = () => {
                         </div>
                         <div className="bg-white p-4 rounded-lg border">
                           <h4 className="font-semibold">Weaknesses</h4>
-                          <ul className="text-gray-600 list-disc pl-5">
+                          <ul className="text-gray-600 list-disc pl-5 break-words">
                             {candidate?.evaluationFeedbacks.codingFeedback.negatives.map(
                               (negative: string, idx: number) => (
                                 <li key={idx}>{negative}</li>
@@ -433,12 +484,15 @@ const IndividualCandidateSummary = () => {
                         <h3 className="mt-4 text-xl font-semibold">
                           Overall Feedback
                         </h3>
+                        <p className="text-gray-600 break-words w-full">
+                          {candidate?.evaluationFeedbacks.overallFeedback}
+                        </p>
                         {candidate?.evaluationScores.resumeScores.overall && (
                           <div>
                             <h4 className="font-semibold mt-2">
                               Resume Feedback:{" "}
                             </h4>
-                            <p className="text-gray-600">
+                            <p className="text-gray-600 break-words w-full">
                               {
                                 candidate?.evaluationFeedbacks.resumeFeedback
                                   .overall
@@ -452,7 +506,7 @@ const IndividualCandidateSummary = () => {
                             <h4 className="font-semibold mt-2">
                               Pre Screen Feedback:{" "}
                             </h4>
-                            <p className="text-gray-600">
+                            <p className="text-gray-600 break-words w-full">
                               {
                                 candidate?.evaluationFeedbacks
                                   .preScreeningFeedback.overall
@@ -465,7 +519,7 @@ const IndividualCandidateSummary = () => {
                             <h4 className="font-semibold mt-2">
                               Coding Feedback:{" "}
                             </h4>
-                            <p className="text-gray-600">
+                            <p className="text-gray-600 break-words w-full">
                               {
                                 candidate?.evaluationFeedbacks.codingFeedback
                                   .overall

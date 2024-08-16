@@ -10,7 +10,8 @@ import { getEmploymentType } from "../utils";
 import { getDomainUrl } from "@src/Shared/Utils";
 import PopupModal from "../../Common/Modal/PopupModal";
 import JobApplicationLink from "../../Common/JobApplicationLink/JobApplicationLink";
-import useDynamicHeight from "../../Common/UseDynamicHeight/UseDynamicHeight";
+import { LayoutOffsets } from "../../Common/GetScreenDimensions/const";
+import { useDynamicHeight } from "../../Common/GetScreenDimensions/GetScreenDimensions";
 
 interface JobDetailComponentProps {
   job: JobDetails;
@@ -56,16 +57,20 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-useEffect(() => {
-  if (scrollRef.current) {
-    scrollRef.current.scrollTop = 0;
-  }
-}, [job]);
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [job]);
 
-  const height = useDynamicHeight();
+  const height = useDynamicHeight(LayoutOffsets.HeightOffset)
 
   return (
-    <div ref={scrollRef} style={{ height }} className="flex-1 p-4 mr-4 bg-white-50 h-screen border rounded-lg overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700">
+    <div
+      ref={scrollRef}
+      style={{ height }}
+      className="flex-1 p-4 mr-4 bg-white-50 h-screen border rounded-lg overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary-700"
+    >
       <div>
         <div className="flex justify-between mb-2">
           <h2 className="text-2xl font-bold">{job.title}</h2>
@@ -149,14 +154,19 @@ useEffect(() => {
             <h3 className="text-xl font-semibold mb-2 mt-4">Job Description</h3>
             <p className="text-gray-700 mb-4">{job.jobDescription}</p>
             <div className="flex flex-wrap mb-2 w-4/5">
-              {job.employmentType && <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                {getEmploymentType(job.employmentType)}
-              </span>}
-              {job.role && <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
-                {job.role}
-              </span>}
+              {job.employmentType && (
+                <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                  {getEmploymentType(job.employmentType)}
+                </span>
+              )}
+              {job.role && (
+                <span className="bg-gray-100 border px-2 py-1 m-1 rounded-lg">
+                  {job.role}
+                </span>
+              )}
               {!!job.requiredSkills &&
-                job.requiredSkills.length > 0 && job.requiredSkills[0] !== "" &&
+                job.requiredSkills.length > 0 &&
+                job.requiredSkills[0] !== "" &&
                 job.requiredSkills?.map((skill, index) => (
                   <span
                     key={index}
@@ -166,18 +176,20 @@ useEffect(() => {
                   </span>
                 ))}
             </div>
-            {!!job.requirements && job.requirements.length > 0 && job.requirements[0] !== "" && (
-              <div>
-                <h3 className="text-xl font-semibold mb-2">Requirements</h3>
-                <ul className="list-none pl-6 text-gray-700">
-                  {job.requirements?.map((requirement, index) => (
-                    <li key={index} className="custom-bullet">
-                      {requirement}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            {!!job.requirements &&
+              job.requirements.length > 0 &&
+              job.requirements[0] !== "" && (
+                <div>
+                  <h3 className="text-xl font-semibold mb-2">Requirements</h3>
+                  <ul className="list-none pl-6 text-gray-700">
+                    {job.requirements?.map((requirement, index) => (
+                      <li key={index} className="custom-bullet">
+                        {requirement}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
           </div>
         )}
       </div>

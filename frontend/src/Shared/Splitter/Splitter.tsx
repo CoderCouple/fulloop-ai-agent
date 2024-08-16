@@ -88,7 +88,7 @@ const Splitter = ({ LeftComp, RightComp }: SplitterProps) => {
 
   return (
     <div className="h-full w-full flex items-center" ref={containerRef}>
-      <div className="w-1/2 h-full min-w-[300px]" ref={firstHalfRef}>
+      <div className="w-1/2 h-full min-w-[200px]" ref={firstHalfRef}>
         {LeftComp}
       </div>
       <div
@@ -99,7 +99,7 @@ const Splitter = ({ LeftComp, RightComp }: SplitterProps) => {
         <div className="h-5 w-0.5 rounded-full bg-black-600" />
       </div>
       <div
-        className="flex-1 flex items-center justify-center h-full min-w-[300px]"
+        className="flex-1 flex items-center justify-center h-full min-w-[200px]"
         ref={secondHalfRef}
       >
         {RightComp}
