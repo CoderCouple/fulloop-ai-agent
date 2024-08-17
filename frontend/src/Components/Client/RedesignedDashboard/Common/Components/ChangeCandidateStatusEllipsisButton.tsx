@@ -5,13 +5,17 @@ import {
   statusOptions,
 } from "@src/Components/Client/Common/Enums";
 import EllipsisMenuButton from "@src/Shared/EllipsisMenu/EllipsisMenuButton";
-import { updateCandidateStatusApi } from "@src/Components/Client/api/API";
+import {
+  fetchResume,
+  updateCandidateStatusApi,
+} from "@src/Components/Client/api/API";
 import { findCandidateStatusKey } from "@src/Components/Client/Common/Utils";
 import {
   ChatBubbleLeftRightIcon,
   ClipboardDocumentCheckIcon,
   CodeBracketIcon,
   DocumentMagnifyingGlassIcon,
+  FolderOpenIcon,
   StarIcon,
   XCircleIcon,
 } from "@heroicons/react/20/solid";
@@ -39,14 +43,29 @@ const ChangeCandidateStatusEllipsisButton: React.FC<
     );
   };
 
+  const getCandidateResume = async () => {
+    try {
+      if (jobId && candidateId) {
+        const response = await fetchResume(candidateId, jobId);
+        window.open(response.data.result.preSignedUrl, "_blank");
+      }
+    } catch (error) {
+      console.log(error);
+      throw new Error("Failed to get resume url");
+    }
+  };
+
   const handleStatusSelect = async (status: CANDIDATE_STATUS_MENU_OPTIONS) => {
     if (status === CANDIDATE_STATUS_MENU_OPTIONS.START_COPILOT_INTERVIEW) {
       navigateToPreScreenCopilot();
-    }
-    const statusKey = findCandidateStatusKey(status);
-    if (jobId && candidateId && statusKey) {
-      await updateCandidateStatusApi(jobId, [candidateId], statusKey);
-      dispatch(updateCandidateStatus({ candidateId, status: statusKey }));
+    } else if (status === CANDIDATE_STATUS_MENU_OPTIONS.VIEW_RESUME) {
+      getCandidateResume();
+    } else {
+      const statusKey = findCandidateStatusKey(status);
+      if (jobId && candidateId && statusKey) {
+        await updateCandidateStatusApi(jobId, [candidateId], statusKey);
+        dispatch(updateCandidateStatus({ candidateId, status: statusKey }));
+      }
     }
   };
 
@@ -64,6 +83,8 @@ const ChangeCandidateStatusEllipsisButton: React.FC<
         return XCircleIcon;
       case CANDIDATE_STATUS_MENU_OPTIONS.START_COPILOT_INTERVIEW:
         return ChatBubbleLeftRightIcon;
+      case CANDIDATE_STATUS_MENU_OPTIONS.VIEW_RESUME:
+        return FolderOpenIcon;
       default:
         return null;
     }
