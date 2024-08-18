@@ -28,6 +28,24 @@ export interface PreScreeningScores {
   conceptClarity: number | null;
   overall: number | null;
 }
+export interface ResumeScores {
+  overall: number | null;
+  relevanceToJD: number | null;
+  education: number | null;
+  workExperience: number | null;
+  certifications: number | null;
+  yearsOfExperience: number | null;
+}
+
+export interface CodingScores {
+  problemSolving: number | null;
+  coding: number | null;
+  timeManagement: number | null;
+  debugging: number | null;
+  optimization: number | null;
+  communication: number | null;
+  overall: number | null;
+}
 
 export enum Tab {
   Overall = "Overall",
@@ -38,26 +56,29 @@ export enum Tab {
   Rejected = "rejected",
 }
 
-  interface Company {
-    id: string;
-    name: string;
-    logo: string;
-  }
+interface Company {
+  id: string;
+  name: string;
+  logo: string;
+}
 
-  export enum CompanyName {
-    PREPTO = "Prepto",
-    EBAY = "Ebay"
-  }
-  export enum CompanyID {
-    PREPTO = "client_prepto",
-    EBAY = "client_ebay"
-  }
-  
-  export const companies: Company[] = [
-    { id: CompanyID.PREPTO, name: CompanyName.PREPTO, logo: "/assets/fulloop_favicon.svg" },
-    { id: CompanyID.EBAY, name: CompanyName.EBAY, logo: "/assets/ebay_icon.png"  },
-   
-  ];
+export enum CompanyName {
+  PREPTO = "Prepto",
+  EBAY = "Ebay",
+}
+export enum CompanyID {
+  PREPTO = "client_prepto",
+  EBAY = "client_ebay",
+}
+
+export const companies: Company[] = [
+  {
+    id: CompanyID.PREPTO,
+    name: CompanyName.PREPTO,
+    logo: "/assets/fulloop_favicon.svg",
+  },
+  { id: CompanyID.EBAY, name: CompanyName.EBAY, logo: "/assets/ebay_icon.png" },
+];
 export const GOD_MODE_JOB = "x_job";
 export enum CandidateStatus {
   RESUME_REVIEWED = "RESUME_REVIEWED",

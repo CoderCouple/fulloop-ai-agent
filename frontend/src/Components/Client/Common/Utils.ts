@@ -1,4 +1,8 @@
-import { CANDIDATE_STATUS, CANDIDATE_STATUS_MENU_OPTIONS } from "./Enums";
+import {
+  CANDIDATE_STATUS,
+  CANDIDATE_STATUS_MENU_OPTIONS,
+  CandidateApplicationTabs,
+} from "./Enums";
 
 export function getCandidateStatus(status: string): CANDIDATE_STATUS {
   const statusMap: { [key: string]: CANDIDATE_STATUS } = {
@@ -97,5 +101,30 @@ export const getScoresColorClass = (
       return { textColor: "text-yellow-500", bgColor: "bg-yellow-100" };
     default:
       return { textColor: "text-gray-900", bgColor: "bg-gray-100" };
+  }
+};
+
+export const shouldDisplayCandidate = (activeTab: string, status: CANDIDATE_STATUS) => {
+  switch (activeTab) {
+    case CandidateApplicationTabs.OVERALL:
+      return true;
+    case CandidateApplicationTabs.RESUME:
+      return (
+        status === CANDIDATE_STATUS.RESUME_REVIEWED ||
+        status === CANDIDATE_STATUS.PRE_SCREEN_REQUESTED
+      );
+    case CandidateApplicationTabs.PRESCREENING:
+      return (
+        status === CANDIDATE_STATUS.PRE_SCREEN_COMPLETED ||
+        status === CANDIDATE_STATUS.CODING_INTERVIEW_REQUESTED
+      );
+    case CandidateApplicationTabs.CODING:
+      return status === CANDIDATE_STATUS.CODING_INTERVIEW_COMPLETED;
+    case CandidateApplicationTabs.SHORTLISTED:
+      return status === CANDIDATE_STATUS.SHORTLISTED;
+    case CandidateApplicationTabs.REJECTED:
+      return status === CANDIDATE_STATUS.REJECTED;
+    default:
+      return true;
   }
 };

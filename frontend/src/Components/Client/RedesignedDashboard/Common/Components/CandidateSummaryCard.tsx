@@ -11,6 +11,7 @@ import {
   getCandidateStatus,
   getScoresColorClass,
   getStatusStyles,
+  shouldDisplayCandidate,
 } from "@src/Components/Client/Common/Utils";
 import ScoreListCard from "@src/Components/Client/Common/ScoreCard/ScoreListCard";
 import {
@@ -19,7 +20,9 @@ import {
 } from "@src/Components/Client/Common/const";
 import CompanyBadgesList from "./CompanyBadgesList";
 import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
-import { CandidateApplicationTabs } from "@src/Components/Client/Common/Enums";
+import {
+  CandidateApplicationTabs,
+} from "@src/Components/Client/Common/Enums";
 import ChangeCandidateStatusEllipsisButton from "./ChangeCandidateStatusEllipsisButton";
 import { PATHS } from "@src/Shared/const";
 import { tailwindColorToHex } from "@src/Shared/Utils";
@@ -221,6 +224,15 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
         return CANDIDATE_SUMMARY_NOT_AVAILABLE;
     }
   };
+
+  const status = getCandidateStatus(candidateSummary.candidateDetails.status);
+
+  const shouldRender =
+  shouldDisplayCandidate(activeTab, status) && candidateSummary.isVisible;
+
+  if (!shouldRender) {
+    return null;
+  }
 
   return (
     <div className="bg-white shadow-lg rounded-lg p-4 space-y-4 w-full border mb-4">
