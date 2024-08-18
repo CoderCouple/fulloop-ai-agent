@@ -11,6 +11,7 @@ import CodingMetric from "./CodingTab/CodingMetric";
 import QuestionAnswerCard from "./PreScreeningTab/QuestionCard";
 import { InterviewerSection } from "./PreScreeningTab/InterviewerSection";
 import VideoPlayer from "../Common/VideoPlayer/VideoPlayer"; // Import the VideoPlayer component
+import { EVALUATION_NOT_AVAILABLE } from "@src/Components/Client/Common/const";
 
 const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
@@ -24,8 +25,6 @@ const IndividualCandidatePreScreen: React.FC<{
     (state: B2BRootState) => state.preScreenDetail.preScreenDetails
   );
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,33 +32,22 @@ const IndividualCandidatePreScreen: React.FC<{
       try {
         const data = await fetchPreScreenDetails(jobId, candidateId);
         dispatch(setPreScreenDetails(data.result.preScreenDetails));
-
-        // Fetch the pre-signed URL for the pre-screen video using interviewType prop
+      } catch (error) {
+        console.error(error);
+      }
+      try {
         const url = await fetchPreSignedUrl(jobId, candidateId, interviewType);
         if (url) {
           setVideoUrl(url);
-        } else {
-          setError(new Error("No pre-screen video available"));
         }
-
-        setLoading(false);
       } catch (error) {
-        if (error instanceof Error) {
-          setError(error);
-        } else {
-          setError(new Error("An unknown error occurred"));
-        }
-        setLoading(false);
+        console.error(error);
       }
     };
     getData();
   }, [jobId, candidateId, interviewType, dispatch]);
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
-  if (!preScreenDetails) return null;
-
-  const PreScreenMetricsMock = [
+  const preScreenMetrics = [
     {
       title: "Communication",
       idealScore: 7,
@@ -109,26 +97,24 @@ const IndividualCandidatePreScreen: React.FC<{
   ];
 
   return (
-    <>
+    <div className="space-y-4">
       <InterviewerSection />
-      {!loading && videoUrl && (
+      <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
+        {preScreenMetrics.map((metric) => (
+          <CodingMetric
+            key={metric.title}
+            title={metric.title}
+            idealScore={metric.idealScore}
+            score={metric.score ?? null}
+            feedback={metric.feedback ?? EVALUATION_NOT_AVAILABLE}
+          />
+        ))}
+      </div>
+      {videoUrl && (
         <div className="bg-white-50 p-4 rounded-lg h-auto">
           <VideoPlayer videoUrl={videoUrl} />
         </div>
       )}
-      <div>
-        <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
-          {PreScreenMetricsMock.map((metric) => (
-            <CodingMetric
-              key={metric.title}
-              title={metric.title}
-              idealScore={metric.idealScore}
-              score={metric.score ?? null}
-              feedback={metric.feedback}
-            />
-          ))}
-        </div>
-      </div>
       <div>
         {preScreenDetails?.interview?.map((item, index) => (
           <QuestionAnswerCard
@@ -138,7 +124,7 @@ const IndividualCandidatePreScreen: React.FC<{
           />
         ))}
       </div>
-    </>
+    </div>
   );
 };
 

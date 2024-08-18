@@ -12,6 +12,8 @@ export const MAX_COMPANY_NAME_LENGTH = 32;
 
 export const CANDIDATE_SUMMARY_NOT_AVAILABLE = "No summary available";
 
+export const EVALUATION_NOT_AVAILABLE = "Evaluation not available";
+
 export type ScoreType =
   | keyof ResumeScores
   | "yearsOfExperience"

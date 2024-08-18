@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import HoverModal from "../../Common/Modal/FeedbackModal";
+import { EVALUATION_NOT_AVAILABLE } from "@src/Components/Client/Common/const";
 
 interface CodingMetricProps {
   title: string;
@@ -21,7 +22,7 @@ const CodingMetric = ({
   const percentVsIdeal = Math.floor((absoluteScoreDiff / idealScore) * 100);
 
   return (
-    <HoverModal feedback={feedback ? feedback : "Evaluation not available"}>
+    <HoverModal feedback={feedback ? feedback : EVALUATION_NOT_AVAILABLE}>
       <div className="overflow-hidden rounded-lg bg-white border">
         <div className="px-4 py-4">
           <div className="flex justify-between">
