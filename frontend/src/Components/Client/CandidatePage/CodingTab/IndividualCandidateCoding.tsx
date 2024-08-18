@@ -25,8 +25,6 @@ const IndividualCandidateCoding = ({
   interviewType,
 }: IndividualCandidateCodingProps) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const selectedCandidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
@@ -50,7 +48,6 @@ const IndividualCandidateCoding = ({
   useEffect(() => {
     const getVideoUrl = async () => {
       if (jobId && candidateId) {
-        // Check if jobId is not null
         try {
           const url = await fetchPreSignedUrl(
             jobId,
@@ -60,16 +57,11 @@ const IndividualCandidateCoding = ({
           if (url) {
             setVideoUrl(url);
           } else {
-            setError("No video available");
+            console.error("No video available");
           }
         } catch (error) {
-          setError("Failed to fetch video URL");
-        } finally {
-          setLoading(false);
+          console.error("Failed to fetch video URL", error);
         }
-      } else {
-        setError("Job ID is missing");
-        setLoading(false);
       }
     };
 
@@ -115,23 +107,26 @@ const IndividualCandidateCoding = ({
     },
   ];
 
-  const width = useDynamicWidth(LayoutOffsets.WidthOffset)
+  const width = useDynamicWidth(LayoutOffsets.WidthOffset);
 
   return (
-    <div style={{ width: `${width}px` }} className="">
-      <div>
-        <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
-          {CodingMetricsData.map((metric, index) => (
-            <CodingMetric
-              key={index} // Add a unique key prop
-              title={metric.title}
-              idealScore={metric.idealScore}
-              score={metric.score}
-              feedback={metric.feedback}
-            />
-          ))}
-        </div>
+    <div style={{ width: `${width}px` }} className="space-y-4">
+      <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
+        {CodingMetricsData.map((metric, index) => (
+          <CodingMetric
+            key={index} // Add a unique key prop
+            title={metric.title}
+            idealScore={metric.idealScore}
+            score={metric.score}
+            feedback={metric.feedback}
+          />
+        ))}
       </div>
+      {videoUrl && (
+        <div className="bg-white-50 p-4 rounded-lg h-auto">
+          <VideoPlayer videoUrl={videoUrl} />
+        </div>
+      )}
       <div>
         <div className="bg-white-50 p-4 rounded-lg h-[60vh]">
           <Splitter
@@ -140,12 +135,6 @@ const IndividualCandidateCoding = ({
           />
         </div>
       </div>
-      {!loading && videoUrl && (
-        <div className="bg-white-50 p-4 rounded-lg h-auto">
-          <VideoPlayer videoUrl={videoUrl} />
-        </div>
-      )}
-      {!loading && error && <p>{error}</p>}
     </div>
   );
 };
