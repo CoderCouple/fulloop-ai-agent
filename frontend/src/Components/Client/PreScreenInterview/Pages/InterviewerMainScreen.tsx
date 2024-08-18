@@ -38,10 +38,7 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   const interviewCode = useSelector(
     (state: B2BRootState) => state.preScreenInterviewDetail.interviewCode
   );
-  const currentClientId = useSelector(
-    (state: B2BRootState) => state.client.client_id
-  );
-
+  const currentClientId = localStorage.getItem("clientId");
   const [answer, setAnswer] = useState<string>("");
   const handleAnswerChange = (newAnswer: string) => {
     if (isListening) {
@@ -222,7 +219,7 @@ const InterviewerMainScreen = ({ setPage }: InterviewerMainScreenProps) => {
   };
 
   const endInterviewRequest: EndInterviewRequest = {
-    clientId: currentClientId,
+    clientId: currentClientId ?? "",
   };
 
   const onExitInterview = async () => {
