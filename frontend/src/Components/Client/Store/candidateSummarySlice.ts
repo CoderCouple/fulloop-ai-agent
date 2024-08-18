@@ -143,6 +143,7 @@ export interface filterConditions {
   conditionValue: string;
   conditionValue2: string;
   sortOrder: string;
+  sortColumn: ScoreType;
 }
 
 export interface JobApplication extends State {
@@ -160,6 +161,7 @@ const initialCandidateSummaryState: JobApplication = {
   candidateSummaries: [],
   filterConditions: {
     scoreType: "relevanceToJD",
+    sortColumn: "relevanceToJD",
     condition: "",
     conditionValue: "No Condition",
     conditionValue2: "",
@@ -457,6 +459,9 @@ export const candidateSummarySlice = createSlice({
     setScoreType: (state, action: PayloadAction<ScoreType>) => {
       state.filterConditions.scoreType = action.payload;
     },
+    setSortColumn: (state, action: PayloadAction<ScoreType>) => {
+      state.filterConditions.sortColumn = action.payload;
+    },
   },
 });
 
@@ -470,6 +475,7 @@ export const {
   setFilterConditions,
   setTab,
   setScoreType,
+  setSortColumn,
 } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };

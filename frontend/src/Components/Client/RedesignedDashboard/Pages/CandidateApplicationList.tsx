@@ -5,10 +5,13 @@ import {
   setCandidateSummaries,
   setTab,
   updateCandidateSummaries,
-} from "../../Store/candidateSummarySlice";
+} from "@src/Components/Client/Store/candidateSummarySlice";
 import Spinner from "@src/Shared/Spinner/Spinner";
-import { setJobDetails, setJobId } from "../../Store/jobSlice";
-import { GOD_MODE_CLIENT_ID, IconEnum } from "../../Dashboard/const";
+import { setJobDetails, setJobId } from "@src/Components/Client/Store/jobSlice";
+import {
+  GOD_MODE_CLIENT_ID,
+  IconEnum,
+} from "@src/Components/Client/Dashboard/const";
 import { useLocalStorageHook } from "../../Dashboard/localStorageHook";
 import { useTabPermissions } from "../../Dashboard/WhiteList/Permission";
 import { filterAndSortCandidates } from "../../Dashboard/FilterSort/FilterAndSort";
@@ -23,6 +26,7 @@ import { FunnelIcon } from "@heroicons/react/24/outline";
 import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 import CandidateSummaryCard from "../Common/Components/CandidateSummaryCard";
 import SectionForNoData from "../../Common/SectionForNoData/SectionForNoData";
+import clsx from "clsx";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -45,8 +49,10 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     state.job.jobDetails.find((jobSummary) => jobSummary.jobId === job_id)
   );
 
-  const candidateSummaries = useSelector(
-    (state: B2BRootState) => state.candidateSummary.candidateSummaries
+  const candidateSummaries = useSelector((state: B2BRootState) =>
+    [...state.candidateSummary.candidateSummaries].sort(
+      (a, b) => a.order - b.order
+    )
   );
 
   const { getLocalStorageAndDispatch } = useLocalStorageHook();
@@ -67,6 +73,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         dispatch,
         jobApplications,
         filterConditions.scoreType,
+        filterConditions.sortColumn,
         filterConditions.condition,
         filterConditions.conditionValue,
         filterConditions.conditionValue2,
@@ -124,9 +131,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   const setActiveTab = (activeTab: string) => {
     navigate(`/candidates-summary?activeTab=${activeTab}&jobId=${job_id}`);
   };
-  const activeTab = getQueryParameter("activeTab")
-    ? getQueryParameter("activeTab")
-    : initialTab;
+  const activeTab = getQueryParameter("activeTab") || initialTab;
 
   const tabs = [
     {
@@ -199,6 +204,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
       dispatch,
       jobApplications,
       filterConditions.scoreType,
+      filterConditions.sortColumn,
       condition,
       conditionValue,
       conditionValue2,
@@ -240,11 +246,12 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                 {filteredTabs.map((tab) => (
                   <div
                     key={tab.value}
-                    className={`relative pb-1 cursor-pointer transition-colors duration-300 ${
+                    className={clsx(
+                      "relative cursor-pointer transition-colors duration-300",
                       activeTab === tab.value
-                        ? "text-primary-700"
+                        ? "text-primary-700 border-b-2 pb-2 border-primary-700"
                         : "hover:text-primary-700"
-                    }`}
+                    )}
                     onClick={() => {
                       dispatch(
                         setTab({ tab: tab.value as CandidateApplicationTabs })
@@ -252,27 +259,19 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                       setActiveTab(tab.value);
                     }}
                   >
-                    <span>{tab.label}</span>
-                    {activeTab === tab.value &&
-                      tab.value === "Prescreening" && (
-                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[118%] bg-primary-700"></span>
-                      )}
-                    {activeTab === tab.value &&
-                      tab.value !== "Prescreening" && (
-                        <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700"></span>
-                      )}
+                    {tab.label}
                   </div>
                 ))}
               </div>
+              {shouldDisplay && (
+                <div className="py-3 pl-2.5">
+                  <Button
+                    StartIcon={FunnelIcon}
+                    onClick={() => setFilterOpen(true)}
+                  />
+                </div>
+              )}
             </div>
-            {shouldDisplay && (
-              <div className="py-3 pl-2.5">
-                <Button
-                  StartIcon={FunnelIcon}
-                  onClick={() => setFilterOpen(true)}
-                />
-              </div>
-            )}
             {canViewOverall &&
               activeTab === CandidateApplicationTabs.OVERALL && (
                 <div>
@@ -420,6 +419,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
               open={filterOpen}
               onClose={() => setFilterOpen(false)}
               onApply={handleApplyFilter}
+              tab={activeTab as CandidateApplicationTabs}
             />
           </div>
         </div>

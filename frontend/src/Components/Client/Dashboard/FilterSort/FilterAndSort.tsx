@@ -1,7 +1,7 @@
 import { B2BAppDispatch } from "../../b2bStore";
 import {
   CandidateSummary,
-  // setCandidateOrder,
+  setCandidateOrder,
   setCandidateVisibility,
 } from "../../Store/candidateSummarySlice";
 import { CodingScores, PreScreeningScores, ResumeScores } from "../const";
@@ -20,6 +20,7 @@ export const filterAndSortCandidates = (
   dispatch: B2BAppDispatch,
   candidates: CandidateSummary[],
   scoreType: ScoreType,
+  sortColumn: ScoreType,
   condition: string,
   conditionValue: string,
   conditionValue2: string,
@@ -59,19 +60,14 @@ export const filterAndSortCandidates = (
       return true;
     });
   }
-
+  sortOrder;
   // Apply sorting
   filteredCandidates.sort((a, b) => {
-    const scoreA = getScore(a, scoreType) || 0;
-    const scoreB = getScore(b, scoreType) || 0;
+    const scoreA = getScore(a, sortColumn) || 0;
+    const scoreB = getScore(b, sortColumn) || 0;
     return sortOrder === "ascending" ? scoreA - scoreB : scoreB - scoreA;
   });
-  // dispatch(
-  //   setCandidateVisibility({
-  //     candidateSummaryList: filteredCandidates,
-  //   })
-  // );
-  // Update visibility and order
+
   candidates.forEach((candidate) => {
     const isVisible = filteredCandidates.some(
       (filtered) =>
@@ -84,19 +80,19 @@ export const filterAndSortCandidates = (
         isVisible,
       })
     );
-    // if (isVisible) {
-    //   const order = filteredCandidates.findIndex(
-    //     (filtered) =>
-    //       filtered.candidateDetails.candidateId ===
-    //       candidate.candidateDetails.candidateId
-    //   );
-    //   dispatch(
-    //     setCandidateOrder({
-    //       candidateId: candidate.candidateDetails.candidateId,
-    //       order,
-    //     })
-    //   );
-    // }
+    if (isVisible) {
+      const order = filteredCandidates.findIndex(
+        (filtered) =>
+          filtered.candidateDetails.candidateId ===
+          candidate.candidateDetails.candidateId
+      );
+      dispatch(
+        setCandidateOrder({
+          candidateId: candidate.candidateDetails.candidateId,
+          order,
+        })
+      );
+    }
   });
 };
 

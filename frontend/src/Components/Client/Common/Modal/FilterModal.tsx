@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   setFilterConditions,
   setScoreType,
+  setSortColumn,
 } from "../../Store/candidateSummarySlice";
 import { CandidateApplicationTabs } from "../Enums";
 import { B2BRootState } from "../../b2bStore";
@@ -24,6 +25,7 @@ import { ScoreType } from "../const";
 interface FilterModalProps {
   open: boolean;
   onClose: () => void;
+  tab: CandidateApplicationTabs;
   onApply: (
     condition: string,
     conditionValue: string,
@@ -82,15 +84,18 @@ const FilterModal: React.FC<FilterModalProps> = ({
   open,
   onClose,
   onApply,
+  tab,
 }) => {
   const [condition, setCondition] = useState<string>("No Condition");
   const [conditionValue, setConditionValue] = useState<string>("");
   const [conditionValue2, setConditionValue2] = useState<string>("");
   const [sortOrder, setSortOrder] = useState<string>("ascending");
   const dispatch = useDispatch();
-  const tab = useSelector((state: B2BRootState) => state.candidateSummary.tab);
   const scoreType = useSelector(
     (state: B2BRootState) => state.candidateSummary.filterConditions.scoreType
+  );
+  const sortColumn = useSelector(
+    (state: B2BRootState) => state.candidateSummary.filterConditions.sortColumn
   );
 
   const handleConditionChange = (event: SelectChangeEvent<string>) => {
@@ -113,6 +118,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
   };
 
   const handleClear = () => {
+    dispatch(setScoreType("relevanceToJD"));
     setCondition("No Condition");
     setConditionValue("");
     setConditionValue2("");
@@ -120,19 +126,31 @@ const FilterModal: React.FC<FilterModalProps> = ({
   };
 
   return (
-    <Modal open={open} onClose={onClose} className="top-12">
+    <Modal open={open} onClose={onClose}>
       <Box
         sx={{
-          width: 400,
+          width: 500,
           padding: 4,
           margin: "auto",
-          marginTop: "12%",
+          marginTop: "5%",
           backgroundColor: "white",
           borderRadius: 2,
-          top: "10%",
         }}
       >
         <h2>Filter and Sort Options</h2>
+        <FormControl fullWidth margin="normal">
+          <p className="mb-1">Select Column for filtering</p>
+          <Select
+            value={scoreType}
+            onChange={(e) =>
+              dispatch(setScoreType(e.target.value as ScoreType))
+            }
+          >
+            {TabToColumnsMap[tab].map((option) => (
+              <MenuItem value={option}>{option}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <FormControl fullWidth margin="normal">
           <p className="mb-1">Condition</p>
           <Select value={condition} onChange={handleConditionChange}>
@@ -144,19 +162,6 @@ const FilterModal: React.FC<FilterModalProps> = ({
             <MenuItem value="<">{"<"} less than</MenuItem>
             <MenuItem value="<=">{"<="} less than or equal to</MenuItem>
             <MenuItem value="between">between</MenuItem>
-          </Select>
-        </FormControl>
-        <FormControl fullWidth margin="normal">
-          <p className="mb-1">Select Column</p>
-          <Select
-            value={scoreType}
-            onChange={(e) =>
-              dispatch(setScoreType(e.target.value as ScoreType))
-            }
-          >
-            {TabToColumnsMap[tab].map((option) => (
-              <MenuItem value={option}>{option}</MenuItem>
-            ))}
           </Select>
         </FormControl>
         {condition !== "No Condition" && condition !== "between" && (
@@ -188,6 +193,19 @@ const FilterModal: React.FC<FilterModalProps> = ({
             />
           </Box>
         )}
+        <FormControl fullWidth margin="normal">
+          <p className="mb-1">Select Column for sorting</p>
+          <Select
+            value={sortColumn}
+            onChange={(e) =>
+              dispatch(setSortColumn(e.target.value as ScoreType))
+            }
+          >
+            {TabToColumnsMap[tab].map((option) => (
+              <MenuItem value={option}>{option}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <FormControl component="fieldset" margin="normal">
           <RadioGroup
             row

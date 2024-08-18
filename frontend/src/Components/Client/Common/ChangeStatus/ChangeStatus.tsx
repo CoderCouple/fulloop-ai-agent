@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector} from 'react-redux';
-import { B2BRootState } from '../../b2bStore';
-import { fetchCandidateSummary } from '../../api/API';
-import { setCandidateSummaries } from '../../Store/candidateSummarySlice';
-import { filterAndSortCandidates } from '../../Dashboard/FilterSort/FilterAndSort';
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { B2BRootState } from "@src/Components/Client/b2bStore";
+import { fetchCandidateSummary } from "src/Components/Client/api/API";
+import { setCandidateSummaries } from "@src/Components/Client/Store/candidateSummarySlice";
+import { filterAndSortCandidates } from "@src/Components/Client/Dashboard/FilterSort/FilterAndSort";
 
 interface CandidateDetails {
   candidateId: string;
@@ -32,7 +32,9 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
 
   const refreshScores = async () => {
     try {
-      const jobID = useSelector((state: B2BRootState) => state.job.selectedJobId)
+      const jobID = useSelector(
+        (state: B2BRootState) => state.job.selectedJobId
+      );
       const summaries = await fetchCandidateSummary(jobID);
       dispatch(setCandidateSummaries(summaries));
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -40,6 +42,7 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
       filterAndSortCandidates(
         dispatch,
         client_redux.candidateSummaries,
+        "relevanceToJD",
         "relevanceToJD",
         "No Condition",
         "",
@@ -53,7 +56,7 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
 
   useEffect(() => {
     refreshScores();
-  }, [])
+  }, []);
 
   return (
     <td className="p-2 text-center relative">
@@ -69,7 +72,7 @@ const ChangeStatus: React.FC<ChangeStatusProps> = ({
           className={`p-2 rounded-md ${getStatusStyles(
             application.candidateDetails.status
           )}`}
-          disabled={application.candidateDetails.status === 'In Progress'}
+          disabled={application.candidateDetails.status === "In Progress"}
         >
           <option value={application.candidateDetails.status}>
             {formatStatusDisplay(application.candidateDetails.status)}

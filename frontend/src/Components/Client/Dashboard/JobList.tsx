@@ -75,6 +75,7 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
         dispatch,
         client_redux.candidateSummaries,
         "relevanceToJD",
+        "relevanceToJD",
         "No Condition",
         "",
         "",
