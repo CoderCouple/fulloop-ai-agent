@@ -20,9 +20,7 @@ import {
 } from "@src/Components/Client/Common/const";
 import CompanyBadgesList from "./CompanyBadgesList";
 import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
-import {
-  CandidateApplicationTabs,
-} from "@src/Components/Client/Common/Enums";
+import { CandidateApplicationTabs } from "@src/Components/Client/Common/Enums";
 import ChangeCandidateStatusEllipsisButton from "./ChangeCandidateStatusEllipsisButton";
 import { PATHS } from "@src/Shared/const";
 import { tailwindColorToHex } from "@src/Shared/Utils";
@@ -228,7 +226,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   const status = getCandidateStatus(candidateSummary.candidateDetails.status);
 
   const shouldRender =
-  shouldDisplayCandidate(activeTab, status) && candidateSummary.isVisible;
+    shouldDisplayCandidate(activeTab, status) && candidateSummary.isVisible;
 
   if (!shouldRender) {
     return null;
@@ -269,18 +267,20 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                     )}
                 </div>
                 {candidateSummary.candidateDetails.resumeDetails
-                  ?.yearsOfWorkExperience && (
-                  <div className="flex gap-1 items-center">
-                    <span className="text-gray-500">Total Exp: </span>
-                    <span className="text-black-900 font-bold">
-                      {
-                        candidateSummary.candidateDetails.resumeDetails
-                          ?.yearsOfWorkExperience
-                      }
-                    </span>
-                    <span className="text-sm">years</span>
-                  </div>
-                )}
+                  ?.yearsOfWorkExperience !== null &&
+                  candidateSummary.candidateDetails.resumeDetails
+                    ?.yearsOfWorkExperience !== undefined && (
+                    <div className="flex gap-1 items-center">
+                      <span className="text-gray-500">Total Exp: </span>
+                      <span className="text-black-900 font-bold">
+                        {
+                          candidateSummary.candidateDetails.resumeDetails
+                            ?.yearsOfWorkExperience
+                        }
+                      </span>
+                      <span className="text-sm">years</span>
+                    </div>
+                  )}
               </div>
             </div>
             <div className="mt-2">
