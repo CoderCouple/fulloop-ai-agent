@@ -68,7 +68,6 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         const summaries = await fetchCandidateSummary(job_id);
         dispatch(updateCandidateSummaries(summaries));
       }
-
       filterAndSortCandidates(
         dispatch,
         jobApplications,
@@ -175,6 +174,16 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
         const summaries = await fetchCandidateSummary(job_id);
         setLoading(false);
         dispatch(setCandidateSummaries(summaries));
+        filterAndSortCandidates(
+          dispatch,
+          summaries,
+          "relevanceToJD",
+          "relevanceToJD",
+          "",
+          "No Condition",
+          "",
+          "ascending"
+        );
       }
     } catch (error) {
       setLoading(false);

@@ -292,37 +292,18 @@ export const candidateSummarySlice = createSlice({
       action: PayloadAction<CandidateSummary[]>
     ) => {
       const newSummaries = action.payload;
+      state.candidateSummaries = [];
 
       newSummaries.forEach((candidate) => {
-        const existingCandidateIndex = state.candidateSummaries.findIndex(
-          (c) =>
-            c.candidateDetails.candidateId ===
-            candidate.candidateDetails.candidateId
-        );
-
-        if (existingCandidateIndex !== -1) {
-          // Update the existing candidate
-          state.candidateSummaries[existingCandidateIndex] = {
-            ...candidate,
-            isVisible:
-              candidate.candidateDetails.name !== null &&
-              Object.values(candidate.evaluationScores.resumeScores).some(
-                (score) => score !== null
-              ),
-            order: existingCandidateIndex,
-          };
-        } else {
-          // Add new candidate
-          state.candidateSummaries.push({
-            ...candidate,
-            isVisible:
-              candidate.candidateDetails.name !== null &&
-              Object.values(candidate.evaluationScores.resumeScores).some(
-                (score) => score !== null
-              ),
-            order: state.candidateSummaries.length,
-          });
-        }
+        state.candidateSummaries.push({
+          ...candidate,
+          isVisible:
+            candidate.candidateDetails.name !== null &&
+            Object.values(candidate.evaluationScores.resumeScores).some(
+              (score) => score !== null
+            ),
+          order: state.candidateSummaries.length,
+        });
       });
 
       const statistics = {
