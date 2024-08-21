@@ -14,6 +14,7 @@ export interface Code {
   errorMessage?: string;
   statusId?: Judge0Status;
   compileErrorMessage?: string;
+  noOfRuns: number;
 }
 
 // Define a type for individual messages in the conversation
@@ -80,6 +81,7 @@ const initialState: SessionState = {
     standardError: "",
     errorMessage: "",
     compileErrorMessage: "",
+    noOfRuns: 0
   },
   conversations: [
     {
@@ -151,6 +153,11 @@ export const sessionSlice = createSlice({
       state.code.output = action.payload.output;
       state.code.statusId = action.payload.statusId;
     },
+    addNumberOfRuns: (
+      state
+    ) => {
+      state.code.noOfRuns = state.code.noOfRuns +1;
+    },
     updateError: (
       state,
       action: PayloadAction<{
@@ -189,6 +196,7 @@ export const {
   updateCodingTime,
   updateDebuggingTime,
   updateCode,
+  addNumberOfRuns,
   updateInput,
   updateOutput,
   updateError,

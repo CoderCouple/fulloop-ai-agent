@@ -6,6 +6,7 @@ import {
   setToken,
   updateOutput,
   updateError,
+  addNumberOfRuns,
 } from "@src/store/features/sessionSlice";
 import { IRootState } from "@src/store/store";
 import { useState } from "react";
@@ -72,9 +73,10 @@ const CodeEditor = () => {
   const delay = (ms: number) =>
     new Promise((resolve) => setTimeout(resolve, ms));
 
-  const handleButtonClick = async () => {
+  const handleRunButtonClick = async () => {
     setShowOutputWindow(true);
     try {
+      dispatch(addNumberOfRuns());
       setIsCodeExecuting(true);
       const response = await postSubmission(submissionPostRequest);
       const newToken = response.token;
@@ -163,7 +165,7 @@ const CodeEditor = () => {
 
             <Button
               title="Run Code"
-              onClick={handleButtonClick}
+              onClick={handleRunButtonClick}
               disabled={isCodeExecuting}
             />
           </div>
