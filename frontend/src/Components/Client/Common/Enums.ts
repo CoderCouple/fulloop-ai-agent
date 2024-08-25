@@ -84,3 +84,10 @@ export const statusOptions: {
 export const formatStatusDisplay = (status: CANDIDATE_STATUS): string => {
   return status;
 };
+
+export enum QueryParam {
+  JOB_ID = "jobId",
+  CANDIDATE_ID = "candidateId",
+  ACTIVE_TAB = "activeTab",
+  DEAFAULT_ACTIVE_TAB = CandidateApplicationTabs.OVERALL
+}

@@ -1,0 +1,62 @@
+import { useNavigate } from 'react-router-dom';
+import { CandidateApplicationTabs, QueryParam } from '../Enums';
+import { PATHS } from '@src/Shared/const';
+import { getQueryParameter } from '@src/Shared/Utils';
+import { IconEnum } from '../../Dashboard/const';
+
+const useNavigation = () => {
+  const navigate = useNavigate();
+  const getJobId = () => getQueryParameter(QueryParam.JOB_ID) || "";
+  const getCandidateId = () => getQueryParameter(QueryParam.CANDIDATE_ID) || "";
+  const getActiveTab = () => getQueryParameter(QueryParam.ACTIVE_TAB) || QueryParam.DEAFAULT_ACTIVE_TAB;
+
+  const navigateToJobPage = (jobId: string) => {
+    navigate(`/?jobId=${jobId}`);
+  };
+
+  const navigateToIndividualCandidateSummaryPage = (
+    candidateId: string,
+    jobId: string,
+    activeTab?: string
+  ) => {
+    const tab = activeTab || CandidateApplicationTabs.OVERALL;
+    navigate(
+      `${PATHS.INDIVIDUAL_CANDIDATE_PAGE}/?activeTab=${tab}&jobId=${jobId}&candidateId=${candidateId}`
+    );
+  };
+
+  const navigateToCandidatesSummaryPage = (activeTab: string, jobId: string) => {
+    navigate(`${PATHS.CANDIDATES_SUMMARY}?activeTab=${activeTab}&jobId=${jobId}`);
+  };
+
+  const iconSelected = (iconId: number, setSelectedIcon: (iconId: number) => void) => {
+    const jobId = getJobId();
+    const candidateId = getCandidateId();
+    const activeTab = getActiveTab();
+
+    if (iconId === IconEnum.ICON1) {
+      navigateToJobPage(jobId);
+      setSelectedIcon(iconId);
+    }
+    if (iconId === IconEnum.ICON2) {
+      navigateToCandidatesSummaryPage(activeTab, jobId);
+      setSelectedIcon(iconId);
+    }
+    if (iconId === IconEnum.ICON3) {
+      navigateToIndividualCandidateSummaryPage(candidateId, jobId, activeTab);
+      setSelectedIcon(iconId);
+    }
+  };
+
+  return {
+    navigateToJobPage,
+    navigateToIndividualCandidateSummaryPage,
+    navigateToCandidatesSummaryPage,
+    iconSelected,
+    getJobId,
+    getCandidateId,
+    getActiveTab
+  };
+};
+
+export default useNavigation;

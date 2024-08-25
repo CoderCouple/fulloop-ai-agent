@@ -24,12 +24,27 @@ import IndividualResumeTab from "./ResumeTab/IndividualResumeTab";
 import { setJobId } from "../Store/jobSlice";
 import { getQueryParameter } from "@src/Shared/Utils";
 import Spinner from "@src/Shared/Spinner/Spinner";
+import { IconEnum } from "../Dashboard/const";
+import { CandidateApplicationTabs } from "../Common/Enums";
+import useNavigation from "../Common/Navigation/Navigation";
 
 const tabs = [
-  { name: "Overall", value: "Overall" },
-  { name: "Pre Screen", value: "Pre Screen" },
-  { name: "Coding", value: "Coding" },
-  { name: "Resume", value: "Resume" },
+  {
+    name: CandidateApplicationTabs.OVERALL,
+    value: CandidateApplicationTabs.OVERALL,
+  },
+  {
+    name: CandidateApplicationTabs.RESUME,
+    value: CandidateApplicationTabs.RESUME,
+  },
+  {
+    name: CandidateApplicationTabs.PRESCREENING,
+    value: CandidateApplicationTabs.PRESCREENING,
+  },
+  {
+    name: CandidateApplicationTabs.CODING,
+    value: CandidateApplicationTabs.CODING,
+  },
 ];
 
 enum TABS {
@@ -51,7 +66,13 @@ export interface CodingTabDataType {
   }[];
 }
 
-const IndividualCandidateSummary = () => {
+interface IndividualCandidateSummaryProps {
+  setSelectedIcon: (iconId: number) => void;
+}
+
+const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
+  setSelectedIcon,
+}) => {
   const {
     canViewResumeIndividualPage,
     canViewPrescreenIndividualPage,
@@ -86,11 +107,12 @@ const IndividualCandidateSummary = () => {
   useEffect(() => {
     handleRefresh();
     if (urlJobId) {
-      dispatch(setJobId(urlJobId))
+      dispatch(setJobId(urlJobId));
     }
     if (selectedCandidateId) {
-      dispatch(setSelectedCandidateId(selectedCandidateId))
+      dispatch(setSelectedCandidateId(selectedCandidateId));
     }
+    setSelectedIcon(IconEnum.ICON3);
   }, []);
 
   const candidate = useSelector((state: B2BRootState) =>
@@ -106,27 +128,40 @@ const IndividualCandidateSummary = () => {
   const preScreenScore =
     candidate?.evaluationScores?.preScreeningScores?.overall ?? 0;
   const codingScore = candidate?.evaluationScores?.codingScores?.overall ?? 0;
+  const { navigateToIndividualCandidateSummaryPage, getActiveTab } =
+    useNavigation();
 
-  const initialTab = canViewOverall ? "Overall" : "Resume";
+  let tab = getActiveTab();
+  if (
+    tab === CandidateApplicationTabs.SHORTLISTED ||
+    tab === CandidateApplicationTabs.REJECTED
+  ) {
+    tab = CandidateApplicationTabs.OVERALL;
+  }
+  const initialTab = canViewOverall && tab;
+
   const [activeTab, setActiveTab] = useState(initialTab);
 
   let displayScore: string | number = overallScore;
 
-  if (activeTab === "Resume") {
+  if (activeTab === CandidateApplicationTabs.RESUME) {
     displayScore = resumeScore;
-  } else if (activeTab === "Pre Screen") {
+  } else if (activeTab === CandidateApplicationTabs.PRESCREENING) {
     displayScore = preScreenScore;
-  } else if (activeTab === "Coding") {
+  } else if (activeTab === CandidateApplicationTabs.CODING) {
     displayScore = codingScore;
   } else {
     displayScore = overallScore;
   }
 
   const filteredTabs = tabs.filter((tab) => {
-    if (tab.value === "Overall") return canViewOverall;
-    if (tab.value === "Pre Screen") return canViewPrescreenIndividualPage;
-    if (tab.value === "Coding") return canViewCodingIndividualPage;
-    if (tab.value === "Resume") return canViewResumeIndividualPage;
+    if (tab.value === CandidateApplicationTabs.OVERALL) return canViewOverall;
+    if (tab.value === CandidateApplicationTabs.PRESCREENING)
+      return canViewPrescreenIndividualPage;
+    if (tab.value === CandidateApplicationTabs.CODING)
+      return canViewCodingIndividualPage;
+    if (tab.value === CandidateApplicationTabs.RESUME)
+      return canViewResumeIndividualPage;
     return false;
   });
 
@@ -266,6 +301,17 @@ const IndividualCandidateSummary = () => {
     );
   };
 
+  const handleActiveTab = (tab: string) => {
+    setActiveTab(tab);
+    if (selectedCandidateId && selectedJobId) {
+      navigateToIndividualCandidateSummaryPage(
+        selectedCandidateId,
+        selectedJobId,
+        tab
+      );
+    }
+  };
+
   if (loading) {
     return (
       <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
@@ -371,7 +417,7 @@ const IndividualCandidateSummary = () => {
                             : "hover:text-primary-700"
                         }`}
                         onClick={() => {
-                          setActiveTab(tab.value);
+                          handleActiveTab(tab.value);
                         }}
                       >
                         <span>{tab.name}</span>
@@ -438,9 +484,10 @@ const IndividualCandidateSummary = () => {
                     </div>
                   )}
 
-                  {activeTab === "Pre Screen" && preScreenEvaluation && (
-                    <FeedbackText evaluation={preScreenEvaluation} />
-                  )}
+                  {activeTab === CandidateApplicationTabs.PRESCREENING &&
+                    preScreenEvaluation && (
+                      <FeedbackText evaluation={preScreenEvaluation} />
+                    )}
                   {activeTab === "Coding" && (
                     <div className="bg-white-50 rounded-lg">
                       <div className="mb-4">
@@ -478,7 +525,7 @@ const IndividualCandidateSummary = () => {
                       </div>
                     </div>
                   )}
-                  {activeTab === "Overall" && (
+                  {activeTab === CandidateApplicationTabs.OVERALL && (
                     <div className="bg-white-50 rounded-lg">
                       <div className="mb-4">
                         <h3 className="mt-4 text-xl font-semibold">
@@ -544,7 +591,7 @@ const IndividualCandidateSummary = () => {
                 />
               )}
 
-              {activeTab === "Pre Screen" &&
+              {activeTab === CandidateApplicationTabs.PRESCREENING &&
                 selectedJobId &&
                 selectedCandidateId && (
                   <IndividualCandidatePreScreen
@@ -553,7 +600,9 @@ const IndividualCandidateSummary = () => {
                     interviewType={INTERVIEW_TYPES.PRE_SCREENING}
                   />
                 )}
-              {activeTab === "Overall" && <OverallSummary />}
+              {activeTab === CandidateApplicationTabs.OVERALL && (
+                <OverallSummary />
+              )}
             </div>
           </div>
         </div>

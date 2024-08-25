@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MapPinIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import StatusCard from "@src/Shared/StatusCard/StatusCard";
 import { JobDetails } from "../../Store/jobSlice";
-import { useNavigate } from "react-router-dom";
-import { EllipsisMenuOptions, PATHS } from "@src/Shared/const";
+import { EllipsisMenuOptions } from "@src/Shared/const";
 import EllipsisMenu from "@src/Shared/EllipsisMenu/EllipsisMenu";
 import EditJobComponent from "./EditJobComponent";
 import { getEmploymentType } from "../utils";
@@ -12,6 +11,7 @@ import PopupModal from "../../Common/Modal/PopupModal";
 import JobApplicationLink from "../../Common/JobApplicationLink/JobApplicationLink";
 import { LayoutOffsets } from "../../Common/GetScreenDimensions/const";
 import { useDynamicHeight } from "../../Common/GetScreenDimensions/GetScreenDimensions";
+import useNavigation from "../../Common/Navigation/Navigation";
 
 interface JobDetailComponentProps {
   job: JobDetails;
@@ -23,10 +23,12 @@ const JobDetailComponent: React.FC<JobDetailComponentProps> = ({
   setSelectedIcon,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const navigate = useNavigate();
+  const { navigateToCandidatesSummaryPage, getActiveTab} = useNavigation();
+
+  const activeTab = getActiveTab();
 
   const handleJobClick = async (jobId: string) => {
-    navigate(PATHS.CANDIDATES_SUMMARY);
+    navigateToCandidatesSummaryPage(activeTab, job.jobId)
     setSelectedIcon(2);
     console.log(jobId);
   };

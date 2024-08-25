@@ -19,13 +19,16 @@ import { setClientId } from "../Store/clientSlice";
 import { useLocalStorageHook } from "./localStorageHook";
 import { LayoutOffsets } from "../Common/GetScreenDimensions/const";
 import { useDynamicHeight } from "../Common/GetScreenDimensions/GetScreenDimensions";
+import useNavigation from "../Common/Navigation/Navigation";
 
 interface JobListProps {
   selectedIcon?: number;
   setSelectedIcon: (iconId: number) => void;
 }
 
-const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
+const JobList: React.FC<JobListProps> = ({
+  setSelectedIcon,
+}) => {
   const client_redux = useSelector((state: B2BRootState) => state.client);
 
   const dispatch = useDispatch();
@@ -102,11 +105,14 @@ const JobList: React.FC<JobListProps> = ({ setSelectedIcon }) => {
   const { setLocalStorageAndDispatch, getLocalStorageAndDispatch } =
     useLocalStorageHook();
 
+  const { navigateToJobPage } = useNavigation();  
+
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
     await refreshScores(jobId);
     setAddNewJob(false);
     setLocalStorageAndDispatch("jobID", jobId, dispatch, setJobId);
+    navigateToJobPage(jobId)
   };
 
   const location = useLocation();

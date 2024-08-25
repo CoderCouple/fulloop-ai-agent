@@ -31,15 +31,6 @@ const ClientSignedInRoutes = () => {
           <div className="flex-1 overflow-y-auto ml-20">
             <Routes>
               <Route
-                path="/client-home"
-                element={
-                  <JobList
-                    selectedIcon={selectedIcon}
-                    setSelectedIcon={setSelectedIcon}
-                  />
-                }
-              />
-              <Route
                 path="/"
                 element={
                   <JobList
@@ -59,7 +50,11 @@ const ClientSignedInRoutes = () => {
               />
               <Route
                 path="/candidate-page"
-                element={<IndividualCandidateSummary />}
+                element={
+                  <IndividualCandidateSummary
+                    setSelectedIcon={setSelectedIcon}
+                  />
+                }
               />
               <Route
                 path="/prescreen-interview"
