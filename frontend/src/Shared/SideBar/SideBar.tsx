@@ -1,14 +1,16 @@
-import { useNavigate } from "react-router-dom";
-import { PATHS } from "../const";
 import { IconEnum, IconType } from "@src/Components/Client/Dashboard/const";
+import { UserIcon } from "@heroicons/react/24/outline";
+import useNavigation from "@src/Components/Client/Common/Navigation/Navigation";
 
 interface SideBarProps {
   selectedIcon: number;
   setSelectedIcon: (iconId: number) => void;
 }
 
-const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
-  const navigate = useNavigate();
+const SideBar: React.FC<SideBarProps> = ({
+  selectedIcon,
+  setSelectedIcon,
+}) => {
 
   const topIcons = [
     {
@@ -23,49 +25,69 @@ const SideBar: React.FC<SideBarProps> = ({ selectedIcon, setSelectedIcon }) => {
       type: IconType.SVG,
       alt: "Candidate Summary",
     },
+    {
+      id: IconEnum.ICON3,
+      src: "",
+      type: IconType.HEROICON,
+      alt: "Individual Candidate page",
+    },
   ];
 
-  const iconSelected = (iconId: number) => {
-    if (iconId === IconEnum.ICON1) {
-      navigate("/");
-      setSelectedIcon(iconId);
-    }
-    if (iconId === IconEnum.ICON2) {
-      navigate(PATHS.CANDIDATES_SUMMARY);
-      setSelectedIcon(iconId);
-    }
+  const { iconSelected, getJobId, getCandidateId} = useNavigation();
+
+  const handleIconClick = (iconId: number) => {
+    iconSelected(iconId, setSelectedIcon)
   };
 
   return (
     <div className="flex flex-col min-h-screen fixed top-0 left-0 justify-start bg-white-50 w-20 mt-[76px]">
       <div className="flex flex-col flex-1 justify-start items-center gap-4">
-        {topIcons.map((icon) => (
-          <button
-            key={icon.id}
-            onClick={() => iconSelected(icon.id)}
-            className={`flex justify-center items-center rounded-md p-3 ${
-              selectedIcon === icon.id
-                ? "bg-primary-700 hover:bg-primary-700 text-white-50"
-                : "bg-white"
-            } hover:bg-primary-100 transition-colors duration-300
-            ${
-              icon.type === "heroicon" &&
-              "bg-primary-700 text-white-50 hover:bg-primary-500"
-            }
-            `}
-          >
-            <svg
-              className={`w-6 h-6 ${
+        {topIcons.map((icon) => {
+          const isIcon3 = icon.id === IconEnum.ICON3;
+          const isIcon3Enabled = isIcon3 && getJobId() && getCandidateId();
+
+          return (
+            <button
+              key={icon.id}
+              onClick={() =>
+                !isIcon3 || isIcon3Enabled ? handleIconClick(icon.id) : null
+              }
+              disabled={isIcon3 && !isIcon3Enabled}
+              className={`flex justify-center items-center rounded-md p-3 ${
                 selectedIcon === icon.id
-                  ? "text-white-50 fill-current"
-                  : "fill-current"
-              }`}
-              viewBox="0 0 24 24"
+                  ? "bg-primary-700 hover:bg-primary-700 text-white-50"
+                  : "bg-white"
+              } ${
+                isIcon3 && !isIcon3Enabled
+                  ? "cursor-not-allowed"
+                  : "hover:bg-primary-100"
+              } transition-colors duration-300`}
             >
-              <path d={icon.src} />
-            </svg>
-          </button>
-        ))}
+              {icon.type === IconType.SVG ? (
+                <svg
+                  className={`w-6 h-6 ${
+                    selectedIcon === icon.id
+                      ? "text-white-50 fill-current"
+                      : "fill-current"
+                  }`}
+                  viewBox="0 0 24 24"
+                >
+                  <path d={icon.src} />
+                </svg>
+              ) : (
+                isIcon3 && (
+                  <UserIcon
+                    className={`w-6 h-6 ${
+                      selectedIcon === icon.id
+                        ? "text-white-50"
+                        : "text-gray-900"
+                    }`}
+                  />
+                )
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
