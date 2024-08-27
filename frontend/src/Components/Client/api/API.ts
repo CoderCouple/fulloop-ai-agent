@@ -12,6 +12,7 @@ export const CONTENT_TYPE = "application/json";
 
 import { JobDetails } from "../Store/jobSlice";
 import { CodingTabDataType } from "../CandidatePage/IndividualCandidateSummary";
+import { FilterColumns } from "../Common/Enums";
 
 interface CodingInterviewConvsersationResponse {
   result: CodingTabDataType;
@@ -599,3 +600,49 @@ export const fetchPreSignedUrl = async (
     throw error;
   }
 };
+
+// POST API FILTER AND SORT
+export interface FilterCondition {
+  filterColumn: string;
+  filterOperator: string;
+  firstValue: string;
+  secondValue?: string;
+}
+
+export interface JobApplicationSummaryRequest {
+  jobId: string;
+  statuses: string[];
+  filterConditions?: FilterCondition[];
+  sortColumn?: string;
+  sortOrder?: string;
+}
+
+export const postJobApplicationSummary = async (
+  jobId: string,
+  requestData: {
+    statuses: string[];
+    filterConditions: {
+      filterColumn: FilterColumns;
+      filterOperator: string;
+      firstValue: string;
+      secondValue?: string;
+    }[];
+    sortColumn: FilterColumns;
+    sortOrder: string;
+  }
+) => {
+  const options = {
+    method: "POST",
+    url: `${BACKEND_API_BASE_URL}/jobApplication/summary/${jobId}`,
+    data: requestData,
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data.result;
+  } catch (error: unknown) {
+    console.error("Error fetching job application summaries:", error);
+    throw error;
+  }
+};
+

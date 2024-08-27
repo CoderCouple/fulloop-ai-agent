@@ -18,9 +18,8 @@ import {
   setScoreType,
   setSortColumn,
 } from "../../Store/candidateSummarySlice";
-import { CandidateApplicationTabs } from "../Enums";
+import { CandidateApplicationTabs, FilterColumns, FilterOperator } from "../Enums";
 import { B2BRootState } from "../../b2bStore";
-import { ScoreType } from "../const";
 
 interface FilterModalProps {
   open: boolean;
@@ -36,47 +35,89 @@ interface FilterModalProps {
 
 const TabToColumnsMap = {
   [CandidateApplicationTabs.OVERALL]: [
-    "overallScore",
-    "resumeOverall",
-    "preScreenOverall",
-    "codingOverall",
+    { value: FilterColumns.OVERALL_SCORE, name: "Overall Score" },
+    { value: FilterColumns.RESUME_OVERALL_SCORE, name: "Resume Overall" },
+    {
+      value: FilterColumns.PRE_SCREEN_OVERALL_SCORE,
+      name: "Pre-Screen Overall",
+    },
+    { value: FilterColumns.CODING_OVERALL_SCORE, name: "Coding Overall" },
   ],
   [CandidateApplicationTabs.RESUME]: [
-    "yearsOfExperience",
-    "overall",
-    "relevanceToJD",
-    "education",
-    "workExperience",
-    "certifications",
+    { value: FilterColumns.YEARS_OF_EXPERIENCE, name: "Years of Experience" },
+    { value: FilterColumns.RESUME_OVERALL_SCORE, name: "Overall Resume Score" },
+    {
+      value: FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE,
+      name: "Relevance to JD",
+    },
+    { value: FilterColumns.RESUME_EDUCATION_SCORE, name: "Education Score" },
+    {
+      value: FilterColumns.RESUME_WORK_EXPERIENCE_SCORE,
+      name: "Work Experience Score",
+    },
+    {
+      value: FilterColumns.RESUME_CERTIFICATIONS_SCORE,
+      name: "Certifications Score",
+    },
   ],
   [CandidateApplicationTabs.PRESCREENING]: [
-    "overall",
-    "subjectMatterExpertise",
-    "primarySkillLevel",
-    "resumeAuthenticity",
-    "communication",
-    "conceptClarity",
+    {
+      value: FilterColumns.PRE_SCREEN_OVERALL_SCORE,
+      name: "Overall Pre-Screen Score",
+    },
+    {
+      value: FilterColumns.PRE_SCREEN_SUBJECT_MATTER_EXPERTISE_SCORE,
+      name: "Subject Matter Expertise",
+    },
+    {
+      value: FilterColumns.PRE_SCREEN_PRIMARY_SKILL_LEVEL_SCORE,
+      name: "Primary Skill Level",
+    },
+    {
+      value: FilterColumns.PRE_SCREEN_RESUME_AUTHENTICITY_SCORE,
+      name: "Resume Authenticity",
+    },
+    {
+      value: FilterColumns.PRE_SCREEN_COMMUNICATION_SCORE,
+      name: "Communication",
+    },
+    {
+      value: FilterColumns.PRE_SCREEN_CONCEPT_CLARITY_SCORE,
+      name: "Concept Clarity",
+    },
   ],
   [CandidateApplicationTabs.CODING]: [
-    "overall",
-    "problemSolving",
-    "coding",
-    "timeManagement",
-    "debugging",
-    "optimization",
-    "communication",
+    { value: FilterColumns.CODING_OVERALL_SCORE, name: "Overall Coding Score" },
+    {
+      value: FilterColumns.CODING_PROBLEM_SOLVING_SCORE,
+      name: "Problem Solving",
+    },
+    { value: FilterColumns.CODING_CODING_SCORE, name: "Coding" },
+    {
+      value: FilterColumns.CODING_TIME_MANAGEMENT_SCORE,
+      name: "Time Management",
+    },
+    { value: FilterColumns.CODING_DEBUGGING_SCORE, name: "Debugging" },
+    { value: FilterColumns.CODING_OPTIMIZATION_SCORE, name: "Optimization" },
+    { value: FilterColumns.CODING_COMMUNICATION_SCORE, name: "Communication" },
   ],
   [CandidateApplicationTabs.SHORTLISTED]: [
-    "overallScore",
-    "resumeOverall",
-    "preScreenOverall",
-    "codingOverall",
+    { value: FilterColumns.OVERALL_SCORE, name: "Overall Score" },
+    { value: FilterColumns.RESUME_OVERALL_SCORE, name: "Resume Overall" },
+    {
+      value: FilterColumns.PRE_SCREEN_OVERALL_SCORE,
+      name: "Pre-Screen Overall",
+    },
+    { value: FilterColumns.CODING_OVERALL_SCORE, name: "Coding Overall" },
   ],
   [CandidateApplicationTabs.REJECTED]: [
-    "overallScore",
-    "resumeOverall",
-    "preScreenOverall",
-    "codingOverall",
+    { value: FilterColumns.OVERALL_SCORE, name: "Overall Score" },
+    { value: FilterColumns.RESUME_OVERALL_SCORE, name: "Resume Overall" },
+    {
+      value: FilterColumns.PRE_SCREEN_OVERALL_SCORE,
+      name: "Pre-Screen Overall",
+    },
+    { value: FilterColumns.CODING_OVERALL_SCORE, name: "Coding Overall" },
   ],
 };
 
@@ -86,10 +127,10 @@ const FilterModal: React.FC<FilterModalProps> = ({
   onApply,
   tab,
 }) => {
-  const [condition, setCondition] = useState<string>("No Condition");
-  const [conditionValue, setConditionValue] = useState<string>("");
+  const [condition, setCondition] = useState<string>(FilterOperator.GREATER_THAN);
+  const [conditionValue, setConditionValue] = useState<string>("0");
   const [conditionValue2, setConditionValue2] = useState<string>("");
-  const [sortOrder, setSortOrder] = useState<string>("ascending");
+  const [sortOrder, setSortOrder] = useState<string>("DESC");
   const dispatch = useDispatch();
   const scoreType = useSelector(
     (state: B2BRootState) => state.candidateSummary.filterConditions.scoreType
@@ -118,11 +159,11 @@ const FilterModal: React.FC<FilterModalProps> = ({
   };
 
   const handleClear = () => {
-    dispatch(setScoreType("relevanceToJD"));
-    setCondition("No Condition");
-    setConditionValue("");
+    dispatch(setScoreType(FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE));
+    setCondition(FilterOperator.GREATER_THAN);
+    setConditionValue("0");
     setConditionValue2("");
-    setSortOrder("ascending");
+    setSortOrder("DESC");
   };
 
   return (
@@ -143,11 +184,11 @@ const FilterModal: React.FC<FilterModalProps> = ({
           <Select
             value={scoreType}
             onChange={(e) =>
-              dispatch(setScoreType(e.target.value as ScoreType))
+              dispatch(setScoreType(e.target.value as FilterColumns))
             }
           >
             {TabToColumnsMap[tab].map((option) => (
-              <MenuItem value={option}>{option}</MenuItem>
+              <MenuItem value={option.value}>{option.name}</MenuItem>
             ))}
           </Select>
         </FormControl>
@@ -198,11 +239,11 @@ const FilterModal: React.FC<FilterModalProps> = ({
           <Select
             value={sortColumn}
             onChange={(e) =>
-              dispatch(setSortColumn(e.target.value as ScoreType))
+              dispatch(setSortColumn(e.target.value as FilterColumns))
             }
           >
             {TabToColumnsMap[tab].map((option) => (
-              <MenuItem value={option}>{option}</MenuItem>
+              <MenuItem value={option.value}>{option.name}</MenuItem>
             ))}
           </Select>
         </FormControl>
@@ -210,15 +251,15 @@ const FilterModal: React.FC<FilterModalProps> = ({
           <RadioGroup
             row
             value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
+            onChange={(e) => setSortOrder(e.target.value)} 
           >
             <FormControlLabel
-              value="ascending"
+              value="ASC"
               control={<Radio />}
               label="Ascending"
             />
             <FormControlLabel
-              value="descending"
+              value="DESC"
               control={<Radio />}
               label="Descending"
             />

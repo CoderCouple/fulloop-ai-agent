@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { State } from "../b2bStore";
-import { CandidateApplicationTabs } from "../Common/Enums";
+import { CandidateApplicationTabs, FilterColumns, FilterOperator } from "../Common/Enums";
 
 export interface Analytics {
   applied: number;
@@ -127,23 +127,13 @@ export interface CandidateSummary {
   order: number;
 }
 
-type ScoreType =
-  | keyof ResumeScores
-  | "yearsOfExperience"
-  | "overallScore"
-  | "resumeOverall"
-  | "preScreenOverall"
-  | "codingOverall"
-  | keyof PreScreeningScores
-  | keyof CodingScores;
-
 export interface filterConditions {
-  scoreType: ScoreType;
+  scoreType: FilterColumns;
   condition: string;
   conditionValue: string;
   conditionValue2: string;
   sortOrder: string;
-  sortColumn: ScoreType;
+  sortColumn: FilterColumns;
 }
 
 export interface JobApplication extends State {
@@ -160,12 +150,12 @@ const initialCandidateSummaryState: JobApplication = {
   selectedCandidateId: "",
   candidateSummaries: [],
   filterConditions: {
-    scoreType: "relevanceToJD",
-    sortColumn: "relevanceToJD",
-    condition: "",
-    conditionValue: "No Condition",
+    scoreType: FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE,
+    sortColumn: FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE,
+    condition: FilterOperator.GREATER_THAN_EQUAL_TO,
+    conditionValue: "0",
     conditionValue2: "",
-    sortOrder: "ascending",
+    sortOrder: "DESC",
   },
   statistics: {
     applied: -1,
@@ -253,6 +243,7 @@ export const candidateSummarySlice = createSlice({
         order: index,
       }));
 
+
       const statistics = {
         applied: 0,
         resumeReviewed: 0,
@@ -285,6 +276,7 @@ export const candidateSummarySlice = createSlice({
         }
       });
       state.statistics = statistics;
+
     },
 
     updateCandidateSummaries: (
@@ -437,12 +429,23 @@ export const candidateSummarySlice = createSlice({
       state.filterConditions.conditionValue2 = action.payload.conditionValue2;
       state.filterConditions.sortOrder = action.payload.sortOrder;
     },
-    setScoreType: (state, action: PayloadAction<ScoreType>) => {
+    setScoreType: (state, action: PayloadAction<FilterColumns>) => {
       state.filterConditions.scoreType = action.payload;
     },
-    setSortColumn: (state, action: PayloadAction<ScoreType>) => {
+    setSortColumn: (state, action: PayloadAction<FilterColumns>) => {
       state.filterConditions.sortColumn = action.payload;
     },
+
+    resetFilterConditions: (state) => {
+      state.filterConditions = {
+        scoreType: FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE,
+        sortColumn: FilterColumns.RESUME_RELEVANCE_TO_JD_SCORE,
+        condition: FilterOperator.GREATER_THAN_EQUAL_TO,
+        conditionValue: "0",
+        conditionValue2: "",
+        sortOrder: "DESC",
+      }
+    }
   },
 });
 
@@ -457,6 +460,7 @@ export const {
   setTab,
   setScoreType,
   setSortColumn,
+  resetFilterConditions,
 } = candidateSummarySlice.actions;
 export default candidateSummarySlice.reducer;
 export { initialCandidateSummaryState };
