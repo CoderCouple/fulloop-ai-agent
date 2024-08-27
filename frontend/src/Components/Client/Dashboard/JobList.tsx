@@ -2,11 +2,10 @@ import { UsersIcon } from "@heroicons/react/20/solid";
 import { MapPinIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchCandidateSummary, getJobDetailsApi } from "../api/API";
+import { getJobDetailsApi } from "../api/API";
 import { B2BRootState } from "../b2bStore";
-import { setCandidateSummaries } from "../Store/candidateSummarySlice";
+import { resetFilterConditions } from "../Store/candidateSummarySlice";
 import { useLocation } from "react-router-dom";
-import { filterAndSortCandidates } from "./FilterSort/FilterAndSort";
 import { setJobDetails, setJobId } from "../Store/jobSlice";
 import JobDetailComponent from "./JobListing/JobDetailComponent";
 import { useTabPermissions } from "./WhiteList/Permission";
@@ -20,6 +19,7 @@ import { useLocalStorageHook } from "./localStorageHook";
 import { LayoutOffsets } from "../Common/GetScreenDimensions/const";
 import { useDynamicHeight } from "../Common/GetScreenDimensions/GetScreenDimensions";
 import useNavigation from "../Common/Navigation/Navigation";
+import Spinner from "@src/Shared/Spinner/Spinner";
 
 interface JobListProps {
   selectedIcon?: number;
@@ -29,8 +29,6 @@ interface JobListProps {
 const JobList: React.FC<JobListProps> = ({
   setSelectedIcon,
 }) => {
-  const client_redux = useSelector((state: B2BRootState) => state.client);
-
   const dispatch = useDispatch();
 
   const jobs = useSelector((state: B2BRootState) => state.job.jobDetails);
@@ -52,6 +50,8 @@ const JobList: React.FC<JobListProps> = ({
     (state: B2BRootState) => state.client.client_id
   );
 
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
     selectedClientId = isGodModeOn ? GOD_MODE_CLIENT_ID : selectedClientId;
     dispatch(setClientId(selectedClientId));
@@ -67,28 +67,6 @@ const JobList: React.FC<JobListProps> = ({
 
   const jobClicked = jobs.find((job) => job.jobId === selectedJobId);
 
-  const refreshScores = async (jobId?: string) => {
-    try {
-      const jobID = jobId ? jobId : selectedJobId;
-      const summaries = await fetchCandidateSummary(jobID);
-      dispatch(setCandidateSummaries(summaries));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      filterAndSortCandidates(
-        dispatch,
-        client_redux.candidateSummaries,
-        "relevanceToJD",
-        "relevanceToJD",
-        "No Condition",
-        "",
-        "",
-        "ascending"
-      );
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
-
   useEffect(() => {
     if (selectedJobRef.current) {
       selectedJobRef.current.scrollIntoView({
@@ -96,7 +74,7 @@ const JobList: React.FC<JobListProps> = ({
         block: "nearest",
       });
     }
-  }, [selectedJobId]);
+  }, [selectedJobId, loading]);
 
   useEffect(() => {
     fetchJobDetails(selectedClientId);
@@ -109,10 +87,10 @@ const JobList: React.FC<JobListProps> = ({
 
   const handleActiveJobClick = async (jobId: string) => {
     dispatch(setJobId(jobId));
-    await refreshScores(jobId);
     setAddNewJob(false);
     setLocalStorageAndDispatch("jobID", jobId, dispatch, setJobId);
-    navigateToJobPage(jobId)
+    navigateToJobPage(jobId);
+    dispatch(resetFilterConditions());
   };
 
   const location = useLocation();
@@ -124,16 +102,26 @@ const JobList: React.FC<JobListProps> = ({
 
   const fetchJobDetails = async (clientId: string) => {
     try {
+      setLoading(true);
       const response = await getJobDetailsApi(clientId);
       await dispatch(setJobDetails(response.jobs));
       getLocalStorageAndDispatch("jobID", dispatch, setJobId);
-      await refreshScores(selectedJobId);
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       console.error("Error fetching job details", error);
     }
   };
 
   const height = useDynamicHeight(LayoutOffsets.HeightOffset);
+
+  if(loading) {
+    return (
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+          <Spinner height={28} width={28} />
+        </div>
+    )
+  }
 
   return (
     <div className="relative mb-4">

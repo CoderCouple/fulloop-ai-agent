@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchCandidateSummary, getJobDetailsApi } from "../../api/API";
+import { getJobDetailsApi, postJobApplicationSummary } from "../../api/API";
 import {
   setCandidateSummaries,
   setTab,
-  updateCandidateSummaries,
 } from "@src/Components/Client/Store/candidateSummarySlice";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import { setJobDetails, setJobId } from "@src/Components/Client/Store/jobSlice";
@@ -14,7 +13,6 @@ import {
 } from "@src/Components/Client/Dashboard/const";
 import { useLocalStorageHook } from "../../Dashboard/localStorageHook";
 import { useTabPermissions } from "../../Dashboard/WhiteList/Permission";
-import { filterAndSortCandidates } from "../../Dashboard/FilterSort/FilterAndSort";
 import { getCandidateStatus, shouldDisplayCandidate } from "../../Common/Utils";
 import { CandidateApplicationTabs } from "../../Common/Enums";
 import { getQueryParameter } from "@src/Shared/Utils";
@@ -27,6 +25,7 @@ import FilterModal from "@src/Components/Client/Common/Modal/FilterModal";
 import CandidateSummaryCard from "../Common/Components/CandidateSummaryCard";
 import SectionForNoData from "../../Common/SectionForNoData/SectionForNoData";
 import clsx from "clsx";
+import useCandidateSummaries from "../Common/Components/Hooks/UseCandidateSummaries";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -37,9 +36,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   setSelectedIcon,
 }) => {
   const [filterOpen, setFilterOpen] = useState(false);
-  const jobApplications = useSelector(
-    (state: B2BRootState) => state.candidateSummary.candidateSummaries
-  );
+
   const filterConditions = useSelector(
     (state: B2BRootState) => state.candidateSummary.filterConditions
   );
@@ -65,19 +62,8 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   const updateScores = async () => {
     try {
       if (job_id) {
-        const summaries = await fetchCandidateSummary(job_id);
-        dispatch(updateCandidateSummaries(summaries));
+        await fetchJobApplicationSummaries();
       }
-      filterAndSortCandidates(
-        dispatch,
-        jobApplications,
-        filterConditions.scoreType,
-        filterConditions.sortColumn,
-        filterConditions.condition,
-        filterConditions.conditionValue,
-        filterConditions.conditionValue2,
-        filterConditions.sortOrder
-      );
     } catch (error) {
       console.error("Error generating scores:", error);
     }
@@ -131,6 +117,8 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     navigate(`/candidates-summary?activeTab=${activeTab}&jobId=${job_id}`);
   };
   const activeTab = getQueryParameter("activeTab") || initialTab;
+  const { fetchJobApplicationSummaries, buildRequestData } =
+    useCandidateSummaries(activeTab, job_id, filterConditions, setLoading);
 
   const tabs = [
     {
@@ -171,19 +159,8 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     try {
       if (job_id) {
         setLoading(true);
-        const summaries = await fetchCandidateSummary(job_id);
+        await fetchJobApplicationSummaries();
         setLoading(false);
-        dispatch(setCandidateSummaries(summaries));
-        filterAndSortCandidates(
-          dispatch,
-          summaries,
-          "relevanceToJD",
-          "relevanceToJD",
-          "",
-          "No Condition",
-          "",
-          "ascending"
-        );
       }
     } catch (error) {
       setLoading(false);
@@ -203,22 +180,23 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     setTimeout(scrollToTop, 0);
   }, [activeTab]);
 
-  const handleApplyFilter = (
+  const handleApplyFilter = async (
     condition: string,
     conditionValue: string,
     conditionValue2: string,
     sortOrder: string
   ) => {
-    filterAndSortCandidates(
-      dispatch,
-      jobApplications,
-      filterConditions.scoreType,
-      filterConditions.sortColumn,
+    const requestData = buildRequestData(
+      activeTab,
+      filterConditions,
       condition,
       conditionValue,
       conditionValue2,
       sortOrder
     );
+
+    const response = await postJobApplicationSummary(job_id, requestData);
+    dispatch(setCandidateSummaries(response.summary));
     setFilterOpen(false);
   };
 
@@ -272,14 +250,14 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                   </div>
                 ))}
               </div>
-              {shouldDisplay && (
+              {
                 <div className="py-3 pl-2.5">
                   <Button
                     StartIcon={FunnelIcon}
                     onClick={() => setFilterOpen(true)}
                   />
                 </div>
-              )}
+              }
             </div>
             {canViewOverall &&
               activeTab === CandidateApplicationTabs.OVERALL && (
