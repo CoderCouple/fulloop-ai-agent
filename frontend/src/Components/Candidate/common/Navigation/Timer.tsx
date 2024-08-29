@@ -1,7 +1,7 @@
 import { PauseCircleIcon, PlayCircleIcon } from "@heroicons/react/16/solid";
 import { ClockIcon } from "@heroicons/react/24/outline";
 import { InterviewTypes } from "@src/Shared/const";
-import { updateTime } from "@src/store/features/sessionSlice";
+import { updateTime, updateGlobalTime } from "@src/store/features/sessionSlice";
 import { IRootState } from "@src/store/store";
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -29,6 +29,7 @@ const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
 
   useEffect(() => {
     let interval: string | number | NodeJS.Timeout | undefined = undefined;
+    let globalCounterInterval: string | number | NodeJS.Timeout | undefined = undefined;
     if (!timerPaused) {
       interval = setInterval(() => {
         setSeconds((prevSeconds) => {
@@ -42,7 +43,13 @@ const Timer = ({ showModalOnTimerEnd, pauseTimer }: TimerProps) => {
         });
       }, 1000);
     }
-    return () => clearInterval(interval);
+    globalCounterInterval = setInterval(() => {
+      dispatch(updateGlobalTime())
+    }, 1000);
+    return () => {
+      clearInterval(interval);
+      clearInterval(globalCounterInterval);
+    };
   }, [timerPaused, dispatch]);
 
   const TimeText = useCallback((time: number) => {
