@@ -35,6 +35,7 @@ export async function createSession(userId: string, sessionId: string) {
 
     // Document does not exist, create a new one
     await setDoc(sessionDocRef, sessionData);
+
     //console.log("Session document created with ID:", sessionData.sessionId);
   } catch (e) {
     console.error("Error accessing or setting session document: ", e);

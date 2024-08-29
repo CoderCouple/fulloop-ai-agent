@@ -6,7 +6,7 @@ import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor2";
 import { useDispatch, useSelector } from "react-redux";
-import { setTotalTime } from "@src/store/features/sessionSlice";
+import { setTotalTime, updateEndInterviewTime } from "@src/store/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
@@ -35,6 +35,7 @@ const TopBar = () => {
     setStopTimer(true);
     exitInterview();
     dispatch(setTotalTime());
+    dispatch(updateEndInterviewTime());
     endSession();
     endInterviewApi(candidateId, interviewCode);
     //saveState("onClickExitInterview - TopBar");

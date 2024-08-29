@@ -3,6 +3,27 @@ import { InterviewTypes, Judge0Status } from "@src/Shared/const";
 import { State } from "../store";
 import { getUTCNow } from "@src/Shared/Utils";
 
+
+export interface TimeSeriesData {
+  codeAdditions: {[key:number]:string}; //Format is to store the addition as string against time as above
+  codeDeletions: {[key:number]:string}; //Similar to additions but for deletions
+  ctrlC: Array<number>;
+  ctrlV: Array<number>;
+  cursorPosition: {[key:number]:[number,number]};
+}
+
+export interface ActivityTimes {
+  codingTime: number;
+  debuggingTime: number;
+  problemSolvingTime: number; // All in no. of seconds
+  inactiveTimes: {[key:number]:number};  //Time intervals spent outside our tab
+}
+
+export interface ErrorsAndRunTimes{
+  runTimes: Array<number>;
+  errors: {[key:number]:string}; // error against time in seconds
+}
+
 // Define a type for the code part of the session
 export interface Code {
   content: string;
@@ -14,6 +35,8 @@ export interface Code {
   errorMessage?: string;
   statusId?: Judge0Status;
   compileErrorMessage?: string;
+  timeSeriesData: TimeSeriesData;
+  errorsAndRunTimes: ErrorsAndRunTimes;
 }
 
 // Define a type for individual messages in the conversation
@@ -32,6 +55,17 @@ export interface Language {
   version: string;
 }
 
+// Collection of all time recordings
+export interface Timings {
+  globalTime: number; // number of positive seconds since start of interview regardless of timer pause. Used in analytics
+  totalTime: number;
+  time: number; // number of seconds since interview started
+  startTime: string;
+  endInterviewTime: number;
+  activityTimes: ActivityTimes;
+}
+
+
 // Define a type for the session slice state
 interface SessionState extends State {
   id: string;
@@ -42,15 +76,11 @@ interface SessionState extends State {
   interviewMode: string; // "Practice" or "Proctor"
   language: Language;
   token: String;
-  totalTime: number;
   mode: string; // "Problem solving", "Coding", or "Debugging"
-  time: number; // number of seconds since interview started
-  problemSolvingTime: number; // time spent in seconds
-  codingTime: number; // time spent in seconds
-  debuggingTime: number; // time spent in seconds
   code: Code;
   conversations: Message[];
   isVideoScreenSharingOn: boolean;
+  timings: Timings;
 }
 
 // Define the initial state using that type
@@ -68,12 +98,7 @@ const initialState: SessionState = {
     version: "",
   },
   token: "",
-  totalTime: 0,
   mode: "",
-  time: 0,
-  problemSolvingTime: 0,
-  codingTime: 0,
-  debuggingTime: 0,
   code: {
     content: "",
     timeComplexity: "",
@@ -83,6 +108,17 @@ const initialState: SessionState = {
     standardError: "",
     errorMessage: "",
     compileErrorMessage: "",
+    timeSeriesData: {
+      codeAdditions:{},
+      codeDeletions: {},
+      ctrlC:[],
+      ctrlV:[],
+      cursorPosition: {}
+    },
+    errorsAndRunTimes: {
+      runTimes: [],
+      errors: {}
+    }
   },
   conversations: [
     {
@@ -94,6 +130,19 @@ const initialState: SessionState = {
     },
   ],
   isVideoScreenSharingOn: true,
+  timings:{
+    globalTime: 0,
+    totalTime: 0,
+    time: 0,
+    startTime: getUTCNow(),
+    endInterviewTime: -1,
+    activityTimes: {
+      codingTime:-1,
+      debuggingTime:-1,
+      problemSolvingTime:-1,
+      inactiveTimes: {}
+    }
+  }
 };
 
 export const sessionSlice = createSlice({
@@ -122,22 +171,16 @@ export const sessionSlice = createSlice({
       state.token = action.payload;
     },
     setTotalTime: (state) => {
-      state.totalTime = state.time;
+      state.timings.totalTime = state.timings.time;
     },
     setMode: (state, action: PayloadAction<string>) => {
       state.mode = action.payload;
     },
     updateTime: (state, action: PayloadAction<number>) => {
-      state.time = action.payload;
-    },
-    updateProblemSolvingTime: (state, action: PayloadAction<number>) => {
-      state.problemSolvingTime = action.payload;
+      state.timings.time = action.payload;
     },
     updateCodingTime: (state, action: PayloadAction<number>) => {
-      state.codingTime = action.payload;
-    },
-    updateDebuggingTime: (state, action: PayloadAction<number>) => {
-      state.debuggingTime = action.payload;
+      state.timings.activityTimes.codingTime = action.payload;
     },
 
     // Reducers for the "Code" part of the session
@@ -183,6 +226,63 @@ export const sessionSlice = createSlice({
     updateInterviewType: (state, action: PayloadAction<InterviewTypes>) => {
       state.interviewType = action.payload;
     },
+
+    // Reducer to update gobal Time
+    updateGlobalTime: (state) => {
+      state.timings.globalTime = state.timings.globalTime + 1;
+    },
+
+    // Reducers for code addition logging
+    updateCodeAdditions: (state, action: PayloadAction<string>) => {
+      state.code.timeSeriesData.codeAdditions[state.timings.globalTime] = action.payload;
+    },
+
+    // Reducer for error logging 2
+    updateErrorList: (state, action: PayloadAction<string>) => {
+      state.code.errorsAndRunTimes.errors[state.timings.globalTime] = action.payload;
+    },
+
+    // Reducer for testcase logging
+    updateTestcaseRunTimes: (state) => {
+      state.code.errorsAndRunTimes.runTimes.push(state.timings.globalTime);
+    },
+
+    //Reducer for incremental code deletion logging
+    updateCodeDeletions: (state, action: PayloadAction<string>) => {
+      state.code.timeSeriesData.codeDeletions[state.timings.globalTime] = action.payload;
+    },
+
+    //Reducer for copy logging
+    updateCtrlC: (state) => {
+      state.code.timeSeriesData.ctrlC.push(state.timings.globalTime);
+    },
+    //Reducer for paste logging
+    updateCtrlV: (state) => {
+      state.code.timeSeriesData.ctrlV.push(state.timings.globalTime);
+    },
+
+    //Reducer to update inactive sessions
+    updateInactiveTimes: (state, action: PayloadAction<[number,number]>) => {
+      state.timings.activityTimes.inactiveTimes[action.payload[0]] = action.payload[1];
+    },
+
+    //Reducer to update cursor position
+    updateCursorPosition: (state, action: PayloadAction<[number,number]>) => {
+      state.code.timeSeriesData.cursorPosition[state.timings.globalTime] = action.payload;
+    },
+    
+    //Reducer to update end interview time
+    updateEndInterviewTime: (state) => {
+      state.timings.endInterviewTime = state.timings.globalTime;
+    },
+
+    //Reducers for debugging and evaluation times
+    updateDebuggingTime: (state) => {
+      state.timings.activityTimes.debuggingTime = state.timings.globalTime;
+    },
+    updateProblemSolvingTime: (state) => {
+      state.timings.activityTimes.problemSolvingTime = state.timings.globalTime;
+    }
   },
 });
 
@@ -195,9 +295,7 @@ export const {
   setMode,
   setSessionId,
   updateTime,
-  updateProblemSolvingTime,
   updateCodingTime,
-  updateDebuggingTime,
   updateCode,
   updateInput,
   updateOutput,
@@ -210,6 +308,18 @@ export const {
   setInterviewStatus,
   setIsVideoScreenSharingOn,
   // More action creators here
+  updateGlobalTime,
+  updateCodeAdditions,
+  updateErrorList,
+  updateTestcaseRunTimes,
+  updateCodeDeletions,
+  updateCtrlC,
+  updateCtrlV,
+  updateInactiveTimes,
+  updateCursorPosition,
+  updateEndInterviewTime,
+  updateDebuggingTime,
+  updateProblemSolvingTime
 } = sessionSlice.actions;
 
 // Export the reducer, to be used in the store configuration
