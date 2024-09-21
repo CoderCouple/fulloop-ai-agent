@@ -8,7 +8,11 @@ import {
 } from "@heroicons/react/20/solid";
 import { useUser, useSession } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
-import { InterviewTypes, PATHS } from "@src/Shared/const";
+import {
+  CANDIDATE_HOME_SCREEN_TABS,
+  InterviewTypes,
+  PATHS,
+} from "@src/Shared/const";
 import { useDispatch } from "react-redux";
 import {
   setCandidateId,
@@ -33,21 +37,36 @@ import { getCandidateInterviewDetails, startInterviewApi } from "../common/API";
 import { INTERVIEW_STATUS } from "../Prescreen/Const";
 import QuestionSelection from "./QuestionSelection";
 import { isGodMode } from "@src/Components/Client/Dashboard/WhiteList/WhiteList";
+import { fontSizes } from "@src/Shared/fontSizes";
+import {
+  getInterviewCodesAndStatusApi,
+  getJobDetailsApi,
+  postCandidateApplication,
+} from "@src/Components/Client/api/API";
+import FileUploadCard from "@src/Shared/FileUploadCard/FileUploadCard";
+import { setJobDetails } from "@src/Components/Client/Store/jobSlice";
+import JobTemplateDropdown from "@src/Shared/JobTemplateDropdown/JobTemplateDropdown";
+import JobOverview from "@src/Components/CandidateApplication/Pages/JobOverview";
+import useNavigation from "@src/Components/Client/Common/Navigation/Navigation";
+import { JobDetails } from "@src/store/features/jobSlice";
 
 const Tabs = {
-  [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
-  [InterviewTypes.CODING]: "Coding",
+  [CANDIDATE_HOME_SCREEN_TABS.RESUME_REVIEW]: "Resume Review",
+  [CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW]: "Pre-Screening",
+  [CANDIDATE_HOME_SCREEN_TABS.CODING]: "Coding",
+  [CANDIDATE_HOME_SCREEN_TABS.FEEDBACK]: "Feedback",
 };
 
 const InterviewStart = () => {
   const [currentTab, setCurrentTab] = useState(
-    InterviewTypes.SCREENING_INTERVIEW
+    CANDIDATE_HOME_SCREEN_TABS.RESUME_REVIEW
   );
   const { user } = useUser();
   const session = useSession();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [interviewCode, setInterviewCode] = useState("");
+  const [preScreenInterviewCode, setPreScreenInterviewCode] = useState("");
   const { startInterview, questionBank } = usePreptor();
   const [codingCodeValidateResp, setCodingCodeValidateResp] = useState({
     message: "",
@@ -75,7 +94,12 @@ const InterviewStart = () => {
   const [firstEffectDone, setFirstEffectDone] = useState(false);
   const language = useSelector((state: IRootState) => state.session.language);
   const showInterviewStart = window.innerWidth < 1280;
-
+  const [resume, setResume] = useState<File | null>(null);
+  const [isApplicationSubmitted, setIsApplicationSubmitted] = useState(false);
+  const [jobDetails, setJob] = useState<JobDetails[] | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const candidateId = "candidate_179a38fe-8e1d-462b-8df6-99a370b2215b"; //for testing, it will obtained from resume upload api's response
+  const { navigateToIndividualCandidateSummaryPage } = useNavigation();
   useEffect(() => {
     //console.log("Running first effect");
     dispatch(
@@ -111,7 +135,7 @@ const InterviewStart = () => {
     : true;
   //@ts-ignore
   const isButtonDisabled =
-    (currentTab === InterviewTypes.SCREENING_INTERVIEW
+    (currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW
       ? isCodingCodeInvalid || !user?.id
       : false) || !(language.id > 0);
 
@@ -119,19 +143,24 @@ const InterviewStart = () => {
 
   const onStartClick = async () => {
     setLoading(true);
-    // let interviewType = InterviewTypes.SCREENING_INTERVIEW;
-    // dispatch(updateInterviewType(InterviewTypes.SCREENING_INTERVIEW));
-    if (currentTab === InterviewTypes.SCREENING_INTERVIEW && user?.id) {
+    if (
+      currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW &&
+      user?.id
+    ) {
       applyCode(interviewCode, user?.id);
     }
     try {
-      if (currentTab === InterviewTypes.SCREENING_INTERVIEW) {
+      if (currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW) {
         await startInterviewApi(currentCandidateId, currentInterviewCode);
-        navigate(PATHS.QUESTION);
+        navigate(
+          `${PATHS.QUESTION}?jobId=${selectedJobId}&candidateId=${candidateId}`
+        );
       } else {
         await startInterview();
         await startInterviewApi(currentCandidateId, currentInterviewCode);
-        navigate(PATHS.HOME);
+        navigate(
+          `${PATHS.HOME}?jobId=${selectedJobId}&candidateId=${candidateId}`
+        );
       }
     } catch (error) {
       console.error("Error while starting the interview.");
@@ -147,7 +176,7 @@ const InterviewStart = () => {
     logEvents(event, session.session?.id!);
   };
 
-  const onClickVerifyCode = async () => {
+  const onClickVerifyCode = async (interviewCode: string) => {
     // const response = await validateCode(interviewCode);
     // setCodingCodeValidateResp({ ...response, isRun: true });
     setIsPreScreenCodeValid({
@@ -174,7 +203,7 @@ const InterviewStart = () => {
         interviewType = InterviewTypes.CODING;
       }
       if (
-        currentTab === InterviewTypes.SCREENING_INTERVIEW &&
+        currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW &&
         interviewType === InterviewTypes.SCREENING_INTERVIEW &&
         currentInterviewStatus !== INTERVIEW_STATUS.INTERVIEW_ENDED
       ) {
@@ -184,7 +213,7 @@ const InterviewStart = () => {
           isPreScreenCodeValid: true,
         });
       } else if (
-        currentTab === InterviewTypes.CODING &&
+        currentTab === CANDIDATE_HOME_SCREEN_TABS.CODING &&
         interviewType === InterviewTypes.CODING &&
         currentInterviewStatus !== INTERVIEW_STATUS.INTERVIEW_ENDED
       ) {
@@ -208,6 +237,67 @@ const InterviewStart = () => {
     }
   };
 
+  const handleFileUpload = (file: File) => {
+    setResume(file);
+  };
+
+  const handleResumeSubmit = async () => {
+    try {
+      if (!isApplicationSubmitted && resume && selectedJobId) {
+        await postCandidateApplication(selectedJobId, resume);
+        dispatch(setCandidateId(candidateId)); //for testing, response.result will give candidateId
+        setIsApplicationSubmitted(true);
+        alert("Resume submitted successfully");
+      }
+    } catch (error) {
+      setIsApplicationSubmitted(false);
+      alert("Error submitting the resume");
+    }
+  };
+
+  const getInterviewCode = async () => {
+    if (selectedJobId && candidateId) {
+      const response = await getInterviewCodesAndStatusApi(
+        selectedJobId,
+        candidateId
+      );
+      response.interviews.find((interview) => {
+        if (interview.interviewType === InterviewTypes.SCREENING_INTERVIEW) {
+          setPreScreenInterviewCode(interview.interviewCode);
+          onClickVerifyCode(interview.interviewCode);
+        } else if (interview.interviewType === InterviewTypes.CODING) {
+          setInterviewCode(interview.interviewCode);
+          onClickVerifyCode(interview.interviewCode);
+        }
+      });
+    }
+  };
+
+  const fetchJob = async () => {
+    const response = await getJobDetailsApi("client_fulloop");
+    setJob(response.jobs);
+    dispatch(setJobDetails(response.jobs));
+    if (response.jobs && response.jobs.length > 0) {
+      setSelectedJobId(response.jobs[0].jobId);
+    }
+  };
+
+  useEffect(() => {
+    fetchJob();
+  }, []);
+
+  useEffect(() => {
+    if (currentTab === CANDIDATE_HOME_SCREEN_TABS.FEEDBACK && selectedJobId) {
+      navigateToIndividualCandidateSummaryPage(candidateId, selectedJobId);
+    }
+    if (
+      currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW ||
+      currentTab === CANDIDATE_HOME_SCREEN_TABS.CODING
+    ) {
+      getInterviewCode();
+    }
+  }, [selectedJobId, candidateId, currentTab]);
+
   return (
     <>
       {showInterviewStart ? (
@@ -216,45 +306,71 @@ const InterviewStart = () => {
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg bg-white shadow m-20 bg-white-50">
-          <div className="px-8 py-5">
-            <div className="border-b border-gray-200">
-              <nav className="-mb-px flex">
-                {Object.entries(Tabs).map(([tab_enum, tab_name]) => (
+          <div className="px-8 py-8 mt-2">
+            <div className="pb-10 flex justify-center">
+              <nav className="-mb-px flex items-center xl:pl-12 w-full max-w-7xl rounded-full">
+                {Object.entries(Tabs).map(([tab_enum, tab_name], index) => (
                   <div
                     key={tab_name}
                     className={clsx(
+                      "flex items-center w-3/12 text-nowrap",
                       currentTab === tab_enum
-                        ? "text-main-color-900 border-main-color-800"
-                        : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700",
-                      "w-1/2 border-b-2 py-4 px-1 text-center text-sm font-medium cursor-pointer"
+                        ? "text-primary-800"
+                        : "text-gray-500",
+                      index !== Object.keys(Tabs).length - 1
+                        ? "xl:before:mx-8 after:bg-primary-200 after:mx-4 xl:after:mx-8"
+                        : "",
+                      "cursor-pointer"
                     )}
-                    onClick={() => setCurrentTab(tab_enum as InterviewTypes)}
-                  >
-                    {tab_name}
+                    onClick={() =>
+                      setCurrentTab(tab_enum as CANDIDATE_HOME_SCREEN_TABS)
+                    }>
+                    <div
+                      className={`${fontSizes["heading-5"]} font-medium flex items-center`}>
+                      <span
+                        className={clsx(
+                          "w-6 h-6 flex justify-center items-center mr-3 lg:w-14 lg:h-14 rounded-full",
+                          fontSizes["heading-5"],
+                          currentTab === tab_enum
+                            ? "bg-primary-800 text-white-50"
+                            : "bg-primary-100 text-gray-500"
+                        )}>
+                        {index + 1}
+                      </span>
+                      {tab_name}
+                    </div>
                   </div>
                 ))}
               </nav>
             </div>
-            <div className="mt-4 flex justify-center">
-              {currentTab === InterviewTypes.CODING ? (<iframe
-                width="853"
-                height="480"
-                src="https://www.youtube.com/embed/eUmPAPtzdOw?autoplay=1"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title="Embedded youtube"
-              />) : (<iframe
-                width="853"
-                height="480"
-                src="https://www.youtube.com/embed/zCouUNnFL-k?autoplay=1"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title="Embedded youtube"
-              />)}
+
+            <div className="mt-4 flex justify-center mb-4">
+              {currentTab === CANDIDATE_HOME_SCREEN_TABS.CODING && (
+                <iframe
+                  width="800"
+                  height="450"
+                  src="https://www.youtube.com/embed/eUmPAPtzdOw?autoplay=1"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="Embedded youtube"
+                />
+              )}
+              {currentTab ===
+                CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW && (
+                <iframe
+                  width="800"
+                  height="450"
+                  src="https://www.youtube.com/embed/zCouUNnFL-k?autoplay=1"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="Embedded youtube"
+                />
+              )}
             </div>
             <div className="flex justify-end">
               <div className="w-3/6">
-                {currentTab === InterviewTypes.SCREENING_INTERVIEW && (
+                {currentTab ===
+                  CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW && (
                   <>
                     <div className="mt-9 flex gap-4">
                       <div className="relative mt-2 rounded-md flex w-full flex-col">
@@ -269,13 +385,15 @@ const InterviewStart = () => {
                                 preScreenCodeValidateResp.isRun,
                               "ring-1 ring-inset ring-green-400 placeholder:text-green-400 focus:ring-1 focus:ring-inset focus:ring-green-500":
                                 !isPreScreenCodeInvalid &&
-                                !!interviewCode &&
+                                !!preScreenInterviewCode &&
                                 preScreenCodeValidateResp.isRun,
                             }
                           )}
                           placeholder="Enter your interview code"
-                          onChange={(e) => setInterviewCode(e.target.value)}
-                          value={interviewCode}
+                          onChange={(e) =>
+                            setPreScreenInterviewCode(e.target.value)
+                          }
+                          value={preScreenInterviewCode}
                         />
                         {isPreScreenCodeInvalid &&
                           preScreenCodeValidateResp.isRun && (
@@ -287,7 +405,7 @@ const InterviewStart = () => {
                             </div>
                           )}
                         {!isPreScreenCodeInvalid &&
-                          !!interviewCode &&
+                          !!preScreenInterviewCode &&
                           preScreenCodeValidateResp.isRun && (
                             <div className="pointer-events-none absolute -top-10 inset-y-0 right-0 flex items-center pr-3 pb-7">
                               <CheckCircleIcon className="h-5 w-5 text-green-400" />
@@ -301,8 +419,7 @@ const InterviewStart = () => {
                               ? "text-red-600"
                               : "text-green-600"
                           )}
-                          id="email-error"
-                        >
+                          id="email-error">
                           {preScreenCodeValidateResp.message}
                         </div>
                       </div>
@@ -311,7 +428,9 @@ const InterviewStart = () => {
                           <Button
                             title="Verify Code"
                             className="h-9 w-40 mt-2 justify-center"
-                            onClick={onClickVerifyCode}
+                            onClick={() =>
+                              onClickVerifyCode(preScreenInterviewCode)
+                            }
                           />
                         </div>
                         <div className="ml-auto w-full mt-8">
@@ -321,8 +440,7 @@ const InterviewStart = () => {
                             disabled={
                               !preScreenCodeValidateResp?.isPreScreenCodeValid
                             }
-                            onClick={onStartClick}
-                          >
+                            onClick={onStartClick}>
                             {loading ? (
                               <>
                                 <Spinner />
@@ -340,10 +458,12 @@ const InterviewStart = () => {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {currentTab === InterviewTypes.CODING && (
+              {currentTab === CANDIDATE_HOME_SCREEN_TABS.CODING && (
                 <>
                   <ChooseLanguage />
-                  {isGodMode(email) && (<QuestionSelection questionBank={questionBank}/>)}
+                  {isGodMode(email) && (
+                    <QuestionSelection questionBank={questionBank} />
+                  )}
                   <div className="mt-9 flex gap-4">
                     <div className="relative mt-2 rounded-md flex w-full flex-col">
                       <input
@@ -388,8 +508,7 @@ const InterviewStart = () => {
                             ? "text-red-600"
                             : "text-green-600"
                         )}
-                        id="email-error"
-                      >
+                        id="email-error">
                         {codingCodeValidateResp.message}
                       </div>
                     </div>
@@ -398,7 +517,7 @@ const InterviewStart = () => {
                         <Button
                           title="Verify Code"
                           className="h-9 w-40 mt-2 justify-center"
-                          onClick={onClickVerifyCode}
+                          onClick={() => onClickVerifyCode(interviewCode)}
                         />
                       </div>
                       <div className="ml-auto w-full mt-8">
@@ -406,8 +525,7 @@ const InterviewStart = () => {
                           type="button"
                           className="bg-main-color-900 gap-2 w-full inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
                           disabled={!codingCodeValidateResp?.isCodingCodeValid}
-                          onClick={onStartClick}
-                        >
+                          onClick={onStartClick}>
                           {loading ? (
                             <>
                               <Spinner />
@@ -423,6 +541,53 @@ const InterviewStart = () => {
                 </>
               )}
             </div>
+            {currentTab === CANDIDATE_HOME_SCREEN_TABS.RESUME_REVIEW && (
+              <div>
+                <div className="flex w-full">
+                  <div className="w-2/4">
+                    <span className="flex xl:before:mx-3.5">
+                      <p
+                        className={`${fontSizes["heading-6"]} text-nowrap mr-10 ml-1 mb-4 p-2`}>
+                        Select the Job Role:
+                      </p>
+                      <JobTemplateDropdown
+                        jobDetails={jobDetails || []}
+                        selectedJobId={selectedJobId}
+                        setSelectedJobId={setSelectedJobId}
+                      />
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  {jobDetails && selectedJobId && (
+                    <div>
+                      <JobOverview
+                        jobDetail={
+                          jobDetails.find(
+                            (job) => job.jobId === selectedJobId
+                          ) || null
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="h-[52vh] pb-6 bg-white-50 -mt-4 py-8 px-10 rounded-lg">
+                  <FileUploadCard
+                    onFileUpload={handleFileUpload}
+                    placeHolderName={"Resume"}
+                  />
+                </div>
+                <div className="flex justify-center pb-2 bg-white-50 -mt-4 py-8 px-10 rounded-lg">
+                  <Button
+                    title="Submit Resume"
+                    onClick={handleResumeSubmit}
+                    disabled={
+                      isApplicationSubmitted || !resume || !selectedJobId
+                    }
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

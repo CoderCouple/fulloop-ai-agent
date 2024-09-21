@@ -8,6 +8,8 @@ import userTypeReducer from "./features/userTypeSlice";
 import candidateInterviewDetailReducer from "../Components/Candidate/Prescreen/Redux/candidateInterviewDetailSlice";
 import stateMiddleware from "./stateMiddleware";
 import modeMiddleware from "./modeMiddleware";
+import jobReducer from "./features/jobSlice";
+import candidateSummaryReducer from "./features/candidateSummarySlice";
 
 // Import other reducers...
 
@@ -30,6 +32,8 @@ const store = configureStore({
     user: userReducer,
     userType: userTypeReducer,
     candidateInterviewDetail: candidateInterviewDetailReducer,
+    job: jobReducer,
+    candidateSummary: candidateSummaryReducer,
     // Add other reducers here...
   },
   middleware: (getDefaultMiddleware) =>

@@ -27,6 +27,7 @@ import Spinner from "@src/Shared/Spinner/Spinner";
 import { IconEnum } from "../Dashboard/const";
 import { CandidateApplicationTabs } from "../Common/Enums";
 import useNavigation from "../Common/Navigation/Navigation";
+import { IRootState } from "@src/store/store";
 
 const tabs = [
   {
@@ -67,7 +68,7 @@ export interface CodingTabDataType {
 }
 
 interface IndividualCandidateSummaryProps {
-  setSelectedIcon: (iconId: number) => void;
+  setSelectedIcon?: (iconId: number) => void;
 }
 
 const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
@@ -86,7 +87,7 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
-  const job = useSelector((state: B2BRootState) =>
+  const job = useSelector((state: B2BRootState | IRootState) =>
     state.job.jobDetails.find((jobSummary) => jobSummary.jobId === urlJobId)
   );
 
@@ -112,7 +113,9 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
     if (selectedCandidateId) {
       dispatch(setSelectedCandidateId(selectedCandidateId));
     }
-    setSelectedIcon(IconEnum.ICON3);
+    if (setSelectedIcon) {
+      setSelectedIcon(IconEnum.ICON3);
+    }
   }, []);
 
   const candidate = useSelector((state: B2BRootState) =>
@@ -288,8 +291,7 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
             />
             <span
               className="absolute bottom-5 transform -translate-x-1/2 text-xs text-gray-600"
-              style={{ fontSize: "0.75rem" }}
-            >
+              style={{ fontSize: "0.75rem" }}>
               /10
             </span>
           </div>
@@ -418,8 +420,7 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
                         }`}
                         onClick={() => {
                           handleActiveTab(tab.value);
-                        }}
-                      >
+                        }}>
                         <span>{tab.name}</span>
                         {activeTab === tab.value && (
                           <span className="absolute -left-1.5 right-2 mx-auto -bottom-1 h-0.5 w-[125%] bg-primary-700 "></span>

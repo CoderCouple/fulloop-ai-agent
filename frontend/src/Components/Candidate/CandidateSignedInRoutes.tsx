@@ -8,6 +8,7 @@ import InterviewStart from "./InterviewStartPage/InterviewStart";
 import InterviewScreen from "./CodingInterview/InterviewScreen";
 import Feedback from "./CodingInterview/FeedbackScreen/Feedback";
 import Prescreen from "./Prescreen/Pages/Prescreen";
+import IndividualCandidateSummary from "../Client/CandidatePage/IndividualCandidateSummary";
 
 const CandidateSignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -52,6 +53,10 @@ const CandidateSignedInRoutes = () => {
             }
           />
           <Route path="prescreen" element={<Prescreen />} />
+          <Route
+            path="/candidate-page"
+            element={<IndividualCandidateSummary />}
+          />
         </>
         )
       </Routes>
