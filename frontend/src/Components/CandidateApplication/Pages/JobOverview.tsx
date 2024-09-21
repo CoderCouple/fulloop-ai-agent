@@ -6,9 +6,10 @@ import {
   getWorkplaceType,
 } from "@src/Components/Client/Dashboard/utils";
 import { fontSizes } from "@src/Shared/fontSizes";
+import { JobDetails } from "@src/Components/Client/Store/jobSlice";
 
 interface JobOverviewProps {
-  jobDetail: JobDetail | null;
+  jobDetail: JobDetail | JobDetails | null;
   setActiveTab?: (text: string) => void;
 }
 
@@ -17,7 +18,7 @@ const JobOverview: React.FC<JobOverviewProps> = ({
   setActiveTab,
 }) => {
   return (
-    <div className="space-y-5 bg-white-50 py-8 px-10 rounded-lg shadow-xl md:shadow-2xl">
+    <div className="space-y-5 bg-white-50 py-8 px-10 rounded-lg">
       <div>
         <p className={`${fontSizes["heading-6"]}  text-gray-700 mb-1`}>
           {jobDetail?.jobDescription}
@@ -29,8 +30,7 @@ const JobOverview: React.FC<JobOverviewProps> = ({
             Requirements
           </h3>
           <ul
-            className={`${fontSizes["heading-6"]} font-normal list-disc list-inside text-gray-700`}
-          >
+            className={`${fontSizes["heading-6"]} font-normal list-disc list-inside text-gray-700`}>
             {jobDetail &&
               jobDetail?.requirements.map((requirement, index) => (
                 <li className="font-poppins" key={index}>
@@ -96,8 +96,7 @@ const JobOverview: React.FC<JobOverviewProps> = ({
           <Button
             title="Apply"
             onClick={() => setActiveTab("Application")}
-            className="w-1/3 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-900 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-900"
-          ></Button>
+            className="w-1/3 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-900 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-900"></Button>
         )}
       </div>
     </div>
