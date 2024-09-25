@@ -118,7 +118,7 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
     }
   }, []);
 
-  const candidate = useSelector((state: B2BRootState) =>
+  const candidate = useSelector((state: B2BRootState | IRootState) =>
     state.candidateSummary.candidateSummaries.find(
       (candidateSummary) =>
         candidateSummary.candidateDetails.candidateId === selectedCandidateId

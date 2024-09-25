@@ -50,3 +50,74 @@ export const endInterviewApi = async (
     console.error("End interview error");
   }
 };
+
+export interface CandidateDetails {
+  candidateId: string;
+  clerkUserId: string;
+  jobId: string;
+}
+
+export interface CandidateDetailsResponse {
+  result: CandidateDetails;
+  statusCode: number;
+}
+
+export const getCandidateDetails = async (clerkUserId: string) => {
+  try {
+    const response = await axios.get<CandidateDetailsResponse>(
+      `${BACKEND_URL}/candidate`,
+      { params: { clerkUserId } }
+    );
+    if (response.data.statusCode !== 200) {
+      throw new Error("Error fetching candidate details");
+    }
+    return response.data.result;
+  } catch (error) {
+    throw new Error("Error fetching candidate details");
+  }
+};
+
+export interface PostCandidateResumeResponse {
+  result: string;
+  statusCode: number;
+}
+
+export interface PostCandidateResumeRequest {
+  jobId: string;
+  candidateId: string;
+  resumes?: File;
+}
+
+export const postCandidateResume = async (
+  jobId: string,
+  candidateId: string,
+  resume?: File
+): Promise<PostCandidateResumeResponse> => {
+  const postRequestData: PostCandidateResumeRequest = {
+    jobId: jobId,
+    candidateId: candidateId,
+    resumes: resume,
+  };
+  const options = {
+    method: "POST",
+    url: `${BACKEND_URL}/candidate/resume`,
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+    data: postRequestData,
+  };
+
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error: unknown) {
+    console.error("Error uploading file:", error);
+    if (axios.isAxiosError(error)) {
+      console.error("Axios error message:", error.message);
+      console.error("Axios error response:", error.response);
+    } else {
+      console.error("Unknown error", error);
+    }
+    throw error;
+  }
+};

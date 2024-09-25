@@ -104,3 +104,5 @@ const isDevMode = MODE === ENV_MODES.DEV;
 export const BACKEND_URL = isDevMode
   ? "https://api.fulloop.ai/v1"
   : "https://api.preptor.ai/v1";
+
+export const CLIENT_ID = "client_fulloop";
