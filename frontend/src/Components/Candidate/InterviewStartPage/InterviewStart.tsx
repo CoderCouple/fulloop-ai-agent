@@ -10,6 +10,7 @@ import { useUser, useSession } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
 import {
   CANDIDATE_HOME_SCREEN_TABS,
+  CLIENT_ID,
   InterviewTypes,
   PATHS,
 } from "@src/Shared/const";
@@ -33,7 +34,12 @@ import usePreptor from "../common/Preptor/Preptor2";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
 import { applyCode } from "@src/firebase/service/PromoService";
 import Button from "@src/Shared/Button/Button";
-import { getCandidateInterviewDetails, startInterviewApi } from "../common/API";
+import {
+  getCandidateDetails,
+  getCandidateInterviewDetails,
+  postCandidateResume,
+  startInterviewApi,
+} from "../common/API";
 import { INTERVIEW_STATUS } from "../Prescreen/Const";
 import QuestionSelection from "./QuestionSelection";
 import { isGodMode } from "@src/Components/Client/Dashboard/WhiteList/WhiteList";
@@ -41,7 +47,6 @@ import { fontSizes } from "@src/Shared/fontSizes";
 import {
   getInterviewCodesAndStatusApi,
   getJobDetailsApi,
-  postCandidateApplication,
 } from "@src/Components/Client/api/API";
 import FileUploadCard from "@src/Shared/FileUploadCard/FileUploadCard";
 import { setJobDetails } from "@src/Components/Client/Store/jobSlice";
@@ -78,7 +83,7 @@ const InterviewStart = () => {
     isPreScreenCodeValid: false,
     isRun: false,
   });
-  let currentCandidateId = useSelector(
+  const candidateId = useSelector(
     (state: IRootState) => state.user.candidateId
   );
   let currentInterviewCode = useSelector(
@@ -98,7 +103,6 @@ const InterviewStart = () => {
   const [isApplicationSubmitted, setIsApplicationSubmitted] = useState(false);
   const [jobDetails, setJob] = useState<JobDetails[] | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-  const candidateId = "candidate_179a38fe-8e1d-462b-8df6-99a370b2215b"; //for testing, it will obtained from resume upload api's response
   const { navigateToIndividualCandidateSummaryPage } = useNavigation();
   useEffect(() => {
     //console.log("Running first effect");
@@ -151,13 +155,13 @@ const InterviewStart = () => {
     }
     try {
       if (currentTab === CANDIDATE_HOME_SCREEN_TABS.SCREENING_INTERVIEW) {
-        await startInterviewApi(currentCandidateId, currentInterviewCode);
+        await startInterviewApi(candidateId, currentInterviewCode);
         navigate(
           `${PATHS.QUESTION}?jobId=${selectedJobId}&candidateId=${candidateId}`
         );
       } else {
         await startInterview();
-        await startInterviewApi(currentCandidateId, currentInterviewCode);
+        await startInterviewApi(candidateId, currentInterviewCode);
         navigate(
           `${PATHS.HOME}?jobId=${selectedJobId}&candidateId=${candidateId}`
         );
@@ -243,9 +247,8 @@ const InterviewStart = () => {
 
   const handleResumeSubmit = async () => {
     try {
-      if (!isApplicationSubmitted && resume && selectedJobId) {
-        await postCandidateApplication(selectedJobId, resume);
-        dispatch(setCandidateId(candidateId)); //for testing, response.result will give candidateId
+      if (!isApplicationSubmitted && candidateId && resume && selectedJobId) {
+        await postCandidateResume(selectedJobId, candidateId, resume);
         setIsApplicationSubmitted(true);
         alert("Resume submitted successfully");
       }
@@ -274,7 +277,7 @@ const InterviewStart = () => {
   };
 
   const fetchJob = async () => {
-    const response = await getJobDetailsApi("client_fulloop");
+    const response = await getJobDetailsApi(CLIENT_ID);
     setJob(response.jobs);
     dispatch(setJobDetails(response.jobs));
     if (response.jobs && response.jobs.length > 0) {
@@ -282,7 +285,20 @@ const InterviewStart = () => {
     }
   };
 
+  const fetchCadidateDetails = async () => {
+    try {
+      if (user?.id) {
+        const response = await getCandidateDetails(user?.id);
+        dispatch(setCandidateId(response.candidateId));
+        console.log(JSON.stringify(response));
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
+    fetchCadidateDetails();
     fetchJob();
   }, []);
 

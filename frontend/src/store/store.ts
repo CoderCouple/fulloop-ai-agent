@@ -10,6 +10,7 @@ import stateMiddleware from "./stateMiddleware";
 import modeMiddleware from "./modeMiddleware";
 import jobReducer from "./features/jobSlice";
 import candidateSummaryReducer from "./features/candidateSummarySlice";
+import preScreenDetailReducer from "./features/PreScreenDetailSlice";
 
 // Import other reducers...
 
@@ -34,6 +35,7 @@ const store = configureStore({
     candidateInterviewDetail: candidateInterviewDetailReducer,
     job: jobReducer,
     candidateSummary: candidateSummaryReducer,
+    preScreenDetail: preScreenDetailReducer,
     // Add other reducers here...
   },
   middleware: (getDefaultMiddleware) =>
