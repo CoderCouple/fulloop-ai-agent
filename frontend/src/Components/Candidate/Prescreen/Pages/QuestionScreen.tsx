@@ -28,7 +28,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
   }, []);
 
   const interviewCode = useSelector(
-    (state: IRootState) => state.session.interviewCode
+    (state: IRootState) => state.session.currentInterviewCode
   );
 
   const candidateId = useSelector(

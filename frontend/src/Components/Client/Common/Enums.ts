@@ -116,11 +116,12 @@ export enum FilterColumns {
   CODING_DEBUGGING_SCORE = "CODING_DEBUGGING_SCORE",
   CODING_OPTIMIZATION_SCORE = "CODING_OPTIMIZATION_SCORE",
   CODING_COMMUNICATION_SCORE = "CODING_COMMUNICATION_SCORE",
-  DEFAULT_VALUE = "No Condition"
+  DEFAULT_VALUE = "No Condition",
 }
 export enum QueryParam {
   JOB_ID = "jobId",
   CANDIDATE_ID = "candidateId",
   ACTIVE_TAB = "activeTab",
-  DEAFAULT_ACTIVE_TAB = CandidateApplicationTabs.OVERALL
+  INTERVIEW_CODE = "interviewCode",
+  DEAFAULT_ACTIVE_TAB = CandidateApplicationTabs.OVERALL,
 }

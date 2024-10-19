@@ -57,10 +57,10 @@ export enum InterviewTypes {
 }
 
 export enum CANDIDATE_HOME_SCREEN_TABS {
-  CODING = "CODING_AI",
-  SCREENING_INTERVIEW = "PRE_SCREENING_COLLAB",
-  RESUME_REVIEW = "RESUME_REVIEW",
-  FEEDBACK = "FEEDBACK",
+  CODING = "Coding",
+  SCREENING_INTERVIEW = "Prescreen",
+  RESUME_REVIEW = "Resume",
+  FEEDBACK = "Overall",
 }
 
 export enum ENV_MODES {

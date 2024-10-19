@@ -2,26 +2,26 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { InterviewTypes, Judge0Status } from "@src/Shared/const";
 import { State } from "../store";
 import { getUTCNow } from "@src/Shared/Utils";
-
+import { INTERVIEW_STATUS } from "@src/Components/Candidate/Prescreen/Const";
 
 export interface TimeSeriesData {
-  codeAdditions: {[key:number]:string}; //Format is to store the addition as string against time as above
-  codeDeletions: {[key:number]:string}; //Similar to additions but for deletions
+  codeAdditions: { [key: number]: string }; //Format is to store the addition as string against time as above
+  codeDeletions: { [key: number]: string }; //Similar to additions but for deletions
   ctrlC: Array<number>;
   ctrlV: Array<number>;
-  cursorPosition: {[key:number]:[number,number]};
+  cursorPosition: { [key: number]: [number, number] };
 }
 
 export interface ActivityTimes {
   codingTime: number;
   debuggingTime: number;
   problemSolvingTime: number; // All in no. of seconds
-  inactiveTimes: {[key:number]:number};  //Time intervals spent outside our tab
+  inactiveTimes: { [key: number]: number }; //Time intervals spent outside our tab
 }
 
-export interface ErrorsAndRunTimes{
+export interface ErrorsAndRunTimes {
   runTimes: Array<number>;
-  errors: {[key:number]:string}; // error against time in seconds
+  errors: { [key: number]: string }; // error against time in seconds
 }
 
 // Define a type for the code part of the session
@@ -65,12 +65,16 @@ export interface Timings {
   activityTimes: ActivityTimes;
 }
 
-
 // Define a type for the session slice state
 interface SessionState extends State {
   id: string;
-  interviewCode: string;
-  interviewStatus: string;
+  currentInterviewCode: string;
+  codingInterviewCode: string;
+  preScreeningInterviewCode: string;
+  preScreeningInterviewStatus?: string;
+  isResumeReviewed: boolean;
+  isFeedbackAvailable?: boolean;
+  codingInterviewStatus?: string;
   interviewType: InterviewTypes | null;
   userName: String;
   interviewMode: string; // "Practice" or "Proctor"
@@ -86,11 +90,15 @@ interface SessionState extends State {
 // Define the initial state using that type
 const initialState: SessionState = {
   id: "",
-  interviewCode: "",
-  interviewStatus: "",
+  currentInterviewCode: "",
+  codingInterviewCode: "",
+  preScreeningInterviewCode: "",
+  isResumeReviewed: false,
   interviewType: null,
   stateName: "SessionState",
   userName: "",
+  preScreeningInterviewStatus: INTERVIEW_STATUS.UNSTARTED,
+  codingInterviewStatus: INTERVIEW_STATUS.UNSTARTED,
   interviewMode: "",
   language: {
     name: "Select your language...",
@@ -109,16 +117,16 @@ const initialState: SessionState = {
     errorMessage: "",
     compileErrorMessage: "",
     timeSeriesData: {
-      codeAdditions:{},
+      codeAdditions: {},
       codeDeletions: {},
-      ctrlC:[],
-      ctrlV:[],
-      cursorPosition: {}
+      ctrlC: [],
+      ctrlV: [],
+      cursorPosition: {},
     },
     errorsAndRunTimes: {
       runTimes: [],
-      errors: {}
-    }
+      errors: {},
+    },
   },
   conversations: [
     {
@@ -130,19 +138,19 @@ const initialState: SessionState = {
     },
   ],
   isVideoScreenSharingOn: true,
-  timings:{
+  timings: {
     globalTime: 0,
     totalTime: 0,
     time: 0,
     startTime: getUTCNow(),
     endInterviewTime: -1,
     activityTimes: {
-      codingTime:-1,
-      debuggingTime:-1,
-      problemSolvingTime:-1,
-      inactiveTimes: {}
-    }
-  }
+      codingTime: -1,
+      debuggingTime: -1,
+      problemSolvingTime: -1,
+      inactiveTimes: {},
+    },
+  },
 };
 
 export const sessionSlice = createSlice({
@@ -153,7 +161,13 @@ export const sessionSlice = createSlice({
       state.isVideoScreenSharingOn = action.payload;
     },
     setInterviewCodeInSlice: (state, action: PayloadAction<string>) => {
-      state.interviewCode = action.payload;
+      state.currentInterviewCode = action.payload;
+    },
+    setCodingInterviewCode: (state, action: PayloadAction<string>) => {
+      state.codingInterviewCode = action.payload;
+    },
+    setPreScreeningInterviewCode: (state, action: PayloadAction<string>) => {
+      state.preScreeningInterviewCode = action.payload;
     },
     setSessionId: (state, action: PayloadAction<string>) => {
       state.id = action.payload;
@@ -161,8 +175,17 @@ export const sessionSlice = createSlice({
     setInterviewMode: (state, action: PayloadAction<string>) => {
       state.interviewMode = action.payload;
     },
-    setInterviewStatus: (state, action: PayloadAction<string>) => {
-      state.interviewStatus = action.payload;
+    setPreScreeningInterviewStatus: (state, action: PayloadAction<string>) => {
+      state.preScreeningInterviewStatus = action.payload;
+    },
+    setIsResumeReviewed: (state, action: PayloadAction<boolean>) => {
+      state.isResumeReviewed = action.payload;
+    },
+    setIsFeedbackAvailable: (state, action: PayloadAction<boolean>) => {
+      state.isFeedbackAvailable = action.payload;
+    },
+    setCodingInterviewStatus: (state, action: PayloadAction<string>) => {
+      state.codingInterviewStatus = action.payload;
     },
     setLanguage: (state, action: PayloadAction<Language>) => {
       state.language = action.payload;
@@ -234,12 +257,14 @@ export const sessionSlice = createSlice({
 
     // Reducers for code addition logging
     updateCodeAdditions: (state, action: PayloadAction<string>) => {
-      state.code.timeSeriesData.codeAdditions[state.timings.globalTime] = action.payload;
+      state.code.timeSeriesData.codeAdditions[state.timings.globalTime] =
+        action.payload;
     },
 
     // Reducer for error logging 2
     updateErrorList: (state, action: PayloadAction<string>) => {
-      state.code.errorsAndRunTimes.errors[state.timings.globalTime] = action.payload;
+      state.code.errorsAndRunTimes.errors[state.timings.globalTime] =
+        action.payload;
     },
 
     // Reducer for testcase logging
@@ -249,7 +274,8 @@ export const sessionSlice = createSlice({
 
     //Reducer for incremental code deletion logging
     updateCodeDeletions: (state, action: PayloadAction<string>) => {
-      state.code.timeSeriesData.codeDeletions[state.timings.globalTime] = action.payload;
+      state.code.timeSeriesData.codeDeletions[state.timings.globalTime] =
+        action.payload;
     },
 
     //Reducer for copy logging
@@ -262,15 +288,17 @@ export const sessionSlice = createSlice({
     },
 
     //Reducer to update inactive sessions
-    updateInactiveTimes: (state, action: PayloadAction<[number,number]>) => {
-      state.timings.activityTimes.inactiveTimes[action.payload[0]] = action.payload[1];
+    updateInactiveTimes: (state, action: PayloadAction<[number, number]>) => {
+      state.timings.activityTimes.inactiveTimes[action.payload[0]] =
+        action.payload[1];
     },
 
     //Reducer to update cursor position
-    updateCursorPosition: (state, action: PayloadAction<[number,number]>) => {
-      state.code.timeSeriesData.cursorPosition[state.timings.globalTime] = action.payload;
+    updateCursorPosition: (state, action: PayloadAction<[number, number]>) => {
+      state.code.timeSeriesData.cursorPosition[state.timings.globalTime] =
+        action.payload;
     },
-    
+
     //Reducer to update end interview time
     updateEndInterviewTime: (state) => {
       state.timings.endInterviewTime = state.timings.globalTime;
@@ -282,7 +310,7 @@ export const sessionSlice = createSlice({
     },
     updateProblemSolvingTime: (state) => {
       state.timings.activityTimes.problemSolvingTime = state.timings.globalTime;
-    }
+    },
   },
 });
 
@@ -305,9 +333,7 @@ export const {
   addMessage,
   updateInterviewType,
   setInterviewCodeInSlice,
-  setInterviewStatus,
   setIsVideoScreenSharingOn,
-  // More action creators here
   updateGlobalTime,
   updateCodeAdditions,
   updateErrorList,
@@ -319,8 +345,13 @@ export const {
   updateCursorPosition,
   updateEndInterviewTime,
   updateDebuggingTime,
-  updateProblemSolvingTime
+  updateProblemSolvingTime,
+  setPreScreeningInterviewStatus,
+  setCodingInterviewStatus,
+  setCodingInterviewCode,
+  setPreScreeningInterviewCode,
+  setIsResumeReviewed,
+  setIsFeedbackAvailable,
 } = sessionSlice.actions;
 
-// Export the reducer, to be used in the store configuration
 export default sessionSlice.reducer;
