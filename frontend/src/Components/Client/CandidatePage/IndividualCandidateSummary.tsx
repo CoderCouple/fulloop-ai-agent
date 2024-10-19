@@ -69,10 +69,12 @@ export interface CodingTabDataType {
 
 interface IndividualCandidateSummaryProps {
   setSelectedIcon?: (iconId: number) => void;
+  isCandidateSideView?: boolean;
 }
 
 const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
   setSelectedIcon,
+  isCandidateSideView,
 }) => {
   const {
     canViewResumeIndividualPage,
@@ -134,16 +136,13 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
   const { navigateToIndividualCandidateSummaryPage, getActiveTab } =
     useNavigation();
 
-  let tab = getActiveTab();
+  let activeTab = getActiveTab() || CandidateApplicationTabs.OVERALL;
   if (
-    tab === CandidateApplicationTabs.SHORTLISTED ||
-    tab === CandidateApplicationTabs.REJECTED
+    activeTab === CandidateApplicationTabs.SHORTLISTED ||
+    activeTab === CandidateApplicationTabs.REJECTED
   ) {
-    tab = CandidateApplicationTabs.OVERALL;
+    activeTab = CandidateApplicationTabs.OVERALL;
   }
-  const initialTab = canViewOverall && tab;
-
-  const [activeTab, setActiveTab] = useState(initialTab);
 
   let displayScore: string | number = overallScore;
 
@@ -158,12 +157,16 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
   }
 
   const filteredTabs = tabs.filter((tab) => {
-    if (tab.value === CandidateApplicationTabs.OVERALL) return canViewOverall;
-    if (tab.value === CandidateApplicationTabs.PRESCREENING)
+    if (tab.value === CandidateApplicationTabs.OVERALL && !isCandidateSideView)
+      return canViewOverall;
+    if (
+      tab.value === CandidateApplicationTabs.PRESCREENING &&
+      !isCandidateSideView
+    )
       return canViewPrescreenIndividualPage;
-    if (tab.value === CandidateApplicationTabs.CODING)
+    if (tab.value === CandidateApplicationTabs.CODING && !isCandidateSideView)
       return canViewCodingIndividualPage;
-    if (tab.value === CandidateApplicationTabs.RESUME)
+    if (tab.value === CandidateApplicationTabs.RESUME && !isCandidateSideView)
       return canViewResumeIndividualPage;
     return false;
   });
@@ -304,7 +307,6 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
   };
 
   const handleActiveTab = (tab: string) => {
-    setActiveTab(tab);
     if (selectedCandidateId && selectedJobId) {
       navigateToIndividualCandidateSummaryPage(
         selectedCandidateId,
@@ -401,7 +403,8 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
                   University
                   <br />
                 </span>{" "}
-                {candidate?.candidateDetails.resumeDetails.university ?? "N/A"}
+                {candidate?.candidateDetails?.resumeDetails?.university ??
+                  "N/A"}
               </div>
             </div>
 

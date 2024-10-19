@@ -6,7 +6,10 @@ import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
 import usePreptor from "../Preptor/Preptor2";
 import { useDispatch, useSelector } from "react-redux";
-import { setTotalTime, updateEndInterviewTime } from "@src/store/features/sessionSlice";
+import {
+  setTotalTime,
+  updateEndInterviewTime,
+} from "@src/store/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
 import useFirebase from "@src/firebase/hooks/UseFirebase";
@@ -20,7 +23,7 @@ const TopBar = () => {
   const location = useLocation();
   const { exitInterview, interviewCompleted } = usePreptor();
   const interviewCode = useSelector(
-    (state: IRootState) => state.session.interviewCode
+    (state: IRootState) => state.session.currentInterviewCode
   );
   const candidateId = useSelector(
     (state: IRootState) => state.user.candidateId
@@ -37,9 +40,13 @@ const TopBar = () => {
     dispatch(setTotalTime());
     dispatch(updateEndInterviewTime());
     endSession();
-    endInterviewApi(candidateId, interviewCode);
+    try {
+      await endInterviewApi(candidateId, interviewCode);
+      setShowExitModal(true);
+    } catch (error) {
+      console.error("Error while ending the interview");
+    }
     //saveState("onClickExitInterview - TopBar");
-    setShowExitModal(true);
   };
 
   const showModalOnTimerEnd = () => {
@@ -51,8 +58,7 @@ const TopBar = () => {
       <header className="bg-white-50">
         <nav
           className="mx-auto flex items-center justify-between py-3.5 px-8"
-          aria-label="Global"
-        >
+          aria-label="Global">
           <EndInternInterview
             open={showExitModal}
             isWaiting={!interviewCompleted}
@@ -64,8 +70,7 @@ const TopBar = () => {
                 signOut();
                 window.location.assign("/");
               }}
-              className="cursor-pointer"
-            >
+              className="cursor-pointer">
               <span className="sr-only">Your Company</span>
               <img
                 src={clsx(

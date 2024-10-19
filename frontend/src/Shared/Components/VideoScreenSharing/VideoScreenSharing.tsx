@@ -36,7 +36,7 @@ const VideoScreenSharing = ({
     useSelector((state: IRootState) => state.user.candidateId) || "placeholder";
 
   const interviewCode = useSelector(
-    (state: IRootState) => state.session.interviewCode
+    (state: IRootState) => state.session.currentInterviewCode
   );
   const callId = `${userId}_${interviewCode}`; // set in use_effect ?
   const [videoClient, setVideoClient] = useState<StreamVideoClient>();

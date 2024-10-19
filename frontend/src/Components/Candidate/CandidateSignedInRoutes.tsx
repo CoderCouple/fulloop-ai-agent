@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import store from "@src/store/store";
 import TopBar from "./common/Navigation/TopBar";
-import InterviewStart from "./InterviewStartPage/InterviewStart";
 import InterviewScreen from "./CodingInterview/InterviewScreen";
 import Feedback from "./CodingInterview/FeedbackScreen/Feedback";
 import Prescreen from "./Prescreen/Pages/Prescreen";
 import IndividualCandidateSummary from "../Client/CandidatePage/IndividualCandidateSummary";
+import HomePage from "@src/Components/Candidate/HomePage/Pages/HomePage";
 
 const CandidateSignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -29,7 +29,7 @@ const CandidateSignedInRoutes = () => {
             path="/"
             element={
               <>
-                <InterviewStart />
+                <HomePage />
                 {/* <ErrorMessage open={true} /> */}
               </>
             }

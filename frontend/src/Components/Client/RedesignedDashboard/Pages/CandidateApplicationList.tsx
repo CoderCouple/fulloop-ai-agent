@@ -158,12 +158,9 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   const refreshScores = async () => {
     try {
       if (job_id) {
-        setLoading(true);
         await fetchJobApplicationSummaries();
-        setLoading(false);
       }
     } catch (error) {
-      setLoading(false);
       console.error("Error generating scores:", error);
     }
   };
@@ -244,8 +241,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                         setTab({ tab: tab.value as CandidateApplicationTabs })
                       );
                       setActiveTab(tab.value);
-                    }}
-                  >
+                    }}>
                     {tab.label}
                   </div>
                 ))}

@@ -1,5 +1,21 @@
-import { BACKEND_URL } from "@src/Shared/const";
+import { getJobDetailsApi } from "@src/Components/Client/api/API";
+import { SUCCESS_CODE } from "@src/Components/Client/PreScreenInterview/Const";
+import { BACKEND_URL, CLIENT_ID, InterviewTypes } from "@src/Shared/const";
+import { setJobDetails } from "@src/store/features/jobSlice";
+import { setCandidateId, setJobId } from "@src/store/features/userSlice";
+import {
+  setCodingInterviewCode,
+  setCodingInterviewStatus,
+  setIsFeedbackAvailable,
+  setIsResumeReviewed,
+  setPreScreeningInterviewCode,
+  setPreScreeningInterviewStatus,
+  updateInterviewType,
+} from "@src/store/features/sessionSlice";
+import { AppDispatch } from "@src/store/store";
 import axios from "axios";
+import { INTERVIEW_STATUS } from "@src/Components/Candidate/Prescreen/Const";
+import { InterviewStatusMessage } from "@src/Components/Candidate/Const";
 
 interface InterviewDetailsResponse {
   result: {
@@ -16,10 +32,10 @@ export const getCandidateInterviewDetails = async (code: string) => {
     const response = await axios.get<InterviewDetailsResponse>(
       `${BACKEND_URL}/interview/details?interviewCode=${code}`
     );
-    if (response.data.statusCode !== 200) {
+    if (response.data.statusCode !== SUCCESS_CODE) {
       throw new Error("get candidate id error");
     }
-    return response.data.result;
+    return response.data;
   } catch (error) {
     throw new Error("get candidate id error");
   }
@@ -51,10 +67,17 @@ export const endInterviewApi = async (
   }
 };
 
+export interface CandidateInterviewStatus {
+  interviewCode: string;
+  interviewType: string;
+  status: string;
+}
+
 export interface CandidateDetails {
   candidateId: string;
   clerkUserId: string;
   jobId: string;
+  candidateInterviewStatus: CandidateInterviewStatus[];
 }
 
 export interface CandidateDetailsResponse {
@@ -77,6 +100,52 @@ export const getCandidateDetails = async (clerkUserId: string) => {
   }
 };
 
+export const fetchCadidateDetails = async (
+  dispatch: AppDispatch,
+  navigate: (activeTab?: string, jobId?: string, candidateId?: string) => void,
+  clerkUserId: string,
+  activeTab?: string
+) => {
+  try {
+    if (clerkUserId) {
+      const candidateDetailsResponse = await getCandidateDetails(clerkUserId);
+      candidateDetailsResponse.candidateInterviewStatus.find((interview) => {
+        if (interview.status === INTERVIEW_STATUS.INTERVIEW_ENDED) {
+          dispatch(setIsFeedbackAvailable(true));
+        }
+        if (interview.interviewType === InterviewTypes.SCREENING_INTERVIEW) {
+          dispatch(setPreScreeningInterviewStatus(interview.status));
+          dispatch(setPreScreeningInterviewCode(interview.interviewCode));
+          dispatch(updateInterviewType(interview.interviewType));
+        } else if (interview.interviewType === InterviewTypes.CODING) {
+          dispatch(setCodingInterviewStatus(interview.status));
+          dispatch(setCodingInterviewCode(interview.interviewCode));
+          dispatch(updateInterviewType(interview.interviewType));
+        }
+      });
+      if (candidateDetailsResponse.jobId) {
+        dispatch(setIsResumeReviewed(true));
+        navigate(
+          activeTab,
+          candidateDetailsResponse.jobId,
+          candidateDetailsResponse.candidateId
+        );
+      } else {
+        const jobDetailsResponse = await getJobDetailsApi(CLIENT_ID);
+        dispatch(setJobDetails(jobDetailsResponse.jobs));
+        if (jobDetailsResponse.jobs && jobDetailsResponse.jobs.length > 0)
+          navigate(
+            activeTab,
+            jobDetailsResponse.jobs[0].jobId,
+            candidateDetailsResponse.candidateId
+          );
+      }
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
 export interface PostCandidateResumeResponse {
   result: string;
   statusCode: number;
@@ -87,6 +156,54 @@ export interface PostCandidateResumeRequest {
   candidateId: string;
   resumes?: File;
 }
+
+export const verifyInterviewCode = async (
+  interviewCode: string,
+  dispatch?: AppDispatch
+) => {
+  try {
+    const response = await getCandidateInterviewDetails(interviewCode);
+    if (dispatch) {
+      dispatch(setCandidateId(response.result.candidateId));
+      dispatch(setJobId(response.result.jobId));
+    }
+
+    if (
+      response.result.status !== INTERVIEW_STATUS.INTERVIEW_ENDED &&
+      response.statusCode === SUCCESS_CODE
+    ) {
+      if (
+        dispatch &&
+        response.result.interviewType === InterviewTypes.SCREENING_INTERVIEW
+      ) {
+        dispatch(setPreScreeningInterviewCode(interviewCode));
+        dispatch(updateInterviewType(response.result.interviewType));
+      } else if (
+        dispatch &&
+        response.result.interviewType === InterviewTypes.CODING
+      ) {
+        dispatch(setCodingInterviewCode(interviewCode));
+        dispatch(updateInterviewType(response.result.interviewType));
+      }
+      return { isValid: true, message: "" };
+    } else if (response.result.status === INTERVIEW_STATUS.INTERVIEW_ENDED) {
+      return {
+        isValid: false,
+        message: InterviewStatusMessage.INTERVIEW_ENDED,
+      };
+    } else {
+      return {
+        isValid: false,
+        message: InterviewStatusMessage.INVALID_INTERVIEW_CODE,
+      };
+    }
+  } catch (error) {
+    return {
+      isValid: false,
+      message: InterviewStatusMessage.INVALID_INTERVIEW_CODE,
+    };
+  }
+};
 
 export const postCandidateResume = async (
   jobId: string,
@@ -118,6 +235,31 @@ export const postCandidateResume = async (
     } else {
       console.error("Unknown error", error);
     }
+    throw error;
+  }
+};
+
+export interface UpdateJobIdResponse {
+  result: string;
+  statusCode: number;
+}
+
+export const updateJobId = async (
+  jobId: string,
+  candidateId: string
+): Promise<UpdateJobIdResponse> => {
+  const options = {
+    method: "POST",
+    url: `${BACKEND_URL}/candidate/update?candidateId=${candidateId}&jobId=${jobId}`,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  };
+  try {
+    const response = await axios.request(options);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating job id:", error);
     throw error;
   }
 };
