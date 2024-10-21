@@ -76,7 +76,6 @@ export const jobSlice = createSlice({
   reducers: {
     setJobDetails: (state, action: PayloadAction<JobDetails[]>) => {
       state.jobDetails = action.payload;
-      state.selectedJobId = state.jobDetails[0].jobId;
     },
     setJobId: (state, action: PayloadAction<string>) => {
       state.selectedJobId = action.payload;

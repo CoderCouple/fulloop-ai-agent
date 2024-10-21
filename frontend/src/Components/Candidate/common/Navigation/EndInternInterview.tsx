@@ -11,9 +11,9 @@ import { IRootState } from "@src/store/store";
 import { useSelector } from "react-redux";
 import { useAuth } from "@clerk/clerk-react";
 import Spinner from "@src/Shared/Spinner/Spinner";
-import { InterviewTypes, PATHS } from "@src/Shared/const";
+import { InterviewTypes } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
-import { useNavigate } from "react-router-dom";
+import useNavigation from "@src/Components/Candidate/common/Navigation/Navigation";
 
 interface EndInternInterviewProps {
   open: boolean;
@@ -27,7 +27,8 @@ const EndInternInterview = ({
   closeModal,
 }: EndInternInterviewProps) => {
   const { signOut } = useAuth();
-  const navigate = useNavigate();
+  const { navigateToCodingInterview, getJobId, getCandidateId } =
+    useNavigation();
   const interviewType = useSelector(
     (state: IRootState) => state.session.interviewType
   );
@@ -56,8 +57,7 @@ const EndInternInterview = ({
           enterTo="opacity-100"
           leave="ease-in duration-200"
           leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
+          leaveTo="opacity-0">
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
         </Transition.Child>
 
@@ -70,8 +70,7 @@ const EndInternInterview = ({
               enterTo="opacity-100 translate-y-0 sm:scale-100"
               leave="ease-in duration-200"
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
+              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
               <DialogPanel className="relative transform overflow-hidden rounded-lg bg-white-50 px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-sm sm:p-6">
                 <div>
                   {isWaiting ? (
@@ -95,15 +94,13 @@ const EndInternInterview = ({
                     {isWaiting ? (
                       <DialogTitle
                         as="h3"
-                        className="text-base font-semibold leading-6 text-gray-900"
-                      >
+                        className="text-base font-semibold leading-6 text-gray-900">
                         Submiting interview . . .
                       </DialogTitle>
                     ) : (
                       <DialogTitle
                         as="h3"
-                        className="text-base font-semibold leading-6 text-gray-900"
-                      >
+                        className="text-base font-semibold leading-6 text-gray-900">
                         Interview Submitted !
                       </DialogTitle>
                     )}
@@ -138,7 +135,7 @@ const EndInternInterview = ({
                       title="Go to feedback"
                       className="flex justify-center w-full"
                       onClick={() => {
-                        navigate(PATHS.FEEDBACK);
+                        navigateToCodingInterview(getJobId(), getCandidateId());
                         closeModal();
                       }}
                       disabled={isWaiting}

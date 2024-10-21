@@ -16,15 +16,16 @@ import useFirebase from "@src/firebase/hooks/UseFirebase";
 import clsx from "clsx";
 import { IRootState } from "@src/store/store";
 import { endInterviewApi } from "../API";
+import { getQueryParameter } from "@src/Shared/Utils";
 
 const MODE = import.meta.env.VITE_MODE || "";
 
 const TopBar = () => {
   const location = useLocation();
   const { exitInterview, interviewCompleted } = usePreptor();
-  const interviewCode = useSelector(
-    (state: IRootState) => state.session.currentInterviewCode
-  );
+  const interviewCode =
+    useSelector((state: IRootState) => state.session.currentInterviewCode) ||
+    getQueryParameter("interviewCode");
   const candidateId = useSelector(
     (state: IRootState) => state.user.candidateId
   );
@@ -41,8 +42,10 @@ const TopBar = () => {
     dispatch(updateEndInterviewTime());
     endSession();
     try {
-      await endInterviewApi(candidateId, interviewCode);
-      setShowExitModal(true);
+      if (interviewCode) {
+        await endInterviewApi(candidateId, interviewCode);
+        setShowExitModal(true);
+      }
     } catch (error) {
       console.error("Error while ending the interview");
     }

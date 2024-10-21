@@ -18,40 +18,39 @@ export const InterviewerSection: React.FC = () => {
   const dispatch = useDispatch();
 
   const interviewerOverallScore = useSelector(
-    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerScores.overall
+    (state: B2BRootState) =>
+      state.preScreenDetail.preScreenDetails?.evaluation?.interviewerScores
+        ?.overall
   );
 
   const interviewerOverallFeedback = useSelector(
-    (state: B2BRootState) => state.preScreenDetail.preScreenDetails?.evaluation.interviewerFeedback.overall
+    (state: B2BRootState) =>
+      state.preScreenDetail.preScreenDetails?.evaluation?.interviewerFeedback
+        ?.overall
   );
 
   const [editMode, setEditMode] = useState(false);
   const [scoreError, setScoreError] = useState("");
 
   const suspicion = useSelector(
-    (state: B2BRootState) =>
-      state.preScreenDetail.interviewerSuspicion ?? ""
+    (state: B2BRootState) => state.preScreenDetail.interviewerSuspicion ?? ""
   );
 
-  const jobId = useSelector(
-    (state: B2BRootState) => state.job.selectedJobId
-  );
+  const jobId = useSelector((state: B2BRootState) => state.job.selectedJobId);
   const candidateId = useSelector(
     (state: B2BRootState) => state.candidateSummary.selectedCandidateId
   );
 
   const handleSave = async () => {
     const score = Number(interviewerOverallScore);
-    const feedback = interviewerOverallFeedback??""
+    const feedback = interviewerOverallFeedback ?? "";
     if (isNaN(score) || score < 0 || score > 10) {
       setScoreError("Score must be a number between 0 and 10.");
       return;
     }
     setScoreError("");
 
-    dispatch(
-      updateInterviewerDetails({score,  feedback})
-    );
+    dispatch(updateInterviewerDetails({ score, feedback }));
 
     const evaluationData: InterviewerEvaluation = {
       jobId,
