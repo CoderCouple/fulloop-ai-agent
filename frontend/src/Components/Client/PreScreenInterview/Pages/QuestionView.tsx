@@ -29,15 +29,17 @@ const QuestionView: React.FC<QuestionViewProps> = ({
             <ul role="list" className="-mx-5">
               <li key={questionNumber}>
                 <div className="ml-1 mr-1">
-                  <QuestionButton
-                    question={question}
-                    questionTags={questionTags}
-                    questionNumber={questionNumber}
-                    questionSource={questionSource}
-                    current={current}
-                    isQuestionAnswered={isQuestionAnswered}
-                    onClick={onClick}
-                  />
+                  {question && (
+                    <QuestionButton
+                      question={question}
+                      questionTags={questionTags}
+                      questionNumber={questionNumber}
+                      questionSource={questionSource}
+                      current={current}
+                      isQuestionAnswered={isQuestionAnswered}
+                      onClick={onClick}
+                    />
+                  )}
                 </div>
               </li>
             </ul>
