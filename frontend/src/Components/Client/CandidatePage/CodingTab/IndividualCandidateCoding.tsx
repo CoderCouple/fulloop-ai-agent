@@ -8,14 +8,13 @@ import CodingMetric from "./CodingMetric";
 import { CodingTabDataType } from "../IndividualCandidateSummary";
 import VideoPlayer from "../../Common/VideoPlayer/VideoPlayer";
 import { fetchPreSignedUrl } from "../../api/API";
-import { LayoutOffsets } from "../../Common/GetScreenDimensions/const";
-import { useDynamicWidth } from "../../Common/GetScreenDimensions/GetScreenDimensions";
 
 interface IndividualCandidateCodingProps {
   CodingTabData: CodingTabDataType;
   jobId: string | null;
   candidateId: string | null;
   interviewType: string;
+  codingCoversationsWindowWidth?: number;
 }
 
 const IndividualCandidateCoding = ({
@@ -23,6 +22,7 @@ const IndividualCandidateCoding = ({
   jobId,
   candidateId,
   interviewType,
+  codingCoversationsWindowWidth,
 }: IndividualCandidateCodingProps) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
@@ -107,10 +107,8 @@ const IndividualCandidateCoding = ({
     },
   ];
 
-  const width = useDynamicWidth(LayoutOffsets.WidthOffset);
-
   return (
-    <div style={{ width: `${width}px` }} className="space-y-4">
+    <div className="space-y-4">
       <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
         {CodingMetricsData.map((metric, index) => (
           <CodingMetric
@@ -128,7 +126,9 @@ const IndividualCandidateCoding = ({
         </div>
       )}
       <div>
-        <div className="bg-white-50 p-4 rounded-lg h-[60vh]">
+        <div
+          className={`bg-white-50 p-4 rounded-lg h-[60vh]`}
+          style={{ width: `${codingCoversationsWindowWidth}px` }}>
           <Splitter
             LeftComp={<CodingWindow code={`${CodingTabData.code}`} />}
             RightComp={<TranscriptTab messages={CodingTabData.conversation} />}

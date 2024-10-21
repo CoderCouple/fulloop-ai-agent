@@ -25,6 +25,12 @@ const IndividualResumeTab = () => {
 
   const ResumeMetricsMock = [
     {
+      title: "Overall",
+      idealScore: 7,
+      score: candidate?.evaluationScores.resumeScores.overall,
+      feedback: candidate?.evaluationFeedbacks.resumeFeedback.relevanceToJD,
+    },
+    {
       title: "Relevance to JD",
       idealScore: 7,
       score: candidate?.evaluationScores.resumeScores.relevanceToJD,
@@ -51,7 +57,7 @@ const IndividualResumeTab = () => {
   ];
 
   const getFormattedWorkExperience = () => {
-    if (candidate?.candidateDetails.resumeDetails.workExperience) {
+    if (candidate?.candidateDetails?.resumeDetails?.workExperience) {
       return candidate.candidateDetails.resumeDetails.workExperience
         .map(
           (experience) =>
@@ -63,7 +69,7 @@ const IndividualResumeTab = () => {
   };
 
   const getFormattedUniversity = () => {
-    const university = candidate?.candidateDetails.resumeDetails.university;
+    const university = candidate?.candidateDetails?.resumeDetails?.university;
     if (typeof university === "string") {
       return university;
     } else if (university && typeof university === "object") {
@@ -116,16 +122,30 @@ const IndividualResumeTab = () => {
             </div>
             <div>{getFormattedWorkExperience()}</div>
 
-            <div className="font-semibold text-gray-500">Highest Degree</div>
-            <div>{candidate?.candidateDetails.resumeDetails.highestDegree}</div>
+            {candidate?.candidateDetails?.resumeDetails?.highestDegree && (
+              <div>
+                <div className="font-semibold text-gray-500">
+                  Highest Degree
+                </div>
+                <div>
+                  {candidate?.candidateDetails.resumeDetails.highestDegree}
+                </div>
+              </div>
+            )}
 
             <div className="font-semibold text-gray-500">Education</div>
             <div>{getFormattedUniversity()}</div>
 
-            <div className="font-semibold text-gray-500">Skills</div>
-            <div>
-              {candidate?.candidateDetails.resumeDetails.topSkills.join(", ")}
-            </div>
+            {candidate?.candidateDetails?.resumeDetails?.topSkills && (
+              <div>
+                <div className="font-semibold text-gray-500">Skills</div>
+                <div>
+                  {candidate?.candidateDetails.resumeDetails.topSkills.join(
+                    ", "
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -137,8 +157,7 @@ const IndividualResumeTab = () => {
               src={resumeUrl}
               width="100%"
               height="600px"
-              title="Resume"
-            ></iframe>
+              title="Resume"></iframe>
           ) : (
             <p>Loading...</p>
           )}

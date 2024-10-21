@@ -58,7 +58,7 @@ export enum InterviewTypes {
 
 export enum CANDIDATE_HOME_SCREEN_TABS {
   CODING = "Coding",
-  SCREENING_INTERVIEW = "Prescreen",
+  SCREENING_INTERVIEW = "Prescreening",
   RESUME_REVIEW = "Resume",
   FEEDBACK = "Overall",
 }

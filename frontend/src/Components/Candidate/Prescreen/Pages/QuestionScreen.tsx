@@ -13,6 +13,8 @@ import QuestionAnswerCard from "@src/Shared/QuestionAnswerCard/QuestionAnswerCar
 import { AiAvatarNames } from "@src/Shared/const";
 import { endInterviewApi } from "../../common/API";
 import VideoScreenSharing from "@src/Shared/Components/VideoScreenSharing/VideoScreenSharing";
+import Spinner from "@src/Shared/Spinner/Spinner";
+import useNavigation from "@src/Components/Candidate/common/Navigation/Navigation";
 interface QuestionScreenProps {
   setPage: React.Dispatch<React.SetStateAction<STEP>>;
 }
@@ -27,15 +29,18 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     nextQuestion();
   }, []);
 
-  const interviewCode = useSelector(
-    (state: IRootState) => state.session.currentInterviewCode
-  );
+  const { getJobId, getCandidateId, getInterviewCode } = useNavigation();
 
-  const candidateId = useSelector(
-    (state: IRootState) => state.user.candidateId
-  );
+  const interviewCode =
+    useSelector((state: IRootState) => state.session.currentInterviewCode) ||
+    getInterviewCode();
 
-  const jobId = useSelector((state: IRootState) => state.user.jobId);
+  const candidateId =
+    getCandidateId() ||
+    useSelector((state: IRootState) => state.user.candidateId);
+
+  const jobId =
+    getJobId() || useSelector((state: IRootState) => state.user.jobId);
 
   const [answer, setAnswerChange] = useState("");
   const [microphoneActive, setMicrophoneActive] = useState(false);
@@ -67,6 +72,7 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     useState(String);
   const [currentFollowUpQuestionId, setCurrentFollowUpQuestionId] =
     useState(String);
+  const [loading, setLoading] = useState(false);
 
   const hasFollowUpQuestions = followUpQuestions.length > 0;
 
@@ -204,9 +210,14 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
 
   const onExitInterview = async () => {
     try {
-      await endInterviewApi(candidateId, interviewCode);
-      setPage(STEP.END_PAGE);
+      if (candidateId && interviewCode) {
+        setLoading(true);
+        await endInterviewApi(candidateId, interviewCode);
+        setLoading(false);
+        setPage(STEP.END_PAGE);
+      }
     } catch (error) {
+      setLoading(false);
       console.error("Error while ending the interview");
     }
   };
@@ -325,6 +336,14 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     };
     logEvents(event, sessionId);
   };
+
+  if (loading) {
+    return (
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+        <Spinner height={28} width={28} />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-8 mt-4">

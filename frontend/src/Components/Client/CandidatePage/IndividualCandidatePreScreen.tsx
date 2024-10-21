@@ -17,7 +17,8 @@ const IndividualCandidatePreScreen: React.FC<{
   jobId: string;
   candidateId: string;
   interviewType: string; // Added interviewType prop
-}> = ({ jobId, candidateId, interviewType }) => {
+  isCandidateSideView?: boolean;
+}> = ({ jobId, candidateId, interviewType, isCandidateSideView }) => {
   const dispatch = useDispatch();
 
   // Fetch the pre-screening details from the Redux store
@@ -49,6 +50,12 @@ const IndividualCandidatePreScreen: React.FC<{
 
   const preScreenMetrics = [
     {
+      title: "Overall",
+      idealScore: 7,
+      score: preScreenDetails?.evaluation?.preScreeningScores?.overall,
+      feedback: preScreenDetails?.evaluation?.preScreeningFeedback?.overall,
+    },
+    {
       title: "Communication",
       idealScore: 7,
       score: preScreenDetails?.evaluation?.preScreeningScores?.communication,
@@ -61,12 +68,6 @@ const IndividualCandidatePreScreen: React.FC<{
       score: preScreenDetails?.evaluation?.preScreeningScores?.conceptClarity,
       feedback:
         preScreenDetails?.evaluation?.preScreeningFeedback?.conceptClarity,
-    },
-    {
-      title: "Overall",
-      idealScore: 7,
-      score: preScreenDetails?.evaluation?.preScreeningScores?.overall,
-      feedback: preScreenDetails?.evaluation?.preScreeningFeedback?.overall,
     },
     {
       title: "Primary Skill Level",
@@ -98,7 +99,7 @@ const IndividualCandidatePreScreen: React.FC<{
 
   return (
     <div className="space-y-4">
-      <InterviewerSection />
+      {!isCandidateSideView && <InterviewerSection />}
       <div className="bg-white-50 p-4 rounded-lg grid grid-cols-3 gap-3">
         {preScreenMetrics.map((metric) => (
           <CodingMetric

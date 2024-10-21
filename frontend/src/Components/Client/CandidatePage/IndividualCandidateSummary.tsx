@@ -602,6 +602,7 @@ const IndividualCandidateSummary: React.FC<IndividualCandidateSummaryProps> = ({
                     jobId={selectedJobId}
                     candidateId={selectedCandidateId}
                     interviewType={INTERVIEW_TYPES.PRE_SCREENING}
+                    isCandidateSideView={isCandidateSideView}
                   />
                 )}
               {activeTab === CandidateApplicationTabs.OVERALL && (
