@@ -36,9 +36,11 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
 
   const dispatch = useDispatch();
   const { getJobId, getCandidateId, getInterviewCode } = useNavigation();
+
   const interviewCode =
     useSelector((state: IRootState) => state.session.currentInterviewCode) ||
     getInterviewCode();
+
   const candidateId =
     getCandidateId() ||
     useSelector((state: IRootState) => state.user.candidateId);
@@ -173,13 +175,9 @@ const QuestionScreen = ({ setPage }: QuestionScreenProps) => {
     (questions[currentQuestion].followUpQuestions ?? []).length > 0;
 
   const onClickNextQuestion = (index: number) => {
-    const unansweredQuestions = questions.filter(
-      (question) => question.question && question.isAnswered === false
-    );
-    console.log("unansweredQuestions.length", unansweredQuestions.length);
-    if (index >= 0 && index < unansweredQuestions.length) {
+    if (index >= 0 && index < questions.length) {
       dispatch(setCurrentQuestion(index));
-    } else if (questions.length > 0 && index === unansweredQuestions.length) {
+    } else if (questions.length > 0 && index === questions.length) {
       dispatch(setCurrentQuestion(0));
     }
   };
