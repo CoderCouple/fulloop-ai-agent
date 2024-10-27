@@ -125,3 +125,10 @@ export enum QueryParam {
   INTERVIEW_CODE = "interviewCode",
   DEAFAULT_ACTIVE_TAB = CandidateApplicationTabs.OVERALL,
 }
+
+export enum UserRole {
+  INVESTOR = "Investor",
+  FOUNDER = "Founder",
+  STUDENT = "Student",
+  EMPLOYEE = "Employee",
+}
