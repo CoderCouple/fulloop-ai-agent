@@ -26,6 +26,7 @@ import CandidateSummaryCard from "../Common/Components/CandidateSummaryCard";
 import SectionForNoData from "../../Common/SectionForNoData/SectionForNoData";
 import clsx from "clsx";
 import useCandidateSummaries from "../Common/Components/Hooks/UseCandidateSummaries";
+import SearchBar from "@src/Components/Client/RedesignedDashboard/Common/Components/SearchBar/SearchBar";
 
 interface CandidateApplicationListProps {
   selectedIcon?: number;
@@ -36,6 +37,8 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   setSelectedIcon,
 }) => {
   const [filterOpen, setFilterOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
 
   const filterConditions = useSelector(
     (state: B2BRootState) => state.candidateSummary.filterConditions
@@ -52,30 +55,17 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
     )
   );
 
+  const filteredCandidates = candidateSummaries.filter((candidateSummary) => {
+    const candidateName = `${candidateSummary.candidateDetails.name}`;
+    return candidateName.toLowerCase().includes(searchTerm.toLowerCase());
+  });
+
   const { getLocalStorageAndDispatch } = useLocalStorageHook();
 
   useEffect(() => {
     setSelectedIcon(IconEnum.ICON2);
     refreshScores();
   }, [job_id]);
-
-  const updateScores = async () => {
-    try {
-      if (job_id) {
-        await fetchJobApplicationSummaries();
-      }
-    } catch (error) {
-      console.error("Error generating scores:", error);
-    }
-  };
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      updateScores();
-    }, 20000);
-
-    return () => clearInterval(intervalId);
-  }, [updateScores]);
 
   let selectedClientId = useSelector(
     (state: B2BRootState) => state.client.client_id
@@ -118,7 +108,7 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   };
   const activeTab = getQueryParameter("activeTab") || initialTab;
   const { fetchJobApplicationSummaries, buildRequestData } =
-    useCandidateSummaries(activeTab, job_id, filterConditions, setLoading);
+    useCandidateSummaries(activeTab, job_id, filterConditions);
 
   const tabs = [
     {
@@ -158,9 +148,12 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
   const refreshScores = async () => {
     try {
       if (job_id) {
+        setLoading(true);
         await fetchJobApplicationSummaries();
+        setLoading(false);
       }
     } catch (error) {
+      setLoading(false);
       console.error("Error generating scores:", error);
     }
   };
@@ -215,123 +208,106 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
 
   const shouldDisplay = shouldShowContent(activeTab || initialTab);
 
+  if (loading) {
+    return (
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
+        <Spinner height={28} width={28} />
+      </div>
+    );
+  }
+
   return (
     <>
-      {loading ? (
-        <div className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center">
-          <Spinner height={28} width={28} />
-        </div>
-      ) : (
-        <div ref={topRef}>
-          <div className="bg-white-50 rounded-md p-4 m-2">
-            <JobTitleSection job={job} isGodModeOn={isGodModeOn} />
-            <div className="flex justify-between sticky top-[49.5px] z-20 bg-white-50 pl-2.5 ml-0.5">
-              <div className="flex space-x-8 mb-4">
-                {filteredTabs.map((tab) => (
-                  <div
-                    key={tab.value}
-                    className={clsx(
-                      "relative cursor-pointer transition-colors duration-300",
-                      activeTab === tab.value
-                        ? "text-primary-700 border-b-2 pb-2 border-primary-700"
-                        : "hover:text-primary-700"
-                    )}
-                    onClick={() => {
-                      dispatch(
-                        setTab({ tab: tab.value as CandidateApplicationTabs })
-                      );
-                      setActiveTab(tab.value);
-                    }}>
-                    {tab.label}
-                  </div>
-                ))}
-              </div>
-              {
-                <div className="py-3 pl-2.5">
-                  <Button
-                    StartIcon={FunnelIcon}
-                    onClick={() => setFilterOpen(true)}
-                  />
+      <div ref={topRef}>
+        <div className="bg-white-50 rounded-md p-4 m-2">
+          <JobTitleSection job={job} isGodModeOn={isGodModeOn} />
+          <div className="flex justify-between sticky top-[49.5px] z-20 bg-white-50 pl-2.5 ml-0.5">
+            <div className="flex space-x-8 mb-4">
+              {filteredTabs.map((tab) => (
+                <div
+                  key={tab.value}
+                  className={clsx(
+                    "relative cursor-pointer transition-colors duration-300 mt-3",
+                    activeTab === tab.value
+                      ? "text-primary-700 border-b-2 pb-2 border-primary-700"
+                      : "hover:text-primary-700"
+                  )}
+                  onClick={() => {
+                    dispatch(
+                      setTab({ tab: tab.value as CandidateApplicationTabs })
+                    );
+                    setActiveTab(tab.value);
+                  }}>
+                  {tab.label}
                 </div>
-              }
+              ))}
             </div>
-            {canViewOverall &&
-              activeTab === CandidateApplicationTabs.OVERALL && (
-                <div>
-                  {shouldDisplay ? (
-                    candidateSummaries.map((candidateSummary) => (
-                      <CandidateSummaryCard
-                        key={candidateSummary.candidateDetails.candidateId}
-                        activeTab={activeTab}
-                        jobId={job_id}
-                        TotalScore={
-                          candidateSummary.evaluationScores.overallScore
-                            ? candidateSummary.evaluationScores.overallScore
-                            : null
-                        }
-                        candidateSummary={candidateSummary}
-                      />
-                    ))
-                  ) : (
-                    <SectionForNoData tab={CandidateApplicationTabs.OVERALL} />
-                  )}
-                </div>
+            <div className="w-2/4 ml-auto mr-2 mt-3">
+              <SearchBar
+                candidates={candidateSummaries}
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                selectedCandidate={selectedCandidate}
+                setSelectedCandidate={setSelectedCandidate}
+              />
+            </div>
+            <div className="py-3 pl-2.5">
+              <Button
+                StartIcon={FunnelIcon}
+                onClick={() => setFilterOpen(true)}
+              />
+            </div>
+          </div>
+          {canViewOverall && activeTab === CandidateApplicationTabs.OVERALL && (
+            <div>
+              {shouldDisplay ? (
+                filteredCandidates.map((candidateSummary) => (
+                  <CandidateSummaryCard
+                    key={candidateSummary.candidateDetails.candidateId}
+                    activeTab={activeTab}
+                    jobId={job_id}
+                    TotalScore={
+                      candidateSummary.evaluationScores.overallScore
+                        ? candidateSummary.evaluationScores.overallScore
+                        : null
+                    }
+                    candidateSummary={candidateSummary}
+                  />
+                ))
+              ) : (
+                <SectionForNoData tab={CandidateApplicationTabs.OVERALL} />
               )}
+            </div>
+          )}
 
-            {canViewResume && activeTab === CandidateApplicationTabs.RESUME && (
-              <div>
-                {shouldDisplay ? (
-                  candidateSummaries.map((candidateSummary) => (
-                    <CandidateSummaryCard
-                      key={candidateSummary.candidateDetails.candidateId}
-                      activeTab={activeTab}
-                      jobId={job_id}
-                      TotalScore={
-                        candidateSummary.evaluationScores.resumeScores?.overall
-                          ? candidateSummary.evaluationScores.resumeScores
-                              ?.overall
-                          : null
-                      }
-                      candidateSummary={candidateSummary}
-                    />
-                  ))
-                ) : (
-                  <SectionForNoData tab={CandidateApplicationTabs.RESUME} />
-                )}
-              </div>
-            )}
-
-            {canViewPrescreen &&
-              activeTab === CandidateApplicationTabs.PRESCREENING && (
-                <div>
-                  {shouldDisplay ? (
-                    candidateSummaries.map((candidateSummary) => (
-                      <CandidateSummaryCard
-                        key={candidateSummary.candidateDetails.candidateId}
-                        activeTab={activeTab}
-                        jobId={job_id}
-                        TotalScore={
-                          candidateSummary.evaluationScores.preScreeningScores
+          {canViewResume && activeTab === CandidateApplicationTabs.RESUME && (
+            <div>
+              {shouldDisplay ? (
+                filteredCandidates.map((candidateSummary) => (
+                  <CandidateSummaryCard
+                    key={candidateSummary.candidateDetails.candidateId}
+                    activeTab={activeTab}
+                    jobId={job_id}
+                    TotalScore={
+                      candidateSummary.evaluationScores.resumeScores?.overall
+                        ? candidateSummary.evaluationScores.resumeScores
                             ?.overall
-                            ? candidateSummary.evaluationScores
-                                .preScreeningScores?.overall
-                            : null
-                        }
-                        candidateSummary={candidateSummary}
-                      />
-                    ))
-                  ) : (
-                    <SectionForNoData
-                      tab={CandidateApplicationTabs.PRESCREENING}
-                    />
-                  )}
-                </div>
+                        : null
+                    }
+                    candidateSummary={candidateSummary}
+                  />
+                ))
+              ) : (
+                <SectionForNoData tab={CandidateApplicationTabs.RESUME} />
               )}
+            </div>
+          )}
 
-            {canViewCoding && activeTab === CandidateApplicationTabs.CODING && (
+          {canViewPrescreen &&
+            activeTab === CandidateApplicationTabs.PRESCREENING && (
               <div>
                 {shouldDisplay ? (
-                  candidateSummaries.map((candidateSummary) => (
+                  filteredCandidates.map((candidateSummary) => (
                     <CandidateSummaryCard
                       key={candidateSummary.candidateDetails.candidateId}
                       activeTab={activeTab}
@@ -347,66 +323,89 @@ const CandidateApplicationList: React.FC<CandidateApplicationListProps> = ({
                     />
                   ))
                 ) : (
-                  <SectionForNoData tab={CandidateApplicationTabs.CODING} />
-                )}
-              </div>
-            )}
-
-            {activeTab === CandidateApplicationTabs.SHORTLISTED && (
-              <div>
-                {shouldDisplay ? (
-                  candidateSummaries.map((candidateSummary) => (
-                    <CandidateSummaryCard
-                      key={candidateSummary.candidateDetails.candidateId}
-                      activeTab={activeTab}
-                      jobId={job_id}
-                      TotalScore={
-                        candidateSummary.evaluationScores.overallScore
-                          ? candidateSummary.evaluationScores.overallScore
-                          : null
-                      }
-                      candidateSummary={candidateSummary}
-                    />
-                  ))
-                ) : (
                   <SectionForNoData
-                    tab={CandidateApplicationTabs.SHORTLISTED}
+                    tab={CandidateApplicationTabs.PRESCREENING}
                   />
                 )}
               </div>
             )}
 
-            {activeTab === CandidateApplicationTabs.REJECTED && (
-              <div>
-                {shouldDisplay ? (
-                  candidateSummaries.map((candidateSummary) => (
-                    <CandidateSummaryCard
-                      key={candidateSummary.candidateDetails.candidateId}
-                      activeTab={activeTab}
-                      jobId={job_id}
-                      TotalScore={
-                        candidateSummary.evaluationScores.overallScore
-                          ? candidateSummary.evaluationScores.overallScore
-                          : null
-                      }
-                      candidateSummary={candidateSummary}
-                    />
-                  ))
-                ) : (
-                  <SectionForNoData tab={CandidateApplicationTabs.REJECTED} />
-                )}
-              </div>
-            )}
+          {canViewCoding && activeTab === CandidateApplicationTabs.CODING && (
+            <div>
+              {shouldDisplay ? (
+                filteredCandidates.map((candidateSummary) => (
+                  <CandidateSummaryCard
+                    key={candidateSummary.candidateDetails.candidateId}
+                    activeTab={activeTab}
+                    jobId={job_id}
+                    TotalScore={
+                      candidateSummary.evaluationScores.preScreeningScores
+                        ?.overall
+                        ? candidateSummary.evaluationScores.preScreeningScores
+                            ?.overall
+                        : null
+                    }
+                    candidateSummary={candidateSummary}
+                  />
+                ))
+              ) : (
+                <SectionForNoData tab={CandidateApplicationTabs.CODING} />
+              )}
+            </div>
+          )}
 
-            <FilterModal
-              open={filterOpen}
-              onClose={() => setFilterOpen(false)}
-              onApply={handleApplyFilter}
-              tab={activeTab as CandidateApplicationTabs}
-            />
-          </div>
+          {activeTab === CandidateApplicationTabs.SHORTLISTED && (
+            <div>
+              {shouldDisplay ? (
+                filteredCandidates.map((candidateSummary) => (
+                  <CandidateSummaryCard
+                    key={candidateSummary.candidateDetails.candidateId}
+                    activeTab={activeTab}
+                    jobId={job_id}
+                    TotalScore={
+                      candidateSummary.evaluationScores.overallScore
+                        ? candidateSummary.evaluationScores.overallScore
+                        : null
+                    }
+                    candidateSummary={candidateSummary}
+                  />
+                ))
+              ) : (
+                <SectionForNoData tab={CandidateApplicationTabs.SHORTLISTED} />
+              )}
+            </div>
+          )}
+
+          {activeTab === CandidateApplicationTabs.REJECTED && (
+            <div>
+              {shouldDisplay ? (
+                filteredCandidates.map((candidateSummary) => (
+                  <CandidateSummaryCard
+                    key={candidateSummary.candidateDetails.candidateId}
+                    activeTab={activeTab}
+                    jobId={job_id}
+                    TotalScore={
+                      candidateSummary.evaluationScores.overallScore
+                        ? candidateSummary.evaluationScores.overallScore
+                        : null
+                    }
+                    candidateSummary={candidateSummary}
+                  />
+                ))
+              ) : (
+                <SectionForNoData tab={CandidateApplicationTabs.REJECTED} />
+              )}
+            </div>
+          )}
+
+          <FilterModal
+            open={filterOpen}
+            onClose={() => setFilterOpen(false)}
+            onApply={handleApplyFilter}
+            tab={activeTab as CandidateApplicationTabs}
+          />
         </div>
-      )}
+      </div>
     </>
   );
 };
