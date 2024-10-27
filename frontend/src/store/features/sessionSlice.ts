@@ -310,7 +310,6 @@ export const sessionSlice = createSlice({
     },
     updateProblemSolvingTime: (state) => {
       state.timings.activityTimes.problemSolvingTime = state.timings.globalTime;
-      
     },
   },
 });
