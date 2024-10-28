@@ -4,7 +4,7 @@ import {
   ChevronUpIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
-import ExpandedCandidateSummary from "./ExpandedCandidateSummary";
+import ExpandedCandidateSummary from "@src/Components/Client/RedesignedDashboard/Common/Components/ExpandedCandidateSummary";
 import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
 import {
   getCandidateStatus,
@@ -20,15 +20,18 @@ import {
 import CompanyBadgesList from "./CompanyBadgesList";
 import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
 import { CandidateApplicationTabs } from "@src/Components/Client/Common/Enums";
-import ChangeCandidateStatusEllipsisButton from "./ChangeCandidateStatusEllipsisButton";
+import ChangeCandidateStatusEllipsisButton from "@src/Components/Client/RedesignedDashboard/Common/Components/ChangeCandidateStatusEllipsisButton";
 import { tailwindColorToHex } from "@src/Shared/Utils";
 import useNavigation from "@src/Components/Client/Common/Navigation/Navigation";
+import clsx from "clsx";
+import SkillsList from "@src/Components/Client/Common/SkillsCard/SkillsList";
 
 interface CandidateSummaryCardProps {
   candidateSummary: CandidateSummary;
   TotalScore: number | null;
   activeTab: string;
   jobId?: string;
+  isCandidateSearchView?: boolean;
 }
 
 const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
@@ -36,6 +39,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   TotalScore,
   activeTab,
   jobId,
+  isCandidateSearchView,
 }) => {
   const [expandedCards, setExpandedCards] = useState<{
     [key: string]: boolean;
@@ -163,7 +167,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
 
   const navigateToIndividualCadidateSummary = (candidateId: string) => {
     if (jobId) {
-      navigateToIndividualCandidateSummaryPage(candidateId, jobId, activeTab)
+      navigateToIndividualCandidateSummaryPage(candidateId, jobId, activeTab);
     }
   };
 
@@ -214,23 +218,34 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
   }
 
   return (
-    <div className="bg-white shadow-lg rounded-lg p-4 space-y-4 w-full border mb-4">
+    <div
+      className={clsx(
+        !isCandidateSearchView
+          ? "bg-white shadow-lg rounded-lg p-4 space-y-4 w-full border mb-4"
+          : "bg-white shadow-lg p-4 space-y-4 w-full border mb-4 border-primary-800 rounded-2xl"
+      )}>
       <div className="flex justify-between items-center">
         <div className="flex">
-          <input
-            type="checkbox"
-            className="w-3 h-3 border-2 border-gray-400 rounded-md cursor-pointer mt-3 mr-4"
-          />
+          {!isCandidateSearchView && (
+            <input
+              type="checkbox"
+              className="w-3 h-3 border-2 border-gray-400 rounded-md cursor-pointer mt-3 mr-4"
+            />
+          )}
           <div className="flex flex-col ml-4 gap-4">
             <div className="flex gap-6 items-center">
               <div
-                onClick={() =>
-                  navigateToIndividualCadidateSummary(
-                    candidateSummary.candidateDetails.candidateId
-                  )
-                }
-                className="text-xl font-semibold cursor-pointer"
-              >
+                onClick={() => {
+                  !isCandidateSearchView &&
+                    navigateToIndividualCadidateSummary(
+                      candidateSummary.candidateDetails.candidateId
+                    );
+                }}
+                className={clsx(
+                  !isCandidateSearchView
+                    ? "text-xl font-semibold cursor-pointer"
+                    : "text-xl font-semibold cursor-default"
+                )}>
                 {candidateSummary.candidateDetails.name}
               </div>
               <div className="flex gap-4">
@@ -252,7 +267,12 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                   candidateSummary.candidateDetails.resumeDetails
                     ?.yearsOfWorkExperience !== undefined && (
                     <div className="flex gap-1 items-center">
-                      <span className="text-gray-500">Total Exp: </span>
+                      {!isCandidateSearchView && (
+                        <span className="text-gray-500">Total Exp: </span>
+                      )}
+                      {isCandidateSearchView && (
+                        <span className="text-gray-500">Exp: </span>
+                      )}
                       <span className="text-black-900 font-bold">
                         {
                           candidateSummary.candidateDetails.resumeDetails
@@ -264,69 +284,80 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                   )}
               </div>
             </div>
-            <div className="mt-2">
-              {activeTab &&
-                (activeTab == CandidateApplicationTabs.OVERALL ||
-                  activeTab == CandidateApplicationTabs.SHORTLISTED ||
-                  activeTab == CandidateApplicationTabs.REJECTED) && (
-                  <ScoreListCard scores={OverallScoresList}></ScoreListCard>
+            {!isCandidateSearchView && (
+              <div className="mt-2">
+                {activeTab &&
+                  (activeTab == CandidateApplicationTabs.OVERALL ||
+                    activeTab == CandidateApplicationTabs.SHORTLISTED ||
+                    activeTab == CandidateApplicationTabs.REJECTED) && (
+                    <ScoreListCard scores={OverallScoresList}></ScoreListCard>
+                  )}
+                {activeTab && activeTab == CandidateApplicationTabs.RESUME && (
+                  <ScoreListCard scores={ResumeTabScoresList}></ScoreListCard>
                 )}
-              {activeTab && activeTab == CandidateApplicationTabs.RESUME && (
-                <ScoreListCard scores={ResumeTabScoresList}></ScoreListCard>
-              )}
-              {activeTab &&
-                activeTab == CandidateApplicationTabs.PRESCREENING && (
-                  <ScoreListCard
-                    scores={PreScreenTabScoresList}
-                  ></ScoreListCard>
+                {activeTab &&
+                  activeTab == CandidateApplicationTabs.PRESCREENING && (
+                    <ScoreListCard
+                      scores={PreScreenTabScoresList}></ScoreListCard>
+                  )}
+                {activeTab && activeTab == CandidateApplicationTabs.CODING && (
+                  <ScoreListCard scores={CodingTabScoresList}></ScoreListCard>
                 )}
-              {activeTab && activeTab == CandidateApplicationTabs.CODING && (
-                <ScoreListCard scores={CodingTabScoresList}></ScoreListCard>
-              )}
-            </div>
+              </div>
+            )}
+            {isCandidateSearchView && (
+              <SkillsList
+                skills={
+                  candidateSummary.candidateDetails.resumeDetails.topSkills
+                }
+              />
+            )}
           </div>
         </div>
 
         <div className="relative">
           {/* Top right icons */}
-          <div className="absolute top-0 right-0 flex flex-col items-end gap-4">
-            <div>
-              <ChangeCandidateStatusEllipsisButton
-                jobId={jobId}
-                candidateId={candidateSummary.candidateDetails.candidateId}
-                currentStatus={getCandidateStatus(
-                  candidateSummary.candidateDetails.status
-                )}
-              />
-            </div>
-            <div
-              onClick={() =>
-                navigateToIndividualCadidateSummary(
+          {!isCandidateSearchView && (
+            <div className="absolute top-0 right-0 flex flex-col items-end gap-4">
+              <div>
+                <ChangeCandidateStatusEllipsisButton
+                  jobId={jobId}
+                  candidateId={candidateSummary.candidateDetails.candidateId}
+                  currentStatus={getCandidateStatus(
+                    candidateSummary.candidateDetails.status
+                  )}
+                />
+              </div>
+              <div
+                onClick={() =>
+                  navigateToIndividualCadidateSummary(
+                    candidateSummary.candidateDetails.candidateId
+                  )
+                }>
+                <EyeIcon className="w-5 h-5 text-gray-500 cursor-pointer" />
+              </div>
+              <div
+                onClick={() =>
+                  toggleExpand(candidateSummary.candidateDetails.candidateId)
+                }>
+                {expandedCards[
                   candidateSummary.candidateDetails.candidateId
-                )
-              }
-            >
-              <EyeIcon className="w-5 h-5 text-gray-500 cursor-pointer" />
+                ] ? (
+                  <ChevronUpIcon className="-mr-0.5 w-6 h-6 text-gray-500 cursor-pointer" />
+                ) : (
+                  <ChevronDownIcon className="-mr-0.5 w-6 h-6 text-gray-500 cursor-pointer" />
+                )}
+              </div>
             </div>
-            <div
-              onClick={() =>
-                toggleExpand(candidateSummary.candidateDetails.candidateId)
-              }
-            >
-              {expandedCards[candidateSummary.candidateDetails.candidateId] ? (
-                <ChevronUpIcon className="-mr-0.5 w-6 h-6 text-gray-500 cursor-pointer" />
-              ) : (
-                <ChevronDownIcon className="-mr-0.5 w-6 h-6 text-gray-500 cursor-pointer" />
-              )}
-            </div>
-          </div>
+          )}
 
           <div className="flex items-center justify-between font-poppins font-semibold">
-            <div
-              className={`px-4 py-1 rounded-full -mt-20 text-xs font-bold ${statusStyles.bgColor} ${statusStyles.textColor}`}
-            >
-              {statusStyles.label}
-            </div>
+            {!isCandidateSearchView && (
+              <div
+                className={`px-4 py-1 rounded-full -mt-20 text-xs font-bold ${statusStyles.bgColor} ${statusStyles.textColor}`}>
+                {statusStyles.label}
+              </div>
+            )}
 
             <div className="flex items-center justify-center mr-10 min-h-[100px]">
               {TotalScore !== null ? (
@@ -349,8 +380,7 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                       textAlign: "center",
                       fontSize: "12px",
                       color: "#1D2939",
-                    }}
-                  >
+                    }}>
                     /{MAX_TOTAL_SCORE}
                   </div>
                 </div>
@@ -361,7 +391,8 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
           </div>
         </div>
       </div>
-      {expandedCards[candidateSummary.candidateDetails.candidateId] && (
+      {(expandedCards[candidateSummary.candidateDetails.candidateId] ||
+        isCandidateSearchView) && (
         <ExpandedCandidateSummary
           overallSummary={getCandidateOverallSummary()}
         />

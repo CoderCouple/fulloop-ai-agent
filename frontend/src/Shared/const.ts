@@ -15,6 +15,7 @@ export enum PATHS {
   PRESCREEN_INTERVIEW = "/prescreen-interview",
   PRIVACY_POLICY = "/privacy",
   TERMS_AND_CONDITIONS = "/tnc",
+  CANDIDATE_SEARCH = "/candidate-search",
 }
 
 export type StatusToProgress = {

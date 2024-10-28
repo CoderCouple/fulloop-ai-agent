@@ -29,23 +29,28 @@ const useNavigation = () => {
     navigate(`${PATHS.CANDIDATES_SUMMARY}?activeTab=${activeTab}&jobId=${jobId}`);
   };
 
-  const iconSelected = (iconId: number, setSelectedIcon: (iconId: number) => void) => {
+  const navigateToCandidateSearchPage = () => {
+    navigate(`${PATHS.CANDIDATE_SEARCH}`);
+  };
+
+  const iconSelected = (
+    iconId: number,
+    setSelectedIcon: (iconId: number) => void
+  ) => {
     const jobId = getJobId();
     const candidateId = getCandidateId();
     const activeTab = getActiveTab();
 
     if (iconId === IconEnum.ICON1) {
       navigateToJobPage(jobId);
-      setSelectedIcon(iconId);
-    }
-    if (iconId === IconEnum.ICON2) {
+    } else if (iconId === IconEnum.ICON2) {
       navigateToCandidatesSummaryPage(activeTab, jobId);
-      setSelectedIcon(iconId);
-    }
-    if (iconId === IconEnum.ICON3) {
+    } else if (iconId === IconEnum.ICON3) {
       navigateToIndividualCandidateSummaryPage(candidateId, jobId, activeTab);
-      setSelectedIcon(iconId);
+    } else if (iconId === IconEnum.ICON4) {
+      navigateToCandidateSearchPage();
     }
+    setSelectedIcon(iconId);
   };
 
   return {
