@@ -10,9 +10,14 @@ export const BACKEND_API_BASE_URL = isDevMode
 
 export const CONTENT_TYPE = "application/json";
 
-import { JobDetails } from "../Store/jobSlice";
-import { CodingTabDataType } from "../CandidatePage/IndividualCandidateSummary";
-import { FilterColumns } from "../Common/Enums";
+import { JobDetails } from "@src/Components/Client/Store/jobSlice";
+import { CodingTabDataType } from "@src/Components/Client/CandidatePage/IndividualCandidateSummary";
+import { FilterColumns } from "@src/Components/Client/Common/Enums";
+import {
+  CandidateSummary,
+  setCandidateSummaries,
+} from "@src/Components/Client/Store/candidateSummarySlice";
+import { AppDispatch } from "@src/store/store";
 
 interface CodingInterviewConvsersationResponse {
   result: CodingTabDataType;
@@ -646,3 +651,41 @@ export const postJobApplicationSummary = async (
   }
 };
 
+export interface CandidateSearchRequest {
+  query: string;
+  role?: string;
+  company?: string[];
+  skills?: string[];
+  university?: string[];
+  highestDegree?: string;
+  namespace?: string;
+  jobId?: string;
+  topK?: number;
+}
+
+export interface CandidateSearchResponse {
+  result: {
+    searchResults: CandidateSummary[];
+  };
+  statusCode: number;
+}
+
+export const postCandidateSearch = async (
+  dispatch: AppDispatch,
+  payload: CandidateSearchRequest
+) => {
+  try {
+    const response = await axios.post<CandidateSearchResponse>(
+      `${BACKEND_API_BASE_URL}/search`,
+      payload,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    dispatch(setCandidateSummaries(response.data.result.searchResults));
+  } catch (error) {
+    console.error(error);
+  }
+};

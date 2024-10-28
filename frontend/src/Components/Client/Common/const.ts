@@ -2,7 +2,7 @@ import {
   CodingScores,
   PreScreeningScores,
   ResumeScores,
-} from "../Store/candidateSummarySlice";
+} from "@src/Components/Client/Store/candidateSummarySlice";
 
 export const MAX_TOTAL_SCORE = 10;
 
@@ -23,3 +23,5 @@ export type ScoreType =
   | "codingOverall"
   | keyof PreScreeningScores
   | keyof CodingScores;
+
+export const MAX_SKILLS_DISPLAY_LIMIT = 3; 
