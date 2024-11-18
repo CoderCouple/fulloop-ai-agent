@@ -28,6 +28,7 @@ import useFirebase from "@src/firebase/hooks/UseFirebase";
 import { applyCode } from "@src/firebase/service/PromoService";
 import Button from "@src/Shared/Button/Button";
 import { getCandidateId } from "../common/API";
+import ChooseQuestion from "./ChooseQuestion";
 
 const Tabs = {
   [InterviewTypes.SCREENING_INTERVIEW]: "Pre-Screening",
@@ -266,6 +267,7 @@ const InterviewStart = () => {
                 )}
               </button>
             </div>
+            <ChooseQuestion/>
           </div>
         </div>
       )}
