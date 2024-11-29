@@ -11,6 +11,7 @@ import PreScreenInterviewerScreen from "./PreScreenInterview/Pages/PreScreenInte
 import CandidateApplicationForm from "../CandidateApplication/Pages/candidateApplicationForm";
 import CandidateApplicationList from "./RedesignedDashboard/Pages/CandidateApplicationList";
 import CandidateSearchPage from "@src/Components/Client/RedesignedDashboard/Pages/CandidateSearchPage";
+import CandidateProfile from "@src/Shared/Components/CandidateProfile/CandidateProfile";
 
 const ClientSignedInRoutes = () => {
   const [selectedIcon, setSelectedIcon] = useState(IconEnum.ICON1);
@@ -78,6 +79,7 @@ const ClientSignedInRoutes = () => {
                   />
                 }
               />
+              <Route path="/candidate-profile" element={<CandidateProfile />} />
             </Routes>
           </div>
         </div>
