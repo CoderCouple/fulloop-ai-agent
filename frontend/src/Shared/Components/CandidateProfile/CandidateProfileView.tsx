@@ -1,11 +1,26 @@
-import ProfileInfo from "./Components/ProfileInfo";
-import Stepper from "./Components/Stepper";
+import Education from "./Components/Education/Education";
+import StepperView from "./Components/StepperView";
+import ProfileInfo from "./Components/ProfileInfo/ProfileInfo";
+import WorkExperience from "./Components/WorkExperience/WorkExperience";
+import { CandidateSummary } from "@src/store/features/candidateSummarySlice";
 
-const CandidateProfileView = () => {
+interface CandidateProfileViewProps {
+  candidateSummary?: CandidateSummary;
+}
+
+const CandidateProfileView = ({
+  candidateSummary,
+}: CandidateProfileViewProps) => {
+  if (!candidateSummary) {
+    return <></>;
+  }
+
   return (
     <>
-      <ProfileInfo />
-      <Stepper />
+      <ProfileInfo candidateSummary={candidateSummary} />
+      <StepperView />
+      <WorkExperience candidateSummary={candidateSummary} />
+      <Education candidateSummary={candidateSummary} />
     </>
   );
 };

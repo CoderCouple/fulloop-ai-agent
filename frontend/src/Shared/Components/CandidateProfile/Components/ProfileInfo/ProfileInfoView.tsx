@@ -1,6 +1,22 @@
 import { EnvelopeIcon, PhoneIcon } from "@heroicons/react/24/outline";
 
-const ProfileInfo = () => {
+interface ProfileInfoViewProps {
+  name: string;
+  workExperience: string[];
+  skills: string[];
+  email: string;
+  phone: string;
+  workExperienceYears: string;
+}
+
+const ProfileInfoView = ({
+  name,
+  workExperience,
+  skills,
+  email,
+  phone,
+  workExperienceYears,
+}: ProfileInfoViewProps) => {
   return (
     <div className="mx-3 mt-3 bg-white-50 rounded-lg shadow-md overflow-hidden">
       <div className="flex justify-between">
@@ -22,11 +38,11 @@ const ProfileInfo = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h2 className="text-xl font-bold text-gray-800">
-                Candidate Name
-              </h2>
+              <h2 className="text-xl font-bold text-gray-800">{name}</h2>
               <p className="text-gray-600 text-sm">Software Engineer</p>
-              <p className="text-sm mt-4">12+ years of experience</p>
+              <p className="text-sm mt-4">
+                {workExperienceYears}+ years of experience
+              </p>
             </div>
           </div>
           <div className="ml-16">
@@ -36,8 +52,8 @@ const ProfileInfo = () => {
                   Previous Experience
                 </p>
                 <div className="flex gap-1">
-                  {["Loom", "Zapier"].map((company) => (
-                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-900">
+                  {workExperience.map((company) => (
+                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-xl text-xs font-medium bg-primary-100 text-primary-900">
                       {company}
                     </div>
                   ))}
@@ -46,8 +62,8 @@ const ProfileInfo = () => {
               <div>
                 <p className="text-sm font-medium text-gray-500">Expertise</p>
                 <div className="flex gap-1">
-                  {["MongoDB", "Node.js", "Python"].map((company) => (
-                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-900">
+                  {skills.map((company) => (
+                    <div className="inline-flex items-center px-2.5 py-0.5 rounded-xl text-xs font-medium bg-primary-100 text-primary-900">
                       {company}
                     </div>
                   ))}
@@ -60,11 +76,11 @@ const ProfileInfo = () => {
           <div className="flex flex-col gap-2">
             <div className="flex items-center  gap-2">
               <EnvelopeIcon className="w-5 h-5 text-gray-500" />
-              <p className="text-gray-800">candidate@example.com</p>
+              <p className="text-gray-800">{email}</p>
             </div>
             <div className="flex items-center  gap-2">
               <PhoneIcon className="w-5 h-5 text-gray-500" />
-              <p className="text-gray-800">+1 234 567 8900</p>
+              <p className="text-gray-800">+1 {phone}</p>
             </div>
           </div>
         </div>
@@ -73,4 +89,4 @@ const ProfileInfo = () => {
   );
 };
 
-export default ProfileInfo;
+export default ProfileInfoView;
