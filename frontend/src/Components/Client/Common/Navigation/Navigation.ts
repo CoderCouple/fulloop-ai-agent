@@ -1,14 +1,16 @@
-import { useNavigate } from 'react-router-dom';
-import { CandidateApplicationTabs, QueryParam } from '../Enums';
-import { PATHS } from '@src/Shared/const';
-import { getQueryParameter } from '@src/Shared/Utils';
-import { IconEnum } from '../../Dashboard/const';
+import { useNavigate } from "react-router-dom";
+import { CandidateApplicationTabs, QueryParam } from "../Enums";
+import { PATHS } from "@src/Shared/const";
+import { getQueryParameter } from "@src/Shared/Utils";
+import { IconEnum } from "../../Dashboard/const";
+import { CandidateSummary } from "@src/store/features/candidateSummarySlice";
 
 const useNavigation = () => {
   const navigate = useNavigate();
   const getJobId = () => getQueryParameter(QueryParam.JOB_ID) || "";
   const getCandidateId = () => getQueryParameter(QueryParam.CANDIDATE_ID) || "";
-  const getActiveTab = () => getQueryParameter(QueryParam.ACTIVE_TAB) || QueryParam.DEAFAULT_ACTIVE_TAB;
+  const getActiveTab = () =>
+    getQueryParameter(QueryParam.ACTIVE_TAB) || QueryParam.DEAFAULT_ACTIVE_TAB;
 
   const navigateToJobPage = (jobId: string) => {
     navigate(`/?jobId=${jobId}`);
@@ -25,12 +27,27 @@ const useNavigation = () => {
     );
   };
 
-  const navigateToCandidatesSummaryPage = (activeTab: string, jobId: string) => {
-    navigate(`${PATHS.CANDIDATES_SUMMARY}?activeTab=${activeTab}&jobId=${jobId}`);
+  const navigateToCandidatesSummaryPage = (
+    activeTab: string,
+    jobId: string
+  ) => {
+    navigate(
+      `${PATHS.CANDIDATES_SUMMARY}?activeTab=${activeTab}&jobId=${jobId}`
+    );
   };
 
   const navigateToCandidateSearchPage = () => {
     navigate(`${PATHS.CANDIDATE_SEARCH}`);
+  };
+
+  const navigateToCandidateProfilePage = (
+    candidateSummary: CandidateSummary
+  ) => {
+    navigate(`${PATHS.CANDIDATE_PROFILE}`, {
+      state: {
+        candidateSummary,
+      },
+    });
   };
 
   const iconSelected = (
@@ -60,7 +77,8 @@ const useNavigation = () => {
     iconSelected,
     getJobId,
     getCandidateId,
-    getActiveTab
+    getActiveTab,
+    navigateToCandidateProfilePage,
   };
 };
 

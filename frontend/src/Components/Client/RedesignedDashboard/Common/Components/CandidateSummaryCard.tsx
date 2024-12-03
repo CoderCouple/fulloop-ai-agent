@@ -163,7 +163,10 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
     getCandidateStatus(candidateSummary.candidateDetails.status)
   );
 
-  const { navigateToIndividualCandidateSummaryPage } = useNavigation();
+  const {
+    navigateToIndividualCandidateSummaryPage,
+    navigateToCandidateProfilePage,
+  } = useNavigation();
 
   const navigateToIndividualCadidateSummary = (candidateId: string) => {
     if (jobId) {
@@ -223,7 +226,8 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
         !isCandidateSearchView
           ? "bg-white shadow-lg rounded-lg p-4 space-y-4 w-full border mb-4"
           : "bg-white shadow-lg p-4 space-y-4 w-full border mb-4 border-primary-800 rounded-2xl"
-      )}>
+      )}
+    >
       <div className="flex justify-between items-center">
         <div className="flex">
           {!isCandidateSearchView && (
@@ -236,16 +240,18 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
             <div className="flex gap-6 items-center">
               <div
                 onClick={() => {
-                  !isCandidateSearchView &&
-                    navigateToIndividualCadidateSummary(
-                      candidateSummary.candidateDetails.candidateId
-                    );
+                  isCandidateSearchView
+                    ? navigateToCandidateProfilePage(candidateSummary)
+                    : navigateToIndividualCadidateSummary(
+                        candidateSummary.candidateDetails.candidateId
+                      );
                 }}
                 className={clsx(
-                  !isCandidateSearchView
+                  isCandidateSearchView
                     ? "text-xl font-semibold cursor-pointer"
                     : "text-xl font-semibold cursor-default"
-                )}>
+                )}
+              >
                 {candidateSummary.candidateDetails.name}
               </div>
               <div className="flex gap-4">
@@ -298,7 +304,8 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                 {activeTab &&
                   activeTab == CandidateApplicationTabs.PRESCREENING && (
                     <ScoreListCard
-                      scores={PreScreenTabScoresList}></ScoreListCard>
+                      scores={PreScreenTabScoresList}
+                    ></ScoreListCard>
                   )}
                 {activeTab && activeTab == CandidateApplicationTabs.CODING && (
                   <ScoreListCard scores={CodingTabScoresList}></ScoreListCard>
@@ -333,13 +340,15 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                   navigateToIndividualCadidateSummary(
                     candidateSummary.candidateDetails.candidateId
                   )
-                }>
+                }
+              >
                 <EyeIcon className="w-5 h-5 text-gray-500 cursor-pointer" />
               </div>
               <div
                 onClick={() =>
                   toggleExpand(candidateSummary.candidateDetails.candidateId)
-                }>
+                }
+              >
                 {expandedCards[
                   candidateSummary.candidateDetails.candidateId
                 ] ? (
@@ -354,7 +363,8 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
           <div className="flex items-center justify-between font-poppins font-semibold">
             {!isCandidateSearchView && (
               <div
-                className={`px-4 py-1 rounded-full -mt-20 text-xs font-bold ${statusStyles.bgColor} ${statusStyles.textColor}`}>
+                className={`px-4 py-1 rounded-full -mt-20 text-xs font-bold ${statusStyles.bgColor} ${statusStyles.textColor}`}
+              >
                 {statusStyles.label}
               </div>
             )}
@@ -380,7 +390,8 @@ const CandidateSummaryCard: React.FC<CandidateSummaryCardProps> = ({
                       textAlign: "center",
                       fontSize: "12px",
                       color: "#1D2939",
-                    }}>
+                    }}
+                  >
                     /{MAX_TOTAL_SCORE}
                   </div>
                 </div>

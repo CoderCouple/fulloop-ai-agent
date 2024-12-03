@@ -4,7 +4,7 @@ const Stepper = () => {
   return (
     <div className="mx-3 mt-2 bg-white-50 rounded-lg shadow-md overflow-hidden">
       <div className="px-4 py-4 sm:px-6 lg:px-8">
-        <ol className="flex items-center justify-betwee mx-[4%]">
+        <ol className="flex items-center justify-betwee mx-[2%]">
           <li className="relative flex items-center">
             <div className="flex flex-col items-center">
               <div>
