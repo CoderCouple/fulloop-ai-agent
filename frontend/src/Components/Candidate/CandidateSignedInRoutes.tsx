@@ -8,7 +8,8 @@ import InterviewScreen from "./CodingInterview/InterviewScreen";
 import Feedback from "./CodingInterview/FeedbackScreen/Feedback";
 import Prescreen from "./Prescreen/Pages/Prescreen";
 import IndividualCandidateSummary from "../Client/CandidatePage/IndividualCandidateSummary";
-import HomePage from "@src/Components/Candidate/HomePage/Pages/HomePage";
+import CandidateProfile from "@src/Shared/Components/CandidateProfile/CandidateProfile";
+import CandidateHomePage from "@src/Components/Candidate/HomePage/Pages/CandidateHomePage";
 
 const CandidateSignedInRoutes = () => {
   const { signOut } = useAuth();
@@ -29,7 +30,7 @@ const CandidateSignedInRoutes = () => {
             path="/"
             element={
               <>
-                <HomePage />
+                <CandidateHomePage />
                 {/* <ErrorMessage open={true} /> */}
               </>
             }
@@ -57,6 +58,7 @@ const CandidateSignedInRoutes = () => {
             path="/candidate-page"
             element={<IndividualCandidateSummary />}
           />
+          <Route path="/candidate-profile" element={<CandidateProfile />} />
         </>
         )
       </Routes>

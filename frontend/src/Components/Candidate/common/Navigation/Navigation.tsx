@@ -25,6 +25,12 @@ const useNavigation = () => {
     );
   };
 
+  const navigateToCandidateProfile = (jobId?: string, candidateId?: string) => {
+    navigate(
+      `${PATHS.CANDIDATE_PROFILE}?${QueryParam.JOB_ID}=${jobId}&${QueryParam.CANDIDATE_ID}=${candidateId}`
+    );
+  };
+
   const navigateToCodingInterview = (
     jobId?: string,
     candidateId?: string,
@@ -53,6 +59,7 @@ const useNavigation = () => {
     getCandidateId,
     getActiveTab,
     getInterviewCode,
+    navigateToCandidateProfile,
   };
 };
 

@@ -65,12 +65,7 @@ const ResumeReviewTab: React.FC<ResumeReviewTabProps> = ({
         setIsApplicationSubmitted(true);
         await updateJobId(selectedDropDownJobId, candidateId);
         if (user?.id) {
-          fetchCadidateDetails(
-            dispatch,
-            navigateToHomePageTab,
-            user?.id,
-            CANDIDATE_HOME_SCREEN_TABS.RESUME_REVIEW
-          );
+          fetchCadidateDetails(dispatch, user?.id);
         }
         setLoading(false);
       }

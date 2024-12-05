@@ -15,8 +15,7 @@ import { fetchCadidateDetails } from "@src/Components/Candidate/common/API";
 import useNavigation from "@src/Components/Candidate/common/Navigation/Navigation";
 
 const HomePage = () => {
-  const { navigateToHomePageTab, getActiveTab, getCandidateId, getJobId } =
-    useNavigation();
+  const { getActiveTab, getCandidateId, getJobId } = useNavigation();
   const [currentTab, setCurrentTab] = useState(
     getActiveTab() || CANDIDATE_HOME_SCREEN_TABS.RESUME_REVIEW
   );
@@ -45,12 +44,7 @@ const HomePage = () => {
       setFirstEffectDone(true); // Update the state to indicate completion
     }, 100);
     if (user?.id) {
-      fetchCadidateDetails(
-        dispatch,
-        navigateToHomePageTab,
-        user?.id,
-        currentTab
-      );
+      fetchCadidateDetails(dispatch, user?.id);
     }
   }, [user?.id]);
 
