@@ -63,6 +63,7 @@ export enum CANDIDATE_HOME_SCREEN_TABS {
   SCREENING_INTERVIEW = "Prescreening",
   RESUME_REVIEW = "Resume",
   FEEDBACK = "Overall",
+  CANDIDATE_PROFILE = "CANDIDATE_PROFILE",
 }
 
 export enum ENV_MODES {
@@ -108,3 +109,4 @@ export const BACKEND_URL = isDevMode
   : "https://api.preptor.ai/v1";
 
 export const CLIENT_ID = "client_fulloop";
+export const DEFAULT_CLIENT_ID = "client_fulloop_default";

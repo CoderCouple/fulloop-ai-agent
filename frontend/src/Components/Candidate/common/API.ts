@@ -1,13 +1,16 @@
 import { getJobDetailsApi } from "@src/Components/Client/api/API";
 import { SUCCESS_CODE } from "@src/Components/Client/PreScreenInterview/Const";
-import { BACKEND_URL, CLIENT_ID, InterviewTypes } from "@src/Shared/const";
+import {
+  BACKEND_URL,
+  DEFAULT_CLIENT_ID,
+  InterviewTypes,
+} from "@src/Shared/const";
 import { setJobDetails } from "@src/store/features/jobSlice";
 import { setCandidateId, setJobId } from "@src/store/features/userSlice";
 import {
   setCodingInterviewCode,
   setCodingInterviewStatus,
   setIsFeedbackAvailable,
-  setIsResumeReviewed,
   setPreScreeningInterviewCode,
   setPreScreeningInterviewStatus,
   updateInterviewType,
@@ -100,12 +103,15 @@ export const getCandidateDetails = async (clerkUserId: string) => {
   }
 };
 
+interface CandidateDetailsResult {
+  jobId: string;
+  candidateId: string;
+}
+
 export const fetchCadidateDetails = async (
   dispatch: AppDispatch,
-  navigate: (activeTab?: string, jobId?: string, candidateId?: string) => void,
-  clerkUserId: string,
-  activeTab?: string
-) => {
+  clerkUserId: string
+): Promise<CandidateDetailsResult | undefined> => {
   try {
     if (clerkUserId) {
       const candidateDetailsResponse = await getCandidateDetails(clerkUserId);
@@ -123,22 +129,20 @@ export const fetchCadidateDetails = async (
           dispatch(updateInterviewType(interview.interviewType));
         }
       });
+      const jobDetailsResponse = await getJobDetailsApi(DEFAULT_CLIENT_ID);
+      dispatch(setJobDetails(jobDetailsResponse.jobs));
       if (candidateDetailsResponse.jobId) {
-        dispatch(setIsResumeReviewed(true));
-        navigate(
-          activeTab,
-          candidateDetailsResponse.jobId,
-          candidateDetailsResponse.candidateId
-        );
+        return {
+          jobId: candidateDetailsResponse.jobId,
+          candidateId: candidateDetailsResponse.candidateId,
+        };
       } else {
-        const jobDetailsResponse = await getJobDetailsApi(CLIENT_ID);
-        dispatch(setJobDetails(jobDetailsResponse.jobs));
-        if (jobDetailsResponse.jobs && jobDetailsResponse.jobs.length > 0)
-          navigate(
-            activeTab,
-            jobDetailsResponse.jobs[0].jobId,
-            candidateDetailsResponse.candidateId
-          );
+        if (jobDetailsResponse.jobs && jobDetailsResponse.jobs.length > 0) {
+          return {
+            jobId: jobDetailsResponse.jobs[0].jobId,
+            candidateId: candidateDetailsResponse.candidateId,
+          };
+        }
       }
     }
   } catch (error) {
@@ -208,13 +212,35 @@ export const verifyInterviewCode = async (
 export const postCandidateResume = async (
   jobId: string,
   candidateId: string,
-  resume?: File
+  resume?: File,
+  formData?: {
+    fullName: string;
+    email: string;
+    phoneNumber: string;
+    workPlaceType: string;
+    github?: string;
+    linkedin?: string;
+  }
 ): Promise<PostCandidateResumeResponse> => {
-  const postRequestData: PostCandidateResumeRequest = {
-    jobId: jobId,
-    candidateId: candidateId,
-    resumes: resume,
-  };
+  const postRequestData = new FormData();
+  postRequestData.append("jobId", jobId);
+  postRequestData.append("candidateId", candidateId);
+  if (resume) {
+    postRequestData.append("resumes", resume);
+  }
+  if (formData) {
+    postRequestData.append("fullName", formData.fullName);
+    postRequestData.append("email", formData.email);
+    postRequestData.append("phoneNumber", formData.phoneNumber);
+    postRequestData.append("workPlaceType", formData.workPlaceType);
+    if (formData.github) {
+      postRequestData.append("github", formData.github);
+    }
+    if (formData.linkedin) {
+      postRequestData.append("linkedin", formData.linkedin);
+    }
+  }
+
   const options = {
     method: "POST",
     url: `${BACKEND_URL}/candidate/resume`,
