@@ -1,24 +1,12 @@
 import { PencilIcon } from "@heroicons/react/24/outline";
 import EditModal from "../EditModal";
 import { useState } from "react";
-const EXPERIENCE_DATA = [
-  {
-    company: "Tech Company Inc.",
-    role: "Senior Software Engineer",
-    duration: "Jan 2020 - Present",
-    description:
-      "Led development of microservices architecture, improving system scalability by 200%. Mentored junior developers and implemented best practices for code quality.",
-  },
-  {
-    company: "Tech Company Inc.",
-    role: "Senior Software Engineer",
-    duration: "Jan 2020 - Present",
-    description:
-      "Led development of microservices architecture, improving system scalability by 200%. Mentored junior developers and implemented best practices for code quality.",
-  },
-];
+import { WorkExperience } from "@src/store/features/candidateSummarySlice";
+interface WorkExperienceViewProps {
+  workExperience: WorkExperience[];
+}
 
-const WorkExperienceView = () => {
+const WorkExperienceView = ({ workExperience }: WorkExperienceViewProps) => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   return (
@@ -42,23 +30,29 @@ const WorkExperienceView = () => {
             </div>
           </div>
           <div className="space-y-6">
-            {EXPERIENCE_DATA.map((experience) => (
+            {workExperience.map((experience) => (
               <div className="flex justify-between">
                 <div className="flex-grow">
-                  <div className="mb-1">
-                    <h3 className="text-lg font-medium text-gray-900">
-                      {experience.company}
-                    </h3>
-                    <p className="text-primary-600 text-sm">
-                      {experience.role}
-                    </p>
+                  <div className="mb-1 flex justify-between">
+                    <div>
+                      <h3 className="text-lg font-medium text-gray-900">
+                        {experience.company}
+                      </h3>
+                      <p className="text-primary-600 text-sm">
+                        {experience.jobTitle}
+                      </p>
+                    </div>
+                    <div className="text-sm whitespace-nowrap ml-4 font-medium">
+                      {experience.dates}
+                    </div>
                   </div>
-                  <p className="text-gray-700 mt-2 text-sm">
-                    {experience.description}
+                  <p className="text-gray-700 mt-2 text-sm ms-4">
+                    <ol className="list-disc">
+                      {experience.responsibilities.map((resp) => (
+                        <li>{resp}</li>
+                      ))}
+                    </ol>
                   </p>
-                </div>
-                <div className="text-sm whitespace-nowrap ml-4 font-medium">
-                  {experience.duration}
                 </div>
               </div>
             ))}

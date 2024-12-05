@@ -1,5 +1,5 @@
+import { CandidateSummary } from "@src/Components/Client/Store/candidateSummarySlice";
 import WorkExperienceView from "./WorkExperienceView";
-import { CandidateSummary } from "@src/store/features/candidateSummarySlice";
 
 interface WorkExperienceProps {
   candidateSummary: CandidateSummary;
@@ -8,7 +8,11 @@ interface WorkExperienceProps {
 const WorkExperience = ({ candidateSummary }: WorkExperienceProps) => {
   return (
     <>
-      <WorkExperienceView />
+      <WorkExperienceView
+        workExperience={
+          candidateSummary.candidateDetails.resumeDetails.workExperience
+        }
+      />
     </>
   );
 };
