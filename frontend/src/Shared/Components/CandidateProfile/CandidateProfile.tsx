@@ -7,10 +7,6 @@ const CandidateProfile = () => {
     state: { candidateSummary: CandidateSummary };
   };
   const candidateSummary = state.candidateSummary || {};
-  const workExperience =
-    candidateSummary.candidateDetails.resumeDetails.workExperience.map(
-      (experience) => experience.company
-    ) || [];
 
   return (
     <div>
