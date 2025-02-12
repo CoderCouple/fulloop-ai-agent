@@ -25,7 +25,7 @@ const HomePage = () => {
   const { registerNewUser } = useFirebase();
 
   const [firstEffectDone, setFirstEffectDone] = useState(false);
-  const candidateId = getCandidateId() || null;
+  const candidateId = 'candidate_91904585-6136-48bc-bd8d-3f99c3bf5f1c';
   const selectedJobId = getJobId() || null;
 
   useEffect(() => {
