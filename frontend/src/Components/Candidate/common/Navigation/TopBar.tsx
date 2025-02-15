@@ -8,7 +8,6 @@ import usePreptor from "../Preptor/Preptor2";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setTotalTime,
-  updateEndInterviewTime,
 } from "@src/store/features/sessionSlice";
 import EndInternInterview from "./EndInternInterview";
 import { useState } from "react";
@@ -39,7 +38,6 @@ const TopBar = () => {
     setStopTimer(true);
     exitInterview();
     dispatch(setTotalTime());
-    dispatch(updateEndInterviewTime());
     endSession();
     try {
       if (interviewCode) {

@@ -5,6 +5,7 @@ import {
   addMessage,
   setMode,
   updateCode,
+  updateCodingTime,
   updateDebuggingTime,
   updateProblemSolvingTime,
 } from "@src/store/features/sessionSlice";
@@ -101,11 +102,14 @@ const usePreptor = () => {
     //console.log(mode);
     dispatch(setMode(mode));
     if (mode == "coding") {
-      dispatch(updateProblemSolvingTime());
-    }
-    else if (mode == "evaluating") {
+      dispatch(updateProblemSolvingTime(sessionState.time));
+    } else if (mode == "debugging") {
       dispatch(
-        updateDebuggingTime()
+        updateCodingTime(sessionState.time - sessionState.problemSolvingTime)
+      );
+    } else if (mode == "evaluating") {
+      dispatch(
+        updateDebuggingTime(sessionState.time - sessionState.codingTime)
       );
     }
   };
