@@ -35,18 +35,11 @@ const CodingTab: React.FC<CodingTabProps> = ({ candidateId, jobId }) => {
 
   return (
     <div>
-      {InterviewStatus !== INTERVIEW_STATUS.INTERVIEW_ENDED && (
         <InterviewStartPage
           currentTab={currentTab}
           introVideoId={CODING_INTRO_VIDEO_ID}
           interviewCode={codingInterviewCode}
         />
-      )}
-      <div>
-        {InterviewStatus === INTERVIEW_STATUS.INTERVIEW_ENDED && (
-          <FeedbackPage />
-        )}
-      </div>
     </div>
   );
 };

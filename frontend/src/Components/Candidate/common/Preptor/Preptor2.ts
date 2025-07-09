@@ -16,9 +16,10 @@ import {
   updateOtherSolutions,
   updateYourSolution,
 } from "@src/store/features/solutionSlice";
-import { getProctorPrompt } from "./Assistant";
+//import { getProctorPrompt } from "./Assistant";
 import { getUTCNow } from "@src/Shared/Utils";
 import { QuestionBank } from "./QuestionBankTools";
+import { getPreptorSolutionPrompt } from "./Assistant";
 //import useFirebase from "@src/firebase/hooks/UseFirebase";
 
 const usePreptor = () => {
@@ -47,7 +48,7 @@ const usePreptor = () => {
     setIsWaiting(true);
     //console.log(`startInterview : ${session.interviewType} : ${interviewType}`)
     //console.log(`session.language.nam : ${session.language.name}`)
-    const message =`${getProctorPrompt(questionBank)} Now, Start the interview and provide the skeleton code in programming language ${session.language.name}`
+    const message = getPreptorSolutionPrompt(session.language.name);
        
     //"Start the interview and ask the two sum problem. Also provide the skeleton in programming language " +
     //console.log(message);
