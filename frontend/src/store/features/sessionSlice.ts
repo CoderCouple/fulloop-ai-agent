@@ -131,7 +131,7 @@ const initialState: SessionState = {
   conversations: [
     {
       value:
-        "Hello! I'm Pi. I specialize in technical interviews. With years of experience in software development and interviewing, I'm here today to conduct a mock interview session with you. Let's get started and tackle the challenge together! Let me know when you are ready.",
+      "Hi, I am ready. Tell me the question",
       type: "text",
       role: "assistant",
       time: getUTCNow(),

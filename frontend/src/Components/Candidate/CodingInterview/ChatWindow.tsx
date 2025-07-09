@@ -11,11 +11,10 @@ import { logEvents } from "@src/firebase/service/TelemetryService";
 import { getUTCNow } from "@src/Shared/Utils";
 import { IRootState } from "@src/store/store";
 import { addMessage } from "@src/store/features/sessionSlice";
-import usePreptor from "../common/Preptor/Preptor2";
+import usePreptor from "../common/Preptor/PreptorCopy";
 import AIAvatar from "@src/Shared/Components/AIAvatar/AIAvatar";
 import { useTTS } from "@src/Shared/Hooks/TextToSpeech/TextToSpeech";
 import { AiAvatarNames } from "@src/Shared/const";
-import VideoScreenSharing from "@src/Shared/Components/VideoScreenSharing/VideoScreenSharing";
 
 const LOOPER_NAME = AiAvatarNames.CHIP;
 
@@ -133,6 +132,7 @@ const ChatWindow = () => {
     } else {
       sendMessage();
     }
+    console.log("Messages: "+messages );
   };
 
   return (
@@ -145,19 +145,18 @@ const ChatWindow = () => {
         isMute={isMute}
         onClickMute={onClickMute}
         ttsLoading={ttsLoading}
-        hasToggleVideoScreenSharing={true}
         onClickUnMute={() => {
           setIsMute(false);
-          const event = {
+          /*const event = {
             name: "UnMute",
             type: "BUTTON_CLICK",
             timestamp: new Date().toISOString(),
             details: `Button with title onClickUnMute was clicked.`,
-          };
-          logEvents(event, sessionId);
+          };*/
+          //logEvents(event, sessionId);
         }}
       />
-      <VideoScreenSharing />
+      
       <div className="overflow-y-scroll p-4 bg-main-color-50 h-full">
         {messages.map((message, idx) => (
           <div key={idx}>

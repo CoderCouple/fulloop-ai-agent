@@ -145,7 +145,7 @@ const InterviewCodeInput: React.FC<InterviewCodeInputProps> = ({
           <button
             type="button"
             className="bg-main-color-900 gap-2 w-full inline-flex items-center justify-center rounded-md px-5 py-2 text-sm font-semibold text-white-50 shadow-sm hover:bg-main-color-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-slate-400"
-            disabled={!isCodeValid}
+            disabled={false}
             onClick={onStartClick}>
             {startInterviewLoading ? (
               <>

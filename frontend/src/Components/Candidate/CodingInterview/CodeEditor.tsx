@@ -28,7 +28,7 @@ import {
 import OutputWindow from "./OutputWindow";
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 import { InterviewTypes, Judge0Status } from "@src/Shared/const";
-import usePreptor from "../common/Preptor/Preptor2";
+import usePreptor from "../common/Preptor/PreptorCopy";
 
 const CodeEditor = () => {
   const clerk = useClerk();
@@ -54,10 +54,6 @@ const CodeEditor = () => {
   const dispatch = useDispatch();
 
   const codingFlag = useSelector((state: IRootState) => state.session.timings.activityTimes.codingTime);
-
-  const sessionId = useSelector((state: IRootState) => state.session.id);
-  console.log('sessionId === ', sessionId); //--------------------
-
 
   const globalTime = useSelector((state: IRootState) => state.session.timings.globalTime);  // Code to handle tab changes
   const lastHiddenTimeRef = useRef<number | null>(null);
