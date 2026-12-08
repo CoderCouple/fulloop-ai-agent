@@ -125,6 +125,13 @@ sequenceDiagram
 
 **Defense in depth:** all tables have **RLS enabled with no policies**. Supabase's public REST API (anon key) therefore can't read them; only the backend's direct Postgres connection can.
 
+### 5.1 Bring your own key (BYOK)
+
+- **Storage:** `interview_provider_keys` (user_id, provider, encrypted_key, key_hint, model, created/updated/last_verified; unique per user + provider; RLS on). Keys are encrypted with AES‑256‑GCM; the 32‑byte key is derived with HKDF‑SHA256 from `KEY_ENCRYPTION_SECRET`; a random 96‑bit nonce per value; associated data `user_id:provider`, so a ciphertext can't be moved to another user or provider. Format `v1:` + base64(nonce‖ciphertext).
+- **Resolution** (`provider_keys.resolve_provider`), used everywhere a provider is built for a session (create, turns, evaluator, grader): the session owner's key → the server's key if `ALLOW_SERVER_KEYS` → `provider_key_required` error ("Add your … API key in Settings → AI providers").
+- **Validation:** Anthropic `models.list/retrieve`, OpenAI `models.list/retrieve`, 15 s timeout; auth errors → 400 `invalid_key`, network → 503.
+- **Never exposed:** the key is never returned, and a logging filter masks anything shaped like `sk-…` as a second line of defence. Production refuses to start with user keys on and no `KEY_ENCRYPTION_SECRET`.
+
 ## 6. Data model (Supabase Postgres)
 
 All tables live in `public`, prefixed `interview_`, with RLS enabled. Times are `timestamptz` (UTC).
@@ -179,7 +186,11 @@ Errors use one shape: `{"error": {"code": "<machine_code>", "message": "<human t
 | GET | `/health` | none | → `{status:"ok"}` | liveness/readiness |
 | GET | `/config` | none | → `AppConfig` | `authMode`, `supabaseUrl`, `supabaseAnonKey`, `sandboxEnabled`, `languages`, `defaultProvider`, `interviewTypes`, `maxUploadMb` |
 | GET | `/auth/me` | user | → `{authMode, userId, email}` | |
-| GET | `/providers` | user | → `ProviderInfo[]` | configured providers + default model |
+| GET | `/providers` | user | → `ProviderInfo[]` | per user: `configured`, `source` (`user`/`server`/null), `keyHint`, default model |
+| GET | `/provider-keys` | user | → `ProviderKey[]` | the user's stored keys: provider, `keyHint`, model, timestamps (never the key) |
+| PUT | `/provider-keys/{provider}` | user | `{apiKey, model?}` → `ProviderKey` | validates with a read-only API call, then encrypts and upserts; 400 `invalid_key` / `model_required` |
+| POST | `/provider-keys/{provider}/test` | user | → `{ok, message}` | re-validates the stored key |
+| DELETE | `/provider-keys/{provider}` | user | → 204 | |
 | GET | `/questions` | user | → `QuestionSummary[]` | coding bank (no solutions) |
 | POST | `/ingest/resume` | user | multipart `file` → `{text, chars, truncated}` | PDF/TXT/MD, ≤5 MB, parsed in memory |
 | POST | `/sessions` | user | `SessionCreate` → `201 {id, status}` | validates provider; nothing runs yet |
@@ -481,6 +492,8 @@ A separate container (`sandbox_service/`). It's never in the API process.
 | `MAX_STEPS_PER_TURN`, `MAX_TOOL_CALLS_PER_TURN`, `TURN_TIMEOUT_S` | 6, 10, 180 | guardrails |
 | `CORS_ORIGINS` | "" | only when the frontend is on another origin |
 | `RATE_LIMIT_PER_MINUTE` | 30 | per user, on `/turn`, `/run`, `/end` |
+| `KEY_ENCRYPTION_SECRET` | — | encrypts users' own API keys (required in production when user keys are on) |
+| `ALLOW_USER_KEYS`, `ALLOW_SERVER_KEYS` | true, true | bring‑your‑own‑key on/off; whether the server's keys serve users without a key |
 
 ## 14. Security checklist
 

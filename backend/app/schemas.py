@@ -37,10 +37,35 @@ class MeResponse(ApiModel):
 class ProviderInfo(ApiModel):
     name: str
     label: str
-    configured: bool
+    configured: bool  # a usable key exists for this user (their own or the server's)
     default_model: str | None
     tool_calling: bool
     note: str | None = None
+    source: Literal["user", "server"] | None = None  # whose key sessions will use
+    key_hint: str | None = None  # masked hint of the user's own key, e.g. "sk-ant-…a1b2"
+    supports_user_keys: bool = False
+
+
+class ProviderKey(ApiModel):
+    """A user's stored provider key. The key itself is never returned."""
+
+    provider: str
+    label: str
+    key_hint: str
+    model: str | None
+    created_at: datetime
+    updated_at: datetime
+    last_verified_at: datetime | None
+
+
+class ProviderKeyIn(ApiModel):
+    api_key: str = Field(min_length=10, max_length=400)
+    model: str | None = Field(None, max_length=120)
+
+
+class ProviderKeyTestResult(ApiModel):
+    ok: bool
+    message: str
 
 
 class AppConfig(ApiModel):
@@ -52,6 +77,8 @@ class AppConfig(ApiModel):
     default_provider: str
     interview_types: list[InterviewType]
     max_upload_mb: int
+    allow_user_keys: bool = True
+    allow_server_keys: bool = True
 
 
 class PublicStats(ApiModel):

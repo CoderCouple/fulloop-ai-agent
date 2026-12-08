@@ -1,0 +1,50 @@
+title Fulloop Interview: system architecture
+direction right
+
+Candidate [icon: user, color: gray]
+
+Railway [icon: cloud, color: purple] {
+  Frontend [icon: react, color: blue, label: "Frontend (nginx + React SPA)"]
+  Backend [icon: python, color: purple] {
+    API [icon: server, label: "FastAPI /api/v1 (REST + SSE)"]
+    Orchestrator [icon: settings]
+    Preparation [color: purple] {
+      Resume Analyst [icon: file]
+      Metrics Designer [icon: settings]
+      Planner [icon: file]
+    }
+    Interviewer [icon: cpu, label: "Interviewer agent loop + tools"]
+    Evaluator [icon: cpu]
+    Grader [icon: cpu]
+    Provider Registry [icon: key]
+  }
+  Sandbox [icon: lock, color: red, label: "Code sandbox (private, no network)"]
+}
+
+Supabase [icon: database, color: green] {
+  Auth [icon: lock, label: "Supabase Auth (JWT, ES256)"]
+  Postgres [icon: postgres, shape: cylinder, label: "Postgres (RLS on all tables)"]
+}
+
+LLM providers [icon: cloud, color: orange] {
+  Claude [icon: cpu, color: orange]
+  OpenAI [icon: cpu, color: gray]
+}
+
+Candidate > Frontend: HTTPS
+Candidate > Auth: sign in
+Frontend > API: /api proxy (private network)
+API > Auth: verify JWT (JWKS)
+API > Orchestrator
+Orchestrator > Resume Analyst, Metrics Designer
+Resume Analyst > Planner
+Metrics Designer > Planner
+Planner > Interviewer
+Orchestrator > Evaluator, Grader
+Interviewer > Sandbox: run_code (token)
+Interviewer > Provider Registry
+Evaluator > Provider Registry
+Grader > Provider Registry
+Provider Registry > Claude: BYOK
+Provider Registry > OpenAI: BYOK
+Orchestrator > Postgres: sessions, messages, reports

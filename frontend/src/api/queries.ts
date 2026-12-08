@@ -16,6 +16,9 @@ import type {
   SessionCreated,
   SessionDetail,
   SessionSummary,
+  ProviderKey,
+  ProviderKeyIn,
+  ProviderKeyTestResult,
 } from "./types";
 
 export const qk = {
@@ -27,6 +30,7 @@ export const qk = {
   session: (id: string) => ["session", id] as const,
   presets: ["presets"] as const,
   drills: ["drills"] as const,
+  providerKeys: ["provider-keys"] as const,
 };
 
 export const fetchConfig = () => api<AppConfig>("/config");
@@ -41,6 +45,43 @@ export function useAppConfig() {
 
 export function useProviders() {
   return useQuery({ queryKey: qk.providers, queryFn: () => api<ProviderInfo[]>("/providers"), staleTime: 5 * 60_000 });
+}
+
+export function useProviderKeys(enabled = true) {
+  return useQuery({ queryKey: qk.providerKeys, queryFn: () => api<ProviderKey[]>("/provider-keys"), enabled });
+}
+
+function useInvalidateProviders() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: qk.providers });
+    void qc.invalidateQueries({ queryKey: qk.providerKeys });
+  };
+}
+
+export function useSaveProviderKey() {
+  const invalidate = useInvalidateProviders();
+  return useMutation({
+    mutationFn: ({ provider, ...body }: ProviderKeyIn & { provider: string }) =>
+      api<ProviderKey>(`/provider-keys/${provider}`, { method: "PUT", json: body }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useTestProviderKey() {
+  const invalidate = useInvalidateProviders();
+  return useMutation({
+    mutationFn: (provider: string) => api<ProviderKeyTestResult>(`/provider-keys/${provider}/test`, { method: "POST" }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteProviderKey() {
+  const invalidate = useInvalidateProviders();
+  return useMutation({
+    mutationFn: (provider: string) => api<void>(`/provider-keys/${provider}`, { method: "DELETE" }),
+    onSuccess: invalidate,
+  });
 }
 
 export function useQuestions(enabled = true) {

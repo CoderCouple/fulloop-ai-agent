@@ -1,9 +1,8 @@
 import { Loader2, LogOut, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { useDeleteAllSessions, useProviders, useSessions } from "@/api/queries";
+import { useDeleteAllSessions, useSessions } from "@/api/queries";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,20 +19,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { loadPrefs, savePrefs } from "@/lib/prefs";
+import { ProviderKeysCard } from "./ProviderKeysCard";
 
 export default function SettingsPage() {
   const { user, mode, signOut } = useAuth();
   const { theme = "system", setTheme } = useTheme();
-  const { data: providers } = useProviders();
   const { data: sessions } = useSessions();
   const navigate = useNavigate();
-  const [prefs, setPrefs] = useState(loadPrefs);
   const deleteAllMutation = useDeleteAllSessions();
   const deleting = deleteAllMutation.isPending;
-  const configured = providers?.filter((p) => p.configured) ?? [];
 
   const deleteAll = async () => {
     try {
@@ -47,6 +42,8 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <h2 className="text-h1">Settings</h2>
+
+      <ProviderKeysCard />
 
       <Card>
         <CardHeader>
@@ -95,51 +92,6 @@ export default function SettingsPage() {
             ))}
           </RadioGroup>
         </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Default AI model</CardTitle>
-          <CardDescription>Pre-selected when you start a new interview. Stored in this browser.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label>Provider</Label>
-            <Select value={prefs.provider ?? "__server"} onValueChange={(v) => setPrefs({ provider: v === "__server" ? null : v, model: null })}>
-              <SelectTrigger className="w-full" aria-label="Default provider">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__server">Server default</SelectItem>
-                {configured.map((p) => (
-                  <SelectItem key={p.name} value={p.name}>
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="pref-model">Model</Label>
-            <Input
-              id="pref-model"
-              value={prefs.model ?? ""}
-              placeholder={configured.find((p) => p.name === prefs.provider)?.defaultModel ?? "Server default"}
-              onChange={(e) => setPrefs({ ...prefs, model: e.target.value || null })}
-              disabled={!prefs.provider}
-            />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button
-            onClick={() => {
-              savePrefs(prefs);
-              toast.success("Preferences saved");
-            }}
-          >
-            Save
-          </Button>
-        </CardFooter>
       </Card>
 
       <Card className="border-destructive/40">

@@ -65,7 +65,7 @@ class FakeProvider:
     def default_model(cls, s: Settings) -> str | None:
         return "fake-1"
 
-    def __init__(self, settings: Settings, model: str | None = None):
+    def __init__(self, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None):
         self.model = model or "fake-1"
 
     async def stream_step(

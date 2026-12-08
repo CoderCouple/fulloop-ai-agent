@@ -1,0 +1,31 @@
+title Fulloop Interview: one interview, end to end
+autoNumber on
+
+Candidate [icon: user] > SPA [icon: react, color: blue]: Set up round, level, resume/JD
+SPA > API [icon: server, color: purple]: POST /sessions
+SPA > API: POST /turn {action: start} (SSE)
+activate API
+API > Preparation [icon: file]: Resume Analyst + Metrics Designer, then Planner
+Preparation --> API: plan (hidden questions, hints, follow-ups)
+API > Interviewer [icon: cpu, color: purple]: opening turn
+Interviewer --> SPA: streamed reply + question event
+deactivate API
+loop [label: each answer] {
+  Candidate > SPA: answer / code / diagram / hint
+  SPA > API: POST /turn (SSE)
+  par [label: in parallel] {
+    API > Interviewer: agent loop with tools
+    Interviewer > Sandbox [icon: lock, color: red]: run_code
+    Sandbox --> Interviewer: stdout / exit code
+  }
+  and [label: evaluate] {
+    API > Evaluator [icon: cpu]: score answer
+    Evaluator --> SPA: coach note (practice mode)
+  }
+  Interviewer --> SPA: follow-up or next question
+}
+Candidate > SPA: End & get feedback
+SPA > API: POST /end (SSE)
+API > Grader [icon: cpu]: transcript + evidence + rubric
+Grader --> API: scores, verdict, study plan
+API --> SPA: report

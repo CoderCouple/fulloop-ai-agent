@@ -1,7 +1,7 @@
 import { Clock, Dumbbell, Loader2, Play, Target } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toastApiError } from "@/lib/provider-errors";
 
 import { useCreateSession, useDrills } from "@/api/queries";
 import type { DrillSuggestion, SessionCreate } from "@/api/types";
@@ -45,7 +45,7 @@ export default function DrillsPage() {
       const created = await create.mutateAsync(drillToSession(d));
       navigate(`/app/interview/${created.id}?autostart=1`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not start the drill");
+      toastApiError(e, "Could not start the drill", navigate);
       setStarting(null);
     }
   };

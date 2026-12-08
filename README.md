@@ -82,6 +82,11 @@ SANDBOX_MODE=local                     # local (dev only) | remote | off
 # SANDBOX_URL=http://localhost:8100
 # SANDBOX_TOKEN=...
 # CORS_ORIGINS=http://localhost:5173   # only if the frontend is on another origin
+
+# Bring your own key: users can add their own Claude/OpenAI keys in Settings → AI providers
+KEY_ENCRYPTION_SECRET=...              # long random string; required in production (encrypts stored keys)
+# ALLOW_USER_KEYS=true                 # false = personal keys off, everyone uses the server's keys
+# ALLOW_SERVER_KEYS=true               # false = every user must bring their own key
 ```
 
 ### Google and GitHub sign‑in
@@ -99,7 +104,7 @@ SANDBOX_MODE=local                     # local (dev only) | remote | off
 
 | Service | Root dir | Config | Public? | Key variables |
 |---|---|---|---|---|
-| `sandbox` | `/backend` | `sandbox_service/railway.toml` | **No** (private only) | `SANDBOX_TOKEN` |
+| `sandbox` | `/backend/sandbox_service` | `railway.toml` | **No** (private only) | `SANDBOX_TOKEN`, `PORT=8100` |
 | `backend` | `/backend` | `railway.toml` | optional | `ENV=production`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `OPENAI_MODEL`, `SANDBOX_MODE=remote`, `SANDBOX_URL=http://sandbox.railway.internal:8100`, `SANDBOX_TOKEN` (same value), `PORT=8000` |
 | `frontend` | `/frontend` | `railway.toml` | **Yes** | `BACKEND_URL=http://backend.railway.internal:8000`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_MODE=supabase` |
 
@@ -118,6 +123,10 @@ For stronger isolation, run the sandbox on a host where you control container fl
 cd backend && .venv/bin/python -m pytest tests sandbox_service/tests -q
 cd frontend && npm test -- --run
 ```
+
+## Bring your own key
+
+Users choose their provider and add their own API key in **Settings → AI providers**. Each key is checked with a read-only API call, encrypted with AES‑256‑GCM (key derived from `KEY_ENCRYPTION_SECRET`, bound to the user and provider), never returned or logged (only a hint like `sk-ant-…a1b2` is shown), and used only for that user's interviews. Resolution order per session: the user's key → the server's key (if `ALLOW_SERVER_KEYS`) → a "add your API key" prompt.
 
 ## Security notes
 - The browser never receives LLM or sandbox secrets. Only the Supabase anon key (public by design) is sent.

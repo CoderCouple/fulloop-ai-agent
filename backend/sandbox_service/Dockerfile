@@ -1,6 +1,6 @@
 # Code execution sandbox image.
-# Build from the backend/ directory:
-#   docker build -f sandbox_service/Dockerfile -t interview-sandbox .
+# Self-contained build context (this folder):
+#   docker build -t interview-sandbox backend/sandbox_service
 # Run it only with the hardening flags in sandbox_service/README.md.
 
 FROM node:22-bookworm-slim AS node
@@ -27,9 +27,9 @@ ENV JAVA_HOME=/opt/java/openjdk \
     PATH=/opt/java/openjdk/bin:/usr/local/go/bin:$PATH
 
 WORKDIR /srv
-COPY sandbox_service/requirements.txt sandbox_service/requirements.txt
+COPY requirements.txt sandbox_service/requirements.txt
 RUN pip install --no-cache-dir -r sandbox_service/requirements.txt
-COPY sandbox_service/__init__.py sandbox_service/runner.py sandbox_service/service.py sandbox_service/
+COPY __init__.py runner.py service.py sandbox_service/
 
 RUN useradd --uid 10000 --no-create-home --shell /usr/sbin/nologin sandbox
 USER sandbox

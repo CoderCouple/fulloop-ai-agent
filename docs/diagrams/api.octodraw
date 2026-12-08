@@ -1,0 +1,33 @@
+title Fulloop Interview: API (/api/v1, JSON camelCase + SSE)
+direction right
+
+Client [icon: monitor, label: "React SPA (Bearer JWT)"]
+
+Meta [icon: settings, color: gray] {
+  Public [label: "GET health · config · stats"]
+  Catalog [label: "GET providers · questions · presets"]
+  Me [label: "GET auth/me · drills"]
+  Ingest [icon: file, label: "POST ingest/resume"]
+}
+
+Sessions [icon: database, color: blue] {
+  Collection [label: "/sessions  POST · GET · DELETE (all)"]
+  Item [label: "/sessions/{id}  GET · DELETE"]
+}
+
+Live interview [icon: cpu, color: purple] {
+  Turn [label: "POST …/turn  (SSE: delta, tool, progress, coach)"]
+  Code [label: "PUT …/code · POST …/run  (sandbox)"]
+  End [label: "POST …/end  (SSE: grading → report)"]
+  Files [label: "GET …/export.md · …/attachments/{msg}/{i}"]
+}
+
+Provider keys [icon: key, color: red] {
+  Keys list [label: "GET /provider-keys"]
+  Keys item [label: "/provider-keys/{provider}  PUT · POST test · DELETE"]
+}
+
+Client > Meta
+Client > Sessions
+Client > Provider keys: BYOK (encrypted at rest)
+Sessions > Live interview: per session

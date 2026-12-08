@@ -11,7 +11,7 @@ from ..db import AgentStep, AnswerEvaluation, CodeSnapshot, InterviewSession, Me
 from ..engine import orchestrator
 from ..engine.context import TurnContext, follow_up_counts
 from ..llm.base import AgentMessage, LLMError
-from ..llm.registry import get_provider
+from ..provider_keys import ProviderKeyRequired, resolve_provider
 from ..attachments import AttachmentError, decode, to_images
 from ..presets import PRESETS
 from ..rubrics import DEFAULT_QUESTION_COUNT
@@ -56,7 +56,9 @@ def summary(s: InterviewSession) -> SessionSummary:
 async def create_session(body: SessionCreate, user: User, dbs: DBS, settings: SettingsDep) -> SessionCreated:
     provider_name = body.provider or settings.llm_provider
     try:
-        provider = get_provider(provider_name, settings, body.model)
+        provider = await resolve_provider(dbs, settings, user.id, provider_name, body.model)
+    except ProviderKeyRequired as e:
+        raise HTTPException(400, detail={"code": e.code, "message": e.message, "provider": provider_name}) from e
     except LLMError as e:
         raise HTTPException(400, detail={"code": "provider_unavailable", "message": e.message}) from e
     preset = None

@@ -210,6 +210,6 @@ class OpenAIProvider(_ChatCompletionsBase):
     def default_model(cls, s: Settings) -> str | None:
         return s.openai_model
 
-    def __init__(self, settings: Settings, model: str | None = None):
+    def __init__(self, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None):
         self.send_reasoning_effort = settings.openai_reasoning
-        super().__init__(model or settings.openai_model or "", settings.openai_api_key, settings.openai_base_url)
+        super().__init__(model or settings.openai_model or "", api_key or settings.openai_api_key, base_url or settings.openai_base_url)

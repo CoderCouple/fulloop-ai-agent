@@ -67,11 +67,14 @@ class AnthropicProvider:
     def default_model(cls, s: Settings) -> str | None:
         return s.anthropic_model
 
-    def __init__(self, settings: Settings, model: str | None = None):
+    def __init__(self, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None):
         import anthropic
 
         self.model = model or settings.anthropic_model
-        self.client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key) if settings.anthropic_api_key else anthropic.AsyncAnthropic()
+        key = api_key or settings.anthropic_api_key
+        kwargs = {"base_url": base_url} if base_url else {}
+        # A user's own key is passed explicitly; otherwise the server key (or the SDK's env/profile lookup).
+        self.client = anthropic.AsyncAnthropic(api_key=key, **kwargs) if key else anthropic.AsyncAnthropic(**kwargs)
 
     # ---- conversion ----
 

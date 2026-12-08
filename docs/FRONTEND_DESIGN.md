@@ -185,7 +185,7 @@ flowchart TD
 | `/app/interview/:id` | auth | live interview |
 | `/app/report/:id` | auth | scorecard |
 | `/app/history` | auth | all sessions + trends |
-| `/app/settings` | auth | profile, theme, default provider/model, delete my data |
+| `/app/settings` | auth | **AI providers** (bring your own key, default provider), profile, theme, delete my data |
 | `/design-system` | dev only | component showcase |
 
 Auth guard: `/app/*` redirects to `/login?next=…` when there's no Supabase session (in `authMode=supabase`). With `authMode=none`, the guard is bypassed.
@@ -297,6 +297,10 @@ Validation inline; the wizard state is kept in the URL search params so it survi
 ### 7.5 History (`/app/history`)
 
 Filter by type, mode and date; a sortable table/list (date, type, level, score, verdict, cost, duration); a trend chart per type; delete with confirmation.
+
+### 7.5a Settings → AI providers (`/app/settings#ai-providers`)
+
+One row per provider (Anthropic Claude, OpenAI) with a status badge (**Your key** / **Server key** / **Not set**), the masked key hint, model and last check, and actions **Add key / Replace / Test / Remove** (remove confirms with an AlertDialog). Add/Replace opens a Dialog: password input with show/hide, link to the provider's key page, model choice (Claude: Select of current models + custom id; OpenAI: required model id), "Verify & save" → `PUT /provider-keys/{provider}`; validation errors show inline, the key is cleared from memory and never rendered again. Below: a **Default provider** RadioGroup (stored in this browser) used by the setup wizard. The setup review step disables providers without a key and links here; the home page shows a dismissible "Connect an AI provider" alert when nothing is usable; `provider_key_required` errors anywhere show an **Add API key** action.
 
 ### 7.6 Login (`/login`)
 

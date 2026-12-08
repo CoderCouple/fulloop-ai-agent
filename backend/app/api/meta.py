@@ -8,6 +8,7 @@ from sqlalchemy import distinct, func, select
 from ..auth import User
 from ..ingest import IngestError, extract_text
 from ..llm.registry import all_providers
+from ..provider_keys import KEY_PROVIDERS, provider_status
 from ..drills import compute_drills
 from ..presets import PRESETS
 from ..question_bank import QUESTIONS
@@ -36,6 +37,8 @@ async def get_config(settings: SettingsDep) -> AppConfig:
         default_provider=settings.llm_provider,
         interview_types=["coding", "system_design", "resume_jd"],
         max_upload_mb=settings.max_upload_mb,
+        allow_user_keys=settings.allow_user_keys,
+        allow_server_keys=settings.allow_server_keys,
     )
 
 
@@ -69,20 +72,32 @@ async def get_me(user: User, settings: SettingsDep) -> MeResponse:
 
 
 @router.get("/providers", response_model=list[ProviderInfo])
-async def list_providers(user: User, settings: SettingsDep) -> list[ProviderInfo]:
+async def list_providers(user: User, settings: SettingsDep, dbs: DBS) -> list[ProviderInfo]:
+    """Providers for this user, with whose key sessions will use (their own or the server's)."""
     out = []
     for name, cls in sorted(all_providers().items()):
-        configured = cls.configured(settings)
-        if name == "fake" and not configured:
+        if name not in KEY_PROVIDERS:
+            if name == "fake" and not cls.configured(settings):
+                continue
+            configured = cls.configured(settings)
+            out.append(ProviderInfo(name=name, label=cls.label, configured=configured, default_model=cls.default_model(settings),
+                                    tool_calling=cls.capabilities.tool_calling, source="server" if configured else None))
             continue
+        st = await provider_status(dbs, settings, user.id, name)
+        note = None
+        if st.source is None:
+            note = "Add your API key in Settings → AI providers." if settings.allow_user_keys else "Not configured on the server."
         out.append(
             ProviderInfo(
                 name=name,
-                label=cls.label,
-                configured=configured,
-                default_model=cls.default_model(settings),
+                label=KEY_PROVIDERS[name]["label"],
+                configured=st.source is not None,
+                default_model=st.model or cls.default_model(settings),
                 tool_calling=cls.capabilities.tool_calling,
-                note=None if configured else "Not configured on the server.",
+                note=note,
+                source=st.source,
+                key_hint=st.key_hint,
+                supports_user_keys=settings.allow_user_keys,
             )
         )
     return out

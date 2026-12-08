@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, Loader2, Shuffle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, KeyRound, Loader2, Shuffle, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { KEY_SETTINGS_PATH, toastApiError } from "@/lib/provider-errors";
+import { loadPrefs } from "@/lib/prefs";
 import { uploadResume, useAppConfig, useCreateSession, usePresets, useProviders, useQuestions } from "@/api/queries";
 import type { InterviewType, Language } from "@/api/types";
 import { assets } from "@/components/app/brand";
@@ -11,6 +13,7 @@ import { ChoiceCard, ChoiceCardGroup } from "@/components/app/choice-card";
 import { LANGUAGE_LABEL } from "@/components/app/language";
 import { FileDrop } from "@/components/app/file-drop";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
@@ -92,7 +95,7 @@ export default function SetupPage() {
       sessionStorage.removeItem(STORE_KEY);
       navigate(`/app/interview/${created.id}?autostart=1`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not create the interview");
+      toastApiError(e, "Could not create the interview", navigate);
     }
   });
 
@@ -550,12 +553,19 @@ function StepReview({ form }: StepProps) {
   const { data: providers, isLoading } = useProviders();
   const { data: config } = useAppConfig();
   const v = useWatch({ control: form.control }) as SetupValues;
-  const configured = providers?.filter((p) => p.configured) ?? [];
-  const selected = configured.find((p) => p.name === v.provider) ?? configured.find((p) => p.name === config?.defaultProvider) ?? configured[0];
+  const all = providers ?? [];
+  const configured = all.filter((p) => p.configured);
+  const preferred = loadPrefs().provider;
+  const selected =
+    configured.find((p) => p.name === v.provider) ??
+    configured.find((p) => p.name === preferred) ??
+    configured.find((p) => p.name === config?.defaultProvider) ??
+    configured[0];
 
   useEffect(() => {
-    if (!v.provider && selected) form.setValue("provider", selected.name);
-  }, [v.provider, selected, form]);
+    // Pick a usable provider (the saved default first); drop a selection that isn't usable anymore.
+    if (selected && v.provider !== selected.name && !configured.some((p) => p.name === v.provider)) form.setValue("provider", selected.name);
+  }, [v.provider, selected, configured, form]);
 
   const rows: [string, string][] = [
     ["Interview", TYPE_LABEL[v.interviewType]],
@@ -583,6 +593,20 @@ function StepReview({ form }: StepProps) {
             </div>
           ))}
         </dl>
+        {!isLoading && configured.length === 0 && (
+          <Alert>
+            <KeyRound />
+            <AlertTitle>Connect an AI provider to start</AlertTitle>
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              Add your Anthropic Claude or OpenAI API key. It's encrypted on the server and only used for your interviews.
+              <Button size="sm" asChild>
+                <Link to={KEY_SETTINGS_PATH}>
+                  <KeyRound /> Add API key
+                </Link>
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             control={form.control}
@@ -600,17 +624,28 @@ function StepReview({ form }: StepProps) {
                 >
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder={isLoading ? "Loading…" : "No providers configured"} />
+                      <SelectValue placeholder={isLoading ? "Loading…" : "Add an API key first"} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {configured.map((p) => (
-                      <SelectItem key={p.name} value={p.name}>
-                        {p.label}
+                    {all.map((p) => (
+                      <SelectItem key={p.name} value={p.name} disabled={!p.configured}>
+                        <span>{p.label}</span>
+                        <span className="text-muted-foreground">
+                          {p.source === "user" ? "· your key" : p.source === "server" ? "· server key" : "· no key"}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {all.some((p) => !p.configured && p.supportsUserKeys) && configured.length > 0 && (
+                  <FormDescription>
+                    Want another provider?{" "}
+                    <Link to={KEY_SETTINGS_PATH} className="text-brand hover:underline">
+                      Add an API key
+                    </Link>
+                  </FormDescription>
+                )}
                 <FormMessage />
               </FormItem>
             )}
@@ -625,10 +660,10 @@ function StepReview({ form }: StepProps) {
                   <Input
                     value={field.value ?? ""}
                     onChange={(e) => field.onChange(e.target.value || null)}
-                    placeholder={selected?.defaultModel ?? "Server default"}
+                    placeholder={selected?.defaultModel ?? "Default"}
                   />
                 </FormControl>
-                <FormDescription>Leave blank to use the server default.</FormDescription>
+                <FormDescription>Leave blank to use {selected?.source === "user" ? "the model saved with your key" : "the default"}.</FormDescription>
               </FormItem>
             )}
           />

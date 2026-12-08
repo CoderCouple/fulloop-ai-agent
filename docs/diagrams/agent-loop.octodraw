@@ -1,0 +1,25 @@
+title Interviewer agent loop (one turn)
+direction down
+
+Start [shape: oval, color: green, label: "Candidate message appended"]
+Call model [icon: cpu, color: purple, label: "stream_step(system, history, tools)"]
+Stream [label: "Stream text deltas to the browser"]
+Finish ok [shape: diamond, label: "refusal or cut off?"]
+Error [shape: oval, color: red, label: "End turn with error event"]
+Tool calls [shape: diamond, label: "tool calls?"]
+Validate [icon: lock, label: "Validate args (Pydantic)"]
+Run tools [icon: settings, label: "Run tools: state, advance, hint, observe, run_code…"]
+Append [label: "Append results (append-only history)"]
+Budget [shape: diamond, label: "Within budget? (6 steps, 10 tools, 180 s)"]
+Force text [label: "Last step: tool_choice none (must answer)"]
+Done [shape: oval, color: green, label: "Reply complete · evaluator result saved"]
+
+Start > Call model > Stream > Finish ok
+Finish ok > Error: yes
+Finish ok > Tool calls: no
+Tool calls > Done: no
+Tool calls > Validate: yes
+Validate > Run tools > Append > Budget
+Budget > Call model: yes
+Budget > Force text: no
+Force text > Call model

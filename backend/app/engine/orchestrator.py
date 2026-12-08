@@ -15,7 +15,7 @@ from ..attachments import ATTACHED_SUFFIX
 from ..presets import PRESETS
 from ..db import AnswerEvaluation, CodeSnapshot, Message, Observation
 from ..llm.base import AgentMessage, LLMError, LLMProvider
-from ..llm.registry import get_provider
+from ..provider_keys import resolve_provider
 from .context import TurnContext
 from .loop import TurnError, run_interviewer
 
@@ -26,13 +26,14 @@ SKIP_TEXT = "[Candidate skips this question]"
 START_TEXT = "[Interview starts. Greet the candidate briefly, then call advance_to_question and present the first question.]"
 
 
-def agent_provider(settings: Settings, session, which: str) -> LLMProvider:
-    """Provider for a specialist agent, honouring EVALUATOR_/REPORT_ overrides."""
+async def agent_provider(ctx: TurnContext, which: str) -> LLMProvider:
+    """Provider for a specialist agent, honouring EVALUATOR_/REPORT_ overrides; keys follow the session's owner."""
+    settings, session = ctx.settings, ctx.session
     name = getattr(settings, f"{which}_provider", None)
     model = getattr(settings, f"{which}_model", None)
     if name:
-        return get_provider(name, settings, model)
-    return get_provider(session.provider, settings, model or session.model)
+        return await resolve_provider(ctx.db, settings, session.user_id, name, model)
+    return await resolve_provider(ctx.db, settings, session.user_id, session.provider, model or session.model)
 
 
 # ---------------- preparation ----------------
@@ -148,7 +149,12 @@ async def turn(ctx: TurnContext, content: str | None, action: str | None, images
     if q and (content or images) and action is None and s.status == "in_progress":
         answer = (content or "").strip() + (" [The candidate shared a diagram image with this answer.]" if images else "")
         exchange = await _question_exchange(ctx, q["id"]) + [("user", answer.strip())]
-        eval_task = asyncio.create_task(_evaluate(ctx, q, exchange))
+        try:
+            # Resolved here (not inside the task) so the task never shares the DB session.
+            eval_prov = await agent_provider(ctx, "evaluator")
+            eval_task = asyncio.create_task(_evaluate(ctx, q, exchange, eval_prov))
+        except LLMError as e:
+            log.warning("evaluator unavailable for session %s: %s", s.id, e.message)
 
     await ctx.append(AgentMessage(role="user", content=user_text + _time_note(ctx), images=images or []), visible=visible, display=display or user_text)
     is_answer = q is not None and action is None and bool((content and content.strip()) or images)
@@ -169,9 +175,8 @@ async def turn(ctx: TurnContext, content: str | None, action: str | None, images
         await ctx.db.commit()
 
 
-async def _evaluate(ctx: TurnContext, q: dict, exchange: list[tuple[str, str]]):
+async def _evaluate(ctx: TurnContext, q: dict, exchange: list[tuple[str, str]], prov: LLMProvider):
     t0 = time.monotonic()
-    prov = agent_provider(ctx.settings, ctx.session, "evaluator")
     result, usage = await evaluator.assess(
         prov, session=ctx.session, question=q, exchange=exchange, custom_metrics=ctx.session.custom_metrics, code=ctx.session.code if ctx.session.interview_type == "coding" else None
     )
@@ -233,16 +238,16 @@ async def end(ctx: TurnContext) -> None:
     if s.phase_times:
         obs.append({"question_id": "timing", "dimension": "timeManagement", "signal": "neutral", "evidence": f"Phase start times: {s.phase_times}"})
 
-    prov = agent_provider(ctx.settings, s, "report")
     t0 = time.monotonic()
     try:
+        prov = await agent_provider(ctx, "report")
         report, usage = await grader.grade(
             prov, session=s, plan=s.plan, transcript=transcript, evaluations=evals, observations=obs,
             custom_metrics=s.custom_metrics, code_snapshots=snaps, skipped=skipped,
         )
-    except LLMError:
+    except LLMError as e:
         s.status = "failed"
-        s.error = "Grading failed. Try “Get feedback” again."
+        s.error = e.message if e.code == "provider_key_required" else "Grading failed. Try “Get feedback” again."
         await ctx.db.commit()
         raise
     await ctx.track("grader", usage, started=t0, model=prov.model)

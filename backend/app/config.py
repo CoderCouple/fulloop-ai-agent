@@ -25,6 +25,14 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     openai_reasoning: bool = True  # send reasoning_effort (disable for non-reasoning models)
 
+    # Bring your own key: users can store their own Claude/OpenAI keys (encrypted at rest).
+    allow_user_keys: bool = True
+    # Use the server's own API keys (above) for users without a key. Set false on hosted deployments
+    # where every user must bring their own key.
+    allow_server_keys: bool = True
+    # Secret the stored user keys are encrypted with (any long random string). Required in production
+    # when allow_user_keys is true. Changing it makes previously stored keys unreadable.
+    key_encryption_secret: str | None = None
 
     # "module.path:ClassName,..." of extra provider adapters to register at startup.
     llm_extra_providers: str = ""

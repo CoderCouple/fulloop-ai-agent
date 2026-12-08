@@ -1,0 +1,95 @@
+title Fulloop Interview: database schema
+notation crows-feet
+
+auth_users [icon: lock, color: green, label: "auth.users (Supabase)"] {
+  id uuid pk
+  email varchar
+}
+
+interview_sessions [icon: database, color: purple] {
+  id uuid pk
+  user_id varchar
+  status varchar
+  interview_type varchar
+  mode varchar
+  level varchar
+  provider varchar
+  model varchar
+  preset_id varchar
+  plan json
+  system_prompt text
+  current_question int
+  phase varchar
+  code text
+  report json
+  overall_score float
+  verdict varchar
+  cost_usd float
+  created_at timestamp
+}
+
+interview_messages [icon: mail, color: blue] {
+  id int pk
+  session_id uuid fk
+  seq int
+  role varchar
+  content text
+  visible bool
+  payload text
+  created_at timestamp
+}
+
+interview_observations [color: blue] {
+  id int pk
+  session_id uuid fk
+  question_id varchar
+  dimension varchar
+  signal varchar
+  evidence text
+}
+
+interview_answer_evaluations [color: blue] {
+  id int pk
+  session_id uuid fk
+  question_id varchar
+  data json
+}
+
+interview_code_snapshots [color: green] {
+  id int pk
+  session_id uuid fk
+  language varchar
+  code text
+  stdout text
+  stderr text
+  exit_code int
+}
+
+interview_agent_steps [color: orange] {
+  id int pk
+  session_id uuid fk
+  agent varchar
+  step int
+  tool_name varchar
+  input_tokens int
+  output_tokens int
+  latency_ms int
+}
+
+interview_provider_keys [icon: key, color: red] {
+  id int pk
+  user_id varchar
+  provider varchar
+  encrypted_key text
+  key_hint varchar
+  model varchar
+  last_verified_at timestamp
+}
+
+interview_messages.session_id > interview_sessions.id
+interview_observations.session_id > interview_sessions.id
+interview_answer_evaluations.session_id > interview_sessions.id
+interview_code_snapshots.session_id > interview_sessions.id
+interview_agent_steps.session_id > interview_sessions.id
+interview_sessions.user_id > auth_users.id
+interview_provider_keys.user_id > auth_users.id
