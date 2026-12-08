@@ -1,0 +1,49 @@
+# Local stack: frontend (nginx) + backend + sandbox.
+# Supabase (Auth + Postgres) runs separately via its CLI: `supabase start`.
+#   docker compose up --build      → http://localhost:8080
+services:
+  frontend:
+    build: ./frontend
+    ports: ["8080:8080"]
+    environment:
+      PORT: "8080"
+      BACKEND_URL: http://backend:8000
+      API_BASE_URL: ""
+      AUTH_MODE: ${AUTH_MODE:-supabase}
+      SUPABASE_URL: http://127.0.0.1:54321
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    depends_on: [backend]
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      ENV: development
+      SANDBOX_MODE: remote
+      SANDBOX_URL: http://sandbox:8100
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-local-dev-token}
+      # Supabase CLI runs on the host:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@host.docker.internal:54322/postgres
+      SUPABASE_URL: http://host.docker.internal:54321
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [default, sandbox]
+    depends_on: [sandbox]
+
+  sandbox:
+    build:
+      context: ./backend
+      dockerfile: sandbox_service/Dockerfile
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-local-dev-token}
+    networks: [sandbox]          # internal-only: no internet access
+    read_only: true
+    tmpfs: ["/tmp:rw,exec,size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 1.0
+
+networks:
+  sandbox:
+    internal: true

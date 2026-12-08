@@ -1,0 +1,134 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, authHeaders, toApiError } from "@/lib/api";
+import { apiUrl } from "@/lib/config";
+import type {
+  AppConfig,
+  CodeState,
+  DrillsResponse,
+  IngestResponse,
+  MeResponse,
+  Preset,
+  ProviderInfo,
+  QuestionSummary,
+  RunRequest,
+  RunResult,
+  SessionCreate,
+  SessionCreated,
+  SessionDetail,
+  SessionSummary,
+} from "./types";
+
+export const qk = {
+  config: ["config"] as const,
+  me: ["me"] as const,
+  providers: ["providers"] as const,
+  questions: ["questions"] as const,
+  sessions: ["sessions"] as const,
+  session: (id: string) => ["session", id] as const,
+  presets: ["presets"] as const,
+  drills: ["drills"] as const,
+};
+
+export const fetchConfig = () => api<AppConfig>("/config");
+
+export function useMe(enabled = true) {
+  return useQuery({ queryKey: qk.me, queryFn: () => api<MeResponse>("/auth/me"), enabled, staleTime: 5 * 60_000 });
+}
+
+export function useAppConfig() {
+  return useQuery({ queryKey: qk.config, queryFn: fetchConfig, staleTime: Infinity });
+}
+
+export function useProviders() {
+  return useQuery({ queryKey: qk.providers, queryFn: () => api<ProviderInfo[]>("/providers"), staleTime: 5 * 60_000 });
+}
+
+export function useQuestions(enabled = true) {
+  return useQuery({ queryKey: qk.questions, queryFn: () => api<QuestionSummary[]>("/questions"), enabled, staleTime: 10 * 60_000 });
+}
+
+export function useSessions() {
+  return useQuery({ queryKey: qk.sessions, queryFn: () => api<SessionSummary[]>("/sessions") });
+}
+
+export function useSession(id: string | undefined) {
+  return useQuery({
+    queryKey: qk.session(id ?? ""),
+    queryFn: () => api<SessionDetail>(`/sessions/${id}`),
+    enabled: !!id,
+  });
+}
+
+export function useCreateSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SessionCreate) => api<SessionCreated>("/sessions", { method: "POST", json: body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.sessions }),
+  });
+}
+
+export function useDeleteSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/sessions/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.sessions }),
+  });
+}
+
+export function useDeleteAllSessions() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<void>("/sessions", { method: "DELETE" }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.sessions });
+      void qc.invalidateQueries({ queryKey: qk.drills });
+    },
+  });
+}
+
+export function usePresets() {
+  return useQuery({ queryKey: qk.presets, queryFn: () => api<Preset[]>("/presets"), staleTime: 10 * 60_000 });
+}
+
+export function useDrills() {
+  return useQuery({ queryKey: qk.drills, queryFn: () => api<DrillsResponse>("/drills") });
+}
+
+/** Fetch an authenticated attachment as an object URL (caller revokes it). */
+export async function fetchAttachmentUrl(sessionId: string, messageId: number, index = 0): Promise<string> {
+  const res = await fetch(apiUrl(`/sessions/${sessionId}/attachments/${messageId}/${index}`), { headers: await authHeaders() });
+  if (!res.ok) throw await toApiError(res);
+  return URL.createObjectURL(await res.blob());
+}
+
+export function useSaveCode(id: string) {
+  return useMutation({
+    mutationFn: (body: CodeState) => api<void>(`/sessions/${id}/code`, { method: "PUT", json: body }),
+  });
+}
+
+export function useRunCode(id: string) {
+  return useMutation({
+    mutationFn: (body: RunRequest) => api<RunResult>(`/sessions/${id}/run`, { method: "POST", json: body }),
+  });
+}
+
+export async function uploadResume(file: File): Promise<IngestResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(apiUrl("/ingest/resume"), { method: "POST", headers: await authHeaders(), body: form });
+  if (!res.ok) throw await toApiError(res);
+  return res.json() as Promise<IngestResponse>;
+}
+
+export async function downloadExport(id: string): Promise<void> {
+  const res = await fetch(apiUrl(`/sessions/${id}/export.md`), { headers: await authHeaders() });
+  if (!res.ok) throw await toApiError(res);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `interview-${id.slice(0, 8)}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+}

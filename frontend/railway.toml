@@ -1,0 +1,12 @@
+# Railway service config for the frontend (nginx). Railway injects $PORT.
+# Set variables: BACKEND_URL (e.g. http://backend.railway.internal:8000), SUPABASE_URL, SUPABASE_ANON_KEY,
+# AUTH_MODE=supabase, CONTACT_EMAIL (optional). API_BASE_URL stays empty (same-origin /api proxy).
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 60
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
