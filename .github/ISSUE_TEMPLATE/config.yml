@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & ideas (Discussions)
+    url: https://github.com/CoderCouple/fulloop-ai-agent/discussions
+    about: Ask questions, share interview-practice ideas and show what you built.
+  - name: Security vulnerability
+    url: https://github.com/CoderCouple/fulloop-ai-agent/security/advisories/new
+    about: Please report security issues privately (see SECURITY.md).
