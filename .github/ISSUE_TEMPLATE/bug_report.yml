@@ -1,0 +1,49 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **don't** include API keys, resumes or other personal data.
+        For security issues, follow [SECURITY.md](https://github.com/CoderCouple/fulloop-ai-agent/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a coding interview (Practice, Senior, Python)
+        2. Click Run
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Interview (coding), Interview (system design / OctoDraw), Interview (resume & JD), Report / scoring, Setup / presets, Drills, Settings / API keys, Auth / login, Marketing site, Self-hosting / deployment, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: LLM provider
+      options: [Claude, OpenAI, Fake (offline preview), Not relevant]
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. hosted / Docker Compose / local dev · browser · OS"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Backend logs, browser console errors or screenshots (redact secrets).
+      render: shell
