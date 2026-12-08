@@ -48,12 +48,17 @@ def all_providers() -> dict[str, ProviderFactory]:
     return dict(_REGISTRY)
 
 
-def get_provider(name: str, settings: Settings, model: str | None = None) -> LLMProvider:
+def get_provider(
+    name: str, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None
+) -> LLMProvider:
+    """Build a provider. With `api_key` (a user's own key) the server's configuration isn't required."""
     cls = all_providers().get(name)
     if cls is None:
         raise ProviderUnavailableError(f"Unknown LLM provider '{name}'.")
-    if not cls.configured(settings):
+    if api_key is None and not cls.configured(settings):
         raise ProviderUnavailableError(
             f"Provider '{name}' is not configured. Set its API key/model in the backend environment."
         )
-    return cls(settings, model=model)
+    if api_key is None and base_url is None:
+        return cls(settings, model=model)
+    return cls(settings, model=model, api_key=api_key, base_url=base_url)

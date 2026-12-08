@@ -139,7 +139,7 @@ def _plan(language: str, workdir: str) -> Plan:
     t = TOOLS
     run_mem = Limits(cpu_s=5, address_space=512 * MB)
     run_vm = Limits(cpu_s=5, address_space=None)
-    compile_lim = Limits(cpu_s=15, address_space=None, open_files=256)
+    compile_lim = Limits(cpu_s=15, address_space=None, file_size=128 * MB, open_files=256)  # compilers write larger objects than programs
 
     if language == "python":
         return Plan("main.py", [t["python"], "-I", "main.py"], run_mem)
@@ -173,7 +173,9 @@ def _plan(language: str, workdir: str) -> Plan:
             ["./main"],
             run_vm,
             compile=[t["go"], "build", "-o", "main", "main.go"],
-            compile_limits=Limits(cpu_s=45, address_space=None, open_files=256),
+            # The Go toolchain writes compiled std packages (runtime alone is >10 MB) into the
+            # per-run GOCACHE, so the compile step needs a larger file-size cap than the run step.
+            compile_limits=Limits(cpu_s=45, address_space=None, file_size=512 * MB, open_files=256),
             compile_timeout_ms=GO_COMPILE_TIMEOUT_MS,
             env={"GOCACHE": cache, "GOPATH": os.path.join(workdir, ".gopath"), "GOFLAGS": "-mod=mod", "GO111MODULE": "off", "GOTOOLCHAIN": "local", "GOMAXPROCS": "1", "GOMEMLIMIT": "256MiB"},
         )

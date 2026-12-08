@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Helper page for scripts/render-diagrams.mjs (not part of the app). Served by a throwaway Vite server. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>octodraw renderer</title>
+  </head>
+  <body>
+    <script type="module">
+      import '@fontsource-variable/inter/index.css';
+      import '@fontsource-variable/jetbrains-mono/index.css';
+      import * as od from '@octonote/octodraw';
+
+      const SANS = '"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif';
+      const MONO = '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace';
+      const ctx = document.createElement('canvas').getContext('2d');
+      const measureText = (text, font) => {
+        ctx.font = `${font.weight ?? 400} ${font.size}px ${font.typeface === 'mono' ? MONO : SANS}`;
+        return ctx.measureText(text).width;
+      };
+
+      window.renderDiagram = async (source, scheme) => {
+        await document.fonts.load(`400 14px "Inter Variable"`);
+        await document.fonts.load(`600 14px "Inter Variable"`);
+        await document.fonts.load(`400 13px "JetBrains Mono Variable"`);
+        await document.fonts.ready;
+        const theme = od.themes[scheme];
+        const { svg, width, height } = await od.renderSourceSvg(source, { theme, iconSet: 'open', measureText, title: true, padding: 32 });
+        const fontCss = await od.collectFontCss([SANS, MONO]);
+        // Embed the fonts so the file renders identically on GitHub (no external font URLs).
+        const withFonts = fontCss ? svg.replace(/(<svg[^>]*>)/, `$1<style>${fontCss}</style>`) : svg;
+        return { svg: withFonts, width, height };
+      };
+      window.rendererReady = true;
+    </script>
+  </body>
+</html>

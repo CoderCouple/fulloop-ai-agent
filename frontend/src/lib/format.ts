@@ -46,3 +46,13 @@ export function formatCost(usd: number | null | undefined): string {
   if (usd == null) return "—";
   return usd < 0.01 ? "<$0.01" : `$${usd.toFixed(2)}`;
 }
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago", then a date. */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const s = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} day${s < 2 * 86400 ? "" : "s"} ago`;
+  return formatDate(iso);
+}

@@ -21,7 +21,7 @@ from ..config import Settings
 from ..db import Database, InterviewSession
 from ..engine.context import TurnContext
 from ..llm.base import LLMError
-from ..llm.registry import get_provider
+from ..provider_keys import resolve_provider
 
 log = logging.getLogger(__name__)
 
@@ -77,15 +77,17 @@ async def stream_operation(
                 assert session is not None
                 from ..db import load_history
 
-                ctx = TurnContext(
-                    settings=settings,
-                    db=dbs,
-                    session=session,
-                    provider=get_provider(session.provider, settings, session.model),
-                    emit=emit,
-                    history=await load_history(dbs, session_id),
-                )
                 try:
+                    # The session's owner selects the key: their own, else the server's.
+                    provider = await resolve_provider(dbs, settings, session.user_id, session.provider, session.model)
+                    ctx = TurnContext(
+                        settings=settings,
+                        db=dbs,
+                        session=session,
+                        provider=provider,
+                        emit=emit,
+                        history=await load_history(dbs, session_id),
+                    )
                     await op(ctx)
                     await dbs.commit()
                     await emit("done", {"messageId": None, "status": session.status})

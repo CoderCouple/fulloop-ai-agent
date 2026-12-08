@@ -12,7 +12,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, select, text
+from sqlalchemy import JSON, Float, ForeignKey, Integer, String, Text, UniqueConstraint, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -129,6 +129,23 @@ class CodeSnapshot(Base):
     stderr: Mapped[str] = mapped_column(Text, default="")
     exit_code: Mapped[int | None]
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+class ProviderKey(Base):
+    """A user's own LLM provider API key, encrypted at rest (see secrets_box)."""
+
+    __tablename__ = "interview_provider_keys"
+    __table_args__ = (UniqueConstraint("user_id", "provider", name="uq_provider_keys_user_provider"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    provider: Mapped[str] = mapped_column(String(40))
+    encrypted_key: Mapped[str] = mapped_column(Text)
+    key_hint: Mapped[str] = mapped_column(String(40))
+    model: Mapped[str | None] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow)
+    last_verified_at: Mapped[datetime | None]
 
 
 class AgentStep(Base):

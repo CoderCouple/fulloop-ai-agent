@@ -1,10 +1,11 @@
-import { ArrowLeft, FileText, Flag, Loader2, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, FileText, Flag, KeyRound, Loader2, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useAppConfig, useSession } from "@/api/queries";
 import type { Language, SessionDetail } from "@/api/types";
 import { interviewerFor, Logo } from "@/components/app/brand";
+import { KEY_SETTINGS_PATH } from "@/lib/provider-errors";
 import { FullPageSpinner } from "@/components/app/full-page-spinner";
 import { InterviewTimer } from "@/components/app/interview-timer";
 import { PhaseStepper } from "@/components/app/phase-stepper";
@@ -277,6 +278,13 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
           <AlertTitle>{session.status === "failed" ? "The interview couldn't continue" : "Something went wrong"}</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-2">
             {state.error?.message ?? session.error ?? "Please try again."}
+            {(state.error?.code === "provider_key_required" || /AI providers/.test(session.error ?? "")) && (
+              <Button size="sm" asChild>
+                <Link to={KEY_SETTINGS_PATH}>
+                  <KeyRound /> Add API key
+                </Link>
+              </Button>
+            )}
             <Button
               size="sm"
               variant="outline"

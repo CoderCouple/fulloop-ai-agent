@@ -116,4 +116,7 @@ def test_production_guards():
 
     with pytest.raises(RuntimeError):
         check_production(Settings(env="production", auth_mode="none", sandbox_mode="local"))
-    check_production(Settings(env="production", auth_mode="supabase", sandbox_mode="remote"))
+    check_production(Settings(env="production", auth_mode="supabase", sandbox_mode="remote", key_encryption_secret="x" * 40))
+    with pytest.raises(RuntimeError):
+        check_production(Settings(env="production", auth_mode="supabase", sandbox_mode="remote", allow_user_keys=True, key_encryption_secret=None))
+    check_production(Settings(env="production", auth_mode="supabase", sandbox_mode="remote", allow_user_keys=False))

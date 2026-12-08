@@ -21,10 +21,37 @@ export interface MeResponse {
 export interface ProviderInfo {
   name: string;
   label: string;
+  /** A usable key exists for this user (their own or the server's). */
   configured: boolean;
   defaultModel: string | null;
   toolCalling: boolean;
   note?: string | null;
+  /** Whose key sessions use: the user's own, the server's, or none. */
+  source?: "user" | "server" | null;
+  /** Masked hint of the user's own key, e.g. "sk-ant-…a1b2". */
+  keyHint?: string | null;
+  supportsUserKeys?: boolean;
+}
+
+/** A user's stored provider API key. The key itself is never returned by the API. */
+export interface ProviderKey {
+  provider: string;
+  label: string;
+  keyHint: string;
+  model: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastVerifiedAt: string | null;
+}
+
+export interface ProviderKeyIn {
+  apiKey: string;
+  model?: string | null;
+}
+
+export interface ProviderKeyTestResult {
+  ok: boolean;
+  message: string;
 }
 
 export interface AppConfig {
@@ -36,6 +63,8 @@ export interface AppConfig {
   defaultProvider: string;
   interviewTypes: InterviewType[];
   maxUploadMb: number;
+  allowUserKeys?: boolean;
+  allowServerKeys?: boolean;
 }
 
 // ---------- ingest ----------

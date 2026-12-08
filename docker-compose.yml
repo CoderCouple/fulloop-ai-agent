@@ -30,9 +30,7 @@ services:
     depends_on: [sandbox]
 
   sandbox:
-    build:
-      context: ./backend
-      dockerfile: sandbox_service/Dockerfile
+    build: ./backend/sandbox_service
     environment:
       SANDBOX_TOKEN: ${SANDBOX_TOKEN:-local-dev-token}
     networks: [sandbox]          # internal-only: no internet access

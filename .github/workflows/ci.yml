@@ -153,8 +153,7 @@ jobs:
       - name: Sandbox image
         uses: docker/build-push-action@v6
         with:
-          context: backend
-          file: backend/sandbox_service/Dockerfile
+          context: backend/sandbox_service
           push: false
           load: true
           tags: interview-sandbox:ci

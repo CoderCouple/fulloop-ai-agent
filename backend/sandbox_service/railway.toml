@@ -1,8 +1,8 @@
-# Railway service: code sandbox. Root Directory = /backend, config path = sandbox_service/railway.toml.
+# Railway service: code sandbox. Root Directory = /backend/sandbox_service (self-contained build context).
 # Keep this service PRIVATE (no public domain); the backend reaches it over Railway's private network.
 [build]
 builder = "DOCKERFILE"
-dockerfilePath = "sandbox_service/Dockerfile"
+dockerfilePath = "Dockerfile"
 
 [deploy]
 healthcheckPath = "/health"

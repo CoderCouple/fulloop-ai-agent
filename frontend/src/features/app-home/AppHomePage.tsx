@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { WeakSpotsCard } from "@/features/drills/WeakSpotsCard";
+import { ConnectProviderNudge } from "@/features/settings/ConnectProviderNudge";
 import { DeleteSessionDialog } from "@/features/shared/DeleteSessionDialog";
 
 /** dashboard-01 composition: section cards, interactive chart, data table. */
@@ -36,6 +37,8 @@ export default function AppHomePage() {
           </Link>
         </Button>
       </div>
+
+      <ConnectProviderNudge />
 
       {error && (
         <Alert variant="destructive">

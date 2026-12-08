@@ -13,11 +13,13 @@ export const appConfig: AppConfig = {
   defaultProvider: "anthropic",
   interviewTypes: ["coding", "system_design", "resume_jd"],
   maxUploadMb: 5,
+  allowUserKeys: true,
+  allowServerKeys: true,
 };
 
 export const providers: ProviderInfo[] = [
-  { name: "anthropic", label: "Anthropic Claude", configured: true, defaultModel: "claude-opus-5-5", toolCalling: true },
-  { name: "openai", label: "OpenAI", configured: false, defaultModel: null, toolCalling: true },
+  { name: "anthropic", label: "Anthropic Claude", configured: true, defaultModel: "claude-opus-5-5", toolCalling: true, source: "server", keyHint: null, supportsUserKeys: true },
+  { name: "openai", label: "OpenAI", configured: false, defaultModel: null, toolCalling: true, source: null, keyHint: null, supportsUserKeys: true },
 ];
 
 export const questions: QuestionSummary[] = [
@@ -74,6 +76,7 @@ export const handlers = [
   http.get(`${API}/drills`, () => HttpResponse.json(drills)),
   http.get(`${API}/config`, () => HttpResponse.json(appConfig)),
   http.get(`${API}/providers`, () => HttpResponse.json(providers)),
+  http.get(`${API}/provider-keys`, () => HttpResponse.json([])),
   http.get(`${API}/questions`, () => HttpResponse.json(questions)),
   http.get(`${API}/sessions`, () => HttpResponse.json([])),
 ];

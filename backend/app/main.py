@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from contextlib import asynccontextmanager
 
@@ -12,12 +13,31 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import meta, sessions
+from .api import meta, provider_keys, sessions
 from .config import Settings, get_settings
 from .db import Database
 from .llm.registry import all_providers, load_extra_providers
 
 log = logging.getLogger("app")
+
+# Anything shaped like a provider API key is masked in every log record, as a second line of defence
+# (the code never logs keys on purpose).
+_KEY_RE = re.compile(r"\b(sk-(?:ant-|proj-)?)[A-Za-z0-9_\-]{8,}")
+
+
+class RedactKeysFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        if "sk-" in msg:
+            record.msg, record.args = _KEY_RE.sub(r"\1[redacted]", msg), None
+        return True
+
+
+def install_log_redaction() -> None:
+    root = logging.getLogger()
+    for h in root.handlers:
+        if not any(isinstance(f, RedactKeysFilter) for f in h.filters):
+            h.addFilter(RedactKeysFilter())
 
 
 def operation_id(route: APIRoute) -> str:
@@ -33,6 +53,8 @@ def check_production(settings: Settings) -> None:
         problems.append("AUTH_MODE=none is not allowed in production")
     if settings.sandbox_mode == "local":
         problems.append("SANDBOX_MODE=local is not allowed in production (use remote or off)")
+    if settings.allow_user_keys and not settings.key_encryption_secret:
+        problems.append("KEY_ENCRYPTION_SECRET is required when ALLOW_USER_KEYS=true (or set ALLOW_USER_KEYS=false)")
     if problems:
         raise RuntimeError("; ".join(problems))
 
@@ -40,6 +62,7 @@ def check_production(settings: Settings) -> None:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    install_log_redaction()
     check_production(settings)
 
     @asynccontextmanager
@@ -89,6 +112,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(meta.router, prefix="/api/v1")
     app.include_router(sessions.router, prefix="/api/v1")
+    app.include_router(provider_keys.router, prefix="/api/v1")
     return app
 
 

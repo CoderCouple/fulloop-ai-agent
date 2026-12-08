@@ -13,6 +13,7 @@ const TOC = [
   { id: "prerequisites", label: "Prerequisites" },
   { id: "install", label: "Install & run" },
   { id: "environment", label: "Environment variables" },
+  { id: "byok", label: "Bring your own key" },
   { id: "oauth", label: "Google & GitHub sign-in" },
   { id: "troubleshooting", label: "Troubleshooting" },
 ];
@@ -44,6 +45,8 @@ const ENV: [string, string, string][] = [
   ["SUPABASE_URL / SUPABASE_ANON_KEY", "http://127.0.0.1:54321 / —", "From `supabase status`; the anon key is public"],
   ["SANDBOX_MODE", "local", "local (dev only), remote (sandbox service) or off"],
   ["SANDBOX_URL / SANDBOX_TOKEN", "http://localhost:8100 / —", "Sandbox service address and shared token"],
+  ["KEY_ENCRYPTION_SECRET", "—", "Encrypts users' own API keys at rest; required in production when user keys are on"],
+  ["ALLOW_USER_KEYS / ALLOW_SERVER_KEYS", "true / true", "Let users add their own Claude/OpenAI keys; fall back to the server's keys"],
   ["CORS_ORIGINS", "—", "Only when the frontend is served from another origin"],
 ];
 
@@ -228,6 +231,26 @@ export default function SelfHostPage() {
                   </TableBody>
                 </Table>
               </div>
+            </section>
+
+            <section className="space-y-4">
+              <H2 id="byok">Bring your own key</H2>
+              <p className="text-muted-foreground">
+                Each user can connect their own Anthropic Claude or OpenAI API key in <span className="font-medium text-foreground">Settings → AI providers</span>.
+                Keys are checked with a read-only request, encrypted with AES-256-GCM, never shown again (only a hint like{" "}
+                <code className="font-mono text-sm">sk-ant-…a1b2</code>) and used only for that user's interviews.
+              </p>
+              <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                <li>
+                  <code className="font-mono text-sm text-foreground">KEY_ENCRYPTION_SECRET</code>: a long random string (e.g. <code className="font-mono text-sm">openssl rand -base64 48</code>). Required in production; changing it makes stored keys unreadable, so users would need to add them again.
+                </li>
+                <li>
+                  <code className="font-mono text-sm text-foreground">ALLOW_SERVER_KEYS=false</code>: for hosted deployments where every user must bring their own key; the server's <code className="font-mono text-sm">ANTHROPIC_API_KEY</code>/<code className="font-mono text-sm">OPENAI_API_KEY</code> are then never used for users.
+                </li>
+                <li>
+                  <code className="font-mono text-sm text-foreground">ALLOW_USER_KEYS=false</code>: turns personal keys off; everyone uses the server's keys.
+                </li>
+              </ul>
             </section>
 
             <section className="space-y-5">

@@ -1,0 +1,46 @@
+Fulloop Interview
+Copyright 2026 Payal Fofadiya and Sunil Tiwari (CoderCouple)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Brand assets and content NOT covered by the Apache License
+-------------------------------------------------------------------------------
+
+The Apache License applies to the source code in this repository. It does not
+grant any rights to the following, which remain the property of their owners
+and may not be used without permission:
+
+  * The names "Fulloop", "Fulloop Interview", "Prepto", "Preptor" and "Looper",
+    and the associated logos and favicons
+    (frontend/public/assets/fulloop_*, logo.*, final_footer_logo.png).
+  * The Looper and persona artwork (frontend/public/assets/Loopers/,
+    frontend/public/assets/marketing/loopers/, frontend/public/assets/marketing/personas/,
+    frontend/public/assets/canidatePfp.jpg, frontend/public/assets/feedback/profile/).
+  * Product screenshots, demo videos and posters
+    (frontend/public/assets/LandingPage/, frontend/public/assets/marketing/videos/,
+    frontend/public/assets/Dashboard.png).
+  * Testimonials and the names of the people quoted in them
+    (frontend/src/features/marketing/content.ts).
+  * Third-party logos and icons (frontend/public/assets/marketing/social/),
+    which belong to their respective owners.
+
+If you fork or redistribute this project, replace these assets with your own
+and do not present your build as "Fulloop".
+
+-------------------------------------------------------------------------------
+Bundled components
+-------------------------------------------------------------------------------
+
+OctoDraw (@octonote/octodraw, frontend/vendor/octodraw-0.0.1.tgz)
+  Copyright 2026 Payal Fofadiya and Sunil Tiwari (CoderCouple).
+  Licensed under the Apache License, Version 2.0.
+  This build excludes Eraser's icon artwork and the AWS, Azure, Google Cloud
+  and Oracle vendor icon packs; only open-source icons are included.
+
+OctoDraw depends on third-party packages installed from npm, each under its own
+license: @eraserlabs/layout (MIT), elkjs (EPL-2.0 OR GPL-3.0-or-later),
+yjs (MIT), y-protocols (MIT), fflate (MIT), jspdf (MIT), svg2pdf.js (MIT).
+
+All other dependencies are installed from PyPI and npm under their own licenses
+(see backend/pyproject.toml and frontend/package.json).
