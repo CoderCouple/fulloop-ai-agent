@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build
 
 # ---- serve ----
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 # gettext provides envsubst (already in the nginx image); remove the default site.
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/app-site.conf.template
