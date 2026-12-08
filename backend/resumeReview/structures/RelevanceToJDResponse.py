@@ -4,6 +4,6 @@ class RelevanceToJDFeedbackOutput:
 
 RELEVANCE_TO_JD_OUTPUT_STRUCTURE = {
         "relevanceToJDScore": "double",
-        "relevanceToJDSummary": "string"
+        "relevanceToJDSummary": "one line summary for the relevance of the candidate to the JD."
     }
     

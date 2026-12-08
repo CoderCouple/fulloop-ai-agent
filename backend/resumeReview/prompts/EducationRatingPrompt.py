@@ -54,8 +54,8 @@ def getEducationRatingPrompt(examples):
 
     5. Output Format:
     Provide a structured JSON output containing a numeric rating between 1 and 10. Round off the rating to the nearest multiple of 0.25. It should be in the following format:
-    
     {Res.EDUCATION_RATING_OUTPUT_STRUCTURE}
+    
     Provide a numeric rating and summary for the resume.
     """
 

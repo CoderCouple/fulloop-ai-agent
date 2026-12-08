@@ -85,11 +85,11 @@ def processResumeEvaluationResponse(fileName, resumeDetails, evaluations):
             "certifications": resumeDetails["certifications"] if "certifications" in resumeDetails else None
         },
         "resumeScores": {
-            "relevanceToJD": evaluations["relevanceToJDScore"] if "relevanceToJDScore" in evaluations else None,
-            "workExperience": evaluations["workExperienceScore"] if "workExperienceScore" in evaluations else None,
-            "education": evaluations["educationScore"] if "educationScore" in evaluations else None,
-            "certifications": evaluations["certificationsScore"] if "certificationsScore" in evaluations else None,
-            "overall": None
+            "relevanceToJD": evaluations["relevanceToJDScore"] if "relevanceToJDScore" in evaluations else 0.0,
+            "workExperience": evaluations["workExperienceScore"] if "workExperienceScore" in evaluations else 0.0,
+            "education": evaluations["educationScore"] if "educationScore" in evaluations else 0.0,
+            "certifications": evaluations["certificationsScore"] if "certificationsScore" in evaluations else 0.0,
+            "overall": 0.0
         },
         "resumeFeedbacks": {
             "positives": [],

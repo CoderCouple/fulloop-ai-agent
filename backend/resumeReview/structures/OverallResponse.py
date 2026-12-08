@@ -2,7 +2,7 @@ from typing import List
 
 class ResumeOverallEvaluationOutput:
     overallScore: float
-    overallScoreReason: str
+    overallSummary: str
     positives: List[str]
     negatives: List[str]
 
