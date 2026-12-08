@@ -1,0 +1,3074 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Interview Practice Agent API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config": {
+      "get": {
+        "summary": "Get Config",
+        "operationId": "get_config",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stats": {
+      "get": {
+        "summary": "Get Stats",
+        "description": "Public, aggregate-only counts (no per-user data). Cached for 60 seconds.",
+        "operationId": "get_stats",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "Get Me",
+        "operationId": "get_me",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/providers": {
+      "get": {
+        "summary": "List Providers",
+        "operationId": "list_providers",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderInfo"
+                  },
+                  "title": "Response List Providers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/questions": {
+      "get": {
+        "summary": "List Questions",
+        "operationId": "list_questions",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionSummary"
+                  },
+                  "title": "Response List Questions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/presets": {
+      "get": {
+        "summary": "List Presets",
+        "operationId": "list_presets",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Preset"
+                  },
+                  "title": "Response List Presets"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drills": {
+      "get": {
+        "summary": "Get Drills",
+        "description": "Weak topics from this user's completed scorecards, with short practice sessions to fix them.",
+        "operationId": "get_drills",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drills"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingest/resume": {
+      "post": {
+        "summary": "Ingest Resume",
+        "operationId": "ingest_resume",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ingest_resume"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "summary": "Create Session",
+        "operationId": "create_session",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Sessions",
+        "operationId": "list_sessions",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionSummary"
+                  },
+                  "title": "Response List Sessions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete All Sessions",
+        "description": "Delete every interview (and its data) for the signed-in user.",
+        "operationId": "delete_all_sessions",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "summary": "Get Session",
+        "operationId": "get_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Session",
+        "operationId": "delete_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/turn": {
+      "post": {
+        "summary": "Session Turn",
+        "operationId": "session_turn",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/attachments/{message_id}/{index}": {
+      "get": {
+        "summary": "Get Attachment",
+        "description": "Image attached to one of this interview's messages (owner only).",
+        "operationId": "get_attachment",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Index"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/code": {
+      "put": {
+        "summary": "Save Session Code",
+        "operationId": "save_session_code",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeState"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/run": {
+      "post": {
+        "summary": "Run Session Code",
+        "operationId": "run_session_code",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/end": {
+      "post": {
+        "summary": "End Session",
+        "operationId": "end_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/export.md": {
+      "get": {
+        "summary": "Export Session",
+        "operationId": "export_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppConfig": {
+        "properties": {
+          "authMode": {
+            "type": "string",
+            "enum": [
+              "supabase",
+              "none"
+            ],
+            "title": "Authmode"
+          },
+          "supabaseUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supabaseurl"
+          },
+          "supabaseAnonKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supabaseanonkey"
+          },
+          "sandboxEnabled": {
+            "type": "boolean",
+            "title": "Sandboxenabled"
+          },
+          "languages": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "python",
+                "javascript",
+                "typescript",
+                "java",
+                "cpp",
+                "go"
+              ]
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "defaultProvider": {
+            "type": "string",
+            "title": "Defaultprovider"
+          },
+          "interviewTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "coding",
+                "system_design",
+                "resume_jd"
+              ]
+            },
+            "type": "array",
+            "title": "Interviewtypes"
+          },
+          "maxUploadMb": {
+            "type": "integer",
+            "title": "Maxuploadmb"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authMode",
+          "supabaseUrl",
+          "supabaseAnonKey",
+          "sandboxEnabled",
+          "languages",
+          "defaultProvider",
+          "interviewTypes",
+          "maxUploadMb"
+        ],
+        "title": "AppConfig"
+      },
+      "Attachment": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "image",
+            "title": "Type",
+            "default": "image"
+          },
+          "mediaType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "title": "Mediatype"
+          },
+          "dataBase64": {
+            "type": "string",
+            "maxLength": 3500000,
+            "title": "Database64"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mediaType",
+          "dataBase64"
+        ],
+        "title": "Attachment",
+        "description": "A diagram/whiteboard image sent with a turn (\u2264 2.5 MB decoded)."
+      },
+      "Body_ingest_resume": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_ingest_resume"
+      },
+      "ChatMessage": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "hasAttachment": {
+            "type": "boolean",
+            "title": "Hasattachment",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "content",
+          "createdAt"
+        ],
+        "title": "ChatMessage"
+      },
+      "CoachNote": {
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "title": "Questionid"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "covered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "tip": {
+            "type": "string",
+            "title": "Tip"
+          },
+          "star": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StarCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "questionId",
+          "score",
+          "covered",
+          "gaps",
+          "tip"
+        ],
+        "title": "CoachNote"
+      },
+      "CodeState": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "javascript",
+              "typescript",
+              "java",
+              "cpp",
+              "go"
+            ],
+            "title": "Language"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 100000,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "code"
+        ],
+        "title": "CodeState"
+      },
+      "CodingDetails": {
+        "properties": {
+          "hintsNeeded": {
+            "type": "integer",
+            "title": "Hintsneeded"
+          },
+          "bugsFound": {
+            "type": "integer",
+            "title": "Bugsfound"
+          },
+          "codeQuality": {
+            "type": "string",
+            "title": "Codequality"
+          },
+          "yourSolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolutionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "otherSolutions": {
+            "items": {
+              "$ref": "#/components/schemas/SolutionInfo"
+            },
+            "type": "array",
+            "title": "Othersolutions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hintsNeeded",
+          "bugsFound",
+          "codeQuality"
+        ],
+        "title": "CodingDetails"
+      },
+      "DimensionScore": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "feedback": {
+            "type": "string",
+            "title": "Feedback"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "score",
+          "feedback"
+        ],
+        "title": "DimensionScore"
+      },
+      "DrillSuggestion": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "focus": {
+            "type": "string",
+            "title": "Focus"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "title": "Level"
+          },
+          "questionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          },
+          "numQuestions": {
+            "type": "integer",
+            "title": "Numquestions"
+          },
+          "timeLimitMin": {
+            "type": "integer",
+            "title": "Timelimitmin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "reason",
+          "interviewType",
+          "focus",
+          "level",
+          "numQuestions",
+          "timeLimitMin"
+        ],
+        "title": "DrillSuggestion"
+      },
+      "Drills": {
+        "properties": {
+          "weakTopics": {
+            "items": {
+              "$ref": "#/components/schemas/WeakTopic"
+            },
+            "type": "array",
+            "title": "Weaktopics"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/DrillSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weakTopics",
+          "suggestions"
+        ],
+        "title": "Drills"
+      },
+      "FollowUpReview": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answerSummary": {
+            "type": "string",
+            "title": "Answersummary"
+          },
+          "assessment": {
+            "type": "string",
+            "title": "Assessment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answerSummary",
+          "assessment"
+        ],
+        "title": "FollowUpReview"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IngestResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "chars",
+          "truncated"
+        ],
+        "title": "IngestResponse"
+      },
+      "MeResponse": {
+        "properties": {
+          "authMode": {
+            "type": "string",
+            "enum": [
+              "supabase",
+              "none"
+            ],
+            "title": "Authmode"
+          },
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authMode",
+          "userId"
+        ],
+        "title": "MeResponse"
+      },
+      "Preset": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "interviewTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "coding",
+                "system_design",
+                "resume_jd"
+              ]
+            },
+            "type": "array",
+            "title": "Interviewtypes"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "junior",
+                  "mid",
+                  "senior",
+                  "staff"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "numQuestions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numquestions"
+          },
+          "timeLimitMin": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timelimitmin"
+          },
+          "style": {
+            "type": "string",
+            "title": "Style"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "description",
+          "interviewTypes",
+          "style"
+        ],
+        "title": "Preset"
+      },
+      "Progress": {
+        "properties": {
+          "current": {
+            "type": "integer",
+            "title": "Current"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "questioning",
+                  "solving",
+                  "coding",
+                  "debugging",
+                  "evaluating",
+                  "solution"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "hintsUsed": {
+            "type": "integer",
+            "title": "Hintsused",
+            "default": 0
+          },
+          "elapsedS": {
+            "type": "integer",
+            "title": "Elapseds",
+            "default": 0
+          },
+          "timeLimitS": {
+            "type": "integer",
+            "title": "Timelimits"
+          },
+          "followUps": {
+            "type": "integer",
+            "title": "Followups",
+            "default": 0
+          },
+          "followUpsRequired": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Followupsrequired"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "total",
+          "timeLimitS"
+        ],
+        "title": "Progress"
+      },
+      "ProviderInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "defaultModel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaultmodel"
+          },
+          "toolCalling": {
+            "type": "boolean",
+            "title": "Toolcalling"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "configured",
+          "defaultModel",
+          "toolCalling"
+        ],
+        "title": "ProviderInfo"
+      },
+      "PublicQuestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "promptMarkdown": {
+            "type": "string",
+            "title": "Promptmarkdown"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
+          "starterCode": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Startercode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "index",
+          "total",
+          "title",
+          "promptMarkdown"
+        ],
+        "title": "PublicQuestion",
+        "description": "What the candidate may see for the current question (never answers/tests/hints)."
+      },
+      "PublicStats": {
+        "properties": {
+          "interviewsCompleted": {
+            "type": "integer",
+            "title": "Interviewscompleted"
+          },
+          "interviewsStarted": {
+            "type": "integer",
+            "title": "Interviewsstarted"
+          },
+          "candidates": {
+            "type": "integer",
+            "title": "Candidates"
+          },
+          "questionsAnswered": {
+            "type": "integer",
+            "title": "Questionsanswered"
+          },
+          "codeRuns": {
+            "type": "integer",
+            "title": "Coderuns"
+          },
+          "byType": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Bytype"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interviewsCompleted",
+          "interviewsStarted",
+          "candidates",
+          "questionsAnswered",
+          "codeRuns",
+          "byType"
+        ],
+        "title": "PublicStats",
+        "description": "Aggregate, anonymous usage counts for the marketing page."
+      },
+      "QuestionScore": {
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "title": "Questionid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "significanceFactor": {
+            "type": "number",
+            "title": "Significancefactor"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "hintsUsed": {
+            "type": "integer",
+            "title": "Hintsused",
+            "default": 0
+          },
+          "whatWentWell": {
+            "type": "string",
+            "title": "Whatwentwell"
+          },
+          "whatToImprove": {
+            "type": "string",
+            "title": "Whattoimprove"
+          },
+          "modelAnswerOutline": {
+            "type": "string",
+            "title": "Modelansweroutline"
+          },
+          "star": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StarCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followUps": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpReview"
+            },
+            "type": "array",
+            "title": "Followups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questionId",
+          "title",
+          "significanceFactor",
+          "score",
+          "whatWentWell",
+          "whatToImprove",
+          "modelAnswerOutline"
+        ],
+        "title": "QuestionScore"
+      },
+      "QuestionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "title": "Difficulty"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "difficulty",
+          "topics"
+        ],
+        "title": "QuestionSummary"
+      },
+      "Report": {
+        "properties": {
+          "overallScore": {
+            "type": "number",
+            "title": "Overallscore"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "strong_hire",
+              "hire",
+              "lean_hire",
+              "lean_no_hire",
+              "no_hire"
+            ],
+            "title": "Verdict"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionScore"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "customMetrics": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionScore"
+            },
+            "type": "array",
+            "title": "Custommetrics"
+          },
+          "questionWiseScores": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionScore"
+            },
+            "type": "array",
+            "title": "Questionwisescores"
+          },
+          "positives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Positives"
+          },
+          "negatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Negatives"
+          },
+          "studyPlan": {
+            "items": {
+              "$ref": "#/components/schemas/StudyItem"
+            },
+            "type": "array",
+            "title": "Studyplan"
+          },
+          "coding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodingDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "overallScore",
+          "verdict",
+          "summary",
+          "dimensions",
+          "questionWiseScores",
+          "positives",
+          "negatives",
+          "studyPlan"
+        ],
+        "title": "Report"
+      },
+      "ResumeAnalysis": {
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/ResumeDetails"
+          },
+          "relevanceToJd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoredSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workExperience": {
+            "$ref": "#/components/schemas/ScoredSection"
+          },
+          "education": {
+            "$ref": "#/components/schemas/ScoredSection"
+          },
+          "certifications": {
+            "$ref": "#/components/schemas/ScoredSection"
+          },
+          "overall": {
+            "$ref": "#/components/schemas/ScoredSection"
+          },
+          "positives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Positives"
+          },
+          "negatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Negatives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "details",
+          "workExperience",
+          "education",
+          "certifications",
+          "overall",
+          "positives",
+          "negatives"
+        ],
+        "title": "ResumeAnalysis"
+      },
+      "ResumeDetails": {
+        "properties": {
+          "university": {
+            "type": "string",
+            "title": "University",
+            "default": ""
+          },
+          "highestDegree": {
+            "type": "string",
+            "title": "Highestdegree",
+            "default": ""
+          },
+          "courses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Courses"
+          },
+          "yearsOfWorkExperience": {
+            "type": "number",
+            "title": "Yearsofworkexperience",
+            "default": 0
+          },
+          "yearsOfRelevantWorkExperience": {
+            "type": "number",
+            "title": "Yearsofrelevantworkexperience",
+            "default": 0
+          },
+          "workExperience": {
+            "items": {
+              "$ref": "#/components/schemas/WorkExperience"
+            },
+            "type": "array",
+            "title": "Workexperience"
+          },
+          "topSkills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topskills"
+          },
+          "certifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Certifications"
+          }
+        },
+        "type": "object",
+        "title": "ResumeDetails"
+      },
+      "RunRequest": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "javascript",
+              "typescript",
+              "java",
+              "cpp",
+              "go"
+            ],
+            "title": "Language"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 100000,
+            "title": "Code"
+          },
+          "stdin": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Stdin",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "code"
+        ],
+        "title": "RunRequest"
+      },
+      "RunResult": {
+        "properties": {
+          "stdout": {
+            "type": "string",
+            "title": "Stdout"
+          },
+          "stderr": {
+            "type": "string",
+            "title": "Stderr"
+          },
+          "exitCode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exitcode"
+          },
+          "timeMs": {
+            "type": "integer",
+            "title": "Timems"
+          },
+          "timedOut": {
+            "type": "boolean",
+            "title": "Timedout"
+          },
+          "compileError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compileerror"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stdout",
+          "stderr",
+          "exitCode",
+          "timeMs",
+          "timedOut"
+        ],
+        "title": "RunResult"
+      },
+      "ScoredSection": {
+        "properties": {
+          "score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "summary"
+        ],
+        "title": "ScoredSection"
+      },
+      "SessionCreate": {
+        "properties": {
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode",
+            "default": "mock"
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Role",
+            "default": "Software Engineer"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "title": "Level",
+            "default": "mid"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "numQuestions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 8.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numquestions"
+          },
+          "timeLimitMin": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Timelimitmin",
+            "default": 45
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "python",
+                  "javascript",
+                  "typescript",
+                  "java",
+                  "cpp",
+                  "go"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "questionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          },
+          "resumeText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resumetext"
+          },
+          "jdText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jdtext"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "presetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presetid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interviewType"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "in_progress",
+              "wrapping_up",
+              "grading",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "SessionCreated"
+      },
+      "SessionDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "in_progress",
+              "wrapping_up",
+              "grading",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "overallScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallscore"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strong_hire",
+                  "hire",
+                  "lean_hire",
+                  "lean_no_hire",
+                  "no_hire"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "costUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costusd"
+          },
+          "presetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presetid"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "python",
+                  "javascript",
+                  "typescript",
+                  "java",
+                  "cpp",
+                  "go"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "timeLimitMin": {
+            "type": "integer",
+            "title": "Timelimitmin"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endedat"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "currentQuestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastRun": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coachNotes": {
+            "items": {
+              "$ref": "#/components/schemas/CoachNote"
+            },
+            "type": "array",
+            "title": "Coachnotes"
+          },
+          "resumeAnalysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Report"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "interviewType",
+          "mode",
+          "role",
+          "level",
+          "status",
+          "provider",
+          "model",
+          "focus",
+          "language",
+          "timeLimitMin",
+          "startedAt",
+          "endedAt",
+          "progress",
+          "messages",
+          "currentQuestion",
+          "code",
+          "lastRun",
+          "coachNotes",
+          "resumeAnalysis",
+          "report"
+        ],
+        "title": "SessionDetail"
+      },
+      "SessionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "junior",
+              "mid",
+              "senior",
+              "staff"
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "in_progress",
+              "wrapping_up",
+              "grading",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "overallScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overallscore"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strong_hire",
+                  "hire",
+                  "lean_hire",
+                  "lean_no_hire",
+                  "no_hire"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "costUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costusd"
+          },
+          "presetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presetid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "interviewType",
+          "mode",
+          "role",
+          "level",
+          "status",
+          "provider",
+          "model"
+        ],
+        "title": "SessionSummary"
+      },
+      "SolutionInfo": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "approach": {
+            "type": "string",
+            "title": "Approach"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "timeComplexity": {
+            "type": "string",
+            "title": "Timecomplexity"
+          },
+          "spaceComplexity": {
+            "type": "string",
+            "title": "Spacecomplexity"
+          },
+          "pros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pros"
+          },
+          "cons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "approach",
+          "language",
+          "code",
+          "timeComplexity",
+          "spaceComplexity",
+          "pros",
+          "cons"
+        ],
+        "title": "SolutionInfo"
+      },
+      "StarCoverage": {
+        "properties": {
+          "situation": {
+            "type": "boolean",
+            "title": "Situation"
+          },
+          "task": {
+            "type": "boolean",
+            "title": "Task"
+          },
+          "action": {
+            "type": "boolean",
+            "title": "Action"
+          },
+          "result": {
+            "type": "boolean",
+            "title": "Result"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "situation",
+          "task",
+          "action",
+          "result",
+          "note"
+        ],
+        "title": "StarCoverage",
+        "description": "Which STAR parts (Situation, Task, Action, Result) an answer covered."
+      },
+      "StudyItem": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "why"
+        ],
+        "title": "StudyItem"
+      },
+      "TurnRequest": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "hint",
+                  "skip"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "attachments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Attachment"
+                },
+                "type": "array",
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments"
+          }
+        },
+        "type": "object",
+        "title": "TurnRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WeakTopic": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "dimension": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimension"
+          },
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "avgScore": {
+            "type": "number",
+            "title": "Avgscore"
+          },
+          "occurrences": {
+            "type": "integer",
+            "title": "Occurrences"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Lastseen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "interviewType",
+          "avgScore",
+          "occurrences",
+          "lastSeen"
+        ],
+        "title": "WeakTopic"
+      },
+      "WorkExperience": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "jobTitle": {
+            "type": "string",
+            "title": "Jobtitle"
+          },
+          "dates": {
+            "type": "string",
+            "title": "Dates"
+          },
+          "responsibilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Responsibilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company",
+          "jobTitle",
+          "dates",
+          "responsibilities"
+        ],
+        "title": "WorkExperience"
+      }
+    }
+  }
+}
