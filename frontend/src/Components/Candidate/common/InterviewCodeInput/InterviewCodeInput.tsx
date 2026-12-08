@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { applyCode } from "@src/firebase/service/PromoService";
 import { useUser } from "@clerk/clerk-react";
 import { IRootState } from "@src/store/store";
-import usePreptor from "@src/Components/Candidate/common/Preptor/Preptor2";
+import usePreptor from "@src/Components/Candidate/common/Preptor/PreptorCopy";
 import Spinner from "@src/Shared/Spinner/Spinner";
 import useNavigation from "@src/Components/Candidate/common/Navigation/Navigation";
 

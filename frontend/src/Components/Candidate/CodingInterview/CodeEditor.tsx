@@ -97,7 +97,9 @@ const CodeEditor = () => {
 
 
   const codeEditorRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {                                         // For backspace logging + ctrlC/ctrlV
+   /* 
+  useEffect(() => {  
+                                         // For backspace logging + ctrlC/ctrlV
     const handleKeyDown = (event: KeyboardEvent) => {
       // Detecting Ctrl+C (Copy)
       if (event.key === 'c' && (event.ctrlKey || event.metaKey)) {
@@ -111,6 +113,7 @@ const CodeEditor = () => {
         dispatch(updateCtrlV());
       }
     };
+  
     if (codeEditorRef.current){
       codeEditorRef.current.addEventListener('keydown', handleKeyDown);
     }
@@ -121,7 +124,7 @@ const CodeEditor = () => {
       codeEditorRef.current?.removeEventListener('keydown', handleKeyDown);
     };
   }, [dispatch, globalTime]);
-
+  */
 
   // Function to handle content changes
   const [additionsBuffer, setAdditionsBuffer] = useState<string[]>([]); // Code for logging incremental code and deletions

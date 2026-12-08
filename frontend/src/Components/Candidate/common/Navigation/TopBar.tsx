@@ -4,7 +4,7 @@ import { UserButton, useAuth } from "@clerk/clerk-react";
 import { useLocation } from "react-router-dom";
 import { ENV_MODES, PATHS } from "@src/Shared/const";
 import Button from "@src/Shared/Button/Button";
-import usePreptor from "../Preptor/Preptor2";
+import usePreptor from "../Preptor/PreptorCopy";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setTotalTime,

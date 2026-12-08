@@ -113,8 +113,10 @@ const usePreptor = () => {
       let code = JSONOutput.code;
       let complexity = JSONOutput.time_complexity+ "\n" + JSONOutput.space_complexity;
       sendMessage(output);
-      dispatch(updateCode(code));
-      dispatch(updateOutput({output: complexity, statusId: Judge0Status.ACCEPTED}));
+        if(code != undefined) {
+        dispatch(updateCode(code));
+        dispatch(updateOutput({output: complexity, statusId: Judge0Status.ACCEPTED}));
+      }
     } catch (e) {
       //console.log("in catch");
       //sendMessage(message);
