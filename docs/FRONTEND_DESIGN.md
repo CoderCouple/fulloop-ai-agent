@@ -43,7 +43,7 @@ Exact versions are pinned in `package.json` at install time. Only releases at le
 | Logos | `fulloop_final_logo.png`, `logo.svg`, `final_footer_logo.png`, `fulloop_favicon.svg` | top bar, footer, favicon |
 | Illustrated icons | `Icons/LaptopIcon.png` (coding), `Icons/SystemDesignIcon.png`, `Icons/DocIcon.png` (resume/JD), `Icons/ConversationIcon.png` | interview‑type cards (marketing + setup) |
 | Mascots | `Loopers/LooperChip, Berry, Cherry, Olive, Poppy` (resized ≤512px) | "how it works" steps, empty states, loading |
-| Screenshots | `LandingPage/CodingInterviewScreenshot, TechScreeningScreenshot, ResumeReviewScreenshot, CandidateEvaluationScreenshot`, `Dashboard.png` | marketing showcase (replace with new screenshots once the new UI exists) |
+| Screenshots | `LandingPage/CodingInterviewScreenshot, TechScreeningScreenshot, CandidateEvaluationScreenshot`, `Dashboard.png` | marketing showcase (replace with new screenshots once the new UI exists) |
 | Feedback icons | `feedback/parameter_cards/{bugs,complexity,difficulty,efficiency,tier,time}.svg`, `feedback/tab_icons/*` | report metric cards and tabs |
 | Avatars | `canidatePfp.jpg`, `feedback/profile/*` | default user avatar |
 | Palette | `src/Shared/colors.ts` (Fulloop purple + neutrals) | tokens (§4.1) |

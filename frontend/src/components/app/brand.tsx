@@ -22,7 +22,6 @@ export const assets = {
   screenshots: {
     coding: "/assets/LandingPage/CodingInterviewScreenshot.png",
     tech: "/assets/LandingPage/TechScreeningScreenshot.png",
-    resume: "/assets/LandingPage/ResumeReviewScreenshot.png",
     evaluation: "/assets/LandingPage/CandidateEvaluationScreenshot.png",
     dashboard: "/assets/Dashboard.png",
   },
