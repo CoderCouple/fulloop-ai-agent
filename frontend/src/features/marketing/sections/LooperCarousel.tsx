@@ -39,7 +39,7 @@ export function LooperCarousel({ autoplayMs = 5000 }: { autoplayMs?: number }) {
   return (
     <div
       id="interviewers"
-      className="relative mx-auto mt-14 max-w-[1100px] scroll-mt-24 px-12"
+      className="relative mx-auto mt-10 max-w-[1100px] scroll-mt-24 px-12"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

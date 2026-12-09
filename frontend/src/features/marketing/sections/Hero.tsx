@@ -28,25 +28,21 @@ export function Hero({ startHref }: { startHref: string }) {
   const [round, setRound] = useState<RoundKey>("coding");
   const active = ROUNDS.find((r) => r.key === round)!;
   return (
-    <section className="relative overflow-hidden px-4 pb-24 pt-16 md:px-6 md:pt-24">
+    <section className="relative overflow-hidden px-4 pb-24 pt-8 md:px-6 md:pt-12">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)]"
       />
       <div className="mx-auto max-w-[1200px] text-center">
-        <Badge variant="outline" className="mb-7 gap-2 rounded-full px-3.5 py-1.5 text-sm font-normal text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-          AI interviewers for coding, system design and resume rounds
-        </Badge>
         <h1 className="mx-auto max-w-5xl text-[44px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-7xl md:text-[92px]">
           Interview practice
           <br />
           that <span className="text-brand">actually probes.</span>
         </h1>
-        <p className="mx-auto mt-7 max-w-[42rem] text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">
+        <p className="mx-auto mt-5 max-w-[58rem] text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">
           AI interviewers called Loopers ask one question at a time, dig into your reasoning and run your code. You leave with a scorecard you can act on.
         </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button asChild className="h-12 rounded-lg px-6 text-base">
             <Link to={startHref}>
               Start practicing free <ArrowRight className="size-4" />
