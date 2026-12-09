@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Bubble, Window } from "./common";
+import { LooperCarousel } from "./LooperCarousel";
 
 export type RoundKey = "coding" | "system_design" | "resume_jd";
 
@@ -27,7 +27,6 @@ const PERSONA_FOR: Record<RoundKey, (typeof personas)[keyof typeof personas]> = 
 export function Hero({ startHref }: { startHref: string }) {
   const [round, setRound] = useState<RoundKey>("coding");
   const active = ROUNDS.find((r) => r.key === round)!;
-  const team = Object.values(personas);
   return (
     <section className="relative overflow-hidden px-4 pb-24 pt-16 md:px-6 md:pt-24">
       <div
@@ -58,26 +57,10 @@ export function Hero({ startHref }: { startHref: string }) {
           </Button>
         </div>
 
-        <a href="#interviewers" className="group mx-auto mt-10 flex w-fit items-center gap-3 rounded-full border bg-background/70 py-1.5 pl-1.5 pr-4 text-left backdrop-blur">
-          <span className="flex -space-x-3">
-            {team.map((p) => (
-              <Tooltip key={p.name}>
-                <TooltipTrigger asChild>
-                  <img src={p.src} alt={p.name} width={40} height={40} className="size-10 rounded-full border-2 border-background bg-muted object-cover" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  {p.name} · {p.role}
-                </TooltipContent>
-              </Tooltip>
-            ))}
-          </span>
-          <span className="text-sm">
-            <span className="font-semibold">Meet the Loopers</span>
-            <span className="block text-muted-foreground group-hover:text-foreground">One AI interviewer for every round of the loop</span>
-          </span>
-        </a>
+        <LooperCarousel />
 
-        <div className="mt-16">
+        <div className="mt-20">
+          <p className="mb-4 text-sm font-medium text-muted-foreground">See a round in action</p>
           <Tabs value={round} onValueChange={(v) => setRound(v as RoundKey)} className="items-center">
             <TabsList className="h-11 p-1">
               {ROUNDS.map((r) => (

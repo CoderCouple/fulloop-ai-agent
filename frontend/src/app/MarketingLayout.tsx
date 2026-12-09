@@ -1,9 +1,11 @@
-import { Menu } from "lucide-react";
+import { Github, Menu, Send } from "lucide-react";
+import { type FormEvent } from "react";
 import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { Logo, personas } from "@/components/app/brand";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -97,10 +99,12 @@ export function MarketingLayout() {
             </NavigationMenuList>
           </NavigationMenu>
           <div className="ml-auto hidden items-center gap-2 lg:flex">
+            <GitHubButton />
             <ThemeToggle />
             <AuthButtons />
           </div>
           <div className="ml-auto flex items-center gap-1 lg:hidden">
+            <GitHubButton />
             <ThemeToggle />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -147,38 +151,54 @@ export function MarketingLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:px-6">
+      <footer className="border-t bg-muted/30">
+        <div className="mx-auto grid max-w-[1200px] gap-12 px-4 py-16 md:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.6fr]">
           <div className="space-y-4">
             <Logo />
-            <p className="max-w-xs text-base text-muted-foreground">Practice every round of a real tech interview loop with AI Loopers.</p>
+            <p className="max-w-xs text-base text-muted-foreground">AI interview practice. Every round of a real tech interview loop, with AI Loopers.</p>
             <div className="flex items-center gap-2">
               <SocialLink href={links.linkedin} label="LinkedIn" icon="/assets/marketing/social/LinkedInIcon.png" />
               <SocialLink href={links.x} label="X (Twitter)" icon="/assets/marketing/social/XIcon.png" invertLight />
               <SocialLink href={links.slack} label="Slack community" icon="/assets/marketing/social/slack.svg" />
+              <Button asChild variant="outline" size="icon" className="size-10">
+                <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (open source)">
+                  <Github className="size-5" />
+                </a>
+              </Button>
             </div>
           </div>
-          <FooterCol title="Rounds" items={ROUNDS.map((r) => ({ label: r.title, href: href(r.href) }))} />
           <FooterCol
             title="Product"
             items={[
-              { label: "Loopers", href: href("/#interviewers") },
-              { label: "Results", href: href("/#results") },
+              ...ROUNDS.map((r) => ({ label: r.title, href: href(r.href) })),
               { label: "Self-host", href: "/self-host", route: true },
-              { label: "FAQ", href: href("/#faq") },
             ]}
           />
           <FooterCol
-            title="Company"
+            title="Resources"
             items={[
-              { label: "Contact", href: `mailto:${links.email}` },
-              { label: "Privacy", href: "/privacy", route: true },
-              { label: "Terms", href: "/terms", route: true },
+              { label: "FAQ", href: href("/#faq") },
+              { label: "Docs", href: links.github, external: true },
+              { label: "Contributing", href: links.contributing, external: true },
             ]}
           />
+          <FooterCol
+            title="Legal"
+            items={[
+              { label: "Privacy", href: "/privacy", route: true },
+              { label: "Terms", href: "/terms", route: true },
+              { label: "Contact", href: `mailto:${links.email}` },
+            ]}
+          />
+          <LoopedIn />
         </div>
         <div className="border-t">
-          <p className="mx-auto max-w-[1200px] px-4 py-6 text-sm text-muted-foreground md:px-6">© {new Date().getFullYear()} Fulloop. All rights reserved.</p>
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-6">
+            <p>© 2026 Fulloop. Code under Apache-2.0; brand assets excluded.</p>
+            <a href={links.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <Github className="size-4" aria-hidden /> Open source on GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </div>
@@ -195,7 +215,51 @@ function SocialLink({ href, label, icon, invertLight }: { href: string; label: s
   );
 }
 
-function FooterCol({ title, items }: { title: string; items: { label: string; href: string; route?: boolean }[] }) {
+function GitHubButton() {
+  return (
+    <Button asChild variant="ghost" size="icon" className="size-10">
+      <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="Fulloop on GitHub (open source)">
+        <Github className="size-5" />
+      </a>
+    </Button>
+  );
+}
+
+/** "Get Looped in": opens the visitor's mail app (no backend, nothing stored). */
+function LoopedIn() {
+  const [email, setEmail] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const body = encodeURIComponent(`Please keep me updated at ${email}.`);
+    window.location.href = `mailto:${links.email}?subject=Keep%20me%20Looped%20in&body=${body}`;
+  };
+  return (
+    <div>
+      <p className="text-sm font-semibold">Get Looped in</p>
+      <p className="mt-2 text-[15px] text-muted-foreground">Product updates and new rounds, straight to your inbox.</p>
+      <form onSubmit={submit} className="mt-4 flex gap-2">
+        <label htmlFor="looped-in-email" className="sr-only">
+          Email address
+        </label>
+        <Input
+          id="looped-in-email"
+          type="email"
+          required
+          placeholder="you@example.com"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="h-10 bg-background"
+        />
+        <Button type="submit" className="h-10 gap-1.5">
+          <Send className="size-4" aria-hidden /> Join
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function FooterCol({ title, items }: { title: string; items: { label: string; href: string; route?: boolean; external?: boolean }[] }) {
   return (
     <div>
       <p className="text-sm font-semibold">{title}</p>
@@ -207,7 +271,7 @@ function FooterCol({ title, items }: { title: string; items: { label: string; hr
                 {i.label}
               </Link>
             ) : (
-              <a href={i.href} className="hover:text-foreground">
+              <a href={i.href} className="hover:text-foreground" {...(i.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 {i.label}
               </a>
             )}

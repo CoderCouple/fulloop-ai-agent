@@ -2,11 +2,11 @@ import { lazy, Suspense } from "react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Hero } from "./sections/Hero";
 import { SocialProof } from "./sections/SocialProof";
+import { Ticker } from "./sections/Ticker";
 
 const CodingRound = lazy(() => import("./sections/CodingRound").then((m) => ({ default: m.CodingRound })));
 const SystemDesignRound = lazy(() => import("./sections/SystemDesignRound").then((m) => ({ default: m.SystemDesignRound })));
 const ResumeRound = lazy(() => import("./sections/ResumeRound").then((m) => ({ default: m.ResumeRound })));
-const MeetLoopers = lazy(() => import("./sections/MeetLoopers").then((m) => ({ default: m.MeetLoopers })));
 const Results = lazy(() => import("./sections/Results").then((m) => ({ default: m.Results })));
 const Testimonials = lazy(() => import("./sections/Testimonials").then((m) => ({ default: m.Testimonials })));
 const SelfHostTeaser = lazy(() => import("./sections/Closing").then((m) => ({ default: m.SelfHostTeaser })));
@@ -21,9 +21,9 @@ export default function HomePage() {
   return (
     <div className="text-foreground">
       <Hero startHref={startHref} />
+      <Ticker />
       <SocialProof />
       <Suspense fallback={<Placeholder />}>
-        <MeetLoopers />
         <CodingRound />
         <SystemDesignRound />
         <ResumeRound />

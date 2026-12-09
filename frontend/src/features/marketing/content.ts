@@ -72,4 +72,6 @@ export const links = {
   x: "https://x.com/fulloopAI",
   slack: "https://join.slack.com/t/fulloop/shared_invite/zt-2egy3lmmb-X19PDmkNv_mPpuBLjHrJDA",
   email: "support@fulloop.ai",
+  github: "https://github.com/CoderCouple/fulloop-ai-agent",
+  contributing: "https://github.com/CoderCouple/fulloop-ai-agent/blob/main/CONTRIBUTING.md",
 };
