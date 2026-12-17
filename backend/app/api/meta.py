@@ -7,6 +7,7 @@ from sqlalchemy import distinct, func, select
 
 from ..auth import User
 from ..ingest import IngestError, extract_text
+from ..llm.openai_provider import ollama_models
 from ..llm.registry import all_providers
 from ..provider_keys import KEY_PROVIDERS, provider_status
 from ..drills import compute_drills
@@ -39,6 +40,7 @@ async def get_config(settings: SettingsDep) -> AppConfig:
         max_upload_mb=settings.max_upload_mb,
         allow_user_keys=settings.allow_user_keys,
         allow_server_keys=settings.allow_server_keys,
+        speech_mode=settings.speech_mode,
     )
 
 
@@ -80,6 +82,17 @@ async def list_providers(user: User, settings: SettingsDep, dbs: DBS) -> list[Pr
             if name == "fake" and not cls.configured(settings):
                 continue
             configured = cls.configured(settings)
+            if name == "ollama":
+                if not configured:
+                    continue
+                models = await ollama_models(settings)
+                default = cls.default_model(settings)
+                out.append(ProviderInfo(
+                    name=name, label=cls.label, configured=bool(models), tool_calling=True, source="local" if models else None,
+                    default_model=default if default in models or not models else models[0], models=models,
+                    note=None if models else "Ollama isn't running, or has no models. Start it and run `ollama pull qwen3:8b`.",
+                ))
+                continue
             out.append(ProviderInfo(name=name, label=cls.label, configured=configured, default_model=cls.default_model(settings),
                                     tool_calling=cls.capabilities.tool_calling, source="server" if configured else None))
             continue

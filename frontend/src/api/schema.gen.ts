@@ -363,6 +363,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/speech/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transcribe Audio */
+        post: operations["transcribe_audio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/synthesize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Synthesize Speech */
+        post: operations["synthesize_speech"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -398,6 +432,12 @@ export interface components {
              * @default true
              */
             allowServerKeys: boolean;
+            /**
+             * Speechmode
+             * @default browser
+             * @enum {string}
+             */
+            speechMode: "browser" | "local";
         };
         /**
          * Attachment
@@ -425,6 +465,14 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Body_transcribe_audio */
+        Body_transcribe_audio: {
+            /**
+             * Audio
+             * Format: binary
+             */
+            audio: string;
         };
         /** ChatMessage */
         ChatMessage: {
@@ -626,7 +674,7 @@ export interface components {
             /** Note */
             note?: string | null;
             /** Source */
-            source?: ("user" | "server") | null;
+            source?: ("user" | "server" | "local") | null;
             /** Keyhint */
             keyHint?: string | null;
             /**
@@ -634,6 +682,8 @@ export interface components {
              * @default false
              */
             supportsUserKeys: boolean;
+            /** Models */
+            models?: string[] | null;
         };
         /**
          * ProviderKey
@@ -1071,6 +1121,26 @@ export interface components {
             topic: string;
             /** Why */
             why: string;
+        };
+        /** SynthesizeRequest */
+        SynthesizeRequest: {
+            /** Text */
+            text: string;
+            /**
+             * Voice
+             * @description A Looper name (chip, cherry, olive, berry, poppy) or a Kokoro voice id
+             */
+            voice?: string | null;
+            /**
+             * Speed
+             * @default 1
+             */
+            speed: number;
+        };
+        /** TranscribeResponse */
+        TranscribeResponse: {
+            /** Text */
+            text: string;
         };
         /** TurnRequest */
         TurnRequest: {
@@ -1876,6 +1946,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderKeyTestResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_audio: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_transcribe_audio"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscribeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    synthesize_speech: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SynthesizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": unknown;
                 };
             };
             /** @description Validation Error */

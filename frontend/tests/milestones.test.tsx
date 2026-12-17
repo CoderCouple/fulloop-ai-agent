@@ -16,7 +16,9 @@ import { FollowUpTimeline } from "@/features/report/FollowUpTimeline";
 import { presetPrefill } from "@/features/setup/setup-schema";
 import { computeDashboardStats } from "@/features/dashboard/stats";
 import { render } from "@testing-library/react";
-import { API, presets, server } from "./msw";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { API, appConfig, presets, server } from "./msw";
 import { renderWithProviders } from "./utils";
 
 describe("presets", () => {
@@ -98,6 +100,11 @@ describe("attachments", () => {
   });
 });
 
+function queryWrapper() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+}
+
 describe("voice", () => {
   const original = { sr: (window as { SpeechRecognition?: unknown }).SpeechRecognition, synth: window.speechSynthesis };
   afterEach(() => {
@@ -133,7 +140,7 @@ describe("voice", () => {
     };
 
     const transcripts: string[] = [];
-    const { result } = renderHook(() => useVoice({ onTranscript: (t) => transcripts.push(t) }));
+    const { result } = renderHook(() => useVoice({ onTranscript: (t) => transcripts.push(t) }), { wrapper: queryWrapper() });
     expect(result.current.canListen).toBe(true);
     act(() => result.current.startListening("I would"));
     expect(result.current.listening).toBe(true);
@@ -151,9 +158,43 @@ describe("voice", () => {
     expect(JSON.parse(localStorage.getItem("voice-prefs") ?? "{}")).toEqual({ readAloud: true });
   });
 
+  it("uses the server's local speech (Kokoro) in the Looper's voice when speechMode is local", async () => {
+    server.use(http.get(`${API}/config`, () => HttpResponse.json({ ...appConfig, speechMode: "local" })));
+    let body: { text: string; voice: string | null } | null = null;
+    server.use(
+      http.post(`${API}/speech/synthesize`, async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return new HttpResponse(new Uint8Array([82, 73, 70, 70]), { headers: { "Content-Type": "audio/wav" } });
+      }),
+    );
+    const play = vi.fn().mockResolvedValue(undefined);
+    const OrigAudio = globalThis.Audio;
+    globalThis.Audio = class {
+      onended: (() => void) | null = null;
+      play = play;
+      pause = vi.fn();
+      constructor(public src: string) {}
+    } as unknown as typeof Audio;
+    const createUrl = vi.fn(() => "blob:x");
+    Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
+    localStorage.setItem("voice-prefs", JSON.stringify({ readAloud: true }));
+    try {
+      const { result } = renderHook(() => useVoice({ persona: "chip" }), { wrapper: queryWrapper() });
+      await waitFor(() => expect(result.current.local).toBe(true));
+      act(() => result.current.speak("What's the **time** complexity?"));
+      await waitFor(() => expect(play).toHaveBeenCalled());
+      expect(body).toEqual({ text: "What's the time complexity?", voice: "chip" });
+      expect(createUrl).toHaveBeenCalled();
+    } finally {
+      globalThis.Audio = OrigAudio;
+      vi.restoreAllMocks();
+      localStorage.removeItem("voice-prefs");
+    }
+  });
+
   it("reports unsupported browsers", () => {
     (window as { SpeechRecognition?: unknown }).SpeechRecognition = undefined;
-    const { result } = renderHook(() => useVoice());
+    const { result } = renderHook(() => useVoice(), { wrapper: queryWrapper() });
     expect(result.current.canListen).toBe(false);
     act(() => result.current.startListening());
     expect(result.current.error).toMatch(/isn't supported/);

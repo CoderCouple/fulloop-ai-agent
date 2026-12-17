@@ -37,7 +37,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 const ENV: [string, string, string][] = [
-  ["LLM_PROVIDER", "anthropic", "Default model provider for new interviews: anthropic or openai"],
+  ["LLM_PROVIDER", "anthropic", "Default model provider for new interviews: anthropic, openai or ollama"],
+  ["OLLAMA_BASE_URL / OLLAMA_MODEL", "— / qwen3:8b", "Local models with Ollama; set the URL (e.g. http://127.0.0.1:11434) to enable"],
+  ["SPEECH_MODE / WHISPER_MODEL", "browser / small.en", "local = Whisper speech-to-text and Kokoro voices on the server (needs the speech extra)"],
   ["ANTHROPIC_API_KEY / ANTHROPIC_MODEL", "— / claude-opus-5-5", "Claude credentials and model"],
   ["OPENAI_API_KEY / OPENAI_MODEL", "— / —", "OpenAI credentials; set the model id you want"],
   ["DATABASE_URL", "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres", "Supabase Postgres (local CLI default; use the pooler URL in the cloud)"],
@@ -103,10 +105,9 @@ export default function SelfHostPage() {
             <section className="space-y-5">
               <H2 id="prerequisites">Prerequisites</H2>
               <ul className="list-disc space-y-2 pl-6 text-base text-muted-foreground">
-                <li>Python 3.12+ and Node 22+</li>
-                <li>Docker Desktop (for Supabase and the sandbox image)</li>
-                <li>The Supabase CLI</li>
-                <li>An Anthropic and/or OpenAI API key</li>
+                <li>Python 3.12+ and Node 22+. That's all for the one-command local setup.</li>
+                <li>For the full stack: Docker Desktop and the Supabase CLI</li>
+                <li>Optional: an Anthropic or OpenAI API key. Locally, Ollama models work without one.</li>
               </ul>
             </section>
 
@@ -121,21 +122,30 @@ export default function SelfHostPage() {
 
                 <TabsContent value="local" className="mt-6">
                   <ol className="space-y-8">
-                    <Step n={1} title="Start Supabase (Auth + Postgres)">
+                    <Step n={1} title="One command">
+                      <p>
+                        Installs what's missing, then starts everything on your machine: a local AI model with Ollama, local speech (Whisper for dictation, Kokoro voices
+                        for the Loopers), the backend and the frontend. It picks a model that fits your memory and opens the app. No accounts, no API keys, and nothing
+                        leaves your machine.
+                      </p>
+                      <CodeSnippet code={"git clone https://github.com/CoderCouple/fulloop-ai-agent\ncd fulloop-ai-agent\n./dev.sh"} />
+                      <p className="text-[15px]">
+                        The first run downloads the model (about 5–19 GB depending on memory) and the speech models (about 0.8 GB). Options:{" "}
+                        <code className="font-mono text-foreground">--no-ollama</code>, <code className="font-mono text-foreground">--no-speech</code>,{" "}
+                        <code className="font-mono text-foreground">OLLAMA_MODEL=qwen3:14b ./dev.sh</code>. You can still add a Claude or OpenAI key in Settings.
+                      </p>
+                    </Step>
+                    <Step n={2} title="Full stack instead: start Supabase (Auth + Postgres)">
                       <p>The first run pulls the images and prints the API URL, DB URL and keys. Studio opens at :54323 and sign-up emails land in the local inbox at :54324.</p>
                       <CodeSnippet code={"supabase start\nsupabase status"} />
                     </Step>
-                    <Step n={2} title="Run the backend">
+                    <Step n={3} title="Run the backend">
                       <p>Create <code className="font-mono text-foreground">backend/.env</code> (see the variables below), then start the API. Tables are created on startup with row-level security enabled.</p>
                       <CodeSnippet code={'cd backend\npython3 -m venv .venv\n.venv/bin/pip install -e ".[all,dev]"\n.venv/bin/uvicorn app.main:app --reload --port 8000'} />
                     </Step>
-                    <Step n={3} title="Run the frontend">
+                    <Step n={4} title="Run the frontend">
                       <p>The dev server proxies /api to the backend on :8000. API docs are at http://localhost:8000/api/docs.</p>
                       <CodeSnippet code={"cd frontend\nnpm install\nnpm run dev   # http://localhost:5173"} />
-                    </Step>
-                    <Step n={4} title="Quick preview without keys (optional)">
-                      <p>A scripted fake interviewer and SQLite, useful for UI work only.</p>
-                      <CodeSnippet code={"cd backend && AUTH_MODE=none LLM_PROVIDER=fake ENABLE_FAKE_PROVIDER=1 \\\n  DATABASE_URL=sqlite+aiosqlite:///./dev.db .venv/bin/uvicorn app.main:app --port 8000"} />
                     </Step>
                   </ol>
                 </TabsContent>

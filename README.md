@@ -7,7 +7,7 @@
   </picture>
 </a>
 
-### AI interview practice that actually probes.
+### Adaptive AI interviews.
 
 Open‑source agentic AI interviewers for **coding**, **system design** and **resume & JD** rounds.<br/>
 They ask one question at a time, follow up, run your code, coach you live and finish with a scorecard you can act on.
@@ -148,9 +148,26 @@ fulloop-ai-agent/
 
 ## Quick start
 
+### One command, fully local
+
+```bash
+git clone https://github.com/CoderCouple/fulloop-ai-agent && cd fulloop-ai-agent
+./dev.sh
+```
+
+Needs only Python 3.12+ and Node 22+. The script installs whatever is missing and opens the app:
+
+- **AI model:** installs [Ollama](https://ollama.com), starts it, and pulls the largest Qwen3 model that fits your memory (`qwen3:4b` up to `qwen3:30b`).
+- **Speech:** Whisper transcribes your spoken answers and Kokoro reads replies aloud, with a different voice for each Looper.
+- **App:** backend and frontend on free ports, with SQLite and no sign-in.
+
+No accounts or API keys are needed, and no audio or interview data leaves your machine. Options: `--no-ollama`, `--no-speech`, `--no-open`, `OLLAMA_MODEL=qwen3:14b ./dev.sh`. You can still add a Claude or OpenAI key in **Settings → AI providers**.
+
+### Full stack
+
 > **Prerequisites:** Python 3.12+, Node 22+, Docker Desktop, the [Supabase CLI](https://supabase.com/docs/guides/cli), and a Claude or OpenAI API key (or add one later in the app's **Settings → AI providers**).
 
-<details open>
+<details>
 <summary><b>Local development</b> (Supabase CLI + backend + frontend)</summary>
 
 ```bash
@@ -196,9 +213,11 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_PROVIDER` | `anthropic` | Default provider for new sessions (`anthropic`, `openai`) |
+| `LLM_PROVIDER` | `anthropic` | Default provider for new sessions (`anthropic`, `openai`, `ollama`) |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | — / `claude-opus-5-5` | Server key (optional with BYOK) |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | — / — | Server key and model id (optional with BYOK) |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | — / `qwen3:8b` | Local models via Ollama; setting the URL enables it (`./dev.sh` does this) |
+| `SPEECH_MODE` / `WHISPER_MODEL` | `browser` / `small.en` | `local` = Whisper + Kokoro on the server (`pip install -e ".[speech]"`) |
 | `ALLOW_USER_KEYS` / `ALLOW_SERVER_KEYS` | `true` / `true` | See [Bring your own key](#bring-your-own-key) |
 | `KEY_ENCRYPTION_SECRET` | — | Long random string that encrypts stored user keys (required in production) |
 | `DATABASE_URL` | local Supabase | `postgresql+asyncpg://…` (use the Supabase pooler URL in the cloud) |

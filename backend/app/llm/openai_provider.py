@@ -213,3 +213,40 @@ class OpenAIProvider(_ChatCompletionsBase):
     def __init__(self, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None):
         self.send_reasoning_effort = settings.openai_reasoning
         super().__init__(model or settings.openai_model or "", api_key or settings.openai_api_key, base_url or settings.openai_base_url)
+
+
+@register_provider("ollama")
+class OllamaProvider(_ChatCompletionsBase):
+    """Local models via Ollama's OpenAI-compatible API. No API key; runs on the server's hardware."""
+
+    label = "Ollama (local)"
+    capabilities = Capabilities(tool_calling=True, native_json_schema=True, reasoning=False)
+    send_reasoning_effort = False
+
+    @classmethod
+    def configured(cls, s: Settings) -> bool:
+        return bool(s.ollama_base_url)
+
+    @classmethod
+    def default_model(cls, s: Settings) -> str | None:
+        return s.ollama_model
+
+    def __init__(self, settings: Settings, model: str | None = None, api_key: str | None = None, base_url: str | None = None):
+        root = (base_url or settings.ollama_base_url or "http://127.0.0.1:11434").rstrip("/")
+        super().__init__(model or settings.ollama_model, api_key or "ollama", f"{root}/v1")
+        self.label = f"Ollama ({self.model})"
+
+
+async def ollama_models(settings: Settings, timeout_s: float = 2.0) -> list[str]:
+    """Names of the models installed in the configured Ollama, or [] if it isn't reachable."""
+    if not settings.ollama_base_url:
+        return []
+    import httpx
+
+    try:
+        async with httpx.AsyncClient(timeout=timeout_s) as c:
+            r = await c.get(f"{settings.ollama_base_url.rstrip('/')}/api/tags")
+            r.raise_for_status()
+            return sorted(m["name"] for m in r.json().get("models", []) if "embed" not in m["name"])
+    except (httpx.HTTPError, ValueError, KeyError):
+        return []

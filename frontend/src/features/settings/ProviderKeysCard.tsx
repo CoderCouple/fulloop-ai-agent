@@ -50,6 +50,7 @@ function StatusBadge({ source }: { source: ProviderInfo["source"] }) {
       </Badge>
     );
   if (source === "server") return <Badge variant="secondary">Server key</Badge>;
+  if (source === "local") return <Badge variant="secondary">On this machine</Badge>;
   return <Badge variant="outline">Not set</Badge>;
 }
 
@@ -69,6 +70,7 @@ export function ProviderKeysCard() {
   }, [hash, isLoading]);
 
   const rows = (providers ?? []).filter((p) => p.name in KEY_PROVIDERS);
+  const local = providers?.find((p) => p.name === "ollama");
   const usable = (providers ?? []).filter((p) => p.configured);
   const keyFor = (name: string) => keys?.find((k) => k.provider === name);
 
@@ -109,6 +111,7 @@ export function ProviderKeysCard() {
           {rows.map((p) => (
             <ProviderRow key={p.name} provider={p} stored={keyFor(p.name)} allowUserKeys={allowUserKeys} onEdit={() => setEditing(p.name)} />
           ))}
+          {local && <LocalProviderRow provider={local} />}
         </ul>
 
         <Separator />
@@ -119,7 +122,7 @@ export function ProviderKeysCard() {
             <p className="text-body-sm text-muted-foreground">Pre-selected when you start a new interview. Stored in this browser.</p>
           </div>
           <RadioGroup value={prefs.provider ?? "__server"} onValueChange={setDefault} className="grid gap-2 sm:grid-cols-3" aria-label="Default provider">
-            {[{ name: "__server", label: "Server default", configured: true } as Pick<ProviderInfo, "name" | "label" | "configured">, ...rows].map((p) => (
+            {[{ name: "__server", label: "Server default", configured: true } as Pick<ProviderInfo, "name" | "label" | "configured">, ...rows, ...(local ? [local] : [])].map((p) => (
               <Label
                 key={p.name}
                 htmlFor={`default-${p.name}`}
@@ -142,6 +145,26 @@ export function ProviderKeysCard() {
         />
       )}
     </Card>
+  );
+}
+
+function LocalProviderRow({ provider }: { provider: ProviderInfo }) {
+  const n = provider.models?.length ?? 0;
+  return (
+    <li className="flex items-center gap-3 p-4" data-testid="provider-row-ollama">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted text-sm font-semibold" aria-hidden>
+        O
+      </span>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{provider.label}</span>
+          <StatusBadge source={provider.source} />
+        </div>
+        <p className="truncate text-body-sm text-muted-foreground">
+          {n ? `No key needed · ${provider.defaultModel} · ${n} model${n === 1 ? "" : "s"} installed` : provider.note}
+        </p>
+      </div>
+    </li>
   );
 }
 

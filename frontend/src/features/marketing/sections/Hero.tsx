@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Lightbulb, Play } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { personas } from "@/components/app/brand";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,35 @@ const PERSONA_FOR: Record<RoundKey, (typeof personas)[keyof typeof personas]> = 
   resume_jd: personas.olive,
 };
 
+const HEADLINE_WORDS = ["Adaptive", "Real-time", "Uncheatable"];
+
+/** Cycles through words in place. All words share one grid cell, so the line width never jumps. */
+function RotatingWord({ words, intervalMs = 2400 }: { words: string[]; intervalMs?: number }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((n) => (n + 1) % words.length), intervalMs);
+    return () => clearInterval(t);
+  }, [words.length, intervalMs]);
+  return (
+    <span className="inline-grid text-brand">
+      <span className="sr-only">{words.join(", ")}</span>
+      {words.map((w, n) => (
+        <span
+          key={w}
+          aria-hidden
+          className={cn(
+            "col-start-1 row-start-1 transition-all duration-500 ease-out motion-reduce:transition-none",
+            n === i ? "translate-y-0 opacity-100 blur-0" : n === (i + words.length - 1) % words.length ? "-translate-y-4 opacity-0 blur-sm" : "translate-y-4 opacity-0 blur-sm",
+          )}
+        >
+          {w}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Hero({ startHref }: { startHref: string }) {
   const [round, setRound] = useState<RoundKey>("coding");
   const active = ROUNDS.find((r) => r.key === round)!;
@@ -35,9 +64,9 @@ export function Hero({ startHref }: { startHref: string }) {
       />
       <div className="mx-auto max-w-[1200px] text-center">
         <h1 className="mx-auto max-w-5xl text-[44px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-7xl md:text-[92px]">
-          Interview practice
+          <RotatingWord words={HEADLINE_WORDS} />
           <br />
-          that <span className="text-brand">actually probes.</span>
+          AI Interviews
         </h1>
         <p className="mx-auto mt-5 max-w-[58rem] text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">
           AI interviewers called Loopers ask one question at a time, dig into your reasoning and run your code. You leave with a scorecard you can act on.

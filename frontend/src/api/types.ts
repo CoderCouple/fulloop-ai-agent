@@ -26,11 +26,13 @@ export interface ProviderInfo {
   defaultModel: string | null;
   toolCalling: boolean;
   note?: string | null;
-  /** Whose key sessions use: the user's own, the server's, or none. */
-  source?: "user" | "server" | null;
+  /** Whose key sessions use: the user's own, the server's, none, or "local" (Ollama, no key needed). */
+  source?: "user" | "server" | "local" | null;
   /** Masked hint of the user's own key, e.g. "sk-ant-…a1b2". */
   keyHint?: string | null;
   supportsUserKeys?: boolean;
+  /** Installed models, for local providers (Ollama). */
+  models?: string[] | null;
 }
 
 /** A user's stored provider API key. The key itself is never returned by the API. */
@@ -65,6 +67,8 @@ export interface AppConfig {
   maxUploadMb: number;
   allowUserKeys?: boolean;
   allowServerKeys?: boolean;
+  /** "local" = Whisper + Kokoro on the server; "browser" = the browser's own speech APIs. */
+  speechMode?: "browser" | "local";
 }
 
 // ---------- ingest ----------

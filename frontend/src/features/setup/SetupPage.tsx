@@ -632,7 +632,7 @@ function StepReview({ form }: StepProps) {
                       <SelectItem key={p.name} value={p.name} disabled={!p.configured}>
                         <span>{p.label}</span>
                         <span className="text-muted-foreground">
-                          {p.source === "user" ? "· your key" : p.source === "server" ? "· server key" : "· no key"}
+                          {p.source === "user" ? "· your key" : p.source === "server" ? "· server key" : p.source === "local" ? "· on this machine" : "· no key"}
                         </span>
                       </SelectItem>
                     ))}
@@ -656,14 +656,35 @@ function StepReview({ form }: StepProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Model</FormLabel>
-                <FormControl>
-                  <Input
-                    value={field.value ?? ""}
-                    onChange={(e) => field.onChange(e.target.value || null)}
-                    placeholder={selected?.defaultModel ?? "Default"}
-                  />
-                </FormControl>
-                <FormDescription>Leave blank to use {selected?.source === "user" ? "the model saved with your key" : "the default"}.</FormDescription>
+                {selected?.models?.length ? (
+                  <Select value={field.value ?? selected.defaultModel ?? ""} onValueChange={(m) => field.onChange(m)}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {selected.models.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <FormControl>
+                    <Input
+                      value={field.value ?? ""}
+                      onChange={(e) => field.onChange(e.target.value || null)}
+                      placeholder={selected?.defaultModel ?? "Default"}
+                    />
+                  </FormControl>
+                )}
+                <FormDescription>
+                  {selected?.source === "local"
+                    ? "Runs on this machine with Ollama. Larger models are smarter but slower."
+                    : `Leave blank to use ${selected?.source === "user" ? "the model saved with your key" : "the default"}.`}
+                </FormDescription>
               </FormItem>
             )}
           />

@@ -120,7 +120,7 @@ export function Composer({ disabled, streaming, onSend, onHint, onSkip, onStop, 
               onHint();
             }
           }}
-          placeholder={disabled ? "The interview is not accepting answers right now." : voice.listening ? "Listening…" : "Type your answer… (Markdown and code blocks are supported)"}
+          placeholder={disabled ? "The interview is not accepting answers right now." : voice.listening ? "Listening…" : voice.transcribing ? "Transcribing…" : "Type your answer… (Markdown and code blocks are supported)"}
           disabled={disabled}
           rows={3}
           className="max-h-64 resize-none"
@@ -147,14 +147,14 @@ export function Composer({ disabled, streaming, onSend, onHint, onSkip, onStop, 
                 variant="outline"
                 pressed={voice.listening}
                 onPressedChange={(on) => (on ? voice.startListening(text) : voice.stopListening())}
-                disabled={disabled || streaming}
+                disabled={disabled || streaming || voice.transcribing}
                 aria-label={voice.listening ? "Stop dictation" : "Dictate your answer"}
                 className={voice.listening ? "border-brand text-brand" : undefined}
               >
-                {voice.listening ? <MicOff /> : <Mic />}
+                {voice.transcribing ? <Loader2 className="animate-spin" /> : voice.listening ? <MicOff /> : <Mic />}
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
+            <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : voice.local ? "Dictate (stops after a pause; transcribed on this machine)" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
           </Tooltip>
           {diagram && (
             <Toggle size="sm" variant="outline" pressed={shareDiagram} onPressedChange={setShareDiagram} disabled={disabled || streaming} aria-label="Share diagram">

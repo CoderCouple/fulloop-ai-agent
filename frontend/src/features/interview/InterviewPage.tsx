@@ -82,7 +82,7 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
   const { state, start, send, hint, skip, end, stop, clearError } = useInterviewStream(session.id);
   const desktop = useIsDesktop();
   const autostarted = useRef(false);
-  const voice = useVoice();
+  const voice = useVoice({ persona: interviewerFor(session.interviewType).name.toLowerCase() });
   const [exporter, setExporter] = useState<WhiteboardExporter | null>(null);
   const onBoardReady = useCallback((e: WhiteboardExporter) => setExporter(e), []);
   const [inject, setInject] = useState<{ text: string; nonce: number } | null>(null);

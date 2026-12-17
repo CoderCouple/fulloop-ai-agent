@@ -41,9 +41,10 @@ class ProviderInfo(ApiModel):
     default_model: str | None
     tool_calling: bool
     note: str | None = None
-    source: Literal["user", "server"] | None = None  # whose key sessions will use
+    source: Literal["user", "server", "local"] | None = None  # whose key sessions use; "local" needs none
     key_hint: str | None = None  # masked hint of the user's own key, e.g. "sk-ant-…a1b2"
     supports_user_keys: bool = False
+    models: list[str] | None = None  # installed models, for local providers (Ollama)
 
 
 class ProviderKey(ApiModel):
@@ -79,6 +80,17 @@ class AppConfig(ApiModel):
     max_upload_mb: int
     allow_user_keys: bool = True
     allow_server_keys: bool = True
+    speech_mode: Literal["browser", "local"] = "browser"  # "local" = Whisper + Kokoro on the server
+
+
+class TranscribeResponse(ApiModel):
+    text: str
+
+
+class SynthesizeRequest(ApiModel):
+    text: str = Field(..., min_length=1, max_length=4000)
+    voice: str | None = Field(None, max_length=40, description="A Looper name (chip, cherry, olive, berry, poppy) or a Kokoro voice id")
+    speed: float = Field(1.0, ge=0.5, le=2.0)
 
 
 class PublicStats(ApiModel):

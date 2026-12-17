@@ -23,7 +23,10 @@ log = logging.getLogger(__name__)
 
 HINT_TEXT = "[Candidate requests a hint]"
 SKIP_TEXT = "[Candidate skips this question]"
-START_TEXT = "[Interview starts. Greet the candidate briefly, then call advance_to_question and present the first question.]"
+START_TEXT = (
+    "[Interview starts. Call advance_to_question first, without writing anything before it. Then, in one message, "
+    "greet the candidate briefly and present the first question.]"
+)
 
 
 async def agent_provider(ctx: TurnContext, which: str) -> LLMProvider:

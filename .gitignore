@@ -8,6 +8,7 @@ __pycache__/
 # Node / builds
 node_modules/
 dist/
+*.tsbuildinfo
 coverage/
 playwright-report/
 test-results/

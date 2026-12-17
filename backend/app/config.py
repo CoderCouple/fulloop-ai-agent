@@ -25,6 +25,18 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     openai_reasoning: bool = True  # send reasoning_effort (disable for non-reasoning models)
 
+    # Local models through Ollama (https://ollama.com). Set the URL to enable, e.g. http://127.0.0.1:11434.
+    # Runs on the server's own hardware; meant for local development and self-hosting.
+    ollama_base_url: str | None = None
+    ollama_model: str = "qwen3:8b"  # any installed model with tool calling (qwen3, llama3.1+, mistral-small…)
+
+    # Voice. "browser" = the browser's own speech APIs; "local" = Whisper (speech-to-text) and Kokoro
+    # (text-to-speech) running on this server (needs the `speech` extra and the model files).
+    speech_mode: Literal["browser", "local"] = "browser"
+    speech_models_dir: str = "./data/models"
+    whisper_model: str = "small.en"
+    max_audio_mb: int = 10
+
     # Bring your own key: users can store their own Claude/OpenAI keys (encrypted at rest).
     allow_user_keys: bool = True
     # Use the server's own API keys (above) for users without a key. Set false on hosted deployments

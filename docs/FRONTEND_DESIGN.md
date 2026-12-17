@@ -195,7 +195,7 @@ Auth guard: `/app/*` redirects to `/login?next=…` when there's no Supabase ses
 Clean, Octonote‑style page: white background, near‑black type, hairline dividers, lots of whitespace, purple accents only. No photos; the product is shown with live HTML mocks.
 
 1. **Top bar:** compact (56px). Logo, muted text links (Rounds · How it works · Scorecard · FAQ), theme toggle, "Log in" (ghost) and "Get started" (black). Collapses to a sheet on mobile.
-2. **Hero:** small pill label with a purple dot; a huge, tight headline "Interview practice that **actually probes.**" with the last words in purple; one‑line subcopy; black "Start practicing" + ghost "See a sample scorecard". A faint dot grid fades out behind it.
+2. **Hero:** small pill label with a purple dot; a huge, tight headline "Adaptive **AI Interviews**" with the last words in purple; one‑line subcopy; black "Start practicing" + ghost "See a sample scorecard". A faint dot grid fades out behind it.
 3. **Round switcher + product mock:** a segmented control (Coding · System design · Resume & JD) above a window mock (three window dots) that changes per round: chat on the left; code editor with Run and passing tests, an architecture sketch, or resume highlights in the middle; a live coaching card with purple score bars on the right.
 4. **Rounds:** three plain text columns with the borrowed purple line icons.
 5. **How it works:** four numbered steps (purple mono numbers) in a hairline grid.
