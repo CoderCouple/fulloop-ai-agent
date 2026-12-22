@@ -80,6 +80,7 @@ And across every round:
 - **Scorecards.** Per‑skill scores with quoted evidence, per‑question feedback, your solution next to ideal ones, and a study plan. The overall score is a significance‑weighted average computed in code, not by the model.
 - **Drills** on your weakest topics, generated from past reports.
 - **Interview styles:** 6 presets (big‑tech coding loop, startup generalist, staff system design, new grad, data‑intensive backend, frontend‑heavy).
+- **Company interview sets:** practise a format modelled on Google, Meta, Amazon, Microsoft, Apple, Netflix, Stripe, Uber, Airbnb or a fast‑growing startup: their publicly described rounds, values (for example Amazon's Leadership Principles) and suggested length. Not affiliated with or endorsed by those companies.
 - **Voice:** dictate answers and have replies read aloud, using the browser's built‑in speech APIs, local Whisper + Kokoro (`SPEECH_MODE=local`) or ElevenLabs voices (`SPEECH_MODE=elevenlabs`).
 - **Bring your own key:** each user adds their own Claude or OpenAI key, encrypted at rest ([details](#bring-your-own-key)).
 - **Multi‑agent backend:** Resume Analyst, Metrics Designer, Planner, **Interviewer (tool‑calling agent loop)**, Evaluator (runs alongside) and Grader.
@@ -340,6 +341,7 @@ Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md
 | v1.1: interview presets, 12‑question bank × 6 languages, STAR and follow‑ups | ✅ |
 | v2: voice mode, OctoDraw whiteboard, drills on weak topics, bring your own key | ✅ |
 | Saved résumés: save once, reuse across interviews, manage in Settings | ✅ |
+| Company interview sets (10 publicly described formats) | ✅ |
 | Next: more providers (Gemini, OpenAI‑compatible, Ollama) | 🗓️ |
 
 Details: [docs/DESIGN.md → Milestones](docs/DESIGN.md).

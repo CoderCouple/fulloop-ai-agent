@@ -12,6 +12,7 @@ from sqlalchemy import select
 from ..agents import evaluator, grader, interviewer, metrics_designer, planner, resume_analyst
 from ..config import Settings
 from ..attachments import ATTACHED_SUFFIX
+from ..companies import company_guidance
 from ..presets import PRESETS
 from ..db import AnswerEvaluation, CodeSnapshot, Message, Observation
 from ..llm.base import AgentMessage, LLMError, LLMProvider
@@ -73,6 +74,7 @@ async def prepare(ctx: TurnContext) -> None:
     summary = interviewer.resume_summary_from(s.resume_analysis)
     preset = PRESETS.get(s.preset_id) if s.preset_id else None
     style = preset.style if preset else None
+    company, favoured = company_guidance(s.company_id, s.interview_type)
     t0 = time.monotonic()
     plan, usage = await planner.plan(
         p,
@@ -85,11 +87,13 @@ async def prepare(ctx: TurnContext) -> None:
         resume_summary=summary,
         jd_text=s.jd_text,
         style=style,
+        company=company,
+        preferred_question_ids=favoured,
     )
     await ctx.track("planner", usage, started=t0)
     s.plan = plan
     s.system_prompt = interviewer.build_system_prompt(
-        s, plan, s.custom_metrics, summary, style=style, min_follow_ups=ctx.settings.min_follow_ups_resume_jd
+        s, plan, s.custom_metrics, summary, style=style, min_follow_ups=ctx.settings.min_follow_ups_resume_jd, company=company
     )
     if s.interview_type == "coding":
         s.code_language = s.code_language or s.language or "python"

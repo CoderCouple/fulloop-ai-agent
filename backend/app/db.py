@@ -53,6 +53,7 @@ class InterviewSession(Base):
     provider: Mapped[str] = mapped_column(String(40))
     model: Mapped[str] = mapped_column(String(120))
     preset_id: Mapped[str | None] = mapped_column(String(64))
+    company_id: Mapped[str | None] = mapped_column(String(64))
 
     # Agent outputs
     resume_analysis: Mapped[dict[str, Any] | None]

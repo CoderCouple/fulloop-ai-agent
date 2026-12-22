@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { AppConfig, DrillsResponse, Preset, ProviderInfo, QuestionSummary } from "@/api/types";
+import type { AppConfig, Company, DrillsResponse, Preset, ProviderInfo, QuestionSummary } from "@/api/types";
 
 export const API = "http://localhost:3000/api/v1";
 
@@ -52,6 +52,32 @@ export const presets: Preset[] = [
   },
 ];
 
+export const companies: Company[] = [
+  {
+    id: "amazon",
+    name: "Amazon",
+    description: "Leadership Principles in every round.",
+    interviewTypes: ["coding", "resume_jd"],
+    level: null,
+    values: ["Customer Obsession", "Ownership"],
+    rounds: [
+      { interviewType: "coding", style: "Practical DS problem.", focus: "hash maps, heaps", numQuestions: 2, timeLimitMin: 60, preferredQuestionIds: ["lru-cache"] },
+      { interviewType: "resume_jd", style: "Bar-raiser probing.", focus: "ownership", numQuestions: 6, timeLimitMin: 60, preferredQuestionIds: [] },
+    ],
+    disclaimer: "Modeled on publicly described interview formats. Not affiliated with or endorsed by Amazon.",
+  },
+  {
+    id: "stripe",
+    name: "Stripe",
+    description: "API design and rigour.",
+    interviewTypes: ["system_design"],
+    level: "senior",
+    values: [],
+    rounds: [{ interviewType: "system_design", style: "API design.", focus: "idempotency, webhooks", numQuestions: 1, timeLimitMin: 60, preferredQuestionIds: [] }],
+    disclaimer: "Modeled on publicly described interview formats. Not affiliated with or endorsed by Stripe.",
+  },
+];
+
 export const drills: DrillsResponse = {
   weakTopics: [
     { topic: "Dynamic programming", dimension: "optimization", interviewType: "coding", avgScore: 4.5, occurrences: 3, lastSeen: "2026-12-01T10:00:00Z" },
@@ -73,6 +99,7 @@ export const drills: DrillsResponse = {
 
 export const handlers = [
   http.get(`${API}/presets`, () => HttpResponse.json(presets)),
+  http.get(`${API}/companies`, () => HttpResponse.json(companies)),
   http.get(`${API}/drills`, () => HttpResponse.json(drills)),
   http.get(`${API}/config`, () => HttpResponse.json(appConfig)),
   http.get(`${API}/providers`, () => HttpResponse.json(providers)),

@@ -5,6 +5,7 @@ import type {
   AdminCosts,
   AppConfig,
   CodeState,
+  Company,
   DrillsResponse,
   IngestResponse,
   MeResponse,
@@ -32,6 +33,7 @@ export const qk = {
   sessions: ["sessions"] as const,
   session: (id: string) => ["session", id] as const,
   presets: ["presets"] as const,
+  companies: ["companies"] as const,
   drills: ["drills"] as const,
   providerKeys: ["provider-keys"] as const,
   resumes: ["resumes"] as const,
@@ -143,6 +145,10 @@ export function useDeleteAllSessions() {
 
 export function usePresets() {
   return useQuery({ queryKey: qk.presets, queryFn: () => api<Preset[]>("/presets"), staleTime: 10 * 60_000 });
+}
+
+export function useCompanies() {
+  return useQuery({ queryKey: qk.companies, queryFn: () => api<Company[]>("/companies"), staleTime: 10 * 60_000 });
 }
 
 export function useDrills() {

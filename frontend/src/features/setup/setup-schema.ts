@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { InterviewType, Language, Preset, SessionCreate } from "@/api/types";
+import type { Company, InterviewType, Language, Preset, SessionCreate } from "@/api/types";
 import { loadPrefs } from "@/lib/prefs";
 
 export const DEFAULT_QUESTIONS: Record<InterviewType, number> = { coding: 2, system_design: 1, resume_jd: 6 };
@@ -20,6 +20,7 @@ export const setupSchema = z
     provider: z.string().nullable(),
     model: z.string().nullable(),
     presetId: z.string().nullable(),
+    companyId: z.string().nullable(),
   })
   .superRefine((v, ctx) => {
     if (v.interviewType === "coding" && !v.language)
@@ -31,7 +32,7 @@ export const setupSchema = z
 export type SetupValues = z.infer<typeof setupSchema>;
 
 export const STEP_FIELDS: (keyof SetupValues)[][] = [
-  ["interviewType", "mode", "presetId"],
+  ["interviewType", "mode", "presetId", "companyId"],
   ["role", "level", "focus", "numQuestions", "timeLimitMin", "language", "questionId", "resumeText", "jdText"],
   ["provider", "model"],
 ];
@@ -52,6 +53,7 @@ export function defaultValues(type: InterviewType = "coding", language: Language
     provider: loadPrefs().provider,
     model: loadPrefs().model,
     presetId: null,
+    companyId: null,
   };
 }
 
@@ -64,6 +66,27 @@ export function presetPrefill(preset: Preset | null, type: InterviewType): Parti
   if (preset.numQuestions) out.numQuestions = Math.min(8, Math.max(1, preset.numQuestions));
   else out.numQuestions = DEFAULT_QUESTIONS[type];
   if (preset.timeLimitMin) out.timeLimitMin = Math.min(180, Math.max(5, preset.timeLimitMin));
+  return out;
+}
+
+type CompanyField = "level" | "focus" | "numQuestions" | "timeLimitMin";
+
+/**
+ * Values a company set suggests for a round. `keep(field)` marks fields the user (or a preset)
+ * already chose; those are left alone. `null` company = no target company.
+ */
+export function companyPrefill(
+  company: Company | null,
+  type: InterviewType,
+  keep: (field: CompanyField) => boolean = () => false,
+): Partial<SetupValues> {
+  const round = company?.rounds.find((r) => r.interviewType === type);
+  if (!company || !round) return { companyId: null };
+  const out: Partial<SetupValues> = { companyId: company.id };
+  if (company.level && !keep("level")) out.level = company.level;
+  if (round.focus && !keep("focus")) out.focus = round.focus.split(",").map((f) => f.trim()).filter(Boolean).slice(0, 10);
+  if (round.numQuestions && !keep("numQuestions")) out.numQuestions = Math.min(8, Math.max(1, round.numQuestions));
+  if (round.timeLimitMin && !keep("timeLimitMin")) out.timeLimitMin = Math.min(180, Math.max(5, round.timeLimitMin));
   return out;
 }
 
@@ -83,11 +106,12 @@ export function toSessionCreate(v: SetupValues): SessionCreate {
     provider: v.provider,
     model: v.model?.trim() || null,
     presetId: v.presetId,
+    companyId: v.companyId,
   };
 }
 
 /** Wizard state (short fields) is mirrored in the URL so a refresh keeps it. */
-const URL_KEYS = ["interviewType", "mode", "role", "level", "numQuestions", "timeLimitMin", "language", "questionId", "provider", "presetId"] as const;
+const URL_KEYS = ["interviewType", "mode", "role", "level", "numQuestions", "timeLimitMin", "language", "questionId", "provider", "presetId", "companyId"] as const;
 
 export function fromSearchParams(params: URLSearchParams): Partial<SetupValues> {
   const out: Record<string, unknown> = {};

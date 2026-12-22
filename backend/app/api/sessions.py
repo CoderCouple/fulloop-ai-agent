@@ -13,6 +13,7 @@ from ..engine.context import TurnContext, follow_up_counts
 from ..llm.base import AgentMessage, LLMError
 from ..provider_keys import ProviderKeyRequired, resolve_provider
 from ..attachments import AttachmentError, decode, to_images
+from ..companies import COMPANIES, company_round
 from ..presets import PRESETS
 from ..rubrics import DEFAULT_QUESTION_COUNT
 from ..sandbox.client import SandboxError, run_code
@@ -49,6 +50,7 @@ def summary(s: InterviewSession) -> SessionSummary:
         id=s.id, created_at=_aware(s.created_at), interview_type=s.interview_type, mode=s.mode, role=s.role, level=s.level,
         status=s.status, provider=s.provider, model=s.model, overall_score=s.overall_score, verdict=s.verdict,
         cost_usd=round(s.cost_usd or 0, 4), preset_id=s.preset_id,
+        company_id=s.company_id,
     )
 
 
@@ -62,21 +64,42 @@ async def create_session(body: SessionCreate, user: User, dbs: DBS, settings: Se
     except LLMError as e:
         raise HTTPException(400, detail={"code": "provider_unavailable", "message": e.message}) from e
     preset = None
+    given = set(body.model_fields_set)  # fields the caller set; defaults never override them
     if body.preset_id:
         preset = PRESETS.get(body.preset_id)
         if preset is None:
             raise HTTPException(400, detail={"code": "unknown_preset", "message": f"Unknown preset '{body.preset_id}'."})
         if body.interview_type not in preset.interview_types:
             raise HTTPException(400, detail={"code": "preset_mismatch", "message": f"The '{preset.label}' preset doesn't cover this interview type."})
-        given = body.model_fields_set
         if "level" not in given and preset.level:
             body.level = preset.level
+            given.add("level")
         if "focus" not in given and preset.focus:
             body.focus = preset.focus
+            given.add("focus")
         if "num_questions" not in given and preset.num_questions:
             body.num_questions = preset.num_questions
+            given.add("num_questions")
         if "time_limit_min" not in given and preset.time_limit_min:
             body.time_limit_min = preset.time_limit_min
+            given.add("time_limit_min")
+    company = None
+    if body.company_id:
+        company = COMPANIES.get(body.company_id)
+        if company is None:
+            raise HTTPException(400, detail={"code": "unknown_company", "message": f"Unknown company set '{body.company_id}'."})
+        rnd = company_round(company, body.interview_type)
+        if rnd is None:
+            raise HTTPException(400, detail={"code": "company_mismatch", "message": f"The {company.name} set doesn't cover this interview type."})
+        # The preset (style) takes precedence; the company set fills what's still unset.
+        if "level" not in given and company.level:
+            body.level = company.level
+        if "focus" not in given and rnd.focus:
+            body.focus = rnd.focus
+        if "num_questions" not in given and rnd.num_questions:
+            body.num_questions = rnd.num_questions
+        if "time_limit_min" not in given and rnd.time_limit_min:
+            body.time_limit_min = rnd.time_limit_min
     if body.interview_type == "resume_jd" and not (body.resume_text or body.jd_text):
         raise HTTPException(400, detail={"code": "missing_context", "message": "Add a resume or a job description for this interview type."})
     s = InterviewSession(
@@ -95,6 +118,7 @@ async def create_session(body: SessionCreate, user: User, dbs: DBS, settings: Se
         provider=provider_name,
         model=provider.model,
         preset_id=preset.id if preset else None,
+        company_id=company.id if company else None,
         status="preparing",
         hints={},
         question_status={},

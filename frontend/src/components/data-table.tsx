@@ -29,7 +29,7 @@ import {
 } from "@tanstack/react-table";
 import { Link } from "react-router";
 
-import type { InterviewType, Preset, SessionSummary } from "@/api/types";
+import type { Company, InterviewType, Preset, SessionSummary } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -86,6 +86,7 @@ function SortHeader({ label, sorted, onClick, align }: { label: string; sorted: 
 export interface SessionsDataTableProps {
   data: SessionSummary[];
   presets?: Preset[];
+  companies?: Company[];
   onDelete?: (session: SessionSummary) => void;
   /** Show the round filter + view tabs (History). Home shows a compact version. */
   toolbar?: "full" | "compact";
@@ -93,7 +94,7 @@ export interface SessionsDataTableProps {
 }
 
 /** dashboard-01 DataTable adapted to interview sessions: sorting, filters, column visibility, pagination, row actions. */
-export function SessionsDataTable({ data, presets = [], onDelete, toolbar = "full", pageSize = 10 }: SessionsDataTableProps) {
+export function SessionsDataTable({ data, presets = [], companies = [], onDelete, toolbar = "full", pageSize = 10 }: SessionsDataTableProps) {
   const [view, setView] = React.useState<View>("all");
   const [round, setRound] = React.useState<InterviewType | "all">("all");
   const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({});
@@ -101,6 +102,7 @@ export function SessionsDataTable({ data, presets = [], onDelete, toolbar = "ful
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "createdAt", desc: true }]);
   const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize });
   const presetLabel = React.useMemo(() => new Map(presets.map((p) => [p.id, p.label])), [presets]);
+  const companyName = React.useMemo(() => new Map(companies.map((c) => [c.id, c.name])), [companies]);
 
   const rows = React.useMemo(
     () =>
@@ -120,6 +122,7 @@ export function SessionsDataTable({ data, presets = [], onDelete, toolbar = "ful
           cell: ({ row }) => {
             const s = row.original;
             const label = s.presetId ? presetLabel.get(s.presetId) : undefined;
+            const company = s.companyId ? companyName.get(s.companyId) : undefined;
             return (
               <div className="flex min-w-0 flex-col gap-1">
                 <Link to={s.status === "completed" ? `/app/report/${s.id}` : `/app/interview/${s.id}`} className="font-medium hover:underline">
@@ -127,6 +130,11 @@ export function SessionsDataTable({ data, presets = [], onDelete, toolbar = "ful
                 </Link>
                 <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                   {s.role}
+                  {company && (
+                    <Badge variant="secondary" className="px-1.5 text-[11px] font-normal">
+                      {company}
+                    </Badge>
+                  )}
                   {label && (
                     <Badge variant="outline" className="px-1.5 text-[11px] font-normal">
                       {label}
@@ -208,7 +216,7 @@ export function SessionsDataTable({ data, presets = [], onDelete, toolbar = "ful
           },
         }),
       ]),
-    [onDelete, presetLabel],
+    [onDelete, presetLabel, companyName],
   );
 
   const table = useTable({

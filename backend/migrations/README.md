@@ -21,3 +21,6 @@ cd backend
 |---|---|
 | 0001 | Initial schema (sessions, messages, observations, answer evaluations, code snapshots, agent steps) + RLS |
 | 0002 | `interview_sessions.preset_id` |
+| 0003 | `interview_provider_keys` (bring your own key) + RLS |
+| 0004 | `interview_resumes` (saved résumés) + RLS |
+| 0005 | `interview_sessions.company_id` (company interview sets) |

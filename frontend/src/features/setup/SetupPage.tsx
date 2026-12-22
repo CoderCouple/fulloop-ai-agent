@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, FileText, KeyRound, Loader2, Shuffle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, ChevronsUpDown, FileText, Info, KeyRound, Loader2, Shuffle, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -14,13 +14,14 @@ import {
   saveResume,
   uploadResume,
   useAppConfig,
+  useCompanies,
   useCreateSession,
   usePresets,
   useProviders,
   useQuestions,
   useSavedResumes,
 } from "@/api/queries";
-import type { InterviewType, Language, SavedResumeSummary } from "@/api/types";
+import type { Company, InterviewType, Language, SavedResumeSummary } from "@/api/types";
 import { assets } from "@/components/app/brand";
 import { ChoiceCard, ChoiceCardGroup } from "@/components/app/choice-card";
 import { LANGUAGE_LABEL } from "@/components/app/language";
@@ -44,6 +45,7 @@ import { formatRelative, LEVEL_LABEL, TYPE_LABEL } from "@/lib/format";
 import { RESUMES_SETTINGS_PATH } from "@/features/settings/SavedResumesCard";
 import { cn } from "@/lib/utils";
 import {
+  companyPrefill,
   DEFAULT_QUESTIONS,
   defaultValues,
   fromSearchParams,
@@ -160,7 +162,27 @@ export default function SetupPage() {
 
 type StepProps = { form: UseFormReturn<SetupValues> };
 
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Apply a company set's suggested level, focus, length and time. Fields the user (or a preset) already
+ * set are kept; values the previously selected company filled in are replaced.
+ */
+function applyCompany(form: UseFormReturn<SetupValues>, company: Company | null, type: InterviewType, previous: Company | null, previousType: InterviewType = type) {
+  const defaults = form.formState.defaultValues ?? {};
+  const previousFill = companyPrefill(previous, previousType);
+  const keep = (k: "level" | "focus" | "numQuestions" | "timeLimitMin") => {
+    const current = form.getValues(k);
+    if (k === "numQuestions" && current === DEFAULT_QUESTIONS[type]) return false;
+    return !same(current, defaults[k]) && !same(current, previousFill[k]);
+  };
+  for (const [k, v] of Object.entries(companyPrefill(company, type, keep))) {
+    form.setValue(k as keyof SetupValues, v as never, { shouldDirty: true });
+  }
+}
+
 function StepType({ form }: StepProps) {
+  const { data: companies } = useCompanies();
   return (
     <Card>
       <CardHeader>
@@ -178,11 +200,15 @@ function StepType({ form }: StepProps) {
                   value={field.value}
                   onValueChange={(v) => {
                     const t = v as InterviewType;
+                    const before = form.getValues("interviewType");
+                    const company = companies?.find((c) => c.id === form.getValues("companyId")) ?? null;
                     field.onChange(t);
                     form.setValue("numQuestions", DEFAULT_QUESTIONS[t]);
                     form.setValue("language", t === "coding" ? (form.getValues("language") ?? "python") : null);
                     if (t !== "coding") form.setValue("questionId", null);
                     form.setValue("presetId", null);
+                    // Keep the target company when it covers the new round (and refresh its suggestions).
+                    if (company) applyCompany(form, company.interviewTypes.includes(t) ? company : null, t, company, before);
                   }}
                   className="sm:grid-cols-3"
                   aria-label="Interview type"
@@ -227,6 +253,7 @@ function StepType({ form }: StepProps) {
           )}
         />
         <PresetPicker form={form} />
+        <CompanyPicker form={form} />
       </CardContent>
     </Card>
   );
@@ -257,6 +284,85 @@ function PresetPicker({ form }: StepProps) {
         ))}
       </ChoiceCardGroup>
       <FormDescription>A style pre-fills the next step. You can still change everything.</FormDescription>
+    </FormItem>
+  );
+}
+
+/** Optional target company: a format modelled on public descriptions; fills in what the user hasn't set. */
+function CompanyPicker({ form }: StepProps) {
+  const { data: companies, isLoading } = useCompanies();
+  const [open, setOpen] = useState(false);
+  const type = useWatch({ control: form.control, name: "interviewType" });
+  const companyId = useWatch({ control: form.control, name: "companyId" });
+  const options = (companies ?? []).filter((c) => c.interviewTypes.includes(type));
+  const selected = options.find((c) => c.id === companyId) ?? null;
+  if (!isLoading && !options.length) return null;
+
+  const choose = (c: Company | null) => {
+    applyCompany(form, c, type, selected);
+    setOpen(false);
+  };
+
+  return (
+    <FormItem>
+      <FormLabel>Target company (optional)</FormLabel>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" role="combobox" aria-expanded={open} aria-label="Target company" className="w-full justify-between font-normal">
+            <span className="flex items-center gap-2 truncate">
+              <Building2 className="opacity-60" />
+              {selected ? selected.name : "No specific company"}
+            </span>
+            <ChevronsUpDown className="opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+          <Command>
+            <CommandInput placeholder="Search companies…" />
+            <CommandList>
+              <CommandEmpty>{isLoading ? "Loading…" : "No companies found."}</CommandEmpty>
+              <CommandGroup>
+                <CommandItem value="no specific company" onSelect={() => choose(null)}>
+                  No specific company
+                  {!selected && <Check className="ml-auto" />}
+                </CommandItem>
+              </CommandGroup>
+              <CommandSeparator />
+              <CommandGroup heading="Companies">
+                {options.map((c) => (
+                  <CommandItem key={c.id} value={`${c.name} ${c.description}`} onSelect={() => choose(c)}>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate">{c.name}</span>
+                      <span className="truncate text-xs text-muted-foreground">{c.description}</span>
+                    </div>
+                    {selected?.id === c.id && <Check className="ml-auto" />}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+      {selected ? (
+        <div className="space-y-2 rounded-md border bg-muted/40 p-3 text-body-sm">
+          <p>{selected.description}</p>
+          {selected.values.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {selected.values.map((v) => (
+                <Badge key={v} variant="secondary" className="font-normal">
+                  {v}
+                </Badge>
+              ))}
+            </div>
+          )}
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Info className="mt-0.5 size-3.5 shrink-0" />
+            {selected.disclaimer}
+          </p>
+        </div>
+      ) : (
+        <FormDescription>Practise a format modelled on a company's publicly described interviews. It fills in anything you haven't set.</FormDescription>
+      )}
     </FormItem>
   );
 }
@@ -646,7 +752,9 @@ function StepDetails({ form }: StepProps) {
 function StepReview({ form }: StepProps) {
   const { data: providers, isLoading } = useProviders();
   const { data: config } = useAppConfig();
+  const { data: companies } = useCompanies();
   const v = useWatch({ control: form.control }) as SetupValues;
+  const company = companies?.find((c) => c.id === v.companyId);
   const all = providers ?? [];
   const configured = all.filter((p) => p.configured);
   const preferred = loadPrefs().provider;
@@ -664,6 +772,7 @@ function StepReview({ form }: StepProps) {
   const rows: [string, string][] = [
     ["Interview", TYPE_LABEL[v.interviewType]],
     ["Mode", v.mode === "mock" ? "Mock" : "Practice"],
+    ...(company ? ([["Target company", company.name]] as [string, string][]) : []),
     ["Role", `${v.role} · ${LEVEL_LABEL[v.level]}`],
     ...(v.interviewType === "coding" && v.language ? ([["Language", LANGUAGE_LABEL[v.language]]] as [string, string][]) : []),
     ["Questions", v.interviewType === "coding" && v.questionId ? "1 (selected)" : String(v.numQuestions)],

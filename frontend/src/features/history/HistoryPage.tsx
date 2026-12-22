@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { usePresets, useSessions } from "@/api/queries";
+import { useCompanies, usePresets, useSessions } from "@/api/queries";
 import type { SessionSummary } from "@/api/types";
 import { EmptyState } from "@/components/app/empty-state";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
@@ -14,6 +14,7 @@ import { DeleteSessionDialog } from "@/features/shared/DeleteSessionDialog";
 export default function HistoryPage() {
   const { data, isLoading, error } = useSessions();
   const { data: presets } = usePresets();
+  const { data: companies } = useCompanies();
   const [toDelete, setToDelete] = useState<SessionSummary | null>(null);
 
   return (
@@ -32,7 +33,7 @@ export default function HistoryPage() {
       ) : data?.length ? (
         <>
           {data.some((s) => s.status === "completed") && <ChartAreaInteractive sessions={data} />}
-          <SessionsDataTable data={data} presets={presets} onDelete={setToDelete} />
+          <SessionsDataTable data={data} presets={presets} companies={companies} onDelete={setToDelete} />
         </>
       ) : (
         <EmptyState

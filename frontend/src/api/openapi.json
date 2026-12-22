@@ -259,6 +259,57 @@
         }
       }
     },
+    "/api/v1/companies": {
+      "get": {
+        "summary": "List Companies",
+        "description": "Company-specific interview sets (modelled on publicly described formats; not affiliated with the companies).",
+        "operationId": "list_companies",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Company"
+                  },
+                  "title": "Response List Companies"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/drills": {
       "get": {
         "summary": "Get Drills",
@@ -2272,6 +2323,144 @@
         ],
         "title": "CodingDetails"
       },
+      "Company": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "interviewTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "coding",
+                "system_design",
+                "resume_jd"
+              ]
+            },
+            "type": "array",
+            "title": "Interviewtypes"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "junior",
+                  "mid",
+                  "senior",
+                  "staff"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyRound"
+            },
+            "type": "array",
+            "title": "Rounds"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "interviewTypes",
+          "rounds",
+          "disclaimer"
+        ],
+        "title": "Company",
+        "description": "A company-specific interview set, modelled on publicly described interview formats."
+      },
+      "CompanyRound": {
+        "properties": {
+          "interviewType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "system_design",
+              "resume_jd"
+            ],
+            "title": "Interviewtype"
+          },
+          "style": {
+            "type": "string",
+            "title": "Style"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "numQuestions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numquestions"
+          },
+          "timeLimitMin": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timelimitmin"
+          },
+          "preferredQuestionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Preferredquestionids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interviewType",
+          "style"
+        ],
+        "title": "CompanyRound",
+        "description": "How a company set runs one interview type."
+      },
       "DimensionScore": {
         "properties": {
           "name": {
@@ -3611,6 +3800,17 @@
               }
             ],
             "title": "Presetid"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyid"
           }
         },
         "type": "object",
@@ -3757,6 +3957,17 @@
               }
             ],
             "title": "Presetid"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyid"
           },
           "focus": {
             "anyOf": [
@@ -4034,6 +4245,17 @@
               }
             ],
             "title": "Presetid"
+          },
+          "companyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyid"
           }
         },
         "type": "object",

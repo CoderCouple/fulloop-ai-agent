@@ -778,16 +778,20 @@ def _all_questions() -> list[BankQuestion]:
 QUESTIONS: dict[str, BankQuestion] = {q.id: q for q in _all_questions()}
 
 
-def pick_questions(level: str, focus: str | None, count: int, preferred_id: str | None = None) -> list[BankQuestion]:
-    """Choose `count` bank questions for a level, preferring ones matching the focus text."""
+def pick_questions(
+    level: str, focus: str | None, count: int, preferred_id: str | None = None, favoured: list[str] | None = None
+) -> list[BankQuestion]:
+    """Choose `count` bank questions for a level, preferring `favoured` ids (company sets), then focus matches."""
     chosen: list[BankQuestion] = []
     if preferred_id and preferred_id in QUESTIONS:
         chosen.append(QUESTIONS[preferred_id])
     words = {w.strip(",. ").lower() for w in (focus or "").split()} - {""}
 
-    def rank(q: BankQuestion) -> tuple[int, int]:
+    favour = set(favoured or [])
+
+    def rank(q: BankQuestion) -> tuple[int, int, int]:
         topic_hit = sum(1 for t in q.topics if any(w in t for w in words))
-        return (-(level in q.levels), -topic_hit)
+        return (-(level in q.levels), -(q.id in favour), -topic_hit)
 
     for q in sorted(QUESTIONS.values(), key=rank):
         if len(chosen) >= count:

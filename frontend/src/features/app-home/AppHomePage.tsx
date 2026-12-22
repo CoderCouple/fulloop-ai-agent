@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { usePresets, useSessions } from "@/api/queries";
+import { useCompanies, usePresets, useSessions } from "@/api/queries";
 import type { SessionSummary } from "@/api/types";
 import { EmptyState } from "@/components/app/empty-state";
 import { ChartAreaInteractive } from "@/components/chart-area-interactive";
@@ -21,6 +21,7 @@ export default function AppHomePage() {
   const { user } = useAuth();
   const { data: sessions, isLoading, error } = useSessions();
   const { data: presets } = usePresets();
+  const { data: companies } = useCompanies();
   const [toDelete, setToDelete] = useState<SessionSummary | null>(null);
   const name = user?.email?.split("@")[0];
 
@@ -63,7 +64,7 @@ export default function AppHomePage() {
             <h2 id="recent" className="text-lg font-semibold">
               Recent interviews
             </h2>
-            <SessionsDataTable data={sessions} presets={presets} onDelete={setToDelete} toolbar="compact" pageSize={5} />
+            <SessionsDataTable data={sessions} presets={presets} companies={companies} onDelete={setToDelete} toolbar="compact" pageSize={5} />
           </section>
         </>
       ) : (

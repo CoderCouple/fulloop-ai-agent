@@ -10,11 +10,12 @@ from ..llm.openai_provider import ollama_models
 from ..llm.registry import all_providers
 from ..provider_keys import KEY_PROVIDERS, provider_status
 from ..drills import compute_drills
+from ..companies import COMPANIES
 from ..presets import PRESETS
 from ..question_bank import QUESTIONS
 from ..speech import server_speech_mode
 from ..db import CodeSnapshot, InterviewSession, Message
-from ..schemas import AppConfig, Drills, IngestResponse, MeResponse, Preset, ProviderInfo, PublicStats, QuestionSummary
+from ..schemas import AppConfig, Company, Drills, IngestResponse, MeResponse, Preset, ProviderInfo, PublicStats, QuestionSummary
 from .deps import DBS, SettingsDep, read_resume_upload
 
 router = APIRouter()
@@ -124,6 +125,12 @@ async def list_questions(user: User) -> list[QuestionSummary]:
 @router.get("/presets", response_model=list[Preset])
 async def list_presets(user: User) -> list[Preset]:
     return list(PRESETS.values())
+
+
+@router.get("/companies", response_model=list[Company])
+async def list_companies(user: User) -> list[Company]:
+    """Company-specific interview sets (modelled on publicly described formats; not affiliated with the companies)."""
+    return list(COMPANIES.values())
 
 
 @router.get("/drills", response_model=Drills)

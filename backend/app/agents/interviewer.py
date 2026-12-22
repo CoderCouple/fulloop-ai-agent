@@ -82,7 +82,7 @@ MODE = {
 }
 
 
-def build_system_prompt(session, plan: dict, custom_metrics: list[dict] | None, resume_summary: str | None, style: str | None = None, min_follow_ups: int = 2) -> str:
+def build_system_prompt(session, plan: dict, custom_metrics: list[dict] | None, resume_summary: str | None, style: str | None = None, min_follow_ups: int = 2, company: str | None = None) -> str:
     mode_label, mode_rules = MODE[session.mode]
     public_plan = [
         {k: q.get(k) for k in ("id", "title", "prompt", "difficulty", "significance_factor", "rubric_focus", "expected_answer", "follow_ups", "warmups") if q.get(k)}
@@ -114,6 +114,8 @@ def build_system_prompt(session, plan: dict, custom_metrics: list[dict] | None, 
     )
     if style:
         prompt += f"\n\n# Interview style\n{style}"
+    if company:
+        prompt += f"\n\n# Company interview format\n{company}"
     return prompt
 
 

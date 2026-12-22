@@ -2,7 +2,7 @@ import { CheckCircle2, CircleAlert, Download, GraduationCap, Loader2, RotateCcw 
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
-import { downloadExport, useSession } from "@/api/queries";
+import { downloadExport, useCompanies, useSession } from "@/api/queries";
 import type { ResumeAnalysis, SessionDetail, SolutionInfo } from "@/api/types";
 import { assets } from "@/components/app/brand";
 import { ChatBubble } from "@/components/app/chat-bubble";
@@ -53,6 +53,8 @@ export default function ReportPage() {
 function Report({ session }: { session: SessionDetail }) {
   const report = session.report!;
   const [exporting, setExporting] = useState(false);
+  const { data: companies } = useCompanies();
+  const company = session.companyId ? companies?.find((c) => c.id === session.companyId) : undefined;
   const coding = report.coding;
   const hints = report.questionWiseScores.reduce((a, q) => a + q.hintsUsed, 0);
   const duration =
@@ -82,6 +84,11 @@ function Report({ session }: { session: SessionDetail }) {
               <Badge variant="outline">{TYPE_LABEL[session.interviewType]}</Badge>
               <Badge variant="outline">{LEVEL_LABEL[session.level]}</Badge>
               <Badge variant="outline">{session.mode === "mock" ? "Mock" : "Practice"}</Badge>
+              {company && (
+                <Badge variant="secondary" title={company.disclaimer}>
+                  {company.name} format
+                </Badge>
+              )}
             </div>
             <h2 className="text-h2">{session.role}</h2>
             <p className="text-body-sm text-muted-foreground">

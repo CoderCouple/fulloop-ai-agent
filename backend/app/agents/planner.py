@@ -43,9 +43,9 @@ Candidate resume summary: {resume}
 {jd}"""
 
 
-def _bank_plan(level: str, focus: str | None, n: int, question_id: str | None) -> dict:
+def _bank_plan(level: str, focus: str | None, n: int, question_id: str | None, favoured: list[str] | None = None) -> dict:
     questions = []
-    for i, q in enumerate(pick_questions(level, focus, n, question_id), start=1):
+    for i, q in enumerate(pick_questions(level, focus, n, question_id, favoured), start=1):
         questions.append(
             {
                 "id": f"q{i}",
@@ -80,9 +80,11 @@ async def plan(
     resume_summary: str | None,
     jd_text: str | None,
     style: str | None = None,
+    company: str | None = None,
+    preferred_question_ids: list[str] | None = None,
 ) -> tuple[dict, Usage]:
     if interview_type == "coding":
-        return _bank_plan(level, focus, num_questions, question_id), Usage()
+        return _bank_plan(level, focus, num_questions, question_id, preferred_question_ids), Usage()
 
     template = SYSTEM_DESIGN_PROMPT if interview_type == "system_design" else RESUME_JD_PROMPT
     prompt = template.format(
@@ -96,6 +98,8 @@ async def plan(
     )
     if style:
         prompt += f"\n\nInterview style to follow: {style}"
+    if company:
+        prompt += f"\n\nCompany interview format to model: {company}"
     out, usage = await structured(provider, SYSTEM, prompt, InterviewPlan, "thorough")
     questions = []
     for i, q in enumerate(out.questions[:num_questions], start=1):

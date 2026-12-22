@@ -134,6 +134,7 @@ export interface SessionCreate {
   provider?: string | null;
   model?: string | null;
   presetId?: string | null;
+  companyId?: string | null;
 }
 
 export interface SessionCreated {
@@ -219,6 +220,7 @@ export interface SessionSummary {
   verdict?: Verdict | null;
   costUsd?: number | null;
   presetId?: string | null;
+  companyId?: string | null;
 }
 
 export interface SessionDetail extends SessionSummary {
@@ -262,6 +264,30 @@ export interface Preset {
   numQuestions: number | null;
   timeLimitMin: number | null;
   style: string;
+}
+
+// ---------- company interview sets ----------
+
+/** How a company set runs one interview type. */
+export interface CompanyRound {
+  interviewType: InterviewType;
+  style: string;
+  focus: string | null;
+  numQuestions: number | null;
+  timeLimitMin: number | null;
+  preferredQuestionIds: string[];
+}
+
+/** Modelled on publicly described interview formats; not affiliated with the company. */
+export interface Company {
+  id: string;
+  name: string;
+  description: string;
+  interviewTypes: InterviewType[];
+  level: Level | null;
+  values: string[];
+  rounds: CompanyRound[];
+  disclaimer: string;
 }
 
 // ---------- drills ----------

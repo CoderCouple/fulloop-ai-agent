@@ -177,6 +177,7 @@ class SessionCreate(ApiModel):
     provider: str | None = None
     model: str | None = None
     preset_id: str | None = None  # unset fields take the preset's defaults
+    company_id: str | None = None  # target company set; fills fields still unset after the preset
 
 
 class SessionCreated(ApiModel):
@@ -256,6 +257,7 @@ class SessionSummary(ApiModel):
     verdict: Verdict | None = None
     cost_usd: float | None = None
     preset_id: str | None = None
+    company_id: str | None = None
 
 
 class SessionDetail(SessionSummary):
@@ -302,6 +304,30 @@ class Preset(ApiModel):
     num_questions: int | None = None
     time_limit_min: int | None = None
     style: str
+
+
+class CompanyRound(ApiModel):
+    """How a company set runs one interview type."""
+
+    interview_type: InterviewType
+    style: str  # interviewer guidance: format, pacing, what is probed
+    focus: str | None = None  # default focus topics (comma-separated)
+    num_questions: int | None = None
+    time_limit_min: int | None = None
+    preferred_question_ids: list[str] = Field(default_factory=list)  # coding: bank ids to favour
+
+
+class Company(ApiModel):
+    """A company-specific interview set, modelled on publicly described interview formats."""
+
+    id: str
+    name: str
+    description: str
+    interview_types: list[InterviewType]
+    level: Level | None = None  # suggested level, if the company typically hires at one
+    values: list[str] = Field(default_factory=list)  # publicly stated values/principles the rounds probe
+    rounds: list[CompanyRound]
+    disclaimer: str
 
 
 class WeakTopic(ApiModel):

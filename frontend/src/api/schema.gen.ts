@@ -129,6 +129,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Companies
+         * @description Company-specific interview sets (modelled on publicly described formats; not affiliated with the companies).
+         */
+        get: operations["list_companies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/drills": {
         parameters: {
             query?: never;
@@ -697,6 +717,49 @@ export interface components {
             /** Othersolutions */
             otherSolutions?: components["schemas"]["SolutionInfo"][];
         };
+        /**
+         * Company
+         * @description A company-specific interview set, modelled on publicly described interview formats.
+         */
+        Company: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Interviewtypes */
+            interviewTypes: ("coding" | "system_design" | "resume_jd")[];
+            /** Level */
+            level?: ("junior" | "mid" | "senior" | "staff") | null;
+            /** Values */
+            values?: string[];
+            /** Rounds */
+            rounds: components["schemas"]["CompanyRound"][];
+            /** Disclaimer */
+            disclaimer: string;
+        };
+        /**
+         * CompanyRound
+         * @description How a company set runs one interview type.
+         */
+        CompanyRound: {
+            /**
+             * Interviewtype
+             * @enum {string}
+             */
+            interviewType: "coding" | "system_design" | "resume_jd";
+            /** Style */
+            style: string;
+            /** Focus */
+            focus?: string | null;
+            /** Numquestions */
+            numQuestions?: number | null;
+            /** Timelimitmin */
+            timeLimitMin?: number | null;
+            /** Preferredquestionids */
+            preferredQuestionIds?: string[];
+        };
         /** DimensionScore */
         DimensionScore: {
             /** Name */
@@ -1176,6 +1239,8 @@ export interface components {
             model?: string | null;
             /** Presetid */
             presetId?: string | null;
+            /** Companyid */
+            companyId?: string | null;
         };
         /** SessionCreated */
         SessionCreated: {
@@ -1230,6 +1295,8 @@ export interface components {
             costUsd?: number | null;
             /** Presetid */
             presetId?: string | null;
+            /** Companyid */
+            companyId?: string | null;
             /** Focus */
             focus: string | null;
             /** Language */
@@ -1296,6 +1363,8 @@ export interface components {
             costUsd?: number | null;
             /** Presetid */
             presetId?: string | null;
+            /** Companyid */
+            companyId?: string | null;
         };
         /** SolutionInfo */
         SolutionInfo: {
@@ -1595,6 +1664,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Preset"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_companies: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Company"][];
                 };
             };
             /** @description Validation Error */
