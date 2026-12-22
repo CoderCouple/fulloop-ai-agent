@@ -258,7 +258,7 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
           {["in_progress", "wrapping_up"].includes(status) && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button size="sm" disabled={streaming}>
+                <Button size="sm" disabled={streaming} aria-label="End & get feedback">
                   <Flag /> <span className="hidden sm:inline">End & get feedback</span>
                 </Button>
               </AlertDialogTrigger>

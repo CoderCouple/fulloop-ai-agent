@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test.describe("practice interview, end to end", () => {
   test("setup → start → answer → hint → run code → end → report → history", async ({ page, isMobile }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("AI interviewer");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("AI Interviews");
 
     await page.goto("/app/new?type=coding");
     await page.getByRole("radio", { name: /Practice/ }).click();
@@ -19,7 +19,7 @@ test.describe("practice interview, end to end", () => {
     // Mobile opens on the workspace tab (Code | Chat | Coach); answers are typed in Chat.
     if (isMobile) await page.getByRole("tab", { name: "Chat" }).click();
     // Preparation + opening turn stream in; the composer becomes enabled.
-    const answer = page.getByLabel("Your answer");
+    const answer = page.getByRole("textbox", { name: "Your answer" });
     await expect(answer).toBeEnabled({ timeout: 30_000 });
 
     await answer.fill("I'd use a hash map from value to index, O(n) time and space.");
