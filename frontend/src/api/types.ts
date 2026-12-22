@@ -16,6 +16,8 @@ export interface MeResponse {
   authMode: AuthMode;
   userId: string;
   email?: string | null;
+  /** May open the admin cost dashboard (always true for the local user in AUTH_MODE=none). */
+  isAdmin?: boolean;
 }
 
 export interface ProviderInfo {
@@ -418,4 +420,64 @@ export type StreamEvent =
 
 export interface ApiErrorBody {
   error: { code: string; message: string };
+}
+
+// ---------- admin: cost dashboard ----------
+
+export interface AdminCostTotals {
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  sessions: number;
+  activeUsers: number;
+}
+
+export interface AdminDailyCost {
+  /** UTC day, YYYY-MM-DD. */
+  date: string;
+  costUsd: number;
+  sessions: number;
+}
+
+export interface AdminModelCost {
+  provider: string;
+  model: string;
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  sessions: number;
+  /** Model calls (tool calls excluded). */
+  calls: number;
+}
+
+/** Per agent. Cost is estimated from tokens at the session model's price. */
+export interface AdminAgentCost {
+  agent: string;
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  calls: number;
+  errors: number;
+}
+
+export interface AdminUserCost {
+  userId: string;
+  /** Only known for the signed-in admin (emails aren't stored). */
+  email?: string | null;
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  sessions: number;
+  lastActiveAt: string;
+}
+
+/** Spend across all users for sessions created in the last `days` UTC days (today included). */
+export interface AdminCosts {
+  days: number;
+  since: string;
+  totals: AdminCostTotals;
+  daily: AdminDailyCost[];
+  byModel: AdminModelCost[];
+  byAgent: AdminAgentCost[];
+  topUsers: AdminUserCost[];
 }

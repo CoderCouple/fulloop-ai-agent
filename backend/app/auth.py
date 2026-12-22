@@ -100,3 +100,10 @@ async def current_user(
 
 
 User = Annotated[CurrentUser, Depends(current_user)]
+
+
+def is_admin(user: CurrentUser, settings: Settings) -> bool:
+    """Admins see usage and cost across every user. The local user (AUTH_MODE=none) is always one."""
+    if settings.auth_mode == "none":
+        return True
+    return bool(user.email) and user.email.lower() in settings.admin_emails

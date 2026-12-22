@@ -5,7 +5,7 @@ import time
 from fastapi import APIRouter, File, UploadFile
 from sqlalchemy import distinct, func, select
 
-from ..auth import User
+from ..auth import User, is_admin
 from ..llm.openai_provider import ollama_models
 from ..llm.registry import all_providers
 from ..provider_keys import KEY_PROVIDERS, provider_status
@@ -70,7 +70,7 @@ async def get_stats(dbs: DBS) -> PublicStats:
 
 @router.get("/auth/me", response_model=MeResponse)
 async def get_me(user: User, settings: SettingsDep) -> MeResponse:
-    return MeResponse(auth_mode=settings.auth_mode, user_id=user.id, email=user.email)
+    return MeResponse(auth_mode=settings.auth_mode, user_id=user.id, email=user.email, is_admin=is_admin(user, settings))
 
 
 @router.get("/providers", response_model=list[ProviderInfo])

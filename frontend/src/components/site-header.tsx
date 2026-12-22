@@ -20,6 +20,7 @@ const LABELS: Record<string, string> = {
   drills: "Drills",
   history: "History",
   settings: "Settings",
+  admin: "Admin",
   report: "Report",
 };
 

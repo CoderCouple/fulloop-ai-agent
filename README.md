@@ -226,6 +226,7 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 | `DATABASE_URL` | local Supabase | `postgresql+asyncpg://…` (use the Supabase pooler URL in the cloud) |
 | `AUTH_MODE` | `supabase` | `none` is for tests and offline dev only (refused in production) |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | local CLI | Supabase project URL and publishable key |
+| `ADMIN_EMAILS` | — | Comma‑separated emails that can open the cost dashboard at `/app/admin` (with `AUTH_MODE=none` the local user always can) |
 | `SANDBOX_MODE` / `SANDBOX_URL` / `SANDBOX_TOKEN` | `local` / — / — | `remote` in production (`local` is refused there) |
 | `MAX_STEPS_PER_TURN` / `MAX_TOOL_CALLS_PER_TURN` / `TURN_TIMEOUT_S` | `6` / `10` / `180` | Agent loop guardrails |
 | `MIN_FOLLOW_UPS_RESUME_JD` | `2` | Follow‑ups required per resume/JD question |

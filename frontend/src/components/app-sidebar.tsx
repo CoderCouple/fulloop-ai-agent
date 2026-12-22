@@ -1,7 +1,8 @@
 import type * as React from "react";
-import { BookOpen, Dumbbell, History, House, LifeBuoy, Settings } from "lucide-react";
+import { BookOpen, ChartColumn, Dumbbell, History, House, LifeBuoy, Settings } from "lucide-react";
 import { Link } from "react-router";
 
+import { useMe } from "@/api/queries";
 import { assets } from "@/components/app/brand";
 import { NavMain, type NavItem } from "@/components/nav-main";
 import { NavRounds } from "@/components/nav-rounds";
@@ -25,6 +26,9 @@ export const NAV_MAIN: NavItem[] = [
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
 
+/** Shown only to admins (ADMIN_EMAILS, or the local user in AUTH_MODE=none). */
+export const NAV_ADMIN: NavItem = { title: "Admin", url: "/app/admin", icon: ChartColumn };
+
 const NAV_SECONDARY = [
   { title: "Self-host guide", url: "/self-host", icon: BookOpen },
   { title: "Get help", url: "mailto:support@fulloop.ai", icon: LifeBuoy, external: true },
@@ -32,6 +36,7 @@ const NAV_SECONDARY = [
 
 /** dashboard-01 AppSidebar (+ sidebar-07 collapsible group and rail). */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const { data: me } = useMe();
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -54,7 +59,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={NAV_MAIN} />
+        <NavMain items={me?.isAdmin ? [...NAV_MAIN, NAV_ADMIN] : NAV_MAIN} />
         <NavRounds />
         <NavSecondary items={NAV_SECONDARY} className="mt-auto" />
       </SidebarContent>

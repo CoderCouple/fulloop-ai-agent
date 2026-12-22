@@ -6,7 +6,7 @@ The frontend's TypeScript types are generated from the OpenAPI schema built from
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -32,6 +32,7 @@ class MeResponse(ApiModel):
     auth_mode: Literal["supabase", "none"]
     user_id: str
     email: str | None = None
+    is_admin: bool = False  # may open the admin cost dashboard
 
 
 class ProviderInfo(ApiModel):
@@ -459,3 +460,63 @@ class SSEDone(ApiModel):
 class SSEError(ApiModel):
     code: str
     message: str
+
+
+# ---------- admin: cost dashboard ----------
+
+
+class AdminCostTotals(ApiModel):
+    cost_usd: float
+    input_tokens: int
+    output_tokens: int
+    sessions: int
+    active_users: int
+
+
+class AdminDailyCost(ApiModel):
+    date: date  # UTC day the sessions were created
+    cost_usd: float
+    sessions: int
+
+
+class AdminModelCost(ApiModel):
+    provider: str
+    model: str
+    cost_usd: float
+    input_tokens: int
+    output_tokens: int
+    sessions: int
+    calls: int  # model calls (tool calls excluded)
+
+
+class AdminAgentCost(ApiModel):
+    """Per agent. Cost is estimated from tokens at the session model's price (steps don't store cost)."""
+
+    agent: str
+    cost_usd: float
+    input_tokens: int
+    output_tokens: int
+    calls: int
+    errors: int
+
+
+class AdminUserCost(ApiModel):
+    user_id: str
+    email: str | None = None  # only known for the signed-in admin (emails aren't stored)
+    cost_usd: float
+    input_tokens: int
+    output_tokens: int
+    sessions: int
+    last_active_at: datetime
+
+
+class AdminCosts(ApiModel):
+    """Spend across all users for sessions created in the last `days` days."""
+
+    days: int
+    since: datetime
+    totals: AdminCostTotals
+    daily: list[AdminDailyCost]
+    by_model: list[AdminModelCost]
+    by_agent: list[AdminAgentCost]
+    top_users: list[AdminUserCost]

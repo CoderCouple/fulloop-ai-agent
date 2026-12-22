@@ -46,6 +46,7 @@ export const router = createBrowserRouter([
           { path: "history", element: page(() => import("@/features/history/HistoryPage")) },
           { path: "drills", element: page(() => import("@/features/drills/DrillsPage")) },
           { path: "settings", element: page(() => import("@/features/settings/SettingsPage")) },
+          { path: "admin", element: page(() => import("@/features/admin/AdminPage")) },
         ],
       },
       // Full-bleed interview workspace (own header, no sidebar).

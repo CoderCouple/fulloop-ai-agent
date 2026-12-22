@@ -435,10 +435,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admin Costs */
+        get: operations["get_admin_costs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdminAgentCost
+         * @description Per agent. Cost is estimated from tokens at the session model's price (steps don't store cost).
+         */
+        AdminAgentCost: {
+            /** Agent */
+            agent: string;
+            /** Costusd */
+            costUsd: number;
+            /** Inputtokens */
+            inputTokens: number;
+            /** Outputtokens */
+            outputTokens: number;
+            /** Calls */
+            calls: number;
+            /** Errors */
+            errors: number;
+        };
+        /** AdminCostTotals */
+        AdminCostTotals: {
+            /** Costusd */
+            costUsd: number;
+            /** Inputtokens */
+            inputTokens: number;
+            /** Outputtokens */
+            outputTokens: number;
+            /** Sessions */
+            sessions: number;
+            /** Activeusers */
+            activeUsers: number;
+        };
+        /**
+         * AdminCosts
+         * @description Spend across all users for sessions created in the last `days` days.
+         */
+        AdminCosts: {
+            /** Days */
+            days: number;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            totals: components["schemas"]["AdminCostTotals"];
+            /** Daily */
+            daily: components["schemas"]["AdminDailyCost"][];
+            /** Bymodel */
+            byModel: components["schemas"]["AdminModelCost"][];
+            /** Byagent */
+            byAgent: components["schemas"]["AdminAgentCost"][];
+            /** Topusers */
+            topUsers: components["schemas"]["AdminUserCost"][];
+        };
+        /** AdminDailyCost */
+        AdminDailyCost: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Costusd */
+            costUsd: number;
+            /** Sessions */
+            sessions: number;
+        };
+        /** AdminModelCost */
+        AdminModelCost: {
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Costusd */
+            costUsd: number;
+            /** Inputtokens */
+            inputTokens: number;
+            /** Outputtokens */
+            outputTokens: number;
+            /** Sessions */
+            sessions: number;
+            /** Calls */
+            calls: number;
+        };
+        /** AdminUserCost */
+        AdminUserCost: {
+            /** Userid */
+            userId: string;
+            /** Email */
+            email?: string | null;
+            /** Costusd */
+            costUsd: number;
+            /** Inputtokens */
+            inputTokens: number;
+            /** Outputtokens */
+            outputTokens: number;
+            /** Sessions */
+            sessions: number;
+            /**
+             * Lastactiveat
+             * Format: date-time
+             */
+            lastActiveAt: string;
+        };
         /** AppConfig */
         AppConfig: {
             /**
@@ -655,6 +774,11 @@ export interface components {
             userId: string;
             /** Email */
             email?: string | null;
+            /**
+             * Isadmin
+             * @default false
+             */
+            isAdmin: boolean;
         };
         /** Preset */
         Preset: {
@@ -2306,6 +2430,39 @@ export interface operations {
                 content: {
                     "audio/wav": unknown;
                     "audio/mpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_admin_costs: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCosts"];
                 };
             };
             /** @description Validation Error */

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, authHeaders, toApiError } from "@/lib/api";
 import { apiUrl } from "@/lib/config";
 import type {
+  AdminCosts,
   AppConfig,
   CodeState,
   DrillsResponse,
@@ -34,6 +35,7 @@ export const qk = {
   drills: ["drills"] as const,
   providerKeys: ["provider-keys"] as const,
   resumes: ["resumes"] as const,
+  adminCosts: (days: number) => ["admin-costs", days] as const,
 };
 
 export const fetchConfig = () => api<AppConfig>("/config");
@@ -84,6 +86,15 @@ export function useDeleteProviderKey() {
   return useMutation({
     mutationFn: (provider: string) => api<void>(`/provider-keys/${provider}`, { method: "DELETE" }),
     onSuccess: invalidate,
+  });
+}
+
+export function useAdminCosts(days: number, enabled = true) {
+  return useQuery({
+    queryKey: qk.adminCosts(days),
+    queryFn: () => api<AdminCosts>(`/admin/costs?days=${days}`),
+    enabled,
+    placeholderData: (prev) => prev, // keep the last range on screen while the next one loads
   });
 }
 

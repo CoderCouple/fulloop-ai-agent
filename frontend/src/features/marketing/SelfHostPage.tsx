@@ -47,6 +47,7 @@ const ENV: [string, string, string][] = [
   ["DATABASE_URL", "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres", "Supabase Postgres (local CLI default; use the pooler URL in the cloud)"],
   ["AUTH_MODE", "supabase", "supabase, or none for offline previews (refused in production)"],
   ["SUPABASE_URL / SUPABASE_ANON_KEY", "http://127.0.0.1:54321 / —", "From `supabase status`; the anon key is public"],
+  ["ADMIN_EMAILS", "—", "Comma-separated emails that can open the cost dashboard at /app/admin (the local user always can with AUTH_MODE=none)"],
   ["SANDBOX_MODE", "local", "local (dev only), remote (sandbox service) or off"],
   ["SANDBOX_URL / SANDBOX_TOKEN", "http://localhost:8100 / —", "Sandbox service address and shared token"],
   ["KEY_ENCRYPTION_SECRET", "—", "Encrypts users' own API keys at rest; required in production when user keys are on"],

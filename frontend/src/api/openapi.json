@@ -1630,10 +1630,313 @@
           }
         }
       }
+    },
+    "/api/v1/admin/costs": {
+      "get": {
+        "summary": "Get Admin Costs",
+        "operationId": "get_admin_costs",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCosts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminAgentCost": {
+        "properties": {
+          "agent": {
+            "type": "string",
+            "title": "Agent"
+          },
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agent",
+          "costUsd",
+          "inputTokens",
+          "outputTokens",
+          "calls",
+          "errors"
+        ],
+        "title": "AdminAgentCost",
+        "description": "Per agent. Cost is estimated from tokens at the session model's price (steps don't store cost)."
+      },
+      "AdminCostTotals": {
+        "properties": {
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "activeUsers": {
+            "type": "integer",
+            "title": "Activeusers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "costUsd",
+          "inputTokens",
+          "outputTokens",
+          "sessions",
+          "activeUsers"
+        ],
+        "title": "AdminCostTotals"
+      },
+      "AdminCosts": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AdminCostTotals"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/AdminDailyCost"
+            },
+            "type": "array",
+            "title": "Daily"
+          },
+          "byModel": {
+            "items": {
+              "$ref": "#/components/schemas/AdminModelCost"
+            },
+            "type": "array",
+            "title": "Bymodel"
+          },
+          "byAgent": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAgentCost"
+            },
+            "type": "array",
+            "title": "Byagent"
+          },
+          "topUsers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserCost"
+            },
+            "type": "array",
+            "title": "Topusers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "since",
+          "totals",
+          "daily",
+          "byModel",
+          "byAgent",
+          "topUsers"
+        ],
+        "title": "AdminCosts",
+        "description": "Spend across all users for sessions created in the last `days` days."
+      },
+      "AdminDailyCost": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "costUsd",
+          "sessions"
+        ],
+        "title": "AdminDailyCost"
+      },
+      "AdminModelCost": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "costUsd",
+          "inputTokens",
+          "outputTokens",
+          "sessions",
+          "calls"
+        ],
+        "title": "AdminModelCost"
+      },
+      "AdminUserCost": {
+        "properties": {
+          "userId": {
+            "type": "string",
+            "title": "Userid"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "costUsd": {
+            "type": "number",
+            "title": "Costusd"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "title": "Inputtokens"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "title": "Outputtokens"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "lastActiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Lastactiveat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "userId",
+          "costUsd",
+          "inputTokens",
+          "outputTokens",
+          "sessions",
+          "lastActiveAt"
+        ],
+        "title": "AdminUserCost"
+      },
       "AppConfig": {
         "properties": {
           "authMode": {
@@ -2173,6 +2476,11 @@
               }
             ],
             "title": "Email"
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "title": "Isadmin",
+            "default": false
           }
         },
         "type": "object",

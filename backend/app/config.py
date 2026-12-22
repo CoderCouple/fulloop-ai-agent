@@ -1,8 +1,8 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str | None = None
     supabase_jwt_audience: str = "authenticated"
     cors_origins: str = ""
+    # Signed-in users who can open the admin cost dashboard (comma-separated emails, case-insensitive).
+    # AUTH_MODE=none has a single local user, who is always the admin.
+    admin_emails: Annotated[list[str], NoDecode] = []
 
     # Code execution sandbox for coding rounds: "remote" (sandbox service), "local" (dev only), "off".
     sandbox_mode: Literal["remote", "local", "off"] = "local"
@@ -94,6 +97,12 @@ class Settings(BaseSettings):
     max_saved_resumes: int = 5  # per user (Settings → Saved résumés)
     max_jd_chars: int = 20000
     rate_limit_per_minute: int = 30
+
+    @field_validator("admin_emails", mode="before")
+    @classmethod
+    def _split_emails(cls, v: Any) -> list[str]:
+        items = v.split(",") if isinstance(v, str) else (v or [])
+        return [e.strip().lower() for e in items if e and e.strip()]
 
 
 @lru_cache
