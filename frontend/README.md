@@ -7,7 +7,7 @@ Spec: [`docs/FRONTEND_DESIGN.md`](../docs/FRONTEND_DESIGN.md). Design system rul
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173 — proxies /api → http://localhost:8000 (backend)
+npm run dev            # http://localhost:5173 — proxies /api → http://localhost:8000 (override with API_PROXY_TARGET)
 ```
 
 Auth uses **Supabase** (local: `supabase start` → `http://127.0.0.1:54321`). The SPA reads
@@ -21,7 +21,8 @@ with `AUTH_MODE=none`, the login screen is skipped.
 | `npm run build` | `tsc --noEmit` + production build to `dist/` |
 | `npm test` | Vitest (unit + component, MSW for the API) — `npm test -- --run` for CI |
 | `npm run typecheck` | TypeScript only |
-| `npm run e2e` | Playwright against a running stack (see `playwright.config.ts`) |
+| `npm run e2e` | Playwright against a running stack (`E2E_BASE_URL`, default `http://localhost:8080`; see `playwright.config.ts`) |
+| `npm run gen:api` / `npm run check:api` | Generate `src/api/schema.gen.ts` from `src/api/openapi.json` / fail if it's stale |
 
 ## Runtime configuration
 
@@ -58,21 +59,21 @@ src/
 ├── components/*.tsx      # shadcn blocks adapted to the app: app-sidebar, nav-*, site-header (sidebar-07 / dashboard-01),
 │                         #   section-cards, chart-area-interactive, data-table (TanStack Table v9)
 ├── components/app/       # custom components (no shadcn equivalent)
-├── features/             # marketing, auth, app-home, dashboard, drills, setup, interview (+ whiteboard), report, history, settings
+├── features/             # marketing, auth, app-home, dashboard, drills, setup, interview (+ whiteboard), report, history, settings, admin, shared, design-system
 ├── lib/                  # config, api client, SSE reader, supabase (lazy), monaco (local bundle), format, prefs
 └── styles/globals.css    # Tailwind v4 + Fulloop theme on shadcn variables
 ```
 
 ## Notes
 
-- **Bundle:** the entry chunk is about 183 KB gzip. Monaco (`code-editor`), charts and supabase-js are lazy-loaded.
+- **Bundle:** the entry chunk is about 185 KB gzip. Monaco (`code-editor`), charts and supabase-js are lazy-loaded.
 - **Brand assets:** borrowed from the earlier Preptor/Fulloop app (`public/assets`). The interviewer avatar is a Looper mascot.
 - **App shell:** built on official shadcn blocks: `dashboard-01` (inset sidebar, site header, section cards, interactive area chart, data table), `sidebar-07` (collapsible group, rail) and `login-04`. Icons are lucide (the blocks' tabler icons were swapped).
 - **API types:** `npm run gen:api` generates `src/api/schema.gen.ts` from `src/api/openapi.json` (written by the backend); `npm run check:api` fails if the generated file is stale. `src/api/types.ts` is the hand-written contract the app imports today.
 
 ## OctoDraw (system design whiteboard)
 
-The whiteboard is **OctoDraw**, vendored from the user's own private `octonote-ai` repository (`packages/octodraw`) as `vendor/octodraw-0.0.1.tgz` and installed as `@octonote/octodraw` (licence: UNLICENSED, private use only; don't publish this app's bundle as a library or redistribute the tarball).
+The whiteboard is **OctoDraw**, vendored from the user's own private `octonote-ai` repository (`packages/octodraw`) as `vendor/octodraw-0.0.1.tgz` and installed as `@octonote/octodraw` (Apache License 2.0; see [`NOTICE`](../NOTICE)).
 
 - The vendored build **removes Eraser's icon artwork** (`icons/eraser`, no redistribution licence) and the **official AWS/Azure/GCP/OCI icon packs** (their own usage terms): both catalogs are empty stubs. Only open-source icons ship (Lucide, ISC; Simple Icons, CC0), and the app always passes `iconSet="open"`.
 - The AI assistant (`DiagramChat`) and collaboration (`octodraw/collab`) are not used: the interviewer is the AI.
@@ -82,5 +83,9 @@ The whiteboard is **OctoDraw**, vendored from the user's own private `octonote-a
 
 ## Voice
 
-Dictation (mic button) uses the browser's Web Speech API and "Read replies aloud" uses `speechSynthesis`; both are browser-only (no keys). Dictation works in Chromium-based browsers and Safari; elsewhere the button explains it's unsupported.
+`useVoice` (`src/features/interview/useVoice.ts`) follows the backend's `speechMode` from `/config`:
 
+- `browser`: dictation (mic button) uses the Web Speech API and "Read replies aloud" uses `speechSynthesis`; no keys. Dictation works in Chromium-based browsers and Safari; elsewhere the button explains it's unsupported.
+- `local` / `elevenlabs`: audio is recorded with `MediaRecorder`, stops after a pause, and is sent to `POST /api/v1/speech/transcribe`; replies play from `POST /api/v1/speech/synthesize` in the Looper's own voice. Past the daily ElevenLabs allowance (429 `speech_quota`) it falls back to the browser's speech for the rest of the page.
+
+**Settings → Voice** turns voice off in this browser (`localStorage` key `voice-enabled`, default on): the mic and read-aloud toggles are hidden and any speech in progress stops.

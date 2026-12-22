@@ -16,6 +16,7 @@ interview_sessions [icon: database, color: purple] {
   provider varchar
   model varchar
   preset_id varchar
+  company_id varchar
   plan json
   system_prompt text
   current_question int
@@ -86,6 +87,17 @@ interview_provider_keys [icon: key, color: red] {
   last_verified_at timestamp
 }
 
+interview_resumes [icon: file, color: green] {
+  id uuid pk
+  user_id varchar
+  name varchar
+  text text
+  chars int
+  text_sha256 varchar
+  created_at timestamp
+  last_used_at timestamp
+}
+
 interview_messages.session_id > interview_sessions.id
 interview_observations.session_id > interview_sessions.id
 interview_answer_evaluations.session_id > interview_sessions.id
@@ -93,3 +105,4 @@ interview_code_snapshots.session_id > interview_sessions.id
 interview_agent_steps.session_id > interview_sessions.id
 interview_sessions.user_id > auth_users.id
 interview_provider_keys.user_id > auth_users.id
+interview_resumes.user_id > auth_users.id

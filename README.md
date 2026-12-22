@@ -36,6 +36,9 @@ They ask one question at a time, follow up, run your code, coach you live and fi
 [![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?logo=railway&logoColor=white)](#deployment)
 [![Claude](https://img.shields.io/badge/LLM-Claude-D97757?logo=anthropic&logoColor=white)](backend/app/llm/anthropic_provider.py)
 [![OpenAI](https://img.shields.io/badge/LLM-OpenAI-412991?logo=openai&logoColor=white)](backend/app/llm/openai_provider.py)
+[![Ollama](https://img.shields.io/badge/LLM-Ollama_%28local%29-000000?logo=ollama&logoColor=white)](backend/app/llm/openai_provider.py)
+[![ElevenLabs](https://img.shields.io/badge/Voice-ElevenLabs-000000?logo=elevenlabs&logoColor=white)](backend/app/speech.py)
+[![Whisper + Kokoro](https://img.shields.io/badge/Voice-Whisper_%2B_Kokoro_%28local%29-555555)](backend/app/speech.py)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
 
 <br/>
@@ -81,8 +84,11 @@ And across every round:
 - **Drills** on your weakest topics, generated from past reports.
 - **Interview styles:** 6 presets (big‑tech coding loop, startup generalist, staff system design, new grad, data‑intensive backend, frontend‑heavy).
 - **Company interview sets:** practise a format modelled on Google, Meta, Amazon, Microsoft, Apple, Netflix, Stripe, Uber, Airbnb or a fast‑growing startup: their publicly described rounds, values (for example Amazon's Leadership Principles) and suggested length. Not affiliated with or endorsed by those companies.
-- **Voice:** dictate answers and have replies read aloud, using the browser's built‑in speech APIs, local Whisper + Kokoro (`SPEECH_MODE=local`) or ElevenLabs voices (`SPEECH_MODE=elevenlabs`).
+- **Voice:** dictate answers and have replies read aloud, using the browser's built‑in speech APIs, local Whisper + Kokoro (`SPEECH_MODE=local`) or ElevenLabs voices with per‑user daily caps (`SPEECH_MODE=elevenlabs`). Each Looper has its own voice. A **Voice** switch in Settings turns it off in that browser.
+- **Saved résumés:** keep up to 5 résumés and pick one in setup instead of uploading again; manage them in Settings. Only the extracted text is stored.
+- **Local models:** run interviews on your own machine with [Ollama](https://ollama.com) (Qwen3 by default); `./dev.sh` sets it up.
 - **Bring your own key:** each user adds their own Claude or OpenAI key, encrypted at rest ([details](#bring-your-own-key)).
+- **Admin cost dashboard** (`/app/admin`, for `ADMIN_EMAILS`): spend by day, model, agent and user.
 - **Multi‑agent backend:** Resume Analyst, Metrics Designer, Planner, **Interviewer (tool‑calling agent loop)**, Evaluator (runs alongside) and Grader.
 
 ## Architecture
@@ -118,7 +124,8 @@ Every diagram is written in **OctoDraw diagram‑as‑code** ([`docs/diagrams/*.
 |---|---|
 | Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS v4, **shadcn/ui** (Radix), TanStack Query/Table, Monaco, OctoDraw, Recharts |
 | Backend | Python 3.12, FastAPI (REST + Server‑Sent Events), Pydantic v2, SQLAlchemy 2 (async) + Alembic |
-| AI | Claude (`claude-opus-5-5` by default) and OpenAI, behind a pluggable provider registry |
+| AI | Claude (`claude-opus-5-5` by default), OpenAI and local models through Ollama, behind a pluggable provider registry |
+| Speech | Browser Web Speech API, or server‑side Whisper (faster‑whisper) + Kokoro, or ElevenLabs |
 | Auth & data | Supabase Auth (JWT verified via JWKS) + Supabase Postgres, with row‑level security on every table |
 | Code execution | Separate sandbox service: per‑run CPU, memory, process and file limits; no network in Docker Compose |
 | Infra | Docker, Docker Compose, Railway (frontend, backend, sandbox), GitHub Actions |
@@ -131,18 +138,19 @@ fulloop-ai-agent/
 │   ├── app/
 │   │   ├── agents/         resume analyst, metrics designer, planner, interviewer, evaluator, grader
 │   │   ├── engine/         orchestrator, agent loop, interviewer tools
-│   │   ├── llm/            provider registry: anthropic, openai, fake (tests)
-│   │   ├── api/            routers: meta, sessions, provider-keys, SSE
-│   │   └── …               auth, db, rubrics, question bank, presets, drills
+│   │   ├── llm/            provider registry: anthropic, openai, ollama, fake (tests)
+│   │   ├── api/            routers: meta, sessions, provider-keys, resumes, speech, admin, SSE
+│   │   └── …               auth, db, rubrics, question bank, presets, companies, speech, drills
 │   ├── migrations/         Alembic
 │   ├── sandbox_service/    code execution service (own image)
 │   └── tests/
 ├── frontend/               React SPA (marketing site + app)
-│   ├── src/features/       interview, report, setup, drills, history, settings, marketing
+│   ├── src/features/       interview, report, setup, drills, history, settings, admin, marketing, auth, app-home
 │   ├── src/components/ui/  shadcn/ui
 │   └── vendor/             OctoDraw (vendored, open icon set only)
 ├── supabase/               Supabase CLI project (local Auth + Postgres)
 ├── docs/                   design docs, diagrams (OctoDraw), screenshots
+├── dev.sh                  one-command local run (Ollama, Whisper + Kokoro, backend, frontend)
 ├── docker-compose.yml
 └── .github/                CI, issue/PR templates, Dependabot
 ```
@@ -228,7 +236,7 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 | `AUTH_MODE` | `supabase` | `none` is for tests and offline dev only (refused in production) |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | local CLI | Supabase project URL and publishable key |
 | `ADMIN_EMAILS` | — | Comma‑separated emails that can open the cost dashboard at `/app/admin` (with `AUTH_MODE=none` the local user always can) |
-| `SANDBOX_MODE` / `SANDBOX_URL` / `SANDBOX_TOKEN` | `local` / — / — | `remote` in production (`local` is refused there) |
+| `SANDBOX_MODE` / `SANDBOX_URL` / `SANDBOX_TOKEN` | `local` / `http://localhost:8100` / — | `remote` in production (`local` is refused there); `off` disables Run |
 | `MAX_STEPS_PER_TURN` / `MAX_TOOL_CALLS_PER_TURN` / `TURN_TIMEOUT_S` | `6` / `10` / `180` | Agent loop guardrails |
 | `MIN_FOLLOW_UPS_RESUME_JD` | `2` | Follow‑ups required per resume/JD question |
 | `MAX_SAVED_RESUMES` | `5` | Résumés each user can save for reuse (extracted text only; the file isn't kept) |
@@ -236,7 +244,22 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 <details>
 <summary>All settings</summary>
 
-See [`backend/app/config.py`](backend/app/config.py). The frontend reads runtime config (`API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_MODE`, `BACKEND_URL`) from environment variables written into `config.js` when the container starts.
+| Variable | Default | Purpose |
+|---|---|---|
+| `ENV` | `development` | `production` enables the strict checks (no `AUTH_MODE=none`, no `SANDBOX_MODE=local`, `KEY_ENCRYPTION_SECRET` required with user keys) |
+| `OPENAI_BASE_URL` / `OPENAI_REASONING` | — / `true` | Alternative OpenAI endpoint; turn off `reasoning_effort` for non‑reasoning models |
+| `EVALUATOR_PROVIDER` / `EVALUATOR_MODEL`, `REPORT_PROVIDER` / `REPORT_MODEL` | session's | Per‑agent overrides for the Evaluator and Grader |
+| `LLM_EXTRA_PROVIDERS` | — | `module.path:ClassName,…` extra provider adapters to register |
+| `SPEECH_MODELS_DIR` / `MAX_AUDIO_MB` | `./data/models` / `10` | Where local Whisper and Kokoro models live; largest recording accepted |
+| `AUTO_MIGRATE` | `true` | Run Alembic migrations on startup |
+| `SUPABASE_JWT_SECRET` / `SUPABASE_JWT_AUDIENCE` | — / `authenticated` | Legacy HS256 projects only; expected `aud` |
+| `CORS_ORIGINS` | — | Only when the frontend is on another origin |
+| `SANDBOX_TIMEOUT_S` | `10` | Sandbox request timeout |
+| `MAX_UPLOAD_MB` / `MAX_RESUME_CHARS` / `MAX_JD_CHARS` | `5` / `20000` / `20000` | Upload and text limits |
+| `RATE_LIMIT_PER_MINUTE` | `30` | Per user, on expensive endpoints |
+| `MODEL_PRICES_JSON` | — | `{"model-id": [input, output, cached_input]}` $/1M tokens, for cost estimates |
+
+See [`backend/app/config.py`](backend/app/config.py). The frontend container writes `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_MODE` and `CONTACT_EMAIL` into `config.js` when it starts, and proxies `/api` to `BACKEND_URL` (see [`frontend/README.md`](frontend/README.md#runtime-configuration)).
 </details>
 
 ## Bring your own key
@@ -264,13 +287,15 @@ Production runs as **three Railway services** plus a **Supabase** project:
 | `backend` | `backend/` | — | FastAPI; runs migrations on boot; talks to Supabase and the sandbox |
 | `sandbox` | `backend/sandbox_service/` | ❌ private | Reached only by the backend with a shared token (`PORT=8100`) |
 
+The backend and sandbox images listen on `::` (IPv6), which is what Railway's private network uses. Anywhere that connects over IPv4, such as Docker Compose or `docker run -p`, set `HOST=0.0.0.0`; `docker-compose.yml` already does.
+
 ```bash
 railway up frontend --path-as-root --service frontend
 railway up backend --path-as-root --service backend
 railway up backend/sandbox_service --path-as-root --service sandbox
 ```
 
-On Railway the sandbox relies on per‑run limits, a non‑root user, private networking and a token, because Railway doesn't expose Docker's network‑off and capability‑drop settings. See the in‑app **/self-host** guide and [docs/DESIGN.md](docs/DESIGN.md) for Google/GitHub OAuth, domains and every variable.
+On Railway the sandbox relies on per‑run limits, a non‑root user, private networking and a token, because Railway doesn't expose Docker's network‑off and capability‑drop settings. See the in‑app **/self-host** guide for Google/GitHub OAuth, domains and every variable, and [docs/DESIGN.md](docs/DESIGN.md#5-deployment) for the topology.
 
 ## API
 
@@ -280,6 +305,19 @@ All endpoints live under `/api/v1`: JSON in camelCase, plus Server‑Sent Events
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/api.dark.svg" />
   <img alt="API structure" src="docs/diagrams/api.light.svg" width="720" />
 </picture>
+
+<details>
+<summary>Endpoints</summary>
+
+| Area | Endpoints |
+|---|---|
+| Meta | `GET /health` · `/config` · `/stats` · `/auth/me` (incl. `isAdmin`) · `/providers` (Ollama models listed with source `local`) · `/questions` · `/presets` · `/companies` · `/drills` · `POST /ingest/resume` |
+| Sessions | `POST /sessions` · `GET /sessions` · `DELETE /sessions` · `GET`/`DELETE /sessions/{id}` · `POST …/turn` (SSE) · `PUT …/code` · `POST …/run` · `POST …/end` (SSE) · `GET …/export.md` · `GET …/attachments/{messageId}/{index}` |
+| Provider keys | `GET /provider-keys` · `PUT`/`DELETE /provider-keys/{provider}` · `POST /provider-keys/{provider}/test` |
+| Saved résumés | `GET`/`POST`/`DELETE /resumes` · `GET`/`PATCH`/`DELETE /resumes/{id}` (409 `resume_limit` past `MAX_SAVED_RESUMES`) |
+| Speech | `POST /speech/transcribe` (audio → text) · `POST /speech/synthesize` (text → audio); only with `SPEECH_MODE=local` or `elevenlabs`; 429 `speech_quota` past the daily cap |
+| Admin | `GET /admin/costs?days=30` (admins only, 403 otherwise) |
+</details>
 
 <details>
 <summary>Streaming events</summary>
@@ -304,6 +342,8 @@ A `: ping` heartbeat is sent every 15 s. If the client disconnects, the turn sti
   <img alt="Database schema" src="docs/diagrams/db-schema.light.svg" width="720" />
 </picture>
 
+`interview_resumes` holds saved résumés (extracted text, name, character count and a hash so the same text is saved once per user), and `interview_sessions.preset_id` / `company_id` record the interview style and company set.
+
 Every table has **row‑level security enabled with no policies**, so Supabase's public REST API can't read them. Only the backend can, and every query is scoped to the signed‑in user. Agent history is **append‑only**: it's replayed verbatim to the model, which keeps prompt caching effective.
 
 ## Testing & CI
@@ -312,7 +352,7 @@ Every table has **row‑level security enabled with no policies**, so Supabase's
 cd backend  && .venv/bin/python -m pytest tests sandbox_service/tests -q   # API, agents, providers, sandbox, question bank
 cd frontend && npx tsc --noEmit && npx vitest run && npm run build          # types, components, SSE parser, flows
 cd frontend && npm run check:api                                             # OpenAPI ↔ TypeScript drift check
-LIVE_PROVIDER_TESTS=1 ANTHROPIC_API_KEY=… .venv/bin/python -m pytest tests/test_live_providers.py  # real API (opt-in)
+cd backend  && LIVE_PROVIDER_TESTS=1 ANTHROPIC_API_KEY=… .venv/bin/python -m pytest tests/test_live_providers.py  # real API (opt-in)
 ```
 
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs these jobs:
@@ -340,9 +380,12 @@ Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md
 | Hardening: CI, migrations, API contract, shadcn app UI, live provider tests | ✅ |
 | v1.1: interview presets, 12‑question bank × 6 languages, STAR and follow‑ups | ✅ |
 | v2: voice mode, OctoDraw whiteboard, drills on weak topics, bring your own key | ✅ |
+| Local models (Ollama) and one‑command local run (`./dev.sh`) with Whisper + Kokoro speech | ✅ |
+| Hosted voice: ElevenLabs speech with per‑user daily caps; Voice on/off switch | ✅ |
 | Saved résumés: save once, reuse across interviews, manage in Settings | ✅ |
+| Admin cost dashboard | ✅ |
 | Company interview sets (10 publicly described formats) | ✅ |
-| Next: more providers (Gemini, OpenAI‑compatible, Ollama) | 🗓️ |
+| Next: more providers (Gemini, OpenAI‑compatible) | 🗓️ |
 
 Details: [docs/DESIGN.md → Milestones](docs/DESIGN.md).
 

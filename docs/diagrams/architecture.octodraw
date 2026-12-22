@@ -17,6 +17,7 @@ Railway [icon: cloud, color: purple] {
     Evaluator [icon: cpu]
     Grader [icon: cpu]
     Provider Registry [icon: key]
+    Speech [icon: mic, label: "Speech: Whisper + Kokoro (local) or ElevenLabs relay"]
   }
   Sandbox [icon: lock, color: red, label: "Code sandbox (private, no network)"]
 }
@@ -30,6 +31,9 @@ LLM providers [icon: cloud, color: orange] {
   Claude [icon: cpu, color: orange]
   OpenAI [icon: cpu, color: gray]
 }
+
+Ollama [icon: server, color: gray, label: "Ollama (local models, no key)"]
+ElevenLabs [icon: mic, color: gray, label: "ElevenLabs (SPEECH_MODE=elevenlabs)"]
 
 Candidate > Frontend: HTTPS
 Candidate > Auth: sign in
@@ -47,4 +51,7 @@ Evaluator > Provider Registry
 Grader > Provider Registry
 Provider Registry > Claude: BYOK
 Provider Registry > OpenAI: BYOK
+Provider Registry > Ollama: OLLAMA_BASE_URL
+API > Speech: /speech
+Speech > ElevenLabs: speech-to-text, voices
 Orchestrator > Postgres: sessions, messages, reports

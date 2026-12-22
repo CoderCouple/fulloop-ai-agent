@@ -49,7 +49,7 @@ If you changed a schema, add an Alembic migration (`backend/migrations/README.md
 - **Backend:** typed Python, Pydantic models for API contracts (camelCase on the wire), async I/O, no secrets in logs.
 - **Frontend:** shadcn/ui components first, then custom ones in `src/components/app`. Use the theme tokens; don't hard-code colors.
 - **Agents:** the conversation history is append-only. Don't edit or reorder past messages. Scoring math belongs in code (`rubrics.py`), not in prompts.
-- **Tests:** every bug fix gets a regression test. New coding questions need starter code that compiles in all six languages (`tests/test_question_bank.py` checks this).
+- **Tests:** every bug fix gets a regression test. New coding questions need starter code that compiles in all six languages (`backend/tests/test_question_bank.py` checks this).
 
 ## Adding things
 
@@ -57,6 +57,7 @@ If you changed a schema, add an Alembic migration (`backend/migrations/README.md
 |---|---|
 | A coding question | `backend/app/question_bank_more.py` (starter code + tests per language, hint ladder, complexities) |
 | An interview style preset | `backend/app/presets.py` |
+| A company interview set | `backend/app/companies.py` (publicly described format only, keep the disclaimer) |
 | An LLM provider | `backend/app/llm/`: implement `stream_step` + `structured` and register with `@register_provider` |
 | A rubric dimension | `backend/app/rubrics.py` |
 | A UI component | `npx shadcn@latest add <component>` first; custom ones go in `frontend/src/components/app/` |

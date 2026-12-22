@@ -1,6 +1,6 @@
 # Frontend Design — Interview Practice Agent
 
-**Status:** Draft for review · **Date:** 2026-12-08 · **Overview:** [DESIGN.md](DESIGN.md) · **Backend:** [BACKEND_DESIGN.md](BACKEND_DESIGN.md)
+**Status:** Draft for review · **Date:** 2026-12-08 (updated 2026-12-22) · **Overview:** [DESIGN.md](DESIGN.md) · **Backend:** [BACKEND_DESIGN.md](BACKEND_DESIGN.md)
 
 ## 1. Principles
 
@@ -31,7 +31,9 @@ The stack follows **shadcn/ui's current defaults** (React 19 + Tailwind v4), so 
 | Auth | @supabase/supabase-js 2 |
 | Code editor | @monaco-editor/react + monaco-editor (bundled locally) |
 | Markdown | react-markdown + rehype-highlight |
-| Font | @fontsource/poppins (self‑hosted) |
+| Tables | @tanstack/react-table (shadcn `data-table`) |
+| Whiteboard | `@octonote/octodraw` (vendored, see `frontend/README.md`) |
+| Font | @fontsource/poppins (self‑hosted); @fontsource-variable/inter and jetbrains-mono for the whiteboard |
 | Tests | vitest + Testing Library + jsdom; Playwright for E2E |
 
 Exact versions are pinned in `package.json` at install time. Only releases at least two weeks old are used; no `^` ranges.
@@ -152,6 +154,8 @@ Poppins 400/500/600/700, Inter/system fallback. Scale (based on preptor's `fontS
 | `MetricCard` | report metric with borrowed icon (hints, bugs, time, complexity) | `card` |
 | `ThemeToggle` | system/light/dark | `dropdown-menu` + `button` |
 
+Also in `src/components/app/`: `Markdown`, `OctodrawBlock` (renders fenced `octodraw` diagrams in the transcript), `StarChips`, `AttachmentThumb`, `Brand` and `FullPageSpinner`. Files are kebab‑case (`score-ring.tsx`).
+
 **Rules**
 1. Before building anything, check the shadcn registry (`npx shadcn search`). If a component exists, use it.
 2. shadcn components in `src/components/ui/` stay close to upstream. Theme through tokens, not by editing their internals. Local changes are documented at the top of the file.
@@ -172,6 +176,8 @@ flowchart TD
     H --> HI["/app/history"]
     HI --> R
     H --> S["/app/settings"]
+    H --> D["/app/drills"]
+    H --> AD["/app/admin (admins)"]
 ```
 
 | Route | Access | Purpose |
@@ -179,59 +185,60 @@ flowchart TD
 | `/` | public | marketing home. Signed‑in users see "Open app" |
 | `/login` | public | sign in / sign up / magic link / Google / GitHub / reset password |
 | `/auth/callback` | public | Supabase OAuth and magic‑link return |
+| `/auth/reset` | public | set a new password (from the reset email) |
 | `/privacy`, `/terms` | public | legal pages (new copy) |
+| `/self-host` | public | self‑hosting guide |
 | `/app` | auth | home: start an interview, continue in‑progress sessions, recent scores |
 | `/app/new` | auth | setup wizard |
 | `/app/interview/:id` | auth | live interview |
 | `/app/report/:id` | auth | scorecard |
 | `/app/history` | auth | all sessions + trends |
-| `/app/settings` | auth | **AI providers** (bring your own key, default provider), profile, theme, delete my data |
+| `/app/drills` | auth | short practice sessions on weak topics |
+| `/app/settings` | auth | cards: **AI providers** (bring your own key, default provider), **Saved résumés**, account, appearance (theme), **Voice** (on/off), delete my data |
+| `/app/admin` | admin | cost dashboard (§7.5c). In the sidebar only when `/auth/me` returns `isAdmin`; others see "Not available" |
 | `/design-system` | dev only | component showcase |
 
 Auth guard: `/app/*` redirects to `/login?next=…` when there's no Supabase session (in `authMode=supabase`). With `authMode=none`, the guard is bypassed.
 
 ## 6. Marketing home (`/`)
 
-Clean, Octonote‑style page: white background, near‑black type, hairline dividers, lots of whitespace, purple accents only. No photos; the product is shown with live HTML mocks.
+Clean, Octonote‑style page: white background, near‑black type, hairline dividers, lots of whitespace, purple accents only. The product is shown with live HTML mocks. Sections (`features/marketing/HomePage.tsx`, `sections/*`; everything below the fold is lazy‑loaded):
 
-1. **Top bar:** compact (56px). Logo, muted text links (Rounds · How it works · Scorecard · FAQ), theme toggle, "Log in" (ghost) and "Get started" (black). Collapses to a sheet on mobile.
-2. **Hero:** small pill label with a purple dot; a huge, tight headline "Adaptive **AI Interviews**" with the last words in purple; one‑line subcopy; black "Start practicing" + ghost "See a sample scorecard". A faint dot grid fades out behind it.
-3. **Round switcher + product mock:** a segmented control (Coding · System design · Resume & JD) above a window mock (three window dots) that changes per round: chat on the left; code editor with Run and passing tests, an architecture sketch, or resume highlights in the middle; a live coaching card with purple score bars on the right.
-4. **Rounds:** three plain text columns with the borrowed purple line icons.
-5. **How it works:** four numbered steps (purple mono numbers) in a hairline grid.
-6. **Scorecard:** checklist on the left (Mock vs Practice underneath), a scorecard window mock on the right (purple score ring, verdict pill, black skill bars, study‑next note).
-7. **FAQ:** centered accordion.
-8. **Final CTA:** big headline with purple ending, black button.
-9. **Footer:** one line: logo, Privacy, Terms, Contact, ©.
+1. **Top bar** (`app/MarketingLayout.tsx`): logo, a Rounds menu (Coding · System design · Resume & JD), Loopers · Results · Self‑host · FAQ links, theme toggle, "Log in" and "Get started" ("Open app" when signed in). Collapses to a sheet on mobile.
+2. **Hero:** rotating headline word + "AI Interviews", one‑line subcopy, "Start practicing free" and "See a sample scorecard"; the **Looper carousel** (the five interviewer personas); a round switcher (tabs) above a window mock that changes per round. A faint dot grid fades out behind it.
+3. **Ticker** and **social proof:** headline stats plus a live "interviews completed here" count from `GET /stats`, and logo/school marquees.
+4. **Rounds:** one section each for Coding, System design and Resume & JD, with a product mock.
+5. **Results:** a scorecard window mock (scores per skill with evidence, per‑question feedback).
+6. **Testimonials**, a **self‑host teaser**, **FAQ** (accordion) and a **final CTA**.
+7. **Footer:** link columns (rounds, self‑host, FAQ, docs, contributing, privacy, terms, contact) and social links.
 
 ## 7. App screens
 
 ### 7.1 Home (`/app`)
 
 ```
-┌ TopBar: logo · Home · History · [theme] [avatar ▾] ───────────────┐
-│ Hi, {name}                                   [ + New interview ]   │
-│ ┌ Continue ───────────────────┐ ┌ Your progress ───────────────┐  │
-│ │ Coding · Senior · 18m left  │ │ trend chart per type (recharts)│  │
-│ │ [Resume]                    │ │ avg score, sessions this week │  │
-│ └─────────────────────────────┘ └───────────────────────────────┘  │
-│ Quick start: [Coding] [System design] [Resume & JD]  (ChoiceCards)  │
-│ Recent: list of SessionSummary rows → report                        │
-└─────────────────────────────────────────────────────────────────────┘
+┌ Sidebar (Home · Drills · History · Settings · Admin*) ┬ Site header ───────────────┐
+│                     │ Welcome back, {name}                      [ + New interview ] │
+│                     │ "Connect an AI provider" nudge (when nothing is usable)       │
+│                     │ Section cards: completed · average score · best round · week  │
+│                     │ ┌ Score over time (area chart) ──────┐ ┌ Weak spots ───────┐ │
+│                     │ └────────────────────────────────────┘ └───────────────────┘ │
+│                     │ Recent interviews: data table (5 rows) → report / continue   │
+└─────────────────────┴───────────────────────────────────────────────────────────────┘
 ```
 
 Empty state: a Looper mascot and "Run your first mock interview".
 
 ### 7.2 Setup (`/app/new`): a three‑step wizard
 
-1. **Type and mode:** ChoiceCards for the type; SegmentedControl for Mock / Practice with an explanation.
+1. **Type and mode:** ChoiceCards for the type; a toggle group for Mock / Practice with an explanation; an optional **interview style** (preset, `/presets`) that pre‑fills the next step; and an optional **target company**: a searchable picker of the company interview sets (`/companies`). Choosing one fills in its suggested level, focus, question count and time where the user (or a preset) hasn't set them, and shows its description, values and the "not affiliated" disclaimer. Sets that don't cover the chosen type are hidden.
 2. **Details:** role, level (Junior/Mid/Senior/Staff), focus areas (chips), number of questions, time limit.
-   - *Coding:* language select and a question picker (from `/questions`: search, difficulty filter, or "surprise me").
-   - *Resume/JD:* `FileDrop` for the resume (PDF/TXT/MD → `/ingest/resume`, with an editable extracted text preview) and a JD textarea.
+   - *Coding:* language select and a question picker (from `/questions`: searchable, grouped by difficulty, or "Surprise me").
+   - *Resume/JD:* `FileDrop` for the resume (PDF/TXT/MD → `/ingest/resume`, with an editable extracted text preview) and a JD textarea. Above it, a **saved résumé picker** (shown when the user has any) fills the text from `GET /resumes/{id}`. A **"Save to my résumés"** checkbox (remembered in this browser) uploads through `POST /resumes` instead; at the limit, the error links to Settings → Saved résumés.
    - System design also accepts an optional JD.
-3. **Review:** summary, provider/model select (from `/providers`, defaulting to the server default), estimated duration. "Start interview" calls `POST /sessions`, navigates to `/app/interview/:id`, and auto‑sends `action:"start"`.
+3. **Review:** summary (including the time limit), provider/model select (from `/providers`; defaults to the provider and model chosen in Settings, else the server default). "Start interview" calls `POST /sessions`, navigates to `/app/interview/:id?autostart=1`, and the interview page sends `action:"start"`.
 
-Validation inline; the wizard state is kept in the URL search params so it survives a refresh.
+Validation is inline. State survives a refresh: the step and the short fields (`type`, `mode`, `role`, `level`, `numQuestions`, `timeLimitMin`, `language`, `questionId`, `provider`, `presetId`, `companyId`, `focus`) are in the URL search params; the résumé and JD text are in `sessionStorage` (`setup-long-fields`, cleared once the session is created); the default provider/model (`prefs`) and the "Save to my résumés" choice (`saveResume`) are in `localStorage`.
 
 ### 7.3 Interview (`/app/interview/:id`)
 
@@ -276,6 +283,8 @@ Validation inline; the wizard state is kept in the URL search params so it survi
 | End | confirm dialog, then `POST /end` (SSE status) and navigate to the report |
 | Shortcuts | Ctrl/Cmd+Enter send · Ctrl/Cmd+' run code · Alt+H hint · Esc stop |
 | Timer | client‑side from `startedAt` + server `elapsedS`. Turns amber at 5 minutes left; at 0 the interviewer is told by the server |
+| Opening | the first interviewer message greets the candidate and presents the first question together |
+| Voice (`useVoice`) | **Mic** toggle in the composer (dictation) and a **Read replies aloud** toggle in the header (remembered in this browser; Esc stops speech). By `speechMode` from `/config`: `browser` uses the Web Speech API and `speechSynthesis`; `local` / `elevenlabs` record audio, stop after a pause, send it to `POST /speech/transcribe`, and play replies from `POST /speech/synthesize` in the Looper's voice. After a 429 `speech_quota` it falls back to the browser's speech for the rest of the page. With voice switched off in Settings, both toggles are hidden and any speech in progress stops |
 
 ### 7.4 Report (`/app/report/:id`)
 
@@ -302,6 +311,15 @@ Filter by type, mode and date; a sortable table/list (date, type, level, score, 
 
 One row per provider (Anthropic Claude, OpenAI) with a status badge (**Your key** / **Server key** / **Not set**), the masked key hint, model and last check, and actions **Add key / Replace / Test / Remove** (remove confirms with an AlertDialog). Add/Replace opens a Dialog: password input with show/hide, link to the provider's key page, model choice (Claude: Select of current models + custom id; OpenAI: required model id), "Verify & save" → `PUT /provider-keys/{provider}`; validation errors show inline, the key is cleared from memory and never rendered again. Below: a **Default provider** RadioGroup (stored in this browser) used by the setup wizard. The setup review step disables providers without a key and links here; the home page shows a dismissible "Connect an AI provider" alert when nothing is usable; `provider_key_required` errors anywhere show an **Add API key** action.
 
+### 7.5b Settings → Saved résumés and Voice
+
+- **Saved résumés** (`/app/settings#saved-resumes`): the user's saved résumés (name, date saved, characters), most recently used first, with inline rename (`PATCH /resumes/{id}`) and delete with confirmation. "Delete my data" also deletes them.
+- **Voice:** one Switch, "Voice features", stored per browser (`localStorage` key `voice-enabled`, default on; `useVoiceEnabled` / `setVoiceEnabled`, synced across tabs). The description says where speech is processed for the server's `speechMode`.
+
+### 7.5c Admin (`/app/admin`)
+
+Range toggle (7 / 30 / 90 days), KPI cards (total spend with tokens, sessions, active users, average cost per session), a daily spend bar chart, and tables by model, by agent (estimated cost) and top users, from `GET /admin/costs?days=`.
+
 ### 7.6 Login (`/login`)
 
 A split layout: brand panel (logo, mascot, tagline) and an auth card with email/password (sign in / sign up toggle), magic link, Google, GitHub and "Forgot password". Errors are shown inline.
@@ -310,43 +328,58 @@ A split layout: brand panel (logo, mascot, tagline) and an auth card with email/
 
 ```
 frontend/src/
-├── main.tsx                 # providers: QueryClient, Router, Theme, Auth, Toasts
-├── app/routes.tsx           # lazy routes + guards
-├── config.ts                # window.__APP_CONFIG__ reader
+├── main.tsx                 # merges GET /config, then renders App
+├── app/                     # App.tsx (Theme, QueryClient, Tooltip, Auth providers, Toaster, router), routes.tsx (lazy routes + guards), layouts, RouteError
 ├── lib/
-│   ├── supabase.ts          # client from runtime config
+│   ├── config.ts            # window.__APP_CONFIG__ reader + merge of GET /config
+│   ├── supabase.ts          # client from runtime config (lazy)
 │   ├── api.ts               # fetch wrapper: base URL, Bearer token, error mapping, 401 handling
 │   ├── sse.ts               # POST SSE reader (fetch + ReadableStream), parser, abort
-│   └── format.ts            # dates, durations, scores
+│   ├── prefs.ts             # per-browser preferences (default provider/model, save résumé)
+│   ├── monaco.ts, octodraw-monaco.ts  # local Monaco bundle, octodraw language
+│   ├── provider-errors.ts   # "Add API key" handling for provider_key_required
+│   ├── format.ts            # dates, durations, scores
+│   └── utils.ts             # cn() helper (shadcn)
 ├── api/
-│   ├── types.ts             # contract (mirrors backend schemas; generated from OpenAPI later)
+│   ├── types.ts             # hand-written contract (mirrors backend schemas)
+│   ├── openapi.json, schema.gen.ts  # backend OpenAPI + generated types (drift check)
 │   └── queries.ts           # React Query hooks + keys
 ├── features/
-│   ├── auth/                # AuthProvider, useAuth, guards, Login, Callback
-│   ├── marketing/           # Home sections
-│   ├── setup/               # wizard steps
-│   ├── interview/           # InterviewPage, useInterviewStream, Chat, Workspace, CoachPanel
-│   ├── report/              # ReportPage + tabs
+│   ├── auth/                # AuthProvider, RequireAuth, Login, Callback, ResetPassword
+│   ├── marketing/           # Home + sections/, Privacy, Terms, SelfHost
+│   ├── app-home/            # AppHomePage
+│   ├── dashboard/           # session stats helpers
+│   ├── setup/               # SetupPage (wizard) + setup-schema
+│   ├── interview/           # InterviewPage, useInterviewStream, useVoice, ChatPanel, CodingWorkspace, CoachPanel, StarBuilder, whiteboard/
+│   ├── report/              # ReportPage, FollowUpTimeline
 │   ├── history/
-│   └── settings/
+│   ├── drills/              # DrillsPage, WeakSpotsCard
+│   ├── admin/               # AdminPage (cost dashboard)
+│   ├── settings/            # SettingsPage, ProviderKeysCard, SavedResumesCard, ConnectProviderNudge
+│   ├── shared/              # session UI, score trend chart, delete dialog
+│   └── design-system/       # /design-system (dev only)
 ├── components/
 │   ├── ui/                  # shadcn/ui components (CLI‑managed, themed by tokens)
-│   └── app/                 # custom components (§4.4), same conventions as shadcn
-├── styles/globals.css       # Tailwind v4 + shadcn theme variables (light/dark) + fonts
-├── lib/utils.ts             # cn() helper (shadcn)
-└── assets/ (public/assets)  # borrowed images/icons
+│   ├── app/                 # custom components (§4.4), same conventions as shadcn
+│   └── *.tsx                # adapted shadcn blocks: app-sidebar, nav-*, site-header, section-cards, chart-area-interactive, data-table
+└── styles/globals.css       # Tailwind v4 + shadcn theme variables (light/dark) + fonts
+frontend/public/             # config.js, theme-init.js, assets/ (borrowed images/icons)
+frontend/tests/              # vitest + Testing Library + MSW (msw.ts)
+frontend/e2e/                # Playwright
 ```
 
 ### 8.1 Data and state
 
 | State | Where |
 |---|---|
-| Server data (sessions, providers, questions, config) | React Query, keys `['session', id]`, `['sessions']`, `['providers']`, `['questions']`, `['config']` |
+| Server data (sessions, providers, questions, config, résumés, companies, admin costs) | React Query, keys such as `['session', id]`, `['sessions']`, `['providers']`, `['questions']`, `['config']` |
+| Voice on/off, read‑aloud | localStorage (`voice-enabled`, `voice-prefs`) |
 | Live interview stream | `useInterviewStream(id)`: a reducer with `idle → streaming → idle/error`; holds the pending interviewer text, tool activity and coach notes; on `done` it invalidates `['session', id]` |
 | Editor | local state + debounced autosave mutation |
 | Auth | `AuthProvider` wrapping `supabase.auth.onAuthStateChange`; `getSession()` supplies the access token to `api.ts` |
-| Theme | `ThemeProvider` (system / light / dark), persisted in localStorage |
-| Wizard | URL search params |
+| Theme | `next-themes` `ThemeProvider` (system / light / dark), localStorage key `theme`; `public/theme-init.js` applies it before first paint |
+| Wizard | URL search params (step + short fields), `sessionStorage` (résumé/JD text), `localStorage` (`prefs`, `saveResume`); see §7.2 |
+| Whiteboard | `localStorage` per session (`whiteboard:<id>`, `whiteboard-source:<id>`, `whiteboard-mode:<id>`) |
 
 ### 8.2 SSE client (`lib/sse.ts`)
 
@@ -371,24 +404,26 @@ sequenceDiagram
     F->>SA: supabase.auth.signIn…
     SA-->>F: session (access + refresh token)
     F->>B: GET /api/v1/auth/me (Bearer access token)
-    B-->>F: {userId, email}
+    B-->>F: {authMode, userId, email, isAdmin}
     Note over F: supabase-js refreshes the token automatically
     F->>B: any call with 401 → signOut() → /login
 ```
 
 ### 8.4 Runtime configuration
 
-`public/config.js` (overwritten at deploy):
+`public/config.js` is the dev default; in the container, `docker-entrypoint.sh` overwrites it at start from `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_MODE` (default `supabase`) and `CONTACT_EMAIL`:
 
 ```js
 window.__APP_CONFIG__ = {
-  apiBaseUrl: "",              // "" = same origin (nginx proxies /api)
-  supabaseUrl: "http://127.0.0.1:54321",
-  supabaseAnonKey: "<anon key>",
-  authMode: "supabase",        // or "none" (tests/offline dev)
-  contactEmail: "hello@example.com"
+  apiBaseUrl: "",          // "" = same origin (/api reverse proxy)
+  supabaseUrl: "",         // empty values are filled from the backend's GET /api/v1/config
+  supabaseAnonKey: "",
+  authMode: "supabase",    // or "none" (tests/offline dev); the backend's /config value wins
+  contactEmail: "",
 };
 ```
+
+`lib/config.ts` reads it (trailing `/` stripped from `apiBaseUrl`; any `authMode` other than `"none"` means `supabase`) and `mergeServerConfig` applies `GET /config`.
 
 ## 9. Accessibility, responsiveness, performance
 
@@ -408,27 +443,28 @@ window.__APP_CONFIG__ = {
 
 - No third‑party secrets. The Supabase anon key is public by design; data access goes through the backend with RLS.
 - Markdown is rendered without raw HTML (`react-markdown` default, no `rehype-raw`), so model output can't inject scripts.
-- CSP set by nginx: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' <supabaseUrl>; worker-src 'self' blob:; frame-ancestors 'none'`. Monaco is bundled locally, so no CDN is needed.
+- CSP set by nginx: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' <API_BASE_URL> <SUPABASE_URL>; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`. Monaco is bundled locally, so no CDN is needed; the theme is applied before first paint by `public/theme-init.js` so `script-src` stays `'self'`.
+- Other headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy: camera=(), microphone=(self), geolocation=()`. The microphone is allowed for the app's own origin so voice dictation works.
 - Tokens are kept by supabase‑js in localStorage (its default). The short access‑token lifetime plus refresh limits exposure.
 
 ## 11. Testing
 
 | Level | Scope |
 |---|---|
-| Unit (vitest) | SSE parser, `api.ts` error mapping, score/format helpers, interview stream reducer |
-| Component (Testing Library) | custom components + shadcn compositions (a11y roles, keyboard), Setup wizard validation, ChatBubble markdown, Report tabs with fixture data |
-| API mocking | MSW handlers for all endpoints + scripted SSE streams |
-| E2E (Playwright) | the Compose stack with backend `fake` provider and `AUTH_MODE=none`: setup → start → 2 turns → hint → run code → end → report → history; mobile viewport run |
-| Visual | `/design-system` screenshot diff in light/dark (optional, CI) |
+| Unit (vitest, `frontend/tests`) | SSE parser, `api.ts` error mapping, setup schema, interview stream reducer, whiteboard code |
+| Component (Testing Library) | custom components, setup wizard, marketing, provider keys, saved résumés, companies, admin, voice toggle, octodraw blocks |
+| API mocking | MSW handlers (`tests/msw.ts`) + scripted SSE streams |
+| E2E (Playwright, `frontend/e2e`) | Vite dev server (:8080) proxying to a backend with the `fake` provider and `AUTH_MODE=none`: setup → start → answer → hint → run code → end → report → history, on desktop and a mobile (Pixel 7) project; marketing page at phone width without horizontal scroll |
+| Visual | `/design-system` screenshot diff in light/dark (not set up) |
 
 ## 12. Build and deployment
 
 - `npm run build` runs `tsc --noEmit` then `vite build` and outputs static `dist/`.
 - **Docker:** `node:22-alpine` build stage → `nginx:1.27-alpine`.
-  - nginx: SPA fallback, gzip/brotli, immutable cache for `/assets/*`, no cache for `index.html`/`config.js`, security headers + CSP.
+  - nginx: SPA fallback, gzip, immutable cache for `/assets/*`, no cache for `index.html`/`config.js`, security headers + CSP, `/healthz`.
   - `/api/` is proxied to `${BACKEND_URL}` with `proxy_buffering off` and `proxy_read_timeout 3600s` for SSE.
   - `docker-entrypoint.sh` writes `config.js` from `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_MODE`, `CONTACT_EMAIL`, and fills `BACKEND_URL` into the nginx config with envsubst.
 - **Local dev:** `npm run dev` (Vite on :5173, proxying `/api` → :8000), with Supabase from `supabase start`.
 - **Cloud:**
   - *Option A (default):* the nginx container proxies `/api` to the backend on one domain.
-  - *Option B:* static hosting (Vercel/Netlify/Cloudflare Pages) with `config.js` generated at deploy time and the backend on its own domain with CORS.
+  - *Option B (not packaged):* serve `dist/` from any static host with your own `config.js` (`apiBaseUrl` set to the backend's origin) and the backend's `CORS_ORIGINS` set. The repo has no config for this; the nginx CSP and headers then don't apply.

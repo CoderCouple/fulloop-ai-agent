@@ -5,7 +5,7 @@ Client [icon: monitor, label: "React SPA (Bearer JWT)"]
 
 Meta [icon: settings, color: gray] {
   Public [label: "GET health · config · stats"]
-  Catalog [label: "GET providers · questions · presets"]
+  Catalog [label: "GET providers · questions · presets · companies"]
   Me [label: "GET auth/me · drills"]
   Ingest [icon: file, label: "POST ingest/resume"]
 }
@@ -27,7 +27,24 @@ Provider keys [icon: key, color: red] {
   Keys item [label: "/provider-keys/{provider}  PUT · POST test · DELETE"]
 }
 
+Saved resumes [icon: file, color: green] {
+  Resumes collection [label: "/resumes  GET · POST · DELETE (all)"]
+  Resume item [label: "/resumes/{id}  GET · PATCH · DELETE"]
+}
+
+Speech [icon: mic, color: orange] {
+  Transcribe [label: "POST /speech/transcribe  (audio → text)"]
+  Synthesize [label: "POST /speech/synthesize  (text → audio)"]
+}
+
+Admin [icon: lock, color: gray] {
+  Costs [label: "GET /admin/costs?days=  (admins only)"]
+}
+
 Client > Meta
 Client > Sessions
 Client > Provider keys: BYOK (encrypted at rest)
+Client > Saved resumes: text only, up to 5
+Client > Speech: SPEECH_MODE local / elevenlabs
+Client > Admin: ADMIN_EMAILS
 Sessions > Live interview: per session
