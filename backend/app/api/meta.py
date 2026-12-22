@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import time
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, UploadFile
 from sqlalchemy import distinct, func, select
 
 from ..auth import User
-from ..ingest import IngestError, extract_text
 from ..llm.openai_provider import ollama_models
 from ..llm.registry import all_providers
 from ..provider_keys import KEY_PROVIDERS, provider_status
@@ -16,7 +15,7 @@ from ..question_bank import QUESTIONS
 from ..speech import server_speech_mode
 from ..db import CodeSnapshot, InterviewSession, Message
 from ..schemas import AppConfig, Drills, IngestResponse, MeResponse, Preset, ProviderInfo, PublicStats, QuestionSummary
-from .deps import DBS, SettingsDep
+from .deps import DBS, SettingsDep, read_resume_upload
 
 router = APIRouter()
 
@@ -141,12 +140,5 @@ async def get_drills(user: User, dbs: DBS) -> Drills:
 
 @router.post("/ingest/resume", response_model=IngestResponse)
 async def ingest_resume(user: User, settings: SettingsDep, file: UploadFile = File(...)) -> IngestResponse:
-    limit = settings.max_upload_mb * 1024 * 1024
-    data = await file.read(limit + 1)
-    if len(data) > limit:
-        raise HTTPException(413, detail={"code": "too_large", "message": f"Files must be {settings.max_upload_mb} MB or smaller."})
-    try:
-        text, truncated = extract_text(file.filename or "", data, settings.max_resume_chars)
-    except IngestError as e:
-        raise HTTPException(400, detail={"code": "bad_file", "message": str(e)}) from e
+    text, truncated = await read_resume_upload(file, settings)
     return IngestResponse(text=text, chars=len(text), truncated=truncated)

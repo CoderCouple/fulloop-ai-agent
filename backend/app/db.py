@@ -148,6 +148,22 @@ class ProviderKey(Base):
     last_verified_at: Mapped[datetime | None]
 
 
+class SavedResume(Base):
+    """A résumé the user saved for reuse across sessions. Extracted text only; the file isn't kept."""
+
+    __tablename__ = "interview_resumes"
+    __table_args__ = (UniqueConstraint("user_id", "text_sha256", name="uq_resumes_user_text"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(Text)
+    chars: Mapped[int] = mapped_column(Integer)
+    text_sha256: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    last_used_at: Mapped[datetime | None]
+
+
 class AgentStep(Base):
     """Trace of every model call / tool call, for debugging and cost."""
 
@@ -207,6 +223,11 @@ class Database:
 
 async def get_session_for_user(db: AsyncSession, session_id: str, user_id: str) -> InterviewSession | None:
     row = await db.get(InterviewSession, session_id)
+    return row if row is not None and row.user_id == user_id else None
+
+
+async def get_resume_for_user(db: AsyncSession, resume_id: str, user_id: str) -> SavedResume | None:
+    row = await db.get(SavedResume, resume_id)
     return row if row is not None and row.user_id == user_id else None
 
 

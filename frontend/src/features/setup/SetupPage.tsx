@@ -1,13 +1,26 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, KeyRound, Loader2, Shuffle, X } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, FileText, KeyRound, Loader2, Shuffle, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { KEY_SETTINGS_PATH, toastApiError } from "@/lib/provider-errors";
-import { loadPrefs } from "@/lib/prefs";
-import { uploadResume, useAppConfig, useCreateSession, usePresets, useProviders, useQuestions } from "@/api/queries";
-import type { InterviewType, Language } from "@/api/types";
+import { ApiError } from "@/lib/api";
+import { loadPrefs, loadSaveResume, storeSaveResume } from "@/lib/prefs";
+import {
+  fetchSavedResume,
+  qk,
+  saveResume,
+  uploadResume,
+  useAppConfig,
+  useCreateSession,
+  usePresets,
+  useProviders,
+  useQuestions,
+  useSavedResumes,
+} from "@/api/queries";
+import type { InterviewType, Language, SavedResumeSummary } from "@/api/types";
 import { assets } from "@/components/app/brand";
 import { ChoiceCard, ChoiceCardGroup } from "@/components/app/choice-card";
 import { LANGUAGE_LABEL } from "@/components/app/language";
@@ -15,17 +28,20 @@ import { FileDrop } from "@/components/app/file-drop";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LEVEL_LABEL, TYPE_LABEL } from "@/lib/format";
+import { formatRelative, LEVEL_LABEL, TYPE_LABEL } from "@/lib/format";
+import { RESUMES_SETTINGS_PATH } from "@/features/settings/SavedResumesCard";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_QUESTIONS,
@@ -342,24 +358,79 @@ function QuestionPicker({ value, onChange }: { value: string | null; onChange: (
   );
 }
 
+function SavedResumePicker({ selected, onPick }: { selected: string | null; onPick: (r: SavedResumeSummary) => void }) {
+  const { data: resumes } = useSavedResumes();
+  if (!resumes?.length) return null;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">Use a saved résumé</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Saved résumés">
+        {resumes.map((r) => (
+          <Button
+            key={r.id}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={selected === r.id}
+            className={cn("h-auto py-1.5", selected === r.id && "border-brand bg-accent/40")}
+            onClick={() => onPick(r)}
+          >
+            <FileText aria-hidden />
+            <span className="max-w-48 truncate">{r.name}</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              · {formatRelative(r.lastUsedAt ?? r.createdAt)} · {r.chars.toLocaleString()} chars
+            </span>
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ResumeField({ form }: StepProps) {
   const { data: config } = useAppConfig();
+  const qc = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limitHit, setLimitHit] = useState<string | null>(null);
+  const [save, setSave] = useState(loadSaveResume);
+  const [selected, setSelected] = useState<string | null>(null);
+  const fill = (text: string) => form.setValue("resumeText", text, { shouldValidate: true, shouldDirty: true });
   const onFile = async (f: File) => {
     setFile(f);
     setUploading(true);
     setError(null);
+    setLimitHit(null);
+    setSelected(null);
     try {
-      const res = await uploadResume(f);
-      form.setValue("resumeText", res.text, { shouldValidate: true, shouldDirty: true });
+      const saved = save ? await saveResume(f) : null;
+      const res = saved ?? (await uploadResume(f));
+      fill(res.text);
+      if (saved) {
+        setSelected(saved.id);
+        void qc.invalidateQueries({ queryKey: qk.resumes });
+      }
       if (res.truncated) toast.info("Your resume was long, so only the first part is used.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read that file");
+      if (e instanceof ApiError && e.code === "resume_limit") setLimitHit(e.message);
+      else setError(e instanceof Error ? e.message : "Could not read that file");
       setFile(null);
     } finally {
       setUploading(false);
+    }
+  };
+  const onPick = async (r: SavedResumeSummary) => {
+    setError(null);
+    setLimitHit(null);
+    setFile(null);
+    setSelected(r.id);
+    try {
+      fill((await fetchSavedResume(r.id)).text);
+      void qc.invalidateQueries({ queryKey: qk.resumes });
+    } catch (e) {
+      setSelected(null);
+      setError(e instanceof Error ? e.message : "Could not load that résumé");
     }
   };
   return (
@@ -369,6 +440,7 @@ function ResumeField({ form }: StepProps) {
       render={({ field }) => (
         <FormItem>
           <FormLabel>Resume</FormLabel>
+          <SavedResumePicker selected={selected} onPick={(r) => void onPick(r)} />
           <FileDrop
             file={file}
             uploading={uploading}
@@ -377,9 +449,31 @@ function ResumeField({ form }: StepProps) {
             onFile={onFile}
             onClear={() => {
               setFile(null);
+              setSelected(null);
               field.onChange("");
             }}
           />
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="save-resume"
+              checked={save}
+              onCheckedChange={(v) => {
+                setSave(v === true);
+                storeSaveResume(v === true);
+              }}
+            />
+            <Label htmlFor="save-resume" className="text-sm font-normal">
+              Save to my résumés
+            </Label>
+          </div>
+          {limitHit && (
+            <p className="text-sm text-destructive" role="alert">
+              {limitHit}{" "}
+              <Link to={RESUMES_SETTINGS_PATH} className="text-brand hover:underline">
+                Manage saved résumés
+              </Link>
+            </p>
+          )}
           {(field.value || file) && (
             <FormControl>
               <Textarea {...field} rows={6} className="font-mono text-xs" aria-label="Extracted resume text (editable)" />

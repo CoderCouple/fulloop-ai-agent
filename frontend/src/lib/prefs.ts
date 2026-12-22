@@ -23,3 +23,22 @@ export function savePrefs(p: Prefs): void {
     /* storage unavailable */
   }
 }
+
+const SAVE_RESUME_KEY = "saveResume";
+
+/** Whether résumé uploads on the setup page also save it to the user's list (default on). */
+export function loadSaveResume(): boolean {
+  try {
+    return localStorage.getItem(SAVE_RESUME_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+export function storeSaveResume(on: boolean): void {
+  try {
+    localStorage.setItem(SAVE_RESUME_KEY, on ? "1" : "0");
+  } catch {
+    /* storage unavailable */
+  }
+}

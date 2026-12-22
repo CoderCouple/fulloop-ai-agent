@@ -114,6 +114,28 @@ class IngestResponse(ApiModel):
     truncated: bool
 
 
+# ---------- saved résumés ----------
+
+
+class SavedResumeSummary(ApiModel):
+    """A saved résumé in the list. The text is only returned by GET /resumes/{id}."""
+
+    id: str
+    name: str
+    chars: int
+    created_at: datetime
+    last_used_at: datetime | None
+
+
+class SavedResume(SavedResumeSummary):
+    text: str
+    truncated: bool = False  # set on upload when the extracted text was cut to the limit
+
+
+class SavedResumeRename(ApiModel):
+    name: str = Field(min_length=1, max_length=200)
+
+
 # ---------- questions (coding bank) ----------
 
 

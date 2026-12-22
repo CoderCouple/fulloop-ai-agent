@@ -77,6 +77,7 @@ export const handlers = [
   http.get(`${API}/config`, () => HttpResponse.json(appConfig)),
   http.get(`${API}/providers`, () => HttpResponse.json(providers)),
   http.get(`${API}/provider-keys`, () => HttpResponse.json([])),
+  http.get(`${API}/resumes`, () => HttpResponse.json([])),
   http.get(`${API}/questions`, () => HttpResponse.json(questions)),
   http.get(`${API}/sessions`, () => HttpResponse.json([])),
 ];

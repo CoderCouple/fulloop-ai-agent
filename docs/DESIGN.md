@@ -130,7 +130,8 @@ fulloop-ai-agent/
 | **M2 · Hardening (v1)** | CI (backend, sandbox, frontend, API‑contract check, Playwright E2E, Docker builds + hardened sandbox smoke test), Alembic migrations, OpenAPI → TypeScript contract, bulk "delete my data", app UI on shadcn blocks (sidebar‑07, dashboard‑01, login‑04), opt‑in live provider tests | ✅ Built locally (CI not yet run: no GitHub push) |
 | **M3 · v1.1** | 6 interview‑style presets, coding bank 12 questions × 6 languages (Go starters not run locally), Resume & JD: STAR format + enforced follow‑ups (min 2). More providers deferred by decision | ✅ Built |
 | **M4 · v2** | Voice mode (browser dictation + read‑aloud), system design whiteboard (OctoDraw from octonote‑ai, open icons only; sent as image + diagram source), drills on weak topics | ✅ Built (voice and whiteboard not yet tested with a real model) |
-| Later | B2B / recruiter side (not planned: candidate practice only), Playwright E2E in CI, Supabase Storage for resumes | ⏸ |
+| **Saved résumés** | Save a résumé once and reuse it across interviews; rename/delete in Settings, included in "delete my data". Stores the extracted text only (`interview_resumes`, up to `MAX_SAVED_RESUMES` per user), so no Supabase Storage bucket is needed and it works the same self-hosted | ✅ Built |
+| Later | B2B / recruiter side (not planned: candidate practice only), Playwright E2E in CI | ⏸ |
 
 ## 8. References
 

@@ -519,4 +519,4 @@ A separate container (`sandbox_service/`). It's never in the API process.
 
 ## 16. Deferred (post‑v1)
 
-Gemini, Ollama (offline) and OpenAI‑compatible adapters (the interface already supports them) · Alembic migrations · voice · system design whiteboard input · per‑company question presets · Supabase Storage for uploaded resumes · admin dashboard for cost.
+Gemini, Ollama (offline) and OpenAI‑compatible adapters (the interface already supports them) · Alembic migrations · voice · system design whiteboard input · per‑company question presets · ~~Supabase Storage for uploaded resumes~~ (done differently: saved résumés keep only the extracted text in `interview_resumes`, up to `MAX_SAVED_RESUMES` per user, via `/api/v1/resumes`; no file storage) · admin dashboard for cost.

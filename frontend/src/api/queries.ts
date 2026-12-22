@@ -19,6 +19,8 @@ import type {
   ProviderKey,
   ProviderKeyIn,
   ProviderKeyTestResult,
+  SavedResume,
+  SavedResumeSummary,
 } from "./types";
 
 export const qk = {
@@ -31,6 +33,7 @@ export const qk = {
   presets: ["presets"] as const,
   drills: ["drills"] as const,
   providerKeys: ["provider-keys"] as const,
+  resumes: ["resumes"] as const,
 };
 
 export const fetchConfig = () => api<AppConfig>("/config");
@@ -154,12 +157,49 @@ export function useRunCode(id: string) {
   });
 }
 
-export async function uploadResume(file: File): Promise<IngestResponse> {
+async function postFile<T>(path: string, file: File): Promise<T> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch(apiUrl("/ingest/resume"), { method: "POST", headers: await authHeaders(), body: form });
+  const res = await fetch(apiUrl(path), { method: "POST", headers: await authHeaders(), body: form });
   if (!res.ok) throw await toApiError(res);
-  return res.json() as Promise<IngestResponse>;
+  return res.json() as Promise<T>;
+}
+
+/** Extract a résumé's text for this session only (nothing is saved). */
+export const uploadResume = (file: File) => postFile<IngestResponse>("/ingest/resume", file);
+
+/** Extract and save a résumé to the user's list (409 `resume_limit` when the list is full). */
+export const saveResume = (file: File) => postFile<SavedResume>("/resumes", file);
+
+/** A saved résumé with its text (also marks it as just used). */
+export const fetchSavedResume = (id: string) => api<SavedResume>(`/resumes/${id}`);
+
+export function useSavedResumes(enabled = true) {
+  return useQuery({ queryKey: qk.resumes, queryFn: () => api<SavedResumeSummary[]>("/resumes"), enabled });
+}
+
+export function useRenameResume() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => api<SavedResumeSummary>(`/resumes/${id}`, { method: "PATCH", json: { name } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.resumes }),
+  });
+}
+
+export function useDeleteResume() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api<void>(`/resumes/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.resumes }),
+  });
+}
+
+export function useDeleteAllResumes() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<void>("/resumes", { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.resumes }),
+  });
 }
 
 export async function downloadExport(id: string): Promise<void> {

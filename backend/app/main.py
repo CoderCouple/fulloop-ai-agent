@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import meta, provider_keys, sessions, speech
+from .api import meta, provider_keys, resumes, sessions, speech
 from .config import Settings, get_settings
 from .db import Database
 from .llm.registry import all_providers, load_extra_providers
@@ -91,7 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     if origins:
         app.add_middleware(
-            CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "DELETE"],
+            CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
             allow_headers=["Authorization", "Content-Type"],
         )
 
@@ -116,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(meta.router, prefix="/api/v1")
     app.include_router(sessions.router, prefix="/api/v1")
     app.include_router(provider_keys.router, prefix="/api/v1")
+    app.include_router(resumes.router, prefix="/api/v1")
     app.include_router(speech.router, prefix="/api/v1")
     return app
 

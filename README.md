@@ -229,6 +229,7 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 | `SANDBOX_MODE` / `SANDBOX_URL` / `SANDBOX_TOKEN` | `local` / — / — | `remote` in production (`local` is refused there) |
 | `MAX_STEPS_PER_TURN` / `MAX_TOOL_CALLS_PER_TURN` / `TURN_TIMEOUT_S` | `6` / `10` / `180` | Agent loop guardrails |
 | `MIN_FOLLOW_UPS_RESUME_JD` | `2` | Follow‑ups required per resume/JD question |
+| `MAX_SAVED_RESUMES` | `5` | Résumés each user can save for reuse (extracted text only; the file isn't kept) |
 
 <details>
 <summary>All settings</summary>
@@ -337,7 +338,8 @@ Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md
 | Hardening: CI, migrations, API contract, shadcn app UI, live provider tests | ✅ |
 | v1.1: interview presets, 12‑question bank × 6 languages, STAR and follow‑ups | ✅ |
 | v2: voice mode, OctoDraw whiteboard, drills on weak topics, bring your own key | ✅ |
-| Next: more providers (Gemini, OpenAI‑compatible, Ollama), Supabase Storage for resumes | 🗓️ |
+| Saved résumés: save once, reuse across interviews, manage in Settings | ✅ |
+| Next: more providers (Gemini, OpenAI‑compatible, Ollama) | 🗓️ |
 
 Details: [docs/DESIGN.md → Milestones](docs/DESIGN.md).
 

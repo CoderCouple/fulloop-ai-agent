@@ -91,6 +91,7 @@ class Settings(BaseSettings):
 
     max_upload_mb: int = 5
     max_resume_chars: int = 20000
+    max_saved_resumes: int = 5  # per user (Settings → Saved résumés)
     max_jd_chars: int = 20000
     rate_limit_per_minute: int = 30
 

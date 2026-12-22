@@ -79,6 +79,23 @@ export interface IngestResponse {
   truncated: boolean;
 }
 
+// ---------- saved résumés ----------
+
+/** A saved résumé in the list (the text is only returned by GET /resumes/{id}). */
+export interface SavedResumeSummary {
+  id: string;
+  name: string;
+  chars: number;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface SavedResume extends SavedResumeSummary {
+  text: string;
+  /** Set on upload when the extracted text was cut to the limit. */
+  truncated?: boolean;
+}
+
 // ---------- questions ----------
 
 export interface QuestionSummary {

@@ -2,7 +2,7 @@ import { Loader2, LogOut, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { useDeleteAllSessions, useSessions } from "@/api/queries";
+import { useDeleteAllResumes, useDeleteAllSessions, useSavedResumes, useSessions } from "@/api/queries";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,18 +21,21 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ProviderKeysCard } from "./ProviderKeysCard";
+import { SavedResumesCard } from "./SavedResumesCard";
 
 export default function SettingsPage() {
   const { user, mode, signOut } = useAuth();
   const { theme = "system", setTheme } = useTheme();
   const { data: sessions } = useSessions();
   const navigate = useNavigate();
+  const { data: resumes } = useSavedResumes();
   const deleteAllMutation = useDeleteAllSessions();
-  const deleting = deleteAllMutation.isPending;
+  const deleteResumesMutation = useDeleteAllResumes();
+  const deleting = deleteAllMutation.isPending || deleteResumesMutation.isPending;
 
   const deleteAll = async () => {
     try {
-      await deleteAllMutation.mutateAsync();
+      await Promise.all([deleteAllMutation.mutateAsync(), deleteResumesMutation.mutateAsync()]);
       toast.success("All your interview data was deleted");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Your interviews could not be deleted");
@@ -44,6 +47,8 @@ export default function SettingsPage() {
       <h2 className="text-h1">Settings</h2>
 
       <ProviderKeysCard />
+
+      <SavedResumesCard />
 
       <Card>
         <CardHeader>
@@ -98,19 +103,20 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle className="text-destructive">Delete my data</CardTitle>
           <CardDescription>
-            Permanently deletes all {sessions?.length ?? 0} of your interviews, including transcripts, code, resume text and reports.
+            Permanently deletes all {sessions?.length ?? 0} of your interviews, including transcripts, code, resume text and reports, and your{" "}
+            {resumes?.length ?? 0} saved résumés.
           </CardDescription>
         </CardHeader>
         <CardFooter>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" disabled={!sessions?.length || deleting}>
-                {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />} Delete all interviews
+              <Button variant="destructive" disabled={(!sessions?.length && !resumes?.length) || deleting}>
+                {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />} Delete all my data
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete all your interviews?</AlertDialogTitle>
+                <AlertDialogTitle>Delete all your interviews and saved résumés?</AlertDialogTitle>
                 <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
