@@ -437,7 +437,7 @@ export interface components {
              * @default browser
              * @enum {string}
              */
-            speechMode: "browser" | "local";
+            speechMode: "browser" | "local" | "elevenlabs";
         };
         /**
          * Attachment
@@ -1128,7 +1128,7 @@ export interface components {
             text: string;
             /**
              * Voice
-             * @description A Looper name (chip, cherry, olive, berry, poppy) or a Kokoro voice id
+             * @description A Looper name (chip, cherry, olive, berry, poppy) or a voice id for the server's speech backend
              */
             voice?: string | null;
             /**
@@ -2016,6 +2016,7 @@ export interface operations {
                 };
                 content: {
                     "audio/wav": unknown;
+                    "audio/mpeg": unknown;
                 };
             };
             /** @description Validation Error */

@@ -13,6 +13,7 @@ from ..provider_keys import KEY_PROVIDERS, provider_status
 from ..drills import compute_drills
 from ..presets import PRESETS
 from ..question_bank import QUESTIONS
+from ..speech import server_speech_mode
 from ..db import CodeSnapshot, InterviewSession, Message
 from ..schemas import AppConfig, Drills, IngestResponse, MeResponse, Preset, ProviderInfo, PublicStats, QuestionSummary
 from .deps import DBS, SettingsDep
@@ -40,7 +41,7 @@ async def get_config(settings: SettingsDep) -> AppConfig:
         max_upload_mb=settings.max_upload_mb,
         allow_user_keys=settings.allow_user_keys,
         allow_server_keys=settings.allow_server_keys,
-        speech_mode=settings.speech_mode,
+        speech_mode=server_speech_mode(settings),
     )
 
 

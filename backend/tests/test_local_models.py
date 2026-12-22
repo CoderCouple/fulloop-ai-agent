@@ -95,7 +95,7 @@ async def test_local_speech_endpoints(tmp_path, make_client, monkeypatch):
 
     async def fake_tts(settings, text, voice=None, speed=1.0):
         calls["tts"] = (text, voice, speed)
-        return b"RIFF....WAVE"
+        return b"RIFF....WAVE", "audio/wav"
 
     async def fake_stt(settings, audio, language=None):
         calls["stt"] = audio

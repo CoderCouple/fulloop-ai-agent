@@ -39,7 +39,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 const ENV: [string, string, string][] = [
   ["LLM_PROVIDER", "anthropic", "Default model provider for new interviews: anthropic, openai or ollama"],
   ["OLLAMA_BASE_URL / OLLAMA_MODEL", "— / qwen3:8b", "Local models with Ollama; set the URL (e.g. http://127.0.0.1:11434) to enable"],
-  ["SPEECH_MODE / WHISPER_MODEL", "browser / small.en", "local = Whisper speech-to-text and Kokoro voices on the server (needs the speech extra)"],
+  ["SPEECH_MODE / WHISPER_MODEL", "browser / small.en", "local = Whisper speech-to-text and Kokoro voices on the server (needs the speech extra); elevenlabs = ElevenLabs voices"],
+  ["ELEVENLABS_API_KEY / ELEVENLABS_VOICES", "— / —", "Key for SPEECH_MODE=elevenlabs (without it voice falls back to the browser); optional JSON map of Looper to voice id"],
+  ["SPEECH_DAILY_CHARS_PER_USER / SPEECH_DAILY_TRANSCRIBES_PER_USER", "20000 / 200", "Daily ElevenLabs caps per user: read-aloud characters and dictations (in memory, reset at UTC midnight)"],
   ["ANTHROPIC_API_KEY / ANTHROPIC_MODEL", "— / claude-opus-5-5", "Claude credentials and model"],
   ["OPENAI_API_KEY / OPENAI_MODEL", "— / —", "OpenAI credentials; set the model id you want"],
   ["DATABASE_URL", "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres", "Supabase Postgres (local CLI default; use the pooler URL in the cloud)"],

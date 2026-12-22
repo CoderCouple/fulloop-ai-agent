@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppConfig } from "@/api/queries";
-import { authHeaders, toApiError } from "@/lib/api";
+import { ApiError, authHeaders, toApiError } from "@/lib/api";
 import { apiUrl } from "@/lib/config";
 
 const PREF_KEY = "voice-prefs";
-const SILENCE_MS = 1400; // local dictation stops after this much quiet following speech
+const SILENCE_MS = 1400; // server dictation stops after this much quiet following speech
 const MAX_RECORD_MS = 120_000;
 const MAX_TTS_CHARS = 4000;
 
@@ -68,22 +68,27 @@ const canRecord = () => typeof window !== "undefined" && !!navigator.mediaDevice
 export interface UseVoiceOptions {
   /** Called with the full dictated text so far (final + interim) while listening. */
   onTranscript?: (text: string) => void;
-  /** Looper whose voice reads replies aloud (local speech only), e.g. "chip". */
+  /** Looper whose voice reads replies aloud (server speech only), e.g. "chip". */
   persona?: string;
 }
 
 /**
- * Voice input and read-aloud. With local speech on the server (speechMode "local"), audio is recorded here
- * and transcribed by Whisper on the server, and replies are spoken by Kokoro in the Looper's own voice;
- * nothing leaves the machine. Otherwise the browser's Web Speech API and speechSynthesis are used.
- * The read-aloud setting is remembered in localStorage.
+ * Voice input and read-aloud. With server speech (speechMode "local" or "elevenlabs"), audio is recorded
+ * here and transcribed by the server, and replies are spoken in the Looper's own voice: "local" runs
+ * Whisper + Kokoro on the server (nothing leaves the machine), "elevenlabs" relays to ElevenLabs.
+ * Otherwise, or once the daily voice allowance is used up, the browser's Web Speech API and
+ * speechSynthesis are used. The read-aloud setting is remembered in localStorage.
  */
 export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
   const { data: config } = useAppConfig();
-  const local = config?.speechMode === "local";
+  const [quotaHit, setQuotaHit] = useState(false);
+  const speechMode = config?.speechMode ?? "browser";
+  const serverSpeech = (speechMode === "local" || speechMode === "elevenlabs") && !quotaHit;
+  const local = serverSpeech && speechMode === "local";
+  const elevenlabs = serverSpeech && speechMode === "elevenlabs";
   const Ctor = recognitionCtor();
-  const canListen = local ? canRecord() : !!Ctor;
-  const canSpeak = local || (typeof window !== "undefined" && !!window.speechSynthesis);
+  const canListen = serverSpeech ? canRecord() : !!Ctor;
+  const canSpeak = serverSpeech || (typeof window !== "undefined" && !!window.speechSynthesis);
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +100,13 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
   const baseRef = useRef("");
   const transcriptRef = useRef(onTranscript);
   transcriptRef.current = onTranscript;
+
+  // Server speech errors: past the daily allowance (429 speech_quota), switch to the browser's own voice
+  // features for the rest of this page; the message says voice resets tomorrow and typing still works.
+  const reportServerError = useCallback((e: unknown, fallback: string) => {
+    if (e instanceof ApiError && e.code === "speech_quota") setQuotaHit(true);
+    setError(e instanceof Error ? e.message : fallback);
+  }, []);
 
   const stopSpeaking = useCallback(() => {
     ttsAbort.current?.abort();
@@ -139,7 +151,7 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
     rec.start();
   }, [Ctor]);
 
-  const startLocalListening = useCallback(async () => {
+  const startServerListening = useCallback(async () => {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -193,7 +205,7 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
         const { text } = (await res.json()) as { text: string };
         if (text) transcriptRef.current?.(`${baseRef.current}${text}`.trimStart());
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Couldn't transcribe that recording.");
+        reportServerError(e, "Couldn't transcribe that recording.");
       } finally {
         setTranscribing(false);
       }
@@ -202,21 +214,21 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
     recorder.start();
     setListening(true);
     raf = requestAnimationFrame(watch);
-  }, []);
+  }, [reportServerError]);
 
   const startListening = useCallback(
     (existingText = "") => {
       if (!canListen) {
-        setError(local ? "This browser can't record audio." : "Voice input isn't supported in this browser. Try Chrome or Edge.");
+        setError(serverSpeech ? "This browser can't record audio." : "Voice input isn't supported in this browser. Try Chrome or Edge.");
         return;
       }
       stopSpeaking();
       setError(null);
       baseRef.current = existingText ? `${existingText.trimEnd()} ` : "";
-      if (local) void startLocalListening();
+      if (serverSpeech) void startServerListening();
       else startBrowserListening();
     },
-    [canListen, local, stopSpeaking, startLocalListening, startBrowserListening],
+    [canListen, serverSpeech, stopSpeaking, startServerListening, startBrowserListening],
   );
 
   const speak = useCallback(
@@ -225,7 +237,7 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
       const text = speakableText(markdown).slice(0, MAX_TTS_CHARS);
       if (!text) return;
       stopSpeaking();
-      if (!local) {
+      if (!serverSpeech) {
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
         return;
       }
@@ -250,11 +262,11 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
           };
           await el.play();
         } catch (e) {
-          if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : "Couldn't play the reply.");
+          if (!ctrl.signal.aborted) reportServerError(e, "Couldn't play the reply.");
         }
       })();
     },
-    [canSpeak, readAloud, local, persona, stopSpeaking],
+    [canSpeak, readAloud, serverSpeech, persona, stopSpeaking, reportServerError],
   );
 
   const setReadAloud = useCallback(
@@ -283,5 +295,5 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
     [stopSpeaking],
   );
 
-  return { canListen, canSpeak, listening, transcribing, local, error, startListening, stopListening, readAloud, setReadAloud, speak, stopSpeaking };
+  return { canListen, canSpeak, listening, transcribing, serverSpeech, local, elevenlabs, error, startListening, stopListening, readAloud, setReadAloud, speak, stopSpeaking };
 }

@@ -80,7 +80,7 @@ And across every round:
 - **Scorecards.** Per‑skill scores with quoted evidence, per‑question feedback, your solution next to ideal ones, and a study plan. The overall score is a significance‑weighted average computed in code, not by the model.
 - **Drills** on your weakest topics, generated from past reports.
 - **Interview styles:** 6 presets (big‑tech coding loop, startup generalist, staff system design, new grad, data‑intensive backend, frontend‑heavy).
-- **Voice:** dictate answers and have replies read aloud, using the browser's built‑in speech APIs.
+- **Voice:** dictate answers and have replies read aloud, using the browser's built‑in speech APIs, local Whisper + Kokoro (`SPEECH_MODE=local`) or ElevenLabs voices (`SPEECH_MODE=elevenlabs`).
 - **Bring your own key:** each user adds their own Claude or OpenAI key, encrypted at rest ([details](#bring-your-own-key)).
 - **Multi‑agent backend:** Resume Analyst, Metrics Designer, Planner, **Interviewer (tool‑calling agent loop)**, Evaluator (runs alongside) and Grader.
 
@@ -217,7 +217,10 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | — / `claude-opus-5-5` | Server key (optional with BYOK) |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | — / — | Server key and model id (optional with BYOK) |
 | `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | — / `qwen3:8b` | Local models via Ollama; setting the URL enables it (`./dev.sh` does this) |
-| `SPEECH_MODE` / `WHISPER_MODEL` | `browser` / `small.en` | `local` = Whisper + Kokoro on the server (`pip install -e ".[speech]"`) |
+| `SPEECH_MODE` / `WHISPER_MODEL` | `browser` / `small.en` | `local` = Whisper + Kokoro on the server (`pip install -e ".[speech]"`); `elevenlabs` = ElevenLabs speech-to-text and voices (hosted) |
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICES` | — / — | Key for `SPEECH_MODE=elevenlabs` (without it voice falls back to the browser); optional JSON map of Looper → voice id, e.g. `{"chip": "<voice id>"}` |
+| `ELEVENLABS_TTS_MODEL` / `ELEVENLABS_STT_MODEL` | `eleven_flash_v2_5` / `scribe_v1` | ElevenLabs models |
+| `SPEECH_DAILY_CHARS_PER_USER` / `SPEECH_DAILY_TRANSCRIBES_PER_USER` | `20000` / `200` | Per-user daily ElevenLabs caps (read-aloud characters, dictations); in memory per instance, reset at UTC midnight and on restart |
 | `ALLOW_USER_KEYS` / `ALLOW_SERVER_KEYS` | `true` / `true` | See [Bring your own key](#bring-your-own-key) |
 | `KEY_ENCRYPTION_SECRET` | — | Long random string that encrypts stored user keys (required in production) |
 | `DATABASE_URL` | local Supabase | `postgresql+asyncpg://…` (use the Supabase pooler URL in the cloud) |

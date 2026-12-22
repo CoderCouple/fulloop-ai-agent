@@ -67,8 +67,8 @@ export interface AppConfig {
   maxUploadMb: number;
   allowUserKeys?: boolean;
   allowServerKeys?: boolean;
-  /** "local" = Whisper + Kokoro on the server; "browser" = the browser's own speech APIs. */
-  speechMode?: "browser" | "local";
+  /** "local" = Whisper + Kokoro on the server; "elevenlabs" = ElevenLabs via the server; "browser" = the browser's own speech APIs. */
+  speechMode?: "browser" | "local" | "elevenlabs";
 }
 
 // ---------- ingest ----------

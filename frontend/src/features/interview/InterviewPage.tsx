@@ -2,6 +2,7 @@ import { ArrowLeft, FileText, Flag, KeyRound, Loader2, RotateCcw, Volume2, Volum
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { toast } from "sonner";
 import { useAppConfig, useSession } from "@/api/queries";
 import type { Language, SessionDetail } from "@/api/types";
 import { interviewerFor, Logo } from "@/components/app/brand";
@@ -113,6 +114,11 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [notStarted, params, setParams, start, streaming]);
+
+  // Read-aloud failures (e.g. the daily voice allowance is used up) show once; the interview carries on.
+  useEffect(() => {
+    if (voice.error) toast.error(voice.error);
+  }, [voice.error]);
 
   // Read each new interviewer message aloud (when enabled); not the ones already there on load.
   const lastSpoken = useRef<number | null>(session.messages.at(-1)?.id ?? null);

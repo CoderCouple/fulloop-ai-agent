@@ -192,6 +192,57 @@ describe("voice", () => {
     }
   });
 
+  it("plays ElevenLabs audio and falls back to the browser voice once the daily allowance is used", async () => {
+    server.use(http.get(`${API}/config`, () => HttpResponse.json({ ...appConfig, speechMode: "elevenlabs" })));
+    let calls = 0;
+    server.use(
+      http.post(`${API}/speech/synthesize`, () => {
+        calls += 1;
+        if (calls === 1) return new HttpResponse(new Uint8Array([73, 68, 51]), { headers: { "Content-Type": "audio/mpeg" } });
+        return HttpResponse.json(
+          { error: { code: "speech_quota", message: "You've used today's voice allowance. Voice resets tomorrow (UTC); you can keep typing your answers." } },
+          { status: 429 },
+        );
+      }),
+    );
+    const play = vi.fn().mockResolvedValue(undefined);
+    const OrigAudio = globalThis.Audio;
+    globalThis.Audio = class {
+      onended: (() => void) | null = null;
+      play = play;
+      pause = vi.fn();
+      constructor(public src: string) {}
+    } as unknown as typeof Audio;
+    const blobs: Blob[] = [];
+    Object.assign(URL, { createObjectURL: vi.fn((b: Blob) => (blobs.push(b), "blob:x")), revokeObjectURL: vi.fn() });
+    const speak = vi.fn();
+    Object.defineProperty(window, "speechSynthesis", { value: { speak, cancel: vi.fn() }, configurable: true });
+    (globalThis as { SpeechSynthesisUtterance?: unknown }).SpeechSynthesisUtterance = class {
+      constructor(public text: string) {}
+    };
+    localStorage.setItem("voice-prefs", JSON.stringify({ readAloud: true }));
+    try {
+      const { result } = renderHook(() => useVoice({ persona: "olive" }), { wrapper: queryWrapper() });
+      await waitFor(() => expect(result.current.elevenlabs).toBe(true));
+      expect(result.current.serverSpeech).toBe(true);
+      expect(result.current.local).toBe(false);
+      act(() => result.current.speak("Tell me about a **launch**."));
+      await waitFor(() => expect(play).toHaveBeenCalled());
+      expect(blobs[0].type).toBe("audio/mpeg");
+
+      act(() => result.current.speak("Next question."));
+      await waitFor(() => expect(result.current.error).toMatch(/resets tomorrow/));
+      expect(result.current.serverSpeech).toBe(false); // over the allowance: browser voice from here on
+      act(() => result.current.speak("Next question."));
+      expect(speak).toHaveBeenCalledTimes(1);
+      expect(calls).toBe(2);
+    } finally {
+      globalThis.Audio = OrigAudio;
+      vi.restoreAllMocks();
+      localStorage.removeItem("voice-prefs");
+    }
+  });
+
   it("reports unsupported browsers", () => {
     (window as { SpeechRecognition?: unknown }).SpeechRecognition = undefined;
     const { result } = renderHook(() => useVoice(), { wrapper: queryWrapper() });

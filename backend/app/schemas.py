@@ -80,7 +80,8 @@ class AppConfig(ApiModel):
     max_upload_mb: int
     allow_user_keys: bool = True
     allow_server_keys: bool = True
-    speech_mode: Literal["browser", "local"] = "browser"  # "local" = Whisper + Kokoro on the server
+    # "local" = Whisper + Kokoro on the server; "elevenlabs" = ElevenLabs, called from the server
+    speech_mode: Literal["browser", "local", "elevenlabs"] = "browser"
 
 
 class TranscribeResponse(ApiModel):
@@ -89,7 +90,7 @@ class TranscribeResponse(ApiModel):
 
 class SynthesizeRequest(ApiModel):
     text: str = Field(..., min_length=1, max_length=4000)
-    voice: str | None = Field(None, max_length=40, description="A Looper name (chip, cherry, olive, berry, poppy) or a Kokoro voice id")
+    voice: str | None = Field(None, max_length=40, description="A Looper name (chip, cherry, olive, berry, poppy) or a voice id for the server's speech backend")
     speed: float = Field(1.0, ge=0.5, le=2.0)
 
 

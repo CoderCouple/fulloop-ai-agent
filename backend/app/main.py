@@ -17,18 +17,19 @@ from .api import meta, provider_keys, sessions, speech
 from .config import Settings, get_settings
 from .db import Database
 from .llm.registry import all_providers, load_extra_providers
+from .speech import server_speech_mode
 
 log = logging.getLogger("app")
 
 # Anything shaped like a provider API key is masked in every log record, as a second line of defence
 # (the code never logs keys on purpose).
-_KEY_RE = re.compile(r"\b(sk-(?:ant-|proj-)?)[A-Za-z0-9_\-]{8,}")
+_KEY_RE = re.compile(r"\b(sk[-_](?:ant-|proj-)?)[A-Za-z0-9_\-]{8,}")
 
 
 class RedactKeysFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         msg = record.getMessage()
-        if "sk-" in msg:
+        if "sk-" in msg or "sk_" in msg:
             record.msg, record.args = _KEY_RE.sub(r"\1[redacted]", msg), None
         return True
 
@@ -64,6 +65,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     install_log_redaction()
     check_production(settings)
+    if settings.speech_mode == "elevenlabs" and server_speech_mode(settings) != "elevenlabs":
+        log.warning("SPEECH_MODE=elevenlabs but ELEVENLABS_API_KEY is not set; using the browser's speech instead")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

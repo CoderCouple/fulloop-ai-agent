@@ -154,7 +154,7 @@ export function Composer({ disabled, streaming, onSend, onHint, onSkip, onStop, 
                 {voice.transcribing ? <Loader2 className="animate-spin" /> : voice.listening ? <MicOff /> : <Mic />}
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : voice.local ? "Dictate (stops after a pause; transcribed on this machine)" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
+            <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : voice.local ? "Dictate (stops after a pause; transcribed on this machine)" : voice.elevenlabs ? "Dictate (stops after a pause; voice is processed by ElevenLabs)" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
           </Tooltip>
           {diagram && (
             <Toggle size="sm" variant="outline" pressed={shareDiagram} onPressedChange={setShareDiagram} disabled={disabled || streaming} aria-label="Share diagram">

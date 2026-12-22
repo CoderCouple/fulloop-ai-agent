@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,11 +32,23 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3:8b"  # any installed model with tool calling (qwen3, llama3.1+, mistral-small…)
 
     # Voice. "browser" = the browser's own speech APIs; "local" = Whisper (speech-to-text) and Kokoro
-    # (text-to-speech) running on this server (needs the `speech` extra and the model files).
-    speech_mode: Literal["browser", "local"] = "browser"
+    # (text-to-speech) running on this server (needs the `speech` extra and the model files);
+    # "elevenlabs" = ElevenLabs speech-to-text and voices, called from this server (needs
+    # ELEVENLABS_API_KEY; without it the app falls back to "browser").
+    speech_mode: Literal["browser", "local", "elevenlabs"] = "browser"
     speech_models_dir: str = "./data/models"
     whisper_model: str = "small.en"
     max_audio_mb: int = 10
+
+    elevenlabs_api_key: SecretStr | None = None
+    elevenlabs_tts_model: str = "eleven_flash_v2_5"
+    elevenlabs_stt_model: str = "scribe_v1"
+    # Looper → ElevenLabs voice id overrides, as JSON, e.g. {"chip": "<voice id>"}.
+    elevenlabs_voices: dict[str, str] = {}
+    # Per-user daily caps on paid speech (ElevenLabs), reset at UTC midnight. Counted in memory per
+    # process: they reset on restart and apply per instance when scaled out.
+    speech_daily_chars_per_user: int = 20000
+    speech_daily_transcribes_per_user: int = 200
 
     # Bring your own key: users can store their own Claude/OpenAI keys (encrypted at rest).
     allow_user_keys: bool = True

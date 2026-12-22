@@ -1309,7 +1309,8 @@
           "200": {
             "description": "Successful Response",
             "content": {
-              "audio/wav": {}
+              "audio/wav": {},
+              "audio/mpeg": {}
             }
           },
           "422": {
@@ -1413,7 +1414,8 @@
             "type": "string",
             "enum": [
               "browser",
-              "local"
+              "local",
+              "elevenlabs"
             ],
             "title": "Speechmode",
             "default": "browser"
@@ -3435,7 +3437,7 @@
               }
             ],
             "title": "Voice",
-            "description": "A Looper name (chip, cherry, olive, berry, poppy) or a Kokoro voice id"
+            "description": "A Looper name (chip, cherry, olive, berry, poppy) or a voice id for the server's speech backend"
           },
           "speed": {
             "type": "number",

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
         <li>Usage data needed to run the service, such as token counts and error logs. Logs never include your answers or resume.</li>
       </ul>
       <h2>How we use it</h2>
-      <p>We use your data to run interviews, score them and show you your history. Interview content is sent to the AI model provider you choose (Anthropic or OpenAI) to generate interviewer responses and feedback. Code you run executes in an isolated sandbox.</p>
+      <p>We use your data to run interviews, score them and show you your history. Interview content is sent to the AI model provider you choose (Anthropic or OpenAI) to generate interviewer responses and feedback. Code you run executes in an isolated sandbox. When voice is on and this deployment uses ElevenLabs for speech, your recorded answers and the interviewer's replies are sent to ElevenLabs to transcribe and read them aloud.</p>
       <h2>Sharing</h2>
       <p>We don't sell your data or share it with recruiters or employers. Your interviews are visible only to your account.</p>
       <h2>Retention and deletion</h2>
