@@ -140,22 +140,24 @@ export function Composer({ disabled, streaming, onSend, onHint, onSkip, onStop, 
           <Button type="button" variant="ghost" size="sm" onClick={onSkip} disabled={disabled || streaming}>
             <SkipForward /> Skip
           </Button>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                variant="outline"
-                pressed={voice.listening}
-                onPressedChange={(on) => (on ? voice.startListening(text) : voice.stopListening())}
-                disabled={disabled || streaming || voice.transcribing}
-                aria-label={voice.listening ? "Stop dictation" : "Dictate your answer"}
-                className={voice.listening ? "border-brand text-brand" : undefined}
-              >
-                {voice.transcribing ? <Loader2 className="animate-spin" /> : voice.listening ? <MicOff /> : <Mic />}
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : voice.local ? "Dictate (stops after a pause; transcribed on this machine)" : voice.elevenlabs ? "Dictate (stops after a pause; voice is processed by ElevenLabs)" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
-          </Tooltip>
+          {voice.enabled && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Toggle
+                  size="sm"
+                  variant="outline"
+                  pressed={voice.listening}
+                  onPressedChange={(on) => (on ? voice.startListening(text) : voice.stopListening())}
+                  disabled={disabled || streaming || voice.transcribing}
+                  aria-label={voice.listening ? "Stop dictation" : "Dictate your answer"}
+                  className={voice.listening ? "border-brand text-brand" : undefined}
+                >
+                  {voice.transcribing ? <Loader2 className="animate-spin" /> : voice.listening ? <MicOff /> : <Mic />}
+                </Toggle>
+              </TooltipTrigger>
+              <TooltipContent>{voice.canListen ? (voice.listening ? "Stop dictation" : voice.local ? "Dictate (stops after a pause; transcribed on this machine)" : voice.elevenlabs ? "Dictate (stops after a pause; voice is processed by ElevenLabs)" : "Dictate (stops after a pause)") : "Voice input isn't supported in this browser"}</TooltipContent>
+            </Tooltip>
+          )}
           {diagram && (
             <Toggle size="sm" variant="outline" pressed={shareDiagram} onPressedChange={setShareDiagram} disabled={disabled || streaming} aria-label="Share diagram">
               <Shapes /> <span className="hidden sm:inline">Share diagram</span>

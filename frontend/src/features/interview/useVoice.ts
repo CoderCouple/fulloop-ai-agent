@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAppConfig } from "@/api/queries";
 import { ApiError, authHeaders, toApiError } from "@/lib/api";
 import { apiUrl } from "@/lib/config";
 
 const PREF_KEY = "voice-prefs";
+const ENABLED_KEY = "voice-enabled";
 const SILENCE_MS = 1400; // server dictation stops after this much quiet following speech
 const MAX_RECORD_MS = 120_000;
 const MAX_TTS_CHARS = 4000;
@@ -28,6 +29,41 @@ function saveVoicePrefs(p: VoicePrefs) {
   } catch {
     /* ignore */
   }
+}
+
+// Voice on/off (dictation and read-aloud together), shared by every useVoice on the page and across tabs.
+const enabledListeners = new Set<() => void>();
+
+function readVoiceEnabled(): boolean {
+  try {
+    return localStorage.getItem(ENABLED_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+function subscribeVoiceEnabled(cb: () => void) {
+  enabledListeners.add(cb);
+  const onStorage = (e: StorageEvent) => e.key === ENABLED_KEY && cb();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    enabledListeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function setVoiceEnabled(on: boolean) {
+  try {
+    localStorage.setItem(ENABLED_KEY, on ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+  enabledListeners.forEach((cb) => cb());
+}
+
+/** Whether voice features are on in this browser (default on). */
+export function useVoiceEnabled(): boolean {
+  return useSyncExternalStore(subscribeVoiceEnabled, readVoiceEnabled, () => true);
 }
 
 /** Markdown → speakable text: drops code blocks and inline code, links, emphasis and list markers. */
@@ -87,8 +123,9 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
   const local = serverSpeech && speechMode === "local";
   const elevenlabs = serverSpeech && speechMode === "elevenlabs";
   const Ctor = recognitionCtor();
-  const canListen = serverSpeech ? canRecord() : !!Ctor;
-  const canSpeak = serverSpeech || (typeof window !== "undefined" && !!window.speechSynthesis);
+  const enabled = useVoiceEnabled();
+  const canListen = enabled && (serverSpeech ? canRecord() : !!Ctor);
+  const canSpeak = enabled && (serverSpeech || (typeof window !== "undefined" && !!window.speechSynthesis));
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -295,5 +332,13 @@ export function useVoice({ onTranscript, persona }: UseVoiceOptions = {}) {
     [stopSpeaking],
   );
 
-  return { canListen, canSpeak, listening, transcribing, serverSpeech, local, elevenlabs, error, startListening, stopListening, readAloud, setReadAloud, speak, stopSpeaking };
+  // Turning voice off stops anything in progress.
+  useEffect(() => {
+    if (enabled) return;
+    recRef.current?.stop();
+    stopRecordingRef.current?.();
+    stopSpeaking();
+  }, [enabled, stopSpeaking]);
+
+  return { enabled, canListen, canSpeak, listening, transcribing, serverSpeech, local, elevenlabs, error, startListening, stopListening, readAloud, setReadAloud, speak, stopSpeaking };
 }

@@ -1,8 +1,8 @@
-import { Loader2, LogOut, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Loader2, LogOut, Mic, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { useDeleteAllResumes, useDeleteAllSessions, useSavedResumes, useSessions } from "@/api/queries";
+import { useAppConfig, useDeleteAllResumes, useDeleteAllSessions, useSavedResumes, useSessions } from "@/api/queries";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +19,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { setVoiceEnabled, useVoiceEnabled } from "@/features/interview/useVoice";
 import { ProviderKeysCard } from "./ProviderKeysCard";
 import { SavedResumesCard } from "./SavedResumesCard";
 
@@ -99,6 +101,8 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      <VoiceCard />
+
       <Card className="border-destructive/40">
         <CardHeader>
           <CardTitle className="text-destructive">Delete my data</CardTitle>
@@ -130,5 +134,33 @@ export default function SettingsPage() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+const VOICE_WHERE = {
+  local: "Speech is transcribed and spoken by models on this machine.",
+  elevenlabs: "Your recordings and the interviewer's replies are sent to ElevenLabs for speech.",
+  browser: "Uses your browser's built-in speech recognition and voices.",
+} as const;
+
+function VoiceCard() {
+  const { data: config } = useAppConfig();
+  const enabled = useVoiceEnabled();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Voice</CardTitle>
+        <CardDescription>Dictate answers with the microphone and have the interviewer's replies read aloud.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <Label htmlFor="voice-enabled" className="flex items-center gap-2">
+            <Mic className="size-4" aria-hidden /> Voice features
+          </Label>
+          <p className="text-sm text-muted-foreground">{VOICE_WHERE[config?.speechMode ?? "browser"]} Saved in this browser.</p>
+        </div>
+        <Switch id="voice-enabled" checked={enabled} onCheckedChange={setVoiceEnabled} />
+      </CardContent>
+    </Card>
   );
 }
