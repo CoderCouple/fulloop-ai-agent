@@ -19,6 +19,7 @@ services:
     env_file: ./backend/.env
     environment:
       ENV: development
+      HOST: 0.0.0.0              # Compose networks are IPv4 (the image defaults to :: for Railway)
       SANDBOX_MODE: remote
       SANDBOX_URL: http://sandbox:8100
       SANDBOX_TOKEN: ${SANDBOX_TOKEN:-local-dev-token}
@@ -32,6 +33,7 @@ services:
   sandbox:
     build: ./backend/sandbox_service
     environment:
+      HOST: 0.0.0.0
       SANDBOX_TOKEN: ${SANDBOX_TOKEN:-local-dev-token}
     networks: [sandbox]          # internal-only: no internet access
     read_only: true

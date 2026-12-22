@@ -167,7 +167,7 @@ jobs:
         run: |
           docker run -d --name sbx --read-only --tmpfs /tmp:rw,exec,size=256m --cap-drop ALL \
             --security-opt no-new-privileges --pids-limit 256 --memory 1g --cpus 1 \
-            -e SANDBOX_TOKEN=ci -p 8100:8100 interview-sandbox:ci
+            -e HOST=0.0.0.0 -e SANDBOX_TOKEN=ci -p 8100:8100 interview-sandbox:ci
           for i in $(seq 1 30); do curl -sf localhost:8100/health && break; sleep 1; done
           for lang in python javascript typescript java cpp go; do
             case $lang in

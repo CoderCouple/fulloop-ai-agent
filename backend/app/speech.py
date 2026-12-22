@@ -166,9 +166,9 @@ def resolve_voice(voice: str | None) -> str:
 
 
 def _synthesize(settings: Settings, text: str, voice: str | None, speed: float) -> bytes:
+    tts = _get_kokoro(settings)  # raises SpeechUnavailableError first if speech isn't set up
     import soundfile as sf
 
-    tts = _get_kokoro(settings)
     v = resolve_voice(voice)
     if v not in tts.get_voices():
         v = DEFAULT_VOICE

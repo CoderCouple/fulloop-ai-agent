@@ -20,5 +20,5 @@ ENV ENV=production SANDBOX_MODE=remote
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/api/v1/health', timeout=3)"
-# Railway injects $PORT; "::" binds IPv4+IPv6 (Railway private networking is IPv6).
-CMD ["sh", "-c", "exec uvicorn app.main:app --host :: --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+# Railway injects $PORT. "::" is IPv6 only (Railway private networking); set HOST=0.0.0.0 for IPv4 (Compose, docker run -p).
+CMD ["sh", "-c", "exec uvicorn app.main:app --host ${HOST:-::} --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

@@ -45,5 +45,5 @@ EXPOSE 8100
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8100\")}/health', timeout=3)"
 ENTRYPOINT ["/usr/bin/tini", "--"]
-# Railway injects $PORT; listen on "::" so Railway's IPv6 private network can reach it.
-CMD ["sh", "-c", "exec uvicorn sandbox_service.service:app --host :: --port ${PORT:-8100} --no-access-log"]
+# Railway injects $PORT. "::" is IPv6 only (Railway private networking); set HOST=0.0.0.0 for IPv4 (Compose, docker run -p).
+CMD ["sh", "-c", "exec uvicorn sandbox_service.service:app --host ${HOST:-::} --port ${PORT:-8100} --no-access-log"]
