@@ -7,7 +7,7 @@ FROM node:22-bookworm-slim AS node
 FROM eclipse-temurin:21-jdk-noble AS jdk
 FROM golang:1.23-bookworm AS go
 
-FROM python:3.12-slim-trixie
+FROM python:3.15-slim-trixie
 
 # C++ toolchain + tini (PID 1 that reaps orphaned processes).
 RUN apt-get update \
