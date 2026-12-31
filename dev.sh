@@ -5,9 +5,11 @@
 #   ./dev.sh --no-open       don't open the browser
 #   ./dev.sh --no-ollama     skip the local LLM (use Claude/OpenAI keys or the Fake provider)
 #   ./dev.sh --no-speech     skip local speech (use the browser's built-in voice features)
+#   ./dev.sh --supabase      real sign-in (email, Google, GitHub) and Postgres via the local Supabase stack
+#                            (needs Docker; Google/GitHub keys go in supabase/.env, see the /self-host guide)
 #   OLLAMA_MODEL=qwen3:14b ./dev.sh       pick a specific model
 #   BACKEND_PORT=8010 FRONTEND_PORT=5180 ./dev.sh
-# Sign-in is off and data lives in backend/data/dev.db. You can still add a Claude or OpenAI key
+# Without --supabase, sign-in is off and data lives in backend/data/dev.db. You can still add a Claude or OpenAI key
 # in Settings → AI providers.
 set -euo pipefail
 
@@ -17,11 +19,13 @@ FRONTEND="$ROOT/frontend"
 OPEN=1
 USE_OLLAMA=1
 USE_SPEECH=1
+USE_SUPABASE=0
 for arg in "$@"; do
   case "$arg" in
     --no-open) OPEN=0 ;;
     --no-ollama) USE_OLLAMA=0 ;;
     --no-speech) USE_SPEECH=0 ;;
+    --supabase) USE_SUPABASE=1 ;;
     *) echo "Unknown option: $arg"; exit 2 ;;
   esac
 done
@@ -133,6 +137,25 @@ if [ "$USE_SPEECH" = 1 ]; then
   export SPEECH_MODE=local SPEECH_MODELS_DIR="$MODELS" WHISPER_MODEL
 fi
 
+# --- optional: local Supabase (Auth + Postgres) for real sign-in ---
+AUTH_ENV=()
+if [ "$USE_SUPABASE" = 1 ]; then
+  command -v supabase >/dev/null || { say "Install the Supabase CLI: https://supabase.com/docs/guides/cli"; exit 1; }
+  docker info >/dev/null 2>&1 || { say "Start Docker Desktop, then run ./dev.sh --supabase again."; exit 1; }
+  if ! (cd "$ROOT" && supabase status >/dev/null 2>&1); then
+    say "Starting local Supabase…"
+    # The app doesn't use Supabase's REST API (the backend talks to Postgres directly).
+    (cd "$ROOT" && supabase start -x postgrest)
+  fi
+  SB_ENV="$(cd "$ROOT" && supabase status -o env 2>/dev/null)"
+  sb() { printf '%s\n' "$SB_ENV" | sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}$/\1/p"; }
+  SB_URL="$(sb API_URL)"; SB_KEY="$(sb PUBLISHABLE_KEY)"; [ -n "$SB_KEY" ] || SB_KEY="$(sb ANON_KEY)"
+  SB_DB="$(sb DB_URL | sed 's|^postgresql://|postgresql+asyncpg://|')"
+  [ -n "$SB_URL" ] && [ -n "$SB_KEY" ] || { say "Couldn't read the local Supabase URL and key (supabase status)."; exit 1; }
+  AUTH_ENV=(AUTH_MODE=supabase SUPABASE_URL="$SB_URL" SUPABASE_ANON_KEY="$SB_KEY" DATABASE_URL="$SB_DB")
+  say "Local Supabase ready: $SB_URL (sign-in on; Google/GitHub use the keys in supabase/.env)"
+fi
+
 BACKEND_PORT="$(free_port "${BACKEND_PORT:-8000}")"
 FRONTEND_PORT="$(free_port "${FRONTEND_PORT:-5173}")"
 URL="http://127.0.0.1:$FRONTEND_PORT"
@@ -151,6 +174,7 @@ trap cleanup INT TERM EXIT
 
 (
   cd "$BACKEND"
+  [ ${#AUTH_ENV[@]} -gt 0 ] && export "${AUTH_ENV[@]}"
   export AUTH_MODE="${AUTH_MODE:-none}" ENABLE_FAKE_PROVIDER="${ENABLE_FAKE_PROVIDER:-1}"
   export DATABASE_URL="${DATABASE_URL:-sqlite+aiosqlite:///./data/dev.db}"
   export SANDBOX_MODE="${SANDBOX_MODE:-local}" ALLOW_SERVER_KEYS="${ALLOW_SERVER_KEYS:-false}"

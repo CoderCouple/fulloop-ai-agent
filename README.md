@@ -172,6 +172,8 @@ Needs only Python 3.12+ and Node 22+. The script installs whatever is missing an
 
 No accounts or API keys are needed, and no audio or interview data leaves your machine. Options: `--no-ollama`, `--no-speech`, `--no-open`, `OLLAMA_MODEL=qwen3:14b ./dev.sh`. You can still add a Claude or OpenAI key in **Settings → AI providers**.
 
+To try real sign-in (email, Google and GitHub) on your machine, run `./dev.sh --supabase`. It starts the local Supabase stack (Docker needed) and uses its Auth and Postgres. For Google and GitHub, create the OAuth apps with the callback `http://127.0.0.1:54321/auth/v1/callback` and put their IDs and secrets in `supabase/.env` (git-ignored) as `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`, `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET`, then run `supabase stop && supabase start -x postgrest`.
+
 ### Full stack
 
 > **Prerequisites:** Python 3.12+, Node 22+, Docker Desktop, the [Supabase CLI](https://supabase.com/docs/guides/cli), and a Claude or OpenAI API key (or add one later in the app's **Settings → AI providers**).
