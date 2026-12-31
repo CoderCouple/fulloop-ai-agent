@@ -1,3 +1,4 @@
+import { Code2, FileText, GraduationCap, MessagesSquare, Network, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Borrowed brand assets (preptor-react-frontend/public/assets). */
@@ -11,13 +12,6 @@ export const assets = {
     system_design: "/assets/Icons/SystemDesignIcon.png",
     resume_jd: "/assets/Icons/DocIcon.png",
     conversation: "/assets/Icons/ConversationIcon.png",
-  },
-  loopers: {
-    chip: "/assets/Loopers/LooperChip.png",
-    berry: "/assets/Loopers/LooperBerry.png",
-    cherry: "/assets/Loopers/LooperCherry.png",
-    olive: "/assets/Loopers/LooperOlive.png",
-    poppy: "/assets/Loopers/LooperPoppy.png",
   },
   screenshots: {
     coding: "/assets/LandingPage/CodingInterviewScreenshot.png",
@@ -35,81 +29,80 @@ export const assets = {
   },
 } as const;
 
-export type LooperName = keyof typeof assets.loopers;
-
 export interface Persona {
   key: string;
   name: string;
   role: string;
+  /** Interview-type label shown on the marketing pages instead of the persona name. */
+  title: string;
   round: string;
   skills: [string, string, string];
   blurb: string;
   icon: string;
-  src: string;
 }
 
 /**
- * The Loopers: Fulloop's AI interviewer personas (from the Fulloop landing page). One per round,
- * plus Berry as the Practice-mode coach. Images are 512px copies of /assets/Loopers.
+ * One AI interviewer per round, plus the Practice-mode coach. Shown by interview type (title + icon).
+ * The keys and names stay internal: the server uses the key to pick each interviewer's voice.
  */
 export const personas = {
   chip: {
     key: "chip",
     name: "Chip",
-    role: "Coding interview Looper",
+    title: "Coding interviewer",
+    role: "Coding interviewer",
     round: "Coding",
     skills: ["MAANG-level questions", "Algorithm optimization", "Problem solving"],
     blurb: "Runs a real coding round: clarify, approach, code, test and optimize, with follow-ups on complexity and edge cases.",
     icon: "/assets/Icons/LaptopIcon.png",
-    src: "/assets/marketing/loopers/chip.png",
   },
   cherry: {
     key: "cherry",
     name: "Cherry",
-    role: "System design Looper",
+    title: "System design interviewer",
+    role: "System design interviewer",
     round: "System design",
     skills: ["System architecture", "Scalability", "Distributed systems"],
     blurb: "Takes you from requirements and estimates to architecture, then pushes on bottlenecks, failures and trade-offs.",
     icon: "/assets/Icons/SystemDesignIcon.png",
-    src: "/assets/marketing/loopers/cherry.png",
   },
   olive: {
     key: "olive",
     name: "Olive",
-    role: "Tech screening Looper",
+    title: "Tech screen interviewer",
+    role: "Tech screen interviewer",
     round: "Resume & JD",
     skills: ["Subject-matter expertise", "Resume authenticity", "Communication"],
     blurb: "Screens you like a hiring panel would: deep questions on your own projects and the skills the job description asks for.",
     icon: "/assets/Icons/ConversationIcon.png",
-    src: "/assets/marketing/loopers/olive.png",
   },
   poppy: {
     key: "poppy",
     name: "Poppy",
-    role: "Resume review Looper",
+    title: "Resume reviewer",
+    role: "Resume reviewer",
     round: "Resume review",
     skills: ["Job relevance", "Skills relevance", "Work experience"],
     blurb: "Reviews your resume against the role and scores relevance, skills and experience before your screening round.",
     icon: "/assets/Icons/DocIcon.png",
-    src: "/assets/marketing/loopers/poppy.png",
   },
   berry: {
     key: "berry",
     name: "Berry",
+    title: "Practice coach",
     role: "Coach",
     round: "Practice mode",
     skills: ["Live feedback", "Gaps to cover", "Next-step tips"],
-    blurb: "In Practice mode, Berry coaches you after every answer with what you covered, what you missed and one tip to improve.",
+    blurb: "In Practice mode, the coach helps you after every answer with what you covered, what you missed and one tip to improve.",
     icon: "/assets/LandingPage/ProductModeIcon.png",
-    src: "/assets/marketing/loopers/berry.png",
   },
 } as const satisfies Record<string, Persona>;
 export type PersonaKey = keyof typeof personas;
 
-export const interviewerFor = (interviewType: string): Persona =>
+export const interviewerFor = (interviewType: string): (typeof personas)[PersonaKey] =>
   personas[interviewType === "system_design" ? "cherry" : interviewType === "resume_jd" ? "olive" : "chip"];
-export const coachPersona: Persona = personas.berry;
-export const resumeReviewPersona: Persona = personas.poppy;
+export const coachPersona = personas.berry;
+export const resumeReviewPersona = personas.poppy;
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -123,6 +116,21 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-export function Looper({ name, className, alt = "" }: { name: LooperName; className?: string; alt?: string }) {
-  return <img src={assets.loopers[name]} alt={alt} className={cn("select-none object-contain", className)} loading="lazy" />;
+
+const TYPE_ICONS: Record<PersonaKey, LucideIcon> = {
+  chip: Code2,
+  cherry: Network,
+  olive: MessagesSquare,
+  poppy: FileText,
+  berry: GraduationCap,
+};
+
+/** Interview-type icon in a brand circle (stands in for the interviewer everywhere). */
+export function TypeIcon({ type, className }: { type: PersonaKey; className?: string }) {
+  const Icon = TYPE_ICONS[type];
+  return (
+    <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand", className)}>
+      <Icon className="size-[55%]" />
+    </span>
+  );
 }

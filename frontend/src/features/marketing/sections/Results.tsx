@@ -1,4 +1,4 @@
-import { assets, personas } from "@/components/app/brand";
+import { assets } from "@/components/app/brand";
 import { DimensionBar } from "@/components/app/dimension-bar";
 import { MetricCard } from "@/components/app/metric-card";
 import { ScoreRing } from "@/components/app/score-ring";
@@ -159,9 +159,9 @@ export function Results() {
               </div>
             </TabsContent>
             <TabsContent value="transcript" className="flex flex-col gap-3 p-5 md:p-6">
-              <Bubble who="ai" avatar={personas.chip.src}>Before we code: what happens when one meeting ends exactly when another starts?</Bubble>
+              <Bubble who="ai" avatar="chip">Before we code: what happens when one meeting ends exactly when another starts?</Bubble>
               <Bubble who="you">Then they can share a room, so I pop when ends[0] &lt;= start.</Bubble>
-              <Bubble who="ai" avatar={personas.chip.src}>Good. Can you do it without a heap?</Bubble>
+              <Bubble who="ai" avatar="chip">Good. Can you do it without a heap?</Bubble>
             </TabsContent>
           </Tabs>
         </Window>

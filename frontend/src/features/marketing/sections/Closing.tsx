@@ -5,7 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { links } from "../content";
-import { Section, SectionTitle } from "./common";
+import { Section, SectionTitle, TypeIcon } from "./common";
 
 export function SelfHostTeaser() {
   return (
@@ -39,14 +39,14 @@ export function SelfHostTeaser() {
 const FAQ: [string, string][] = [
   [
     "What is Fulloop?",
-    "Fulloop lets you practice a full tech interview loop with AI interviewers called Loopers. Each Looper specializes in one round: Poppy reviews your resume, Olive runs the tech screen, Chip runs the coding round and Cherry runs system design. Berry coaches you in Practice mode.",
+    "Fulloop lets you practice a full tech interview loop with AI interviewers. There is one for each round: resume review, tech screen, coding and system design. In Practice mode you also get a coach that gives feedback after every answer.",
   ],
   [
     "Is it free to try?",
     "Fulloop is open to run yourself: follow the self-host guide with your own Claude or OpenAI key and you only pay your model provider. Pricing for a hosted deployment depends on who runs it.",
   ],
   ["Is my resume private?", "Yes. Your resume and transcripts are stored only in your account and never shared. You can delete any interview, and its data with it, whenever you like."],
-  ["Which AI models power the Loopers?", "Claude or OpenAI. API keys stay on the server and are never sent to your browser."],
+  ["Which AI models power the interviewers?", "Claude or OpenAI. API keys stay on the server and are never sent to your browser."],
   ["How is the score calculated?", "Each question has a score and a weight. Your overall score is the weighted average with a small penalty for hints. Each skill is scored separately, with evidence quoted from your answers."],
   ["What's the difference between Mock and Practice?", "Mock is realistic: no feedback until the end. Practice coaches you as you go, with feedback after every answer and more hints."],
   ["Which languages can I code in?", "Python, JavaScript, TypeScript, Java, C++ and Go. Your code runs in an isolated sandbox."],
@@ -87,13 +87,13 @@ export function FinalCta({ startHref }: { startHref: string }) {
           <div className="relative">
             <div className="mx-auto mb-8 flex w-fit -space-x-3">
               {loopers.map((p) => (
-                <img key={p.key} src={p.src} alt={p.name} className="size-12 rounded-full border-2 border-foreground object-cover" width={48} height={48} loading="lazy" />
+                <TypeIcon key={p.key} type={p.key} className="size-12 border-2 border-foreground bg-background" />
               ))}
             </div>
             <h2 className="text-5xl font-bold tracking-[-0.04em] md:text-7xl">
               Join the <span className="text-brand">Loop.</span>
             </h2>
-            <p className="mx-auto mt-6 max-w-xl text-lg text-background/70 md:text-xl">Practice every round of a real tech interview loop with AI Loopers.</p>
+            <p className="mx-auto mt-6 max-w-xl text-lg text-background/70 md:text-xl">Practice every round of a real tech interview loop with AI interviewers.</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <Button asChild className="h-12 bg-background px-6 text-base text-foreground hover:bg-background/90">
                 <Link to={startHref}>

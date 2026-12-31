@@ -1,4 +1,5 @@
 import { Check, Copy, Play } from "lucide-react";
+import { TypeIcon, type PersonaKey } from "@/components/app/brand";
 import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,10 +66,12 @@ export function Window({ title, children, className, right }: { title: string; c
   );
 }
 
-export function Bubble({ who, children, avatar }: { who: "ai" | "you"; children: ReactNode; avatar?: string }) {
+export { TypeIcon };
+
+export function Bubble({ who, children, avatar }: { who: "ai" | "you"; children: ReactNode; avatar?: PersonaKey }) {
   return (
     <div className={cn("flex items-end gap-2", who === "you" && "justify-end")}>
-      {who === "ai" && avatar && <img src={avatar} alt="" className="size-7 shrink-0 rounded-full object-cover" width={28} height={28} />}
+      {who === "ai" && avatar && <TypeIcon type={avatar} />}
       <div
         className={cn(
           "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed",

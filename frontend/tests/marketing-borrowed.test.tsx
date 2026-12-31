@@ -20,16 +20,16 @@ beforeAll(() => {
 });
 
 describe("LooperCarousel", () => {
-  it("renders every Looper with prev/next controls and one dot per Looper", async () => {
+  it("renders every interview type with prev/next controls and one dot each", async () => {
     renderWithProviders(<LooperCarousel autoplayMs={60_000} />);
-    for (const name of ["Chip", "Cherry", "Olive", "Poppy", "Berry"]) {
+    for (const name of ["Coding interviewer", "System design interviewer", "Tech screen interviewer", "Resume reviewer", "Practice coach"]) {
       expect(await screen.findByRole("heading", { name })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: /previous slide/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /next slide/i })).toBeInTheDocument();
-    const dots = within(screen.getByRole("tablist", { name: /choose a looper/i })).getAllByRole("tab");
+    const dots = within(screen.getByRole("tablist", { name: /choose an interview type/i })).getAllByRole("tab");
     expect(dots).toHaveLength(LOOPER_ORDER.length);
-    // The first Looper starts selected and its blurb is announced.
+    // The first interview type starts selected and its blurb is announced.
     expect(dots[0]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText(/Runs a real coding round/)).toBeInTheDocument();
   });

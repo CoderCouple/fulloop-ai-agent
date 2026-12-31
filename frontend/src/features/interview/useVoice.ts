@@ -104,13 +104,13 @@ const canRecord = () => typeof window !== "undefined" && !!navigator.mediaDevice
 export interface UseVoiceOptions {
   /** Called with the full dictated text so far (final + interim) while listening. */
   onTranscript?: (text: string) => void;
-  /** Looper whose voice reads replies aloud (server speech only), e.g. "chip". */
+  /** Interviewer (persona key) whose voice reads replies aloud (server speech only), e.g. "chip". */
   persona?: string;
 }
 
 /**
  * Voice input and read-aloud. With server speech (speechMode "local" or "elevenlabs"), audio is recorded
- * here and transcribed by the server, and replies are spoken in the Looper's own voice: "local" runs
+ * here and transcribed by the server, and replies are spoken in the interviewer's own voice: "local" runs
  * Whisper + Kokoro on the server (nothing leaves the machine), "elevenlabs" relays to ElevenLabs.
  * Otherwise, or once the daily voice allowance is used up, the browser's Web Speech API and
  * speechSynthesis are used. The read-aloud setting is remembered in localStorage.

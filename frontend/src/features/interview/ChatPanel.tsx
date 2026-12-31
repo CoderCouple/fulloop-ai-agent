@@ -29,8 +29,7 @@ export function ChatPanel({ sessionId, messages, stream, interviewType }: { sess
           <ChatBubble
             key={m.id}
             role={m.role === "assistant" ? "interviewer" : "candidate"}
-            avatarSrc={persona.src}
-            avatarAlt={persona.name}
+            interviewer={persona.key}
             content={m.content}
             timestamp={time(m.createdAt)}
             userInitial={initial}
@@ -39,7 +38,7 @@ export function ChatPanel({ sessionId, messages, stream, interviewType }: { sess
         ))}
         {stream.pendingUser && <ChatBubble role="candidate" content={stream.pendingUser} userInitial={initial} />}
         {streaming && stream.kind === "turn" && (stream.liveText || !stream.statusLine) && (
-          <ChatBubble role="interviewer" content={stream.liveText} streaming avatarSrc={persona.src} avatarAlt={persona.name} />
+          <ChatBubble role="interviewer" content={stream.liveText} streaming interviewer={persona.key} />
         )}
         {streaming && stream.statusLine && (
           <p className="flex items-center justify-center gap-2 text-body-sm text-muted-foreground" role="status">

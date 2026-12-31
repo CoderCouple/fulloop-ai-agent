@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { Bubble, Bullets, Section, SectionTitle, VideoDialog } from "./common";
+import { Bubble, Bullets, Section, SectionTitle, TypeIcon, VideoDialog } from "./common";
 import { highlight } from "./Hero";
 
 const CODE: Record<string, { file: string; code: string }> = {
@@ -54,10 +54,10 @@ def min_rooms(meetings):
 const OUTPUT = ["PASS  [[0,30],[5,10],[15,20]] → 2", "PASS  [[10,15],[20,30],[5,10],[0,5]] → 1", "PASS  [[1,5],[2,6],[3,7],[8,10],[15,20]] → 3"];
 const PHASES = ["Questioning", "Solving", "Coding", "Debugging", "Evaluating"] as const;
 const PHASE_TEXT: Record<(typeof PHASES)[number], string> = {
-  Questioning: "Chip presents the problem with examples and answers your clarifying questions.",
-  Solving: "You explain your approach and its complexity. Chip probes, and asks you to optimize if it's suboptimal.",
-  Coding: "You write the code in the editor. Chip stays quiet unless you ask.",
-  Debugging: "Chip reads and runs your code, then points at failing cases with questions, not answers.",
+  Questioning: "The interviewer presents the problem with examples and answers your clarifying questions.",
+  Solving: "You explain your approach and its complexity. The interviewer probes, and asks you to optimize if it's suboptimal.",
+  Coding: "You write the code in the editor. The interviewer stays quiet unless you ask.",
+  Debugging: "The interviewer reads and runs your code, then points at failing cases with questions, not answers.",
   Evaluating: "Final complexity check, edge cases and wrap-up. Your scorecard follows.",
 };
 
@@ -91,7 +91,7 @@ export function CodingRound() {
             }
           />
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            {personas.chip.name}, the coding Looper, runs the round the way big-tech interviewers do, phase by phase.
+            The coding interviewer runs the round the way big-tech interviewers do, phase by phase.
           </p>
         </div>
         <Bullets
@@ -125,7 +125,7 @@ export function CodingRound() {
           {PHASE_TEXT[PHASES[phase]!]}
         </p>
 
-        {/* Product demo (after the live fulloop.ai demo): program window | webcam tiles + Looper chat. */}
+        {/* Product demo (after the live fulloop.ai demo): program window | webcam tiles + interviewer chat. */}
         <div className="relative rounded-2xl border bg-brand-soft/60 p-3 md:p-5">
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
             <Card className="gap-0 overflow-hidden py-0 shadow-none">
@@ -175,8 +175,10 @@ export function CodingRound() {
 
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-2 gap-3">
-                <VideoTile label={personas.chip.name} speaking>
-                  <img src={personas.chip.src} alt={`${personas.chip.name}, the coding Looper`} width={160} height={160} className="size-full object-cover" />
+                <VideoTile label={personas.chip.title} speaking>
+                  <div className="flex size-full items-center justify-center bg-brand-soft">
+                    <TypeIcon type="chip" className="size-16 bg-background" />
+                  </div>
                   <Badge className="absolute bottom-2 left-2 gap-1 bg-black/60 text-white backdrop-blur">
                     <Timer className="size-3.5" aria-hidden /> 18:25
                   </Badge>
@@ -192,16 +194,16 @@ export function CodingRound() {
               </div>
               <Card className="flex-1 gap-0 py-0 shadow-none">
                 <div className="flex items-center gap-2.5 border-b px-4 py-3">
-                  <img src={personas.chip.src} alt="" width={32} height={32} className="size-8 rounded-full object-cover" />
-                  <span className="font-semibold">Looper {personas.chip.name}</span>
+                  <TypeIcon type="chip" className="size-8" />
+                  <span className="font-semibold">{personas.chip.title}</span>
                   <Badge variant="secondary" className="ml-auto bg-brand-soft text-brand">Live</Badge>
                 </div>
                 <div className="flex flex-col gap-3 p-4" aria-label="Interview chat">
-                  <Bubble who="ai" avatar={personas.chip.src}>
+                  <Bubble who="ai" avatar="chip">
                     Given an array of meeting times, return the minimum number of rooms. Walk me through your approach first.
                   </Bubble>
                   <Bubble who="you">Sort by start, keep a min-heap of end times, and reuse a room when it frees up.</Bubble>
-                  <Bubble who="ai" avatar={personas.chip.src}>
+                  <Bubble who="ai" avatar="chip">
                     Good. What's the complexity, and what if a meeting ends exactly when another starts?
                   </Bubble>
                 </div>
@@ -212,7 +214,7 @@ export function CodingRound() {
           <div className="pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex">
             <div className="pointer-events-auto">
               <VideoDialog
-                title="Coding interview with Chip"
+                title="A coding interview"
                 description="A real coding round: problem, approach, code and follow-ups."
                 videos={[{ key: "coding", label: "Coding", src: "/assets/marketing/videos/codingVid.mp4", poster: "/assets/marketing/videos/codingVid-poster.png" }]}
                 trigger={
@@ -231,7 +233,7 @@ export function CodingRound() {
         </div>
         <div className="lg:hidden">
           <VideoDialog
-            title="Coding interview with Chip"
+            title="A coding interview"
             description="A real coding round: problem, approach, code and follow-ups."
             videos={[{ key: "coding", label: "Coding", src: "/assets/marketing/videos/codingVid.mp4", poster: "/assets/marketing/videos/codingVid-poster.png" }]}
           />

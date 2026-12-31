@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { links } from "@/features/marketing/content";
+import { TypeIcon } from "@/features/marketing/sections/common";
 
 const ROUNDS = [
   { href: "/#coding", title: "Coding", text: "Code, run tests and defend your approach.", looper: personas.chip },
@@ -26,7 +27,7 @@ const ROUNDS = [
 ];
 
 const LINKS = [
-  { href: "/#interviewers", label: "Loopers" },
+  { href: "/#interviewers", label: "Interviewers" },
   { href: "/#results", label: "Results" },
   { href: "/self-host", label: "Self-host", route: true },
   { href: "/#faq", label: "FAQ" },
@@ -78,7 +79,7 @@ export function MarketingLayout() {
                     {ROUNDS.map((r) => (
                       <li key={r.href}>
                         <NavigationMenuLink href={href(r.href)} className="flex-row items-center gap-3 rounded-md p-3">
-                          <img src={r.looper.src} alt="" className="size-10 rounded-full object-cover" width={40} height={40} />
+                          <TypeIcon type={r.looper.key} className="size-10" />
                           <span>
                             <span className="block text-[15px] font-medium">{r.title}</span>
                             <span className="block text-sm text-muted-foreground">{r.text}</span>
@@ -122,7 +123,7 @@ export function MarketingLayout() {
                   <p className="px-3 pt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Rounds</p>
                   {ROUNDS.map((r) => (
                     <a key={r.href} href={href(r.href)} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-2 text-base hover:bg-accent">
-                      <img src={r.looper.src} alt="" className="size-7 rounded-full object-cover" width={28} height={28} />
+                      <TypeIcon type={r.looper.key} />
                       {r.title}
                     </a>
                   ))}
@@ -155,7 +156,7 @@ export function MarketingLayout() {
         <div className="mx-auto grid max-w-[1200px] gap-12 px-4 py-16 md:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.6fr]">
           <div className="space-y-4">
             <Logo />
-            <p className="max-w-xs text-base text-muted-foreground">AI interview practice. Every round of a real tech interview loop, with AI Loopers.</p>
+            <p className="max-w-xs text-base text-muted-foreground">AI interview practice. Every round of a real tech interview loop, with AI interviewers.</p>
             <div className="flex items-center gap-2">
               <SocialLink href={links.linkedin} label="LinkedIn" icon="/assets/marketing/social/LinkedInIcon.png" />
               <SocialLink href={links.x} label="X (Twitter)" icon="/assets/marketing/social/XIcon.png" invertLight />

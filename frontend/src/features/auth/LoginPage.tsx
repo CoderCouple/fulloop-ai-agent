@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Logo } from "@/components/app/brand";
+import { Logo, TypeIcon } from "@/components/app/brand";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -240,10 +240,14 @@ export default function LoginPage() {
                 </FieldGroup>
               </div>
               <div className="relative hidden bg-gradient-to-br from-brand-soft to-muted md:block">
-                <img src="/assets/marketing/loopers/poppy.png" alt="" className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.6]" />
+                <div aria-hidden className="absolute inset-0 flex items-center justify-center gap-4 pb-24">
+                  {(["chip", "cherry", "olive"] as const).map((t) => (
+                    <TypeIcon key={t} type={t} className="size-20 bg-background shadow-sm" />
+                  ))}
+                </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-8 text-white">
                   <p className="text-xl font-semibold">Practice like it's the real thing.</p>
-                  <p className="mt-1 text-sm text-white/80">Coding, system design and resume rounds with AI Loopers that probe, hint and score.</p>
+                  <p className="mt-1 text-sm text-white/80">Coding, system design and resume rounds with AI interviewers that probe, hint and score.</p>
                 </div>
               </div>
             </CardContent>

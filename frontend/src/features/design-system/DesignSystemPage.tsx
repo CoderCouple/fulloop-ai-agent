@@ -1,6 +1,6 @@
 import { Bell, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { assets, Logo, Looper } from "@/components/app/brand";
+import { assets, Logo } from "@/components/app/brand";
 import { ChatBubble } from "@/components/app/chat-bubble";
 import { ChoiceCard, ChoiceCardGroup } from "@/components/app/choice-card";
 import { CoachNoteCard } from "@/components/app/coach-note-card";
@@ -105,12 +105,6 @@ export default function DesignSystemPage() {
 
       <Block title="Brand assets (borrowed)">
         <div className="flex flex-wrap items-end gap-6">
-          {(Object.keys(assets.loopers) as (keyof typeof assets.loopers)[]).map((l) => (
-            <figure key={l} className="text-center">
-              <Looper name={l} className="size-20" />
-              <figcaption className="text-xs text-muted-foreground">{l}</figcaption>
-            </figure>
-          ))}
           {Object.entries(assets.icons).map(([k, src]) => (
             <figure key={k} className="text-center">
               <img src={src} alt="" className="size-14 object-contain" />
@@ -271,7 +265,7 @@ export default function DesignSystemPage() {
           <OutputPanel result={{ stdout: "All 5 tests passed\n", stderr: "", exitCode: 0, timeMs: 42, timedOut: false }} />
         </div>
         <FileDrop onFile={() => {}} />
-        <EmptyState title="Empty state" description="With a Looper mascot and an action." action={<Button>Action</Button>} />
+        <EmptyState title="Empty state" description="With an icon and an action." action={<Button>Action</Button>} />
       </Block>
     </div>
   );

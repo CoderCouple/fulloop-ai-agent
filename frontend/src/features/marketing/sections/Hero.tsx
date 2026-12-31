@@ -7,15 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { Bubble, Window } from "./common";
+import { Bubble, TypeIcon, Window } from "./common";
 import { LooperCarousel } from "./LooperCarousel";
 
 export type RoundKey = "coding" | "system_design" | "resume_jd";
 
 const ROUNDS: { key: RoundKey; label: string; caption: string }[] = [
-  { key: "coding", label: "Coding", caption: "You explain, write and run code. Chip probes like a senior engineer would." },
-  { key: "system_design", label: "System design", caption: "Talk through the design. Cherry follows up on bottlenecks, failures and cost." },
-  { key: "resume_jd", label: "Resume & JD", caption: "Olive asks about your own projects and the role you're targeting." },
+  { key: "coding", label: "Coding", caption: "You explain, write and run code. The interviewer probes like a senior engineer would." },
+  { key: "system_design", label: "System design", caption: "Talk through the design. The interviewer follows up on bottlenecks, failures and cost." },
+  { key: "resume_jd", label: "Resume & JD", caption: "The interviewer asks about your own projects and the role you're targeting." },
 ];
 
 const PERSONA_FOR: Record<RoundKey, (typeof personas)[keyof typeof personas]> = {
@@ -69,7 +69,7 @@ export function Hero({ startHref }: { startHref: string }) {
           AI Interviews
         </h1>
         <p className="mx-auto mt-5 max-w-[58rem] text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">
-          AI interviewers called Loopers ask one question at a time, dig into your reasoning and run your code. You leave with a scorecard you can act on.
+          AI interviewers ask one question at a time, dig into your reasoning and run your code. You leave with a scorecard you can act on.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Button asChild className="h-12 rounded-lg px-6 text-base">
@@ -108,9 +108,9 @@ export function Hero({ startHref }: { startHref: string }) {
 const MOCK_CHAT: Record<RoundKey, ReactNode> = {
   coding: (
     <>
-      <Bubble who="ai" avatar={personas.chip.src}>Given an array of meetings, return the minimum number of rooms needed. What's your approach?</Bubble>
+      <Bubble who="ai" avatar="chip">Given an array of meetings, return the minimum number of rooms needed. What's your approach?</Bubble>
       <Bubble who="you">Sort by start time and keep a min‑heap of end times. Pop rooms that are free, push the new end.</Bubble>
-      <Bubble who="ai" avatar={personas.chip.src}>Good. What's the complexity, and what happens when one meeting ends exactly when another starts?</Bubble>
+      <Bubble who="ai" avatar="chip">Good. What's the complexity, and what happens when one meeting ends exactly when another starts?</Bubble>
       <Badge variant="outline" className="gap-1 self-start rounded-full font-normal text-muted-foreground">
         <Lightbulb className="size-3" /> Hint 1 used
       </Badge>
@@ -118,16 +118,16 @@ const MOCK_CHAT: Record<RoundKey, ReactNode> = {
   ),
   system_design: (
     <>
-      <Bubble who="ai" avatar={personas.cherry.src}>Design a URL shortener for 100M new links a month. Where do you start?</Bubble>
+      <Bubble who="ai" avatar="cherry">Design a URL shortener for 100M new links a month. Where do you start?</Bubble>
       <Bubble who="you">Requirements first: reads dominate, ~100:1. Then estimates: about 40 writes/s, 4k reads/s at peak.</Bubble>
-      <Bubble who="ai" avatar={personas.cherry.src}>Nice. How do you generate short codes without collisions across regions?</Bubble>
+      <Bubble who="ai" avatar="cherry">Nice. How do you generate short codes without collisions across regions?</Bubble>
     </>
   ),
   resume_jd: (
     <>
-      <Bubble who="ai" avatar={personas.olive.src}>How did you partition the Kafka topics in the payments migration, and why that key?</Bubble>
+      <Bubble who="ai" avatar="olive">How did you partition the Kafka topics in the payments migration, and why that key?</Bubble>
       <Bubble who="you">By merchant ID, so each merchant's events stay ordered. Hot merchants got dedicated partitions.</Bubble>
-      <Bubble who="ai" avatar={personas.olive.src}>What did you personally own there, and what was the team's?</Bubble>
+      <Bubble who="ai" avatar="olive">What did you personally own there, and what was the team's?</Bubble>
     </>
   ),
 };
@@ -145,7 +145,7 @@ function ProductMock({ round }: { round: RoundKey }) {
       className="mx-auto mt-6 max-w-[1140px]"
       right={
         <span className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex">
-          <img src={persona.src} alt="" className="size-6 rounded-full object-cover" width={24} height={24} /> {persona.name}
+          <TypeIcon type={persona.key} className="size-6" /> {persona.title}
         </span>
       }
     >

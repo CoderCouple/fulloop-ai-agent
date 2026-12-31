@@ -82,9 +82,9 @@ export function SystemDesignRound() {
                 )}
               </div>
               <div className="flex flex-col gap-3 p-5" aria-live="polite">
-                <p className="text-sm font-medium text-muted-foreground">{personas.cherry.name} asks</p>
+                <p className="text-sm font-medium text-muted-foreground">{personas.cherry.title} asks</p>
                 {stage.questions.map((q) => (
-                  <Bubble key={q} who="ai" avatar={personas.cherry.src}>
+                  <Bubble key={q} who="ai" avatar="cherry">
                     {q}
                   </Bubble>
                 ))}
@@ -103,7 +103,7 @@ export function SystemDesignRound() {
             }
           />
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            {personas.cherry.name}, the system design Looper, follows the arc real interviewers use and pushes where your design is weakest.
+            The system design interviewer follows the arc real interviewers use and pushes where your design is weakest.
           </p>
           <div className="mt-7">
             <Bullets

@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { useAppConfig, useSession } from "@/api/queries";
 import type { Language, SessionDetail } from "@/api/types";
-import { interviewerFor, Logo } from "@/components/app/brand";
+import { interviewerFor, Logo, TypeIcon } from "@/components/app/brand";
 import { KEY_SETTINGS_PATH } from "@/lib/provider-errors";
 import { FullPageSpinner } from "@/components/app/full-page-spinner";
 import { InterviewTimer } from "@/components/app/interview-timer";
@@ -83,7 +83,7 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
   const { state, start, send, hint, skip, end, stop, clearError } = useInterviewStream(session.id);
   const desktop = useIsDesktop();
   const autostarted = useRef(false);
-  const voice = useVoice({ persona: interviewerFor(session.interviewType).name.toLowerCase() });
+  const voice = useVoice({ persona: interviewerFor(session.interviewType).key });
   const [exporter, setExporter] = useState<WhiteboardExporter | null>(null);
   const onBoardReady = useCallback((e: WhiteboardExporter) => setExporter(e), []);
   const [inject, setInject] = useState<{ text: string; nonce: number } | null>(null);
@@ -150,7 +150,7 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
       <div className="min-h-0 flex-1">
         {notStarted && !streaming ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-            <img src={interviewerFor(session.interviewType).src} alt={interviewerFor(session.interviewType).name} className="size-24 rounded-full object-cover" />
+            <TypeIcon type={interviewerFor(session.interviewType).key} className="size-24" />
             <p className="text-h3">Ready when you are</p>
             <p className="max-w-sm text-muted-foreground">The interviewer will prepare questions for your setup, then introduce the first one.</p>
             <Button onClick={() => void start()}>Start interview</Button>
@@ -307,7 +307,7 @@ function InterviewWorkspace({ session }: { session: SessionDetail }) {
 
       {(state.kind === "end" && streaming) || session.status === "grading" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center" role="status">
-          <img src={interviewerFor(session.interviewType).src} alt="" className="size-28 animate-pulse rounded-full object-cover" />
+          <TypeIcon type={interviewerFor(session.interviewType).key} className="size-28 animate-pulse" />
           <p className="text-h3">Grading your interview…</p>
           <p className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" /> {state.statusLine ?? "Reviewing your answers and code"}

@@ -3,7 +3,7 @@ import { personas } from "@/components/app/brand";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Bubble, Bullets, Section, SectionTitle, VideoDialog, Window } from "./common";
+import { Bubble, Bullets, Section, SectionTitle, TypeIcon, VideoDialog, Window } from "./common";
 
 type Item = { id: string; text: string; question: string; relevance: number; skill: string; note: string };
 
@@ -28,7 +28,7 @@ const ROLES: { company: string; title: string; dates: string; items: Item[] }[] 
         question: "Tell me about a time the on-call setup failed. What did you change, and who owned the fix?",
         relevance: 85,
         skill: "Leadership & ownership",
-        note: "Matches the JD's tech-lead expectations; Olive checks what you owned vs. the team.",
+        note: "Matches the JD's tech-lead expectations; the interviewer checks what you owned vs. the team.",
       },
     ],
   },
@@ -76,7 +76,7 @@ export function ResumeRound() {
             }
           />
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            {personas.poppy.name} reviews your resume against the job description. Then {personas.olive.name} screens you on it, the way a hiring panel would.
+            The resume reviewer checks your resume against the job description. Then the tech screen interviewer questions you on it, the way a hiring panel would.
           </p>
           <div className="mt-7">
             <Bullets
@@ -91,7 +91,7 @@ export function ResumeRound() {
           <div className="mt-8">
             <VideoDialog
               title="Resume review & tech screening"
-              description="Poppy scores a resume against the role, then Olive runs the screening round."
+              description="The resume reviewer scores a resume against the role, then the tech screen interviewer runs the screening round."
               videos={[
                 { key: "resume", label: "Resume review", src: "/assets/marketing/videos/resumeDemoVid.mp4", poster: "/assets/marketing/videos/resumeDemoVid-poster.png" },
                 { key: "screen", label: "Tech screening", src: "/assets/marketing/videos/prescreeningVid.mp4", poster: "/assets/marketing/videos/prescreeningVid-poster.png" },
@@ -140,7 +140,7 @@ export function ResumeRound() {
               <div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2">
-                    <img src={personas.poppy.src} alt="" className="size-6 rounded-full object-cover" width={24} height={24} />
+                    <TypeIcon type="poppy" className="size-6" />
                     JD relevance
                   </span>
                   <span className="font-semibold text-brand">{item.relevance}%</span>
@@ -152,8 +152,8 @@ export function ResumeRound() {
                 Tests: {item.skill}
               </Badge>
               <div>
-                <p className="mb-2 text-sm font-medium text-muted-foreground">{personas.olive.name} asks</p>
-                <Bubble who="ai" avatar={personas.olive.src}>
+                <p className="mb-2 text-sm font-medium text-muted-foreground">{personas.olive.title} asks</p>
+                <Bubble who="ai" avatar="olive">
                   {item.question}
                 </Bubble>
               </div>

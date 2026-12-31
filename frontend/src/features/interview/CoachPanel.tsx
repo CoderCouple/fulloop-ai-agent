@@ -1,6 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import type { CoachNote, PublicQuestion } from "@/api/types";
-import { coachPersona } from "@/components/app/brand";
+import { coachPersona, TypeIcon } from "@/components/app/brand";
 import { CoachNoteCard } from "@/components/app/coach-note-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -15,7 +15,7 @@ export function CoachPanel({ notes, question }: { notes: CoachNote[]; question: 
         <div className="space-y-3 p-4" aria-live="polite">
           {notes.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center text-body-sm text-muted-foreground">
-              <img src={coachPersona.src} alt={coachPersona.name} className="size-16 rounded-full object-cover" />
+              <TypeIcon type={coachPersona.key} className="size-16" />
               Answer a question and feedback will appear here.
             </div>
           ) : (
