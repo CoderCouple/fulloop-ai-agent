@@ -8,7 +8,32 @@ import { KEY_SETTINGS_PATH } from "@/lib/provider-errors";
 
 const DISMISS_KEY = "nudge-connect-provider-dismissed";
 
-/** First-run prompt shown when no AI provider is usable for this user. */
+type Provider = { configured: boolean; source?: string | null; freeSessionsLeft?: number | null };
+
+/** What to tell the user: nothing (a provider is usable without limit), a free trial, or "add a key". */
+export function keyNudge(providers: Provider[]): "none" | "trial" | "trial-used" | "connect" {
+  const usable = providers.filter((p) => p.configured);
+  if (usable.some((p) => p.source !== "server" || p.freeSessionsLeft == null)) return "none";
+  if (usable.length > 0) return "trial";
+  return providers.some((p) => p.source === "server" && p.freeSessionsLeft === 0) ? "trial-used" : "connect";
+}
+
+const COPY = {
+  trial: {
+    title: "Your first interview is free",
+    body: "It runs on our AI key. To keep practicing after that, add your own Anthropic Claude or OpenAI API key. It's encrypted on the server and only used for your own interviews.",
+  },
+  "trial-used": {
+    title: "You've used your free interview",
+    body: "Add your own Anthropic Claude or OpenAI API key to keep practicing. It's encrypted on the server and only used for your own interviews.",
+  },
+  connect: {
+    title: "Connect an AI provider to start interviewing",
+    body: "Add your Anthropic Claude or OpenAI API key. It's encrypted on the server and only used for your own interviews.",
+  },
+} as const;
+
+/** First-run prompt shown when the user has no AI provider of their own. */
 export function ConnectProviderNudge() {
   const { data: providers, isLoading } = useProviders();
   const [dismissed, setDismissed] = useState(() => {
@@ -18,7 +43,9 @@ export function ConnectProviderNudge() {
       return false;
     }
   });
-  if (isLoading || dismissed || !providers || providers.some((p) => p.configured)) return null;
+  const kind = providers ? keyNudge(providers) : "none";
+  if (isLoading || dismissed || kind === "none") return null;
+  const copy = COPY[kind];
 
   const dismiss = () => {
     setDismissed(true);
@@ -32,9 +59,9 @@ export function ConnectProviderNudge() {
   return (
     <Alert className="border-brand/40 bg-brand-soft/50 pr-12">
       <KeyRound className="text-brand" />
-      <AlertTitle>Connect an AI provider to start interviewing</AlertTitle>
+      <AlertTitle>{copy.title}</AlertTitle>
       <AlertDescription className="flex flex-wrap items-center gap-3">
-        Add your Anthropic Claude or OpenAI API key. It's encrypted on the server and only used for your own interviews.
+        {copy.body}
         <Button size="sm" asChild>
           <Link to={KEY_SETTINGS_PATH}>
             <KeyRound /> Add API key

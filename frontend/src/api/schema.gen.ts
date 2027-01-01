@@ -917,6 +917,8 @@ export interface components {
             supportsUserKeys: boolean;
             /** Models */
             models?: string[] | null;
+            /** Freesessionsleft */
+            freeSessionsLeft?: number | null;
         };
         /**
          * ProviderKey

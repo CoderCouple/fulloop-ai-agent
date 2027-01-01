@@ -52,6 +52,7 @@ const ENV: [string, string, string][] = [
   ["SANDBOX_URL / SANDBOX_TOKEN", "http://localhost:8100 / —", "Sandbox service address and shared token"],
   ["KEY_ENCRYPTION_SECRET", "—", "Encrypts users' own API keys at rest; required in production when user keys are on"],
   ["ALLOW_USER_KEYS / ALLOW_SERVER_KEYS", "true / true", "Let users add their own Claude/OpenAI keys; fall back to the server's keys"],
+  ["SERVER_KEY_FREE_SESSIONS", "— (no limit)", "Free interviews per user on the server's keys before they must add their own; admins are exempt"],
   ["MAX_SAVED_RESUMES", "5", "Résumés each user can save for reuse (extracted text only)"],
   ["CORS_ORIGINS", "—", "Only when the frontend is served from another origin"],
 ];
@@ -260,6 +261,9 @@ export default function SelfHostPage() {
                 </li>
                 <li>
                   <code className="font-mono text-sm text-foreground">ALLOW_SERVER_KEYS=false</code>: for hosted deployments where every user must bring their own key; the server's <code className="font-mono text-sm">ANTHROPIC_API_KEY</code>/<code className="font-mono text-sm">OPENAI_API_KEY</code> are then never used for users.
+                </li>
+                <li>
+                  <code className="font-mono text-sm text-foreground">SERVER_KEY_FREE_SESSIONS=1</code>: keep the server's key on, but give each user one free interview on it; after that they add their own key.
                 </li>
                 <li>
                   <code className="font-mono text-sm text-foreground">ALLOW_USER_KEYS=false</code>: turns personal keys off; everyone uses the server's keys.

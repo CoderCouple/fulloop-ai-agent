@@ -16,7 +16,7 @@ from ..companies import company_guidance
 from ..presets import PRESETS
 from ..db import AnswerEvaluation, CodeSnapshot, Message, Observation
 from ..llm.base import AgentMessage, LLMError, LLMProvider
-from ..provider_keys import resolve_provider
+from ..provider_keys import resolve_provider, server_key_allowed
 from .context import TurnContext
 from .loop import TurnError, run_interviewer
 
@@ -36,8 +36,8 @@ async def agent_provider(ctx: TurnContext, which: str) -> LLMProvider:
     name = getattr(settings, f"{which}_provider", None)
     model = getattr(settings, f"{which}_model", None)
     if name:
-        return await resolve_provider(ctx.db, settings, session.user_id, name, model)
-    return await resolve_provider(ctx.db, settings, session.user_id, session.provider, model or session.model)
+        return await resolve_provider(ctx.db, settings, session.user_id, name, model, allow_server=server_key_allowed(settings, session))
+    return await resolve_provider(ctx.db, settings, session.user_id, session.provider, model or session.model, allow_server=server_key_allowed(settings, session))
 
 
 # ---------------- preparation ----------------

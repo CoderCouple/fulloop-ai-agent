@@ -8,7 +8,7 @@ from sqlalchemy import distinct, func, select
 from ..auth import User, is_admin
 from ..llm.openai_provider import ollama_models
 from ..llm.registry import all_providers
-from ..provider_keys import KEY_PROVIDERS, provider_status
+from ..provider_keys import KEY_PROVIDERS, free_sessions_left, free_sessions_used_message, provider_status
 from ..drills import compute_drills
 from ..companies import COMPANIES
 from ..presets import PRESETS
@@ -99,19 +99,25 @@ async def list_providers(user: User, settings: SettingsDep, dbs: DBS) -> list[Pr
             continue
         st = await provider_status(dbs, settings, user.id, name)
         note = None
-        if st.source is None:
+        left = None
+        if st.source == "server" and not is_admin(user, settings):
+            left = await free_sessions_left(dbs, settings, user.id)
+        if left == 0:
+            note = free_sessions_used_message()
+        elif st.source is None:
             note = "Add your API key in Settings → AI providers." if settings.allow_user_keys else "Not configured on the server."
         out.append(
             ProviderInfo(
                 name=name,
                 label=KEY_PROVIDERS[name]["label"],
-                configured=st.source is not None,
+                configured=st.source is not None and left != 0,
                 default_model=st.model or cls.default_model(settings),
                 tool_calling=cls.capabilities.tool_calling,
                 note=note,
                 source=st.source,
                 key_hint=st.key_hint,
                 supports_user_keys=settings.allow_user_keys,
+                free_sessions_left=left,
             )
         )
     return out

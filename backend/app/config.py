@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     # Use the server's own API keys (above) for users without a key. Set false on hosted deployments
     # where every user must bring their own key.
     allow_server_keys: bool = True
+    # Free interviews each user may run on the server's keys before they must add their own.
+    # Unset = no limit. Counted per user across all time (deleting an interview doesn't refund it).
+    # Admins (ADMIN_EMAILS) are exempt.
+    server_key_free_sessions: int | None = None
     # Secret the stored user keys are encrypted with (any long random string). Required in production
     # when allow_user_keys is true. Changing it makes previously stored keys unreadable.
     key_encryption_secret: str | None = None

@@ -2923,6 +2923,17 @@
               }
             ],
             "title": "Models"
+          },
+          "freeSessionsLeft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freesessionsleft"
           }
         },
         "type": "object",

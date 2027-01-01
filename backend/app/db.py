@@ -149,6 +149,16 @@ class ProviderKey(Base):
     last_verified_at: Mapped[datetime | None]
 
 
+class ServerKeyUsage(Base):
+    """How many interviews a user has started on the server's API keys (the free allowance)."""
+
+    __tablename__ = "interview_server_key_usage"
+
+    user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    sessions_used: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
 class SavedResume(Base):
     """A résumé the user saved for reuse across sessions. Extracted text only; the file isn't kept."""
 

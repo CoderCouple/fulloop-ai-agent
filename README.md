@@ -233,6 +233,7 @@ Backend settings come from environment variables (or `backend/.env`). The most i
 | `ELEVENLABS_TTS_MODEL` / `ELEVENLABS_STT_MODEL` | `eleven_flash_v2_5` / `scribe_v1` | ElevenLabs models |
 | `SPEECH_DAILY_CHARS_PER_USER` / `SPEECH_DAILY_TRANSCRIBES_PER_USER` | `20000` / `200` | Per-user daily ElevenLabs caps (read-aloud characters, dictations); in memory per instance, reset at UTC midnight and on restart |
 | `ALLOW_USER_KEYS` / `ALLOW_SERVER_KEYS` | `true` / `true` | See [Bring your own key](#bring-your-own-key) |
+| `SERVER_KEY_FREE_SESSIONS` | unset (no limit) | Free interviews per user on the server's key before they must add their own (admins exempt) |
 | `KEY_ENCRYPTION_SECRET` | — | Long random string that encrypts stored user keys (required in production) |
 | `DATABASE_URL` | local Supabase | `postgresql+asyncpg://…` (use the Supabase pooler URL in the cloud) |
 | `AUTH_MODE` | `supabase` | `none` is for tests and offline dev only (refused in production) |
@@ -274,10 +275,10 @@ Users choose a provider and add their own API key in **Settings → AI providers
 
 For each session, the key is resolved in this order:
 1. the user's own key;
-2. the server's key (if `ALLOW_SERVER_KEYS=true`);
+2. the server's key (if `ALLOW_SERVER_KEYS=true` and the user has free interviews left under `SERVER_KEY_FREE_SESSIONS`);
 3. otherwise, an "add your API key" prompt.
 
-Set `ALLOW_SERVER_KEYS=false` on a hosted deployment so you only pay for hosting.
+Set `ALLOW_SERVER_KEYS=false` on a hosted deployment so you only pay for hosting, or keep it on with `SERVER_KEY_FREE_SESSIONS=1` to give each new user one free interview on your key. The count is per user and isn't refunded when an interview is deleted; an interview started on a user's own key never falls back to yours.
 
 ## Deployment
 

@@ -35,6 +35,8 @@ export interface ProviderInfo {
   supportsUserKeys?: boolean;
   /** Installed models, for local providers (Ollama). */
   models?: string[] | null;
+  /** With source "server": free interviews this user has left on the server's key (null = no limit). */
+  freeSessionsLeft?: number | null;
 }
 
 /** A user's stored provider API key. The key itself is never returned by the API. */

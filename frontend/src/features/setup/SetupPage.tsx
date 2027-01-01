@@ -6,6 +6,7 @@ import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { KEY_SETTINGS_PATH, toastApiError } from "@/lib/provider-errors";
+import { keyNudge } from "@/features/settings/ConnectProviderNudge";
 import { ApiError } from "@/lib/api";
 import { loadPrefs, loadSaveResume, storeSaveResume } from "@/lib/prefs";
 import {
@@ -757,6 +758,7 @@ function StepReview({ form }: StepProps) {
   const company = companies?.find((c) => c.id === v.companyId);
   const all = providers ?? [];
   const configured = all.filter((p) => p.configured);
+  const trialUsed = keyNudge(all) === "trial-used";
   const preferred = loadPrefs().provider;
   const selected =
     configured.find((p) => p.name === v.provider) ??
@@ -799,9 +801,10 @@ function StepReview({ form }: StepProps) {
         {!isLoading && configured.length === 0 && (
           <Alert>
             <KeyRound />
-            <AlertTitle>Connect an AI provider to start</AlertTitle>
+            <AlertTitle>{trialUsed ? "You've used your free interview" : "Connect an AI provider to start"}</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center gap-3">
-              Add your Anthropic Claude or OpenAI API key. It's encrypted on the server and only used for your interviews.
+              {trialUsed ? "Add your own Anthropic Claude or OpenAI API key to keep practicing." : "Add your Anthropic Claude or OpenAI API key."} It's encrypted on
+              the server and only used for your interviews.
               <Button size="sm" asChild>
                 <Link to={KEY_SETTINGS_PATH}>
                   <KeyRound /> Add API key
@@ -835,7 +838,7 @@ function StepReview({ form }: StepProps) {
                       <SelectItem key={p.name} value={p.name} disabled={!p.configured}>
                         <span>{p.label}</span>
                         <span className="text-muted-foreground">
-                          {p.source === "user" ? "· your key" : p.source === "server" ? "· server key" : p.source === "local" ? "· on this machine" : "· no key"}
+                          {p.source === "user" ? "· your key" : p.source === "server" ? (p.freeSessionsLeft != null ? `· ${p.freeSessionsLeft} free interview${p.freeSessionsLeft === 1 ? "" : "s"} left` : "· server key") : p.source === "local" ? "· on this machine" : "· no key"}
                         </span>
                       </SelectItem>
                     ))}

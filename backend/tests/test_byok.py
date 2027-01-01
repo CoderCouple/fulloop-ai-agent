@@ -219,4 +219,65 @@ def test_migrations_upgrade_sqlite(tmp_path):
         cfg.attributes["connection"] = conn
         command.upgrade(cfg, "head")
         cols = {c["name"] for c in sa.inspect(conn).get_columns("interview_provider_keys")}
+        usage_cols = {c["name"] for c in sa.inspect(conn).get_columns("interview_server_key_usage")}
     assert {"user_id", "provider", "encrypted_key", "key_hint", "model", "last_verified_at"} <= cols
+    assert {"user_id", "sessions_used", "updated_at"} <= usage_cols
+
+
+# ---- free interviews on the server's key ----
+
+
+async def test_free_session_allowance(tmp_path, make_client, accept_keys, monkeypatch):
+    import app.api.meta as meta_api
+    import app.api.sessions as sessions_api
+
+    s = make_settings(tmp_path, anthropic_api_key="sk-ant-SERVERKEY-0000000000", server_key_free_sessions=1)
+    # AUTH_MODE=none makes the local user an admin (exempt), so check the limit with admins turned off.
+    for mod in (sessions_api, meta_api):
+        monkeypatch.setattr(mod, "is_admin", lambda user, settings: False)
+    c = await make_client(s)
+    info = {p["name"]: p for p in (await c.get("/api/v1/providers")).json()}["anthropic"]
+    assert info["source"] == "server" and info["configured"] and info["freeSessionsLeft"] == 1
+
+    r = await c.post("/api/v1/sessions", json={"interviewType": "coding", "provider": "anthropic"})
+    assert r.status_code == 201
+    first = r.json()["id"]
+
+    info = {p["name"]: p for p in (await c.get("/api/v1/providers")).json()}["anthropic"]
+    assert info["freeSessionsLeft"] == 0 and not info["configured"] and "free interview" in info["note"]
+
+    r = await c.post("/api/v1/sessions", json={"interviewType": "coding", "provider": "anthropic"})
+    assert r.status_code == 400
+    err = r.json()["error"]
+    assert err["code"] == "provider_key_required" and "free interview" in err["message"]
+
+    # Deleting the interview doesn't give the free one back.
+    assert (await c.delete(f"/api/v1/sessions/{first}")).status_code in (200, 204)
+    r = await c.post("/api/v1/sessions", json={"interviewType": "coding", "provider": "anthropic"})
+    assert r.status_code == 400
+
+    # With their own key they can keep going.
+    await c.put("/api/v1/provider-keys/anthropic", json={"apiKey": ANTHROPIC_KEY})
+    r = await c.post("/api/v1/sessions", json={"interviewType": "coding", "provider": "anthropic"})
+    assert r.status_code == 201
+
+
+async def test_user_key_session_never_falls_back_to_server(tmp_path):
+    from types import SimpleNamespace
+
+    s = make_settings(tmp_path, anthropic_api_key="sk-ant-SERVERKEY-0000000000", server_key_free_sessions=1)
+    assert pk.server_key_allowed(s, SimpleNamespace(flags={"key_source": "server"}))
+    assert pk.server_key_allowed(s, SimpleNamespace(flags={}))  # interviews from before the limit
+    assert not pk.server_key_allowed(s, SimpleNamespace(flags={"key_source": "user"}))
+    unlimited = s.model_copy(update={"server_key_free_sessions": None})
+    assert pk.server_key_allowed(unlimited, SimpleNamespace(flags={"key_source": "user"}))
+
+
+async def test_admins_are_exempt_from_free_allowance(tmp_path, make_client, accept_keys):
+    # AUTH_MODE=none: the local user is an admin.
+    c = await make_client(make_settings(tmp_path, anthropic_api_key="sk-ant-SERVERKEY-0000000000", server_key_free_sessions=1))
+    for _ in range(2):
+        r = await c.post("/api/v1/sessions", json={"interviewType": "coding", "provider": "anthropic"})
+        assert r.status_code == 201
+    info = {p["name"]: p for p in (await c.get("/api/v1/providers")).json()}["anthropic"]
+    assert info["configured"] and info["freeSessionsLeft"] is None

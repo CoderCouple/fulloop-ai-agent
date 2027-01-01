@@ -212,7 +212,9 @@ function ProviderRow({ provider, stored, allowUserKeys, onEdit }: { provider: Pr
                 {stored?.lastVerifiedAt ? ` · checked ${formatRelative(stored.lastVerifiedAt)}` : ""}
               </>
             ) : provider.source === "server" ? (
-              `Provided by this server${provider.defaultModel ? ` · ${provider.defaultModel}` : ""}`
+              `Provided by this server${provider.defaultModel ? ` · ${provider.defaultModel}` : ""}${
+                provider.freeSessionsLeft != null ? ` · ${provider.freeSessionsLeft} free interview${provider.freeSessionsLeft === 1 ? "" : "s"} left` : ""
+              }`
             ) : (
               "Add a key to use this provider."
             )}

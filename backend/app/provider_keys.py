@@ -1,7 +1,7 @@
 """Bring your own key: resolve which API key a user's session runs on, and validate new keys.
 
-Resolution order for a provider: the user's own key → the server's key (if ALLOW_SERVER_KEYS) →
-error asking the user to add a key.
+Resolution order for a provider: the user's own key → the server's key (if ALLOW_SERVER_KEYS and the
+user has free interviews left, see SERVER_KEY_FREE_SESSIONS) → error asking the user to add a key.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import Settings
-from .db import ProviderKey
+from .db import ProviderKey, ServerKeyUsage
 from .llm.base import LLMError, LLMProvider, ProviderUnavailableError
 from .llm.registry import all_providers, get_provider
 from .secrets_box import KeyDecryptionError, decrypt
@@ -68,8 +68,38 @@ async def provider_status(db: AsyncSession, settings: Settings, user_id: str, pr
     return ProviderStatus(None, None, None)
 
 
-async def resolve_provider(db: AsyncSession, settings: Settings, user_id: str, name: str, model: str | None = None) -> LLMProvider:
-    """Build the provider for this user: their own key first, then the server's, else ask for a key."""
+async def free_sessions_left(db: AsyncSession, settings: Settings, user_id: str) -> int | None:
+    """Interviews this user may still start on the server's keys; None means no limit."""
+    cap = settings.server_key_free_sessions
+    if cap is None:
+        return None
+    used = await db.scalar(select(ServerKeyUsage.sessions_used).where(ServerKeyUsage.user_id == user_id)) or 0
+    return max(cap - used, 0)
+
+
+def free_sessions_used_message() -> str:
+    return "You've used your free interview. Add your own Anthropic Claude or OpenAI API key in Settings → AI providers to keep practicing."
+
+
+async def count_server_session(db: AsyncSession, settings: Settings, user_id: str) -> None:
+    """Count a new interview against the user's free allowance (call before committing the session)."""
+    if settings.server_key_free_sessions is None:
+        return
+    row = await db.get(ServerKeyUsage, user_id, with_for_update=True)
+    if row is None:
+        db.add(ServerKeyUsage(user_id=user_id, sessions_used=1, updated_at=now()))
+    else:
+        row.sessions_used += 1
+        row.updated_at = now()
+
+
+async def resolve_provider(
+    db: AsyncSession, settings: Settings, user_id: str, name: str, model: str | None = None, *, allow_server: bool = True
+) -> LLMProvider:
+    """Build the provider for this user: their own key first, then the server's, else ask for a key.
+
+    allow_server=False skips the server's key, e.g. for an interview that was started on the user's own key.
+    """
     if name not in KEY_PROVIDERS:
         return get_provider(name, settings, model)  # e.g. the fake provider, extra adapters
     if settings.allow_user_keys:
@@ -84,9 +114,14 @@ async def resolve_provider(db: AsyncSession, settings: Settings, user_id: str, n
             if name == "openai" and not (chosen or settings.openai_model):
                 raise ProviderKeyRequired("Choose an OpenAI model for your key in Settings → AI providers.")
             return get_provider(name, settings, chosen, api_key=key)
-    if server_key_usable(settings, name):
+    if allow_server and server_key_usable(settings, name):
         return get_provider(name, settings, model)
     raise ProviderKeyRequired(f"Add your {label(name)} API key in Settings → AI providers.")
+
+
+def server_key_allowed(settings: Settings, session) -> bool:
+    """With a free-interview limit, an interview started on the user's own key never falls back to the server's."""
+    return settings.server_key_free_sessions is None or (session.flags or {}).get("key_source") != "user"
 
 
 async def validate_key(provider: str, api_key: str, model: str | None) -> None:

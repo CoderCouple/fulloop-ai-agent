@@ -141,7 +141,7 @@ sequenceDiagram
 ### 5.1 Bring your own key (BYOK)
 
 - **Storage:** `interview_provider_keys` (user_id, provider, encrypted_key, key_hint, model, created/updated/last_verified; unique per user + provider; RLS on). Keys are encrypted with AES‑256‑GCM; the 32‑byte key is derived with HKDF‑SHA256 from `KEY_ENCRYPTION_SECRET`; a random 96‑bit nonce per value; associated data `user_id:provider`, so a ciphertext can't be moved to another user or provider. Format `v1:` + base64(nonce‖ciphertext).
-- **Resolution** (`provider_keys.resolve_provider`), used everywhere a provider is built for a session (create, turns, evaluator, grader): the session owner's key → the server's key if `ALLOW_SERVER_KEYS` → `provider_key_required` error ("Add your … API key in Settings → AI providers").
+- **Resolution** (`provider_keys.resolve_provider`), used everywhere a provider is built for a session (create, turns, evaluator, grader): the session owner's key → the server's key if `ALLOW_SERVER_KEYS` (and, with `SERVER_KEY_FREE_SESSIONS` set, only while the user has free interviews left; counted at session create in `interview_server_key_usage`, admins exempt; a session started on the user's own key never falls back) → `provider_key_required` error ("Add your … API key in Settings → AI providers").
 - **Validation:** Anthropic `models.list/retrieve`, OpenAI `models.list/retrieve`, 15 s timeout; auth errors → 400 `invalid_key`, network → 503.
 - **Never exposed:** the key is never returned, and a logging filter masks anything shaped like `sk-…` as a second line of defence. Production refuses to start with user keys on and no `KEY_ENCRYPTION_SECRET`.
 
@@ -557,6 +557,7 @@ Ten sets (Google, Meta, Amazon, Microsoft, Apple, Netflix, Stripe, Uber, Airbnb 
 | `RATE_LIMIT_PER_MINUTE` | 30 | per user (in memory per process), on `/turn`, `/run`, `/end`, `POST /resumes`, `PUT` and `POST …/test` on `/provider-keys` |
 | `KEY_ENCRYPTION_SECRET` | — | encrypts users' own API keys (required in production when user keys are on) |
 | `ALLOW_USER_KEYS`, `ALLOW_SERVER_KEYS` | true, true | bring‑your‑own‑key on/off; whether the server's keys serve users without a key |
+| `SERVER_KEY_FREE_SESSIONS` | unset | free interviews per user on the server's keys (unset = no limit) |
 | `ADMIN_EMAILS` | "" | comma‑separated emails allowed on the admin cost dashboard |
 | `AUTO_MIGRATE` | true | run Alembic migrations on startup |
 | `MIN_FOLLOW_UPS_RESUME_JD` | 2 | follow‑ups required per resume/JD question |

@@ -11,7 +11,8 @@ from ..db import AgentStep, AnswerEvaluation, CodeSnapshot, InterviewSession, Me
 from ..engine import orchestrator
 from ..engine.context import TurnContext, follow_up_counts
 from ..llm.base import AgentMessage, LLMError
-from ..provider_keys import ProviderKeyRequired, resolve_provider
+from ..auth import is_admin
+from ..provider_keys import ProviderKeyRequired, count_server_session, free_sessions_left, free_sessions_used_message, provider_status, resolve_provider
 from ..attachments import AttachmentError, decode, to_images
 from ..companies import COMPANIES, company_round
 from ..presets import PRESETS
@@ -63,6 +64,11 @@ async def create_session(body: SessionCreate, user: User, dbs: DBS, settings: Se
         raise HTTPException(400, detail={"code": e.code, "message": e.message, "provider": provider_name}) from e
     except LLMError as e:
         raise HTTPException(400, detail={"code": "provider_unavailable", "message": e.message}) from e
+    # Whose key the interview runs on. Server-key interviews count against the free allowance.
+    key_source = (await provider_status(dbs, settings, user.id, provider_name)).source
+    on_server_key = key_source == "server" and settings.server_key_free_sessions is not None and not is_admin(user, settings)
+    if on_server_key and not await free_sessions_left(dbs, settings, user.id):
+        raise HTTPException(400, detail={"code": "provider_key_required", "message": free_sessions_used_message(), "provider": provider_name})
     preset = None
     given = set(body.model_fields_set)  # fields the caller set; defaults never override them
     if body.preset_id:
@@ -123,9 +129,11 @@ async def create_session(body: SessionCreate, user: User, dbs: DBS, settings: Se
         hints={},
         question_status={},
         phase_times={},
-        flags={},
+        flags={"key_source": key_source} if key_source else {},
     )
     dbs.add(s)
+    if on_server_key:
+        await count_server_session(dbs, settings, user.id)
     await dbs.commit()
     return SessionCreated(id=s.id, status=s.status)
 

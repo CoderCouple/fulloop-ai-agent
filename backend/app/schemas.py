@@ -46,6 +46,7 @@ class ProviderInfo(ApiModel):
     key_hint: str | None = None  # masked hint of the user's own key, e.g. "sk-ant-…a1b2"
     supports_user_keys: bool = False
     models: list[str] | None = None  # installed models, for local providers (Ollama)
+    free_sessions_left: int | None = None  # with source "server": free interviews left (None = no limit)
 
 
 class ProviderKey(ApiModel):

@@ -21,7 +21,7 @@ from ..config import Settings
 from ..db import Database, InterviewSession
 from ..engine.context import TurnContext
 from ..llm.base import LLMError
-from ..provider_keys import resolve_provider
+from ..provider_keys import resolve_provider, server_key_allowed
 
 log = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ async def stream_operation(
 
                 try:
                     # The session's owner selects the key: their own, else the server's.
-                    provider = await resolve_provider(dbs, settings, session.user_id, session.provider, session.model)
+                    provider = await resolve_provider(dbs, settings, session.user_id, session.provider, session.model, allow_server=server_key_allowed(settings, session))
                     ctx = TurnContext(
                         settings=settings,
                         db=dbs,
